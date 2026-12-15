@@ -39,6 +39,7 @@ class MapScene extends Phaser.Scene{
   }
   create(){
     this.add.image(W/2,H/2,'atlas').setDisplaySize(W,H);
+    FX.enter(this,'map','fireflies');
     const g=this.add.graphics();g.lineStyle(3,0x8a6a4a,.7);
     const cap=nodes[0];
     nodes.slice(1).forEach(n=>{g.lineBetween(cap.x,cap.y,n.x,n.y);});
@@ -114,15 +115,27 @@ class MapScene extends Phaser.Scene{
 
 // Pick the right 2D scene for the current game mode; combat and other screens stay in the classic UI for now.
 const TRAIL_MODES=['TRAIL','SHRINE','COMPLETE','DEFEAT','OBJECTIVE'];
+let lastLevel=game.player.level;
 function go(scene){
+  if(game.player.level>lastLevel){FX.sfx('level');FX.banner('LEVEL UP!','You reached level '+game.player.level);}
+  lastLevel=game.player.level;
   if(game.mode==='TOWN')scene.scene.start('map');
   else if(game.mode==='COMBAT')scene.scene.start('combat');
   else if(TRAIL_MODES.includes(game.mode))scene.scene.start('trail');
   else location.href='/';
 }
 async function run(scene,action,value){
-  if(game.mode==='COMBAT'&&game.enemy)scene.registry.set('prevCombat',{name:game.enemy.name,eh:game.enemy.health,ph:game.player.health,pr:game.player.resource});
-  try{game=await api('/api/command',{version:game.version,action,value:value??''});go(scene);}
+  const wasCombat=game.mode==='COMBAT'&&game.enemy;
+  if(wasCombat)scene.registry.set('prevCombat',{name:game.enemy.name,eh:game.enemy.health,ph:game.player.health,pr:game.player.resource,act:String(value||'')});
+  try{
+    game=await api('/api/command',{version:game.version,action,value:value??''});
+    if(wasCombat&&game.mode!=='COMBAT'&&scene.enemySprite&&action==='combat'&&value!=='FLEE'){
+      if(game.mode==='DEFEAT'){FX.sfx('defeat');scene.cameras.main.shake(400,.01);scene.tweens.add({targets:scene.heroSprite,angle:90,alpha:.3,y:scene.heroSprite.y+30,duration:700,onComplete:()=>go(scene)});return;}
+      FX.sfx('victory');FX.burst(scene,scene.enemySprite.x,scene.enemySprite.y,0xffd24a,40,380);
+      scene.tweens.add({targets:scene.enemySprite,alpha:0,scale:scene.enemySprite.scale*.4,angle:25,duration:800,onComplete:()=>go(scene)});return;
+    }
+    go(scene);
+  }
   catch(e){flash(e.message);if(e.status===409){game=await api('/api/game');go(scene);}}
 }
 
@@ -131,6 +144,7 @@ class TrailScene extends Phaser.Scene{
   preload(){if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});}
   create(){
     const route=game.route,room=game.room||0,prev=this.registry.get('prevRoom');
+    FX.enter(this,'trail',game.area==='DRAGONS_SPIRE'?'embers':'fireflies');
     this.add.image(W/2,H/2,'land').setDisplaySize(W,H);
     this.add.rectangle(W/2,H/2,W,H,0x000000,.25);
     this.add.text(W/2,40,route?route.name:'On the road',{fontFamily:'Georgia',fontSize:'34px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(.5);
@@ -197,6 +211,7 @@ class CombatScene extends Phaser.Scene{
   }
   create(){
     const e=game.enemy,p=game.player,kind=this.kind,arena=arenaOf(kind);
+    FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
     if(arena==='woodland'){this.add.image(W/2,H/2,'land').setDisplaySize(W,H);}
     else{const c={cavern:0x2a2630,spire:0x3a1f26,ruins:0x3d3a32}[arena];this.add.rectangle(W/2,H/2,W,H,c);this.add.rectangle(W/2,H*.72,W,H*.56,0x000000,.25);}
@@ -204,10 +219,10 @@ class CombatScene extends Phaser.Scene{
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
-    const enemy=this.add.image(660,big?330:310,'enemy-'+kind).setDisplaySize(big?400:270,big?226:270);
+    const enemy=this.enemySprite=this.add.image(660,big?330:310,'enemy-'+kind).setDisplaySize(big?400:270,big?226:270);
     this.tweens.add({targets:enemy,y:enemy.y-8,yoyo:true,repeat:-1,duration:1400,ease:'Sine.easeInOut'});
     // hero
-    const hero=this.add.image(220,420,'hero').setDisplaySize(150,150);
+    const hero=this.heroSprite=this.add.image(220,420,'hero').setDisplaySize(150,150);
     this.tweens.add({targets:hero,y:hero.y-6,yoyo:true,repeat:-1,duration:600,ease:'Sine.easeInOut'});
     // HUD
     this.add.text(W-30,22,(e.boss?'☠ ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
@@ -220,7 +235,11 @@ class CombatScene extends Phaser.Scene{
     if(heavy)this.tweens.add({targets:enemy,x:enemy.x+4,yoyo:true,repeat:-1,duration:80});
     // animate what just happened
     if(prev){
-      const dmg=prev.eh-e.health,hurt=prev.ph-p.health;
+      const dmg=prev.eh-e.health,hurt=prev.ph-p.health,isSpell=prev.act.startsWith('ability:');
+      if(isSpell){const col=FX.spellColor(prev.act);FX.sfx('spell');FX.burst(this,enemy.x,enemy.y,col,36,340);if(/heal|prayer|light|renew|holy/i.test(prev.act))FX.burst(this,hero.x,hero.y-20,col,28,220);}
+      if(dmg>0){FX.sfx(dmg>=Math.max(15,e.maxHealth*.25)?'crit':'hit');FX.burst(this,enemy.x,enemy.y,0xffe08a,14,240);}
+      if(hurt>0){FX.sfx('hurt');this.cameras.main.shake(180,hurt>=p.maxHealth*.2?.014:.006);}
+      else if(hurt<0)FX.sfx('heal');
       if(dmg>0){this.tweens.add({targets:enemy,x:enemy.x+14,yoyo:true,duration:90,repeat:2});enemy.setTint(0xff9999);this.time.delayedCall(350,()=>enemy.clearTint());this.float(enemy.x,enemy.y-110,'-'+dmg,'#ffd24a');}
       if(hurt>0){this.tweens.add({targets:hero,x:hero.x-14,yoyo:true,duration:90,repeat:2});hero.setTint(0xff6666);this.time.delayedCall(350,()=>hero.clearTint());this.float(hero.x,hero.y-100,'-'+hurt,'#ff6b6b');}
       else if(hurt<0)this.float(hero.x,hero.y-100,'+'+(-hurt),'#7bff9a');
@@ -249,6 +268,7 @@ class TownScene extends Phaser.Scene{
     if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
   }
   create(){
+    FX.enter(this,'town','leaves');
     // ground and paths
     this.add.rectangle(W/2,H/2,W,H,0x6f9a5a);
     this.add.rectangle(W/2,H/2,W,H,0x000000,.08);
@@ -273,6 +293,10 @@ class TownScene extends Phaser.Scene{
     });
     // trees for colour
     [[40,90],[860,90],[860,420],[60,610],[840,610],[330,520],[560,520]].forEach(([x,y])=>{this.add.circle(x,y,26,0x3f8a49).setStrokeStyle(3,0x2a5a26).setDepth(1);this.add.rectangle(x,y+30,8,14,0x5a3b22).setDepth(0);});
+    FX.smoke(this,197,172);FX.smoke(this,384,150);
+    // wandering villagers add life
+    this.folk=[[0xe8a35a,300,380],[0x9be0ff,620,400],[0xff9ab0,480,560]].map(([tint,x,y])=>{
+      const s=this.add.image(x,y,'hero').setDisplaySize(44,44).setTint(tint).setDepth(9);s.home={x,y};this.wander(s);return s;});
     this.hero=this.add.image(W/2,420,'hero').setDisplaySize(54,54).setDepth(10);
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.target=null;this.near=undefined;
@@ -280,6 +304,11 @@ class TownScene extends Phaser.Scene{
     this.input.on('pointerdown',p=>{this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
     this.refreshHud();this.showPanel(null);
+  }
+  wander(s){
+    this.time.delayedCall(Phaser.Math.Between(800,3500),()=>{
+      if(!s.scene)return;const tx=Phaser.Math.Clamp(s.home.x+Phaser.Math.Between(-90,90),30,W-30),ty=Phaser.Math.Clamp(s.home.y+Phaser.Math.Between(-50,50),250,H-60);
+      s.setFlipX(tx<s.x);this.tweens.add({targets:s,x:tx,y:ty,duration:Phaser.Math.Between(1500,3000),ease:'Sine.easeInOut',onComplete:()=>this.wander(s)});});
   }
   refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
   update(_,dt){
@@ -292,8 +321,8 @@ class TownScene extends Phaser.Scene{
   }
   async act(action,value,msg){
     const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
-    try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);}
-    catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+    try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(/buy/.test(action)?'coin':action==='rest'?'heal':'level');if(action==='rest')FX.burst(this,this.hero.x,this.hero.y-20,0xfff0a0,22,200);}
+    catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
     if(game.mode!=='TOWN'){go(this);return;}
     this.refreshHud();this.showPanel(this.near);
   }
@@ -349,6 +378,7 @@ class PackScene extends Phaser.Scene{
     for(const sh of ['sword','staff','mace','daggers','coat','mail','plate'])for(const r of Object.keys(RARITY_COL)){const k='gear-'+sh+'-'+r;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:160,height:160});}
   }
   create(){
+    FX.enter(this,'pack');
     this.add.rectangle(W/2,H/2,W,H,0x1d1714);
     this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#f3e6d3'});
     const p=game.player;
@@ -404,8 +434,8 @@ class PackScene extends Phaser.Scene{
     html+=b('p-back','← Back to town');
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
     const act=async(action,value,msg)=>{pan.querySelectorAll('button').forEach(x=>x.disabled=true);
-      try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);}
-      catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+      try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(action==='sell'?'coin':action==='open_chest'?'level':'equip');}
+      catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
       this.sellConfirm=null;this.scene.restart();};
     const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
     if(sel){const i=sel.item;
