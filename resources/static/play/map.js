@@ -1,7 +1,7 @@
 // Wayfarer 2D client prototype: a walkable Cindergard region map.
 // Reads state from /api/game and sends the same commands as the classic UI.
 (async function(){
-const W=1000,H=620;
+const W=900,H=680; // same aspect as kingdom-map.svg so node percentages line up
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let csrf,game;
@@ -24,26 +24,42 @@ if(!game||!game.player){location.href='/';return;}
 const regionPos=[[15,20],[40,15],[74,20],[88,41]];
 const gatherPos=[[17,84],[50,84],[83,84]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
 const px=([x,y])=>({x:x/100*W,y:y/100*H});
-const nodes=[{id:'CAPITAL',kind:'capital',label:'Cindergard',...px([50,48]),open:true}];
-game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',label:r.name,region:r,...px(regionPos[i]),open:r.unlocked}));
-(game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
+const regionArt={WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruins',DRAGONS_SPIRE:'spire'},gatherArt=['grove','mine','island'];
+const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,48]),open:true}];
+game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id]||'woods',label:r.name,region:r,...px(regionPos[i]),open:r.unlocked}));
+(game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
 
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){this.load.svg('atlas','/kingdom-map.svg',{width:W,height:H});}
+  preload(){
+    this.load.svg('atlas','/kingdom-map.svg',{width:W,height:H});
+    ['capital','woods','caves','ruins','spire','grove','mine','island'].forEach(k=>this.load.svg(k,'/play/art/'+k+'.svg',{width:192,height:192}));
+    this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
+    this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});
+  }
   create(){
     this.add.image(W/2,H/2,'atlas').setDisplaySize(W,H);
     const g=this.add.graphics();g.lineStyle(3,0x8a6a4a,.7);
     const cap=nodes[0];
     nodes.slice(1).forEach(n=>{g.lineBetween(cap.x,cap.y,n.x,n.y);});
     this.nodeObjs=nodes.map(n=>{
-      const col=n.kind==='capital'?0xe8a35a:n.open?(n.kind==='region'?0xc0392b:0x4f8f4a):0x555555;
-      const c=this.add.circle(n.x,n.y,n.kind==='capital'?20:15,col).setStrokeStyle(3,0xf3e6d3).setInteractive({useHandCursor:true});
-      const t=this.add.text(n.x,n.y+26,n.label+(n.open?'':' 🔒'),{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
-      c.on('pointerdown',()=>this.walkTo(n));return {n,c,t};});
-    this.hero=this.add.container(cap.x,cap.y);
-    this.hero.add([this.add.circle(0,0,9,0x3b82f6).setStrokeStyle(2,0xffffff),this.add.text(0,-2,'♞',{fontSize:'14px',color:'#fff'}).setOrigin(.5)]);
-    this.hero.setDepth(10);this.at=cap;this.moving=false;
+      const big=n.kind==='capital',size=big?84:62;
+      const plate=this.add.circle(n.x,n.y,size*.58,n.open?0xf3e6d3:0x6b6b6b,.9).setStrokeStyle(3,n.open?0x8a5a2a:0x3a3a3a);
+      const c=this.add.image(n.x,n.y-2,n.art).setDisplaySize(size,size).setInteractive({useHandCursor:true});
+      if(!n.open){c.setTint(0x777777);}
+      const t=this.add.text(n.x,n.y+size*.58+2,n.label+(n.open?'':' 🔒'),{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
+      c.on('pointerdown',()=>this.walkTo(n));
+      c.on('pointerover',()=>this.tweens.add({targets:[c,plate],scale:1.1,duration:120}));
+      c.on('pointerout',()=>this.tweens.add({targets:[c,plate],scale:1,duration:120}));
+      return {n,c:plate,t};});
+    this.hero=this.add.container(cap.x,cap.y+6);
+    this.heroSprite=this.add.image(0,-14,'hero').setDisplaySize(44,44);
+    this.hero.add(this.heroSprite);
+    this.hero.setDepth(10);
+    this.bob=this.tweens.add({targets:this.heroSprite,y:-18,yoyo:true,repeat:-1,duration:500,ease:'Sine.easeInOut'});
+    const cloudMask=this.make.graphics().fillStyle(0xffffff).fillRoundedRect(0,0,W,H,25).createGeometryMask();
+    for(let i=0;i<3;i++){const c=this.add.image(Phaser.Math.Between(0,W),70+i*190,'cloud').setDisplaySize(160,60).setDepth(5).setAlpha(.8);
+      c.setMask(cloudMask);this.tweens.add({targets:c,x:W+120,duration:60000+i*15000,repeat:-1,onRepeat:()=>{c.x=-120;}});}this.at=cap;this.moving=false;
     this.tweens.add({targets:this.nodeObjs.filter(o=>o.n.open).map(o=>o.c),scale:1.12,yoyo:true,repeat:-1,duration:900});
     this.keys=this.input.keyboard.createCursorKeys();
     this.input.keyboard.on('keydown-ENTER',()=>this.arrive(this.at));
@@ -67,17 +83,16 @@ class MapScene extends Phaser.Scene{
     if(!n.open){this.showPanel(n);flash('That road is sealed until the preceding region falls.');return;}
     // Walk via the capital hub so the hero follows the drawn roads.
     const path=[];if(this.at!==nodes[0]&&n!==nodes[0])path.push(nodes[0]);path.push(n);
-    this.moving=true;$('panel').style.display='none';
+    this.moving=true;$('panel').innerHTML='<p>Travelling…</p>';
     const step=()=>{const next=path.shift();
       if(!next){this.moving=false;this.at=n;this.arrive(n);return;}
-      const d=Phaser.Math.Distance.Between(this.hero.x,this.hero.y,next.x,next.y);
-      this.tweens.add({targets:this.hero,x:next.x,y:next.y,duration:d*3.2,ease:'Sine.easeInOut',onComplete:step});};
+      this.heroSprite.setFlipX(next.x<this.hero.x);const d=Phaser.Math.Distance.Between(this.hero.x,this.hero.y,next.x,next.y);
+      this.tweens.add({targets:this.hero,x:next.x,y:next.y+6,duration:d*3.2,ease:'Sine.easeInOut',onComplete:step});};
     step();
   }
   arrive(n){this.showPanel(n);}
   showPanel(n){
-    const p=$('panel');p.style.display='block';
-    const inTown=game.mode==='TOWN';
+    const p=$('panel');    const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
       p.innerHTML=`<h2>Cindergard</h2><p>The capital: inn, forge, market and guild. ${inTown?'':'You are away on an expedition.'}</p><button id="go-town">Enter the capital</button>`;
       $('go-town').onclick=()=>location.href='/';
