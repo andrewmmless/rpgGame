@@ -304,8 +304,8 @@ class TownScene extends Phaser.Scene{
     let html='',binds=[];
     if(!id){
       html=`<h2>Cindergard</h2><p>Walk with the arrow keys or WASD, or click where to go. Step up to a building to use it.</p>`+
-        b('t-classic','Equipment, journal, guild &amp; lodge (classic)',false,false);
-      binds=[['t-classic',()=>location.href='/']];
+        b('t-pack','Equipment &amp; pack',false,true)+b('t-classic','Journal, guild &amp; lodge (classic)',false,false);
+      binds=[['t-pack',()=>this.scene.start('pack')],['t-classic',()=>location.href='/']];
     }else if(id==='inn'){
       const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
@@ -313,8 +313,8 @@ class TownScene extends Phaser.Scene{
     }else if(id==='forge'){
       const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
-        b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-c','Craft &amp; improve gear (classic)',false,false)+(full?'<p>Backpack full.</p>':'');
-      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the classic pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the classic pack.')],['t-c',()=>location.href='/']];
+        b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Crafting (classic)',false,false)+(full?'<p>Backpack full.</p>':'');
+      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>location.href='/']];
     }else if(id==='market'){
       html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
@@ -334,7 +334,91 @@ class TownScene extends Phaser.Scene{
   }
 }
 
+const RARITY_COL={COMMON:'#d0a97b',RARE:'#80c6dc',EPIC:'#d4a5ed',LEGENDARY:'#dcaa40'};
+function gearShape(item){
+  const slot=item.slot||'WEAPON',name=item.name||'';
+  if(slot==='ARMOUR')return ['EPIC','LEGENDARY'].includes(item.rarity)?'plate':/mail|plate/i.test(name)?'mail':'coat';
+  return /dagger|whisperfang/i.test(name)?'daggers':/staff/i.test(name)?'staff':/mace|sceptre/i.test(name)?'mace':/sword|edge|dawnbringer/i.test(name)?'sword':({MAGE:'staff',CLERIC:'mace',ROGUE:'daggers',WARRIOR:'sword'}[game.player.type]||'sword');
+}
+const gearKey=item=>'gear-'+gearShape(item)+'-'+(['COMMON','RARE','EPIC','LEGENDARY'].includes(item.rarity)?item.rarity:'COMMON');
+const prettyName=v=>String(v||'').toLowerCase().replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+class PackScene extends Phaser.Scene{
+  constructor(){super('pack');}
+  preload(){
+    for(const sh of ['sword','staff','mace','daggers','coat','mail','plate'])for(const r of Object.keys(RARITY_COL)){const k='gear-'+sh+'-'+r;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:160,height:160});}
+  }
+  create(){
+    this.add.rectangle(W/2,H/2,W,H,0x1d1714);
+    this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#f3e6d3'});
+    const p=game.player;
+    this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/30 items`,{fontFamily:'Georgia',fontSize:'18px',color:'#e8a35a'}).setOrigin(1,0);
+    const inv=[...game.inventory].sort((a,b)=>['LEGENDARY','EPIC','RARE','COMMON'].indexOf(a.item.rarity)-['LEGENDARY','EPIC','RARE','COMMON'].indexOf(b.item.rarity)||b.item.power-a.item.power);
+    let sel=inv.find(r=>r.item.id===this.registry.get('packSel'))||inv.find(r=>r.equipped)||inv[0];
+    this.sel=sel;
+    // equipped slots
+    ['WEAPON','ARMOUR'].forEach((slot,i)=>{
+      const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=24+i*292,y=62;
+      this.add.rectangle(x,y,280,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+      this.add.text(x+100,y+10,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
+      if(row){this.add.image(x+48,y+46,gearKey(row.item)).setDisplaySize(72,72);
+        this.add.text(x+96,y+30,row.item.name,{fontFamily:'Georgia',fontSize:'17px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:176}});
+        this.add.text(x+96,y+66,'+'+row.item.power+' '+(slot==='WEAPON'?'attack':'armour'),{fontFamily:'Georgia',fontSize:'14px',color:'#f3e6d3'});}
+      else this.add.text(x+96,y+40,'Nothing equipped',{fontFamily:'Georgia',fontSize:'16px',color:'#776a5a'});
+    });
+    // grid
+    const cols=6,step=92,gx=24,gy=176;this.tiles=[];
+    inv.forEach((r,i)=>{
+      const x=gx+(i%cols)*step,y=gy+Math.floor(i/cols)*step,isSel=sel&&r.item.id===sel.item.id;
+      const box=this.add.rectangle(x,y,84,84,isSel?0x4a3320:0x2a211c).setOrigin(0).setStrokeStyle(isSel?3:2,isSel?0xe8a35a:0x5a4630).setInteractive({useHandCursor:true});
+      this.add.image(x+42,y+40,gearKey(r.item)).setDisplaySize(62,62);
+      this.add.text(x+4,y+68,'+'+r.item.power,{fontFamily:'Georgia',fontSize:'12px',color:'#fff',stroke:'#000',strokeThickness:3});
+      if(r.equipped)this.add.text(x+80,y+4,'E',{fontFamily:'Georgia',fontSize:'13px',color:'#7bff9a',stroke:'#000',strokeThickness:3}).setOrigin(1,0);
+      if(r.protected)this.add.text(x+80,y+68,'★',{fontSize:'13px',color:'#ffd24a'}).setOrigin(1,0);
+      box.on('pointerdown',()=>{this.registry.set('packSel',r.item.id);this.sellConfirm=null;this.scene.restart();});
+    });
+    if(!inv.length)this.add.text(24,190,'Your pack is empty. Find gear on expeditions, buy at the forge, or open a milestone chest.',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',wordWrap:{width:560}});
+    // detail column
+    const dx=610;this.add.rectangle(dx,62,266,H-86,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+    if(sel){
+      const i=sel.item,cur=game.inventory.find(r=>r.equipped&&r.item.slot===i.slot),stat=i.slot==='WEAPON'?'attack':'armour',delta=i.power-(cur?.item.power||0);
+      this.add.image(dx+133,130,gearKey(i)).setDisplaySize(110,110);
+      this.add.text(dx+133,200,prettyName(i.rarity)+' · '+prettyName(i.slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'}).setOrigin(.5,0);
+      this.add.text(dx+133,222,i.name,{fontFamily:'Georgia',fontSize:'21px',color:RARITY_COL[i.rarity]||'#fff',align:'center',wordWrap:{width:240}}).setOrigin(.5,0);
+      this.add.text(dx+16,290,`+${i.power} ${stat}\nFound at level ${i.level} · Upgrade ${i.upgrades}/5`,{fontFamily:'Georgia',fontSize:'16px',color:'#f3e6d3'});
+      this.add.text(dx+16,340,sel.equipped?'Currently equipped':(delta>0?'+':'')+delta+' '+stat+(cur?' vs '+cur.item.name:' if equipped'),{fontFamily:'Georgia',fontSize:'15px',color:sel.equipped?'#a99a85':delta>0?'#7bff9a':delta<0?'#ff8a7a':'#f3e6d3',wordWrap:{width:236}});
+      this.add.text(dx+16,392,(i.attribute&&i.attribute!=='NONE'?prettyName(i.attribute)+': ':'')+(sel.attributeDescription||'No special attribute.'),{fontFamily:'Georgia',fontSize:'14px',color:'#d9c9b0',wordWrap:{width:236}});
+    }
+    // buttons
+    const pan=$('panel'),town=game.mode==='TOWN';
+    const b=(id,label,dis,prim=false)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    let html='';
+    if(sel){
+      const i=sel.item,stat=i.slot==='WEAPON'?'attack':'armour',confirm=this.sellConfirm===i.id;
+      html+=b('p-eq',sel.equipped?'Equipped':'Equip',sel.equipped||!town,true)+
+        b('p-up',i.upgrades===5?'Fully upgraded':`Improve +2 ${stat} · ${sel.upgradeCost} coins`,!town||i.upgrades===5||p.coins<sel.upgradeCost)+
+        b('p-pr',sel.protected?'★ Protected':'☆ Protect',!town)+
+        b('p-sell',confirm?`Confirm sell · ${sel.value} coins`:`Sell · ${sel.value} coins`,!town||sel.equipped||sel.protected,confirm);
+    }
+    if(game.chests)html+=b('p-chest',`Open chest (${game.chests})`,!town||game.inventory.length>=30,true);
+    html+=b('p-back','← Back to town');
+    pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
+    const act=async(action,value,msg)=>{pan.querySelectorAll('button').forEach(x=>x.disabled=true);
+      try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);}
+      catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+      this.sellConfirm=null;this.scene.restart();};
+    const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+    if(sel){const i=sel.item;
+      on('p-eq',()=>act('equip',i.id,'Equipped '+i.name+'.'));
+      on('p-up',()=>act('upgrade',i.id,'Improved '+i.name+'.'));
+      on('p-pr',()=>act('protect_item',i.id,sel.protected?'No longer protected.':'Protected from selling.'));
+      on('p-sell',()=>{if(this.sellConfirm===i.id)act('sell',i.id,'Sold '+i.name+'.');else{this.sellConfirm=i.id;this.scene.restart();}});}
+    on('p-chest',()=>act('open_chest','','Chest opened.'));
+    on('p-back',()=>this.scene.start('town'));
+  }
+}
+
 const startScene=game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
 })();
