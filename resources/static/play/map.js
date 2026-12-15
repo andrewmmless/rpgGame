@@ -96,7 +96,7 @@ class MapScene extends Phaser.Scene{
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
-      $('go-town').onclick=()=>{if(inTown)location.href='/';else go(scene);};
+      $('go-town').onclick=()=>{if(inTown)scene.scene.start('town');else go(scene);};
     }else if(n.kind==='gather'){
       p.innerHTML=`<h2>${esc(n.label)}</h2><p>${n.open?'Profession level '+esc(n.g.level)+'. Gathering still runs in the classic view for now.':'Story locked.'}</p><button id="go-classic" ${n.open?'':'disabled'}>Open in classic view</button>`;
       $('go-classic').onclick=()=>location.href='/';
@@ -242,7 +242,99 @@ class CombatScene extends Phaser.Scene{
   }
 }
 
+class TownScene extends Phaser.Scene{
+  constructor(){super('town');}
+  preload(){
+    ['inn','forge','market','board','barracks','gate','fountain'].forEach(k=>{if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:240,height:240});});
+    if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
+  }
+  create(){
+    // ground and paths
+    this.add.rectangle(W/2,H/2,W,H,0x6f9a5a);
+    this.add.rectangle(W/2,H/2,W,H,0x000000,.08);
+    const path=0xd9c299;
+    this.add.rectangle(W/2,330,W-80,70,path).setStrokeStyle(3,0xb09a70);
+    this.add.rectangle(W/2,480,90,380,path).setStrokeStyle(3,0xb09a70);
+    this.add.rectangle(180,420,70,200,path,.0);
+    this.add.image(W/2,330,'fountain').setDisplaySize(150,150).setDepth(1);
+    // buildings: door point is where the hero must stand
+    const defs=[
+      {id:'inn',x:150,y:210,label:'The Lantern Inn'},
+      {id:'forge',x:340,y:210,label:'Hearthforge'},
+      {id:'market',x:560,y:210,label:'Apothecary'},
+      {id:'barracks',x:750,y:210,label:'Captain Elin'},
+      {id:'board',x:150,y:470,label:'Noticeboard'},
+      {id:'gate',x:W/2,y:H-90,label:'To the kingdom map'}];
+    this.places=defs;
+    defs.forEach(d=>{
+      this.add.ellipse(d.x,d.y+58,130,24,0x000000,.2).setDepth(2);
+      this.add.image(d.x,d.y,d.id).setDisplaySize(170,170).setDepth(2);
+      this.add.text(d.x,d.y+78,d.label,{fontFamily:'Georgia',fontSize:'16px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);
+    });
+    // trees for colour
+    [[40,90],[860,90],[860,420],[60,610],[840,610],[330,520],[560,520]].forEach(([x,y])=>{this.add.circle(x,y,26,0x3f8a49).setStrokeStyle(3,0x2a5a26).setDepth(1);this.add.rectangle(x,y+30,8,14,0x5a3b22).setDepth(0);});
+    this.hero=this.add.image(W/2,420,'hero').setDisplaySize(54,54).setDepth(10);
+    this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
+    this.target=null;this.near=undefined;
+    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
+    this.input.on('pointerdown',p=>{this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
+    this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
+    this.refreshHud();this.showPanel(null);
+  }
+  refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
+  update(_,dt){
+    const k=this.keys,sp=230*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
+    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
+    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
+    let best=null,bd=95;for(const d of this.places){const dist=Math.hypot(this.hero.x-d.x,this.hero.y-(d.y+70));if(dist<bd){bd=dist;best=d;}}
+    const id=best?best.id:null;if(id!==this.near){this.near=id;this.showPanel(id);}
+  }
+  async act(action,value,msg){
+    const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);}
+    catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+    if(game.mode!=='TOWN'){go(this);return;}
+    this.refreshHud();this.showPanel(this.near);
+  }
+  showPanel(id){
+    const p=$('panel'),pl=game.player,town=game.mode==='TOWN';
+    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const head=(t,who,line)=>`<h2>${t} <small style="font-weight:normal;opacity:.7">· ${who}</small></h2><p>${line}</p>`;
+    let html='',binds=[];
+    if(!id){
+      html=`<h2>Cindergard</h2><p>Walk with the arrow keys or WASD, or click where to go. Step up to a building to use it.</p>`+
+        b('t-classic','Equipment, journal, guild &amp; lodge (classic)',false,false);
+      binds=[['t-classic',()=>location.href='/']];
+    }else if(id==='inn'){
+      const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
+      html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
+      binds=[['t-rest',()=>this.act('rest','','You rest and recover.')]];
+    }else if(id==='forge'){
+      const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
+      html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
+        b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-c','Craft &amp; improve gear (classic)',false,false)+(full?'<p>Backpack full.</p>':'');
+      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the classic pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the classic pack.')],['t-c',()=>location.href='/']];
+    }else if(id==='market'){
+      html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
+      binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
+    }else if(id==='board'){
+      const lesson=!(game.claimed||[]).includes('training');
+      html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; local tasks (classic)',false,false);
+      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>location.href='/']];
+    }else if(id==='barracks'){
+      const st=game.story,conv=st&&['brief','accept','report'].includes(st.action);
+      html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');
+      binds=[['t-s',()=>this.act('story',st.action,'You speak with the Captain.')]];
+    }else if(id==='gate'){
+      html=head('The city gate','road to the kingdom','Out the gate: Whispering Woods, Stonefang Caves and beyond.')+b('t-g','Leave for the kingdom map →',false);
+      binds=[['t-g',()=>this.scene.start('map')]];
+    }
+    p.innerHTML=html;binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});
+  }
+}
+
 const startScene=game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[{map:MapScene,trail:TrailScene,combat:CombatScene}[startScene],...[MapScene,TrailScene,CombatScene].filter(c=>c!=={map:MapScene,trail:TrailScene,combat:CombatScene}[startScene])],backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
 })();
