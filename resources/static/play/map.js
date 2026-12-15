@@ -94,7 +94,8 @@ class MapScene extends Phaser.Scene{
   showPanel(n){
     const p=$('panel');    const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
-      p.innerHTML=`<h2>Cindergard</h2><p>The capital: inn, forge, market and guild. ${inTown?'':'You are away on an expedition.'}</p><button id="go-town">Enter the capital</button>`;
+      const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
+      p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
       $('go-town').onclick=()=>location.href='/';
     }else if(n.kind==='gather'){
       p.innerHTML=`<h2>${esc(n.label)}</h2><p>${n.open?'Profession level '+esc(n.g.level)+'. Gathering still runs in the classic view for now.':'Story locked.'}</p><button id="go-classic" ${n.open?'':'disabled'}>Open in classic view</button>`;
