@@ -15,7 +15,7 @@ header a{color:#e8a35a;text-decoration:none}
 #panel button{background:linear-gradient(#c8622f,#9a4220);box-shadow:0 2px 0 #5a2812;transition:transform .08s,filter .12s}#panel button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}#panel button:active:not(:disabled){transform:translateY(1px)}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#7a2a1e;padding:8px 14px;border-radius:6px;display:none}
 </style></head>
-<body><div id="wrap"><header><strong>Cindergard · Walk the kingdom</strong><span id="who"></span><span><button id="mute" style="background:none;border:1px solid #6b4f3a;color:#f3e6d3;border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:12px">♪ Sound</button><a href="/?classic=1">← Classic view</a></span></header>
+<body><div id="wrap"><header><strong>Cindergard · Walk the kingdom</strong><span id="who"></span><span><button id="mute" style="background:none;border:1px solid #6b4f3a;color:#f3e6d3;border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:12px">♪ Sound</button></span></header>
 <div id="game"></div><div id="panel" role="dialog" aria-live="polite"></div></div>
 <div id="msg" role="alert"></div>
 <script src="/play/phaser.min.js"></script><script src="/play/fx.js"></script><script src="/play/map.js"></script><script>const mb=document.getElementById('mute');const sync=()=>{mb.textContent=FX.muted?'🔇 Muted':'♪ Sound';};mb.onclick=()=>{FX.toggleMute();sync();};sync();</script></body></html>

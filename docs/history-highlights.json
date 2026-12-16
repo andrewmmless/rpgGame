@@ -1,0 +1,121 @@
+{
+  "project": "Wayfarer: Chronicles of Cindergard",
+  "tagline": "A browser RPG you walk through: 2D pixel world, noble-era manhwa story, solo or together.",
+  "stack": [
+    "Java 17",
+    "Spring Boot",
+    "Phaser 3",
+    "Supabase (Postgres)",
+    "Render"
+  ],
+  "highlights": [
+    {
+      "title": "Console game becomes a web RPG",
+      "commit": "a040b96",
+      "tags": [
+        "backend"
+      ],
+      "text": "Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine."
+    },
+    {
+      "title": "Classes, story, crafting, gathering, guilds",
+      "commit": "075362f",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls."
+    },
+    {
+      "title": "Two-player co-op dungeons",
+      "commit": "6755017",
+      "tags": [
+        "multiplayer"
+      ],
+      "text": "Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges."
+    },
+    {
+      "title": "2D Phaser client",
+      "commit": "fcf40c3",
+      "tags": [
+        "client"
+      ],
+      "text": "In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box."
+    },
+    {
+      "title": "Full in-world menus",
+      "commit": "e5f69fd",
+      "tags": [
+        "client"
+      ],
+      "text": "Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas."
+    },
+    {
+      "title": "Exploration overworld",
+      "commit": "c364570",
+      "tags": [
+        "exploration"
+      ],
+      "text": "Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets."
+    },
+    {
+      "title": "Fullscreen, help panel, wide-screen canvas",
+      "commit": "4c255db",
+      "tags": [
+        "client"
+      ],
+      "text": "F for fullscreen, in-game How to Play, and a canvas that matches the window shape."
+    },
+    {
+      "title": "Shared map presence",
+      "commit": "6f5ddeb",
+      "tags": [
+        "multiplayer"
+      ],
+      "text": "Guild mates appear as walking heroes with name tags in the overworld and town."
+    },
+    {
+      "title": "Action box redesign",
+      "commit": "6ec14a9",
+      "tags": [
+        "client",
+        "ui"
+      ],
+      "text": "Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows."
+    },
+    {
+      "title": "Sign-in fixes",
+      "commit": "f302e09",
+      "tags": [
+        "fix"
+      ],
+      "text": "Shortcut keys no longer steal typing in password fields; clearer account errors."
+    },
+    {
+      "title": "One shared world, stay signed in, world map",
+      "commit": "e20d532",
+      "tags": [
+        "multiplayer",
+        "client"
+      ],
+      "text": "Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors."
+    },
+    {
+      "title": "Game plan, balance measurement, quest tracker",
+      "commit": null,
+      "date": "2026-12-15",
+      "tags": [
+        "design",
+        "balance"
+      ],
+      "text": "Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus."
+    }
+  ],
+  "next": [
+    "Region gates and camps with arrival moments",
+    "Hotbar and backpack grid inventory",
+    "Hearthglen and Saltreach towns with NPC routines",
+    "World events, roaming choice encounters, weather",
+    "Customisation: cosmetics, pets, housing",
+    "Emotes, parties, trading, co-op from the gate"
+  ]
+}

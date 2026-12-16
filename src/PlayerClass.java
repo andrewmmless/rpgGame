@@ -1,5 +1,5 @@
 public enum PlayerClass {
-    WARRIOR(100, 13, 12), MAGE(80, 15, 5), CLERIC(95, 12, 9), ROGUE(85, 14, 7);
+    WARRIOR(100, 14, 12), MAGE(82, 15, 6), CLERIC(95, 14, 9), ROGUE(85, 13, 7);
     final int health, attack, armour;
     PlayerClass(int health, int attack, int armour) { this.health=health; this.attack=attack; this.armour=armour; }
     public Player create(String name) {

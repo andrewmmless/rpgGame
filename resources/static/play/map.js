@@ -362,12 +362,11 @@ function hub(scene){
     BTN('h-rival','Rival bouts',{desc:'Optional practice fights with Cedric Ashford. No death penalty.'})+
     BTN('h-board','Adventurers',{desc:'See how other heroes on this server are doing.'})+
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
-    BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'})+
-    BTN('h-classic','Classic view',{desc:'The older page, for anything not yet in the game world.'});
+    BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
-  on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});on('h-classic',()=>location.href='/?classic=1');
+  on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
 function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
@@ -461,7 +460,7 @@ const SCREENS={
     let h='<h2>Guild settings</h2>'+(S.owner?`<p>Invite code: ${esc(S.invite||'')}\nShare it with up to ${(S.capacity||8)-S.members.length} more adventurers.</p>`+BTN('g-inv','Renew invite code',{desc:'Make a fresh code and retire the old one.'}):'<p>Only the founder sees the invite code.</p>');
     const b=[['s-back',()=>showScreen(scene,'guild')],['g-inv',()=>act('invite','','New invite code.')]];
     Object.entries(em).forEach(([k,l])=>{h+=BTN('e-'+k,'Emblem: '+l,{dis:S.emblem===k});b.push(['e-'+k,()=>act('emblem',k,'Emblem changed.')]);});
-    h+=BTN('g-leave','Leave guild',{desc:'Your contributions stay in the house. Founders must transfer leadership first (classic view).'});b.push(['g-leave',()=>{scene._confirmLeave=true;showScreen(scene,'guildleave');}]);
+    h+=BTN('g-leave','Leave guild',{desc:'Your contributions stay in the house. Founders must transfer leadership before leaving.'});b.push(['g-leave',()=>{scene._confirmLeave=true;showScreen(scene,'guildleave');}]);
     return {html:h+BTN('s-back','‹ Back'),binds:b};
   },
   guildleave(scene){
@@ -606,11 +605,19 @@ class MapScene extends Phaser.Scene{
     this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
     this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
     this.add.text(CW-this.mmW-10,14+this.mmH,'Click or press M for the world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
+    this.tracker();
     this.wpG=this.add.graphics().setScrollFactor(0).setDepth(62);this.wpT=this.add.text(0,0,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(62).setOrigin(.5);
     const evm=()=>{if(this.open||!this.scene.isActive())return;this.openWorldMap();},evc=()=>this.closeWorldMap();
     this.game.events.on('uiMap',evm);this.game.events.on('uiClose',evc);
     this.events.once('shutdown',()=>{this.saveExplore();this.game.events.off('uiMap',evm);this.game.events.off('uiClose',evc);});
     this.reveal(true);
+  }
+  tracker(){
+    const st=game.story||{},rs=game.routes||[],find=id=>this.wn.find(n=>n.id===id);let txt,node=null;
+    if(!st.accepted){txt='Speak to Captain Elin in Cindergard';node=find('CAPITAL');}
+    else{const r=rs.find(x=>x.unlocked&&!x.complete);if(r){txt=r.name+': '+r.mission;node=find(r.area);}else txt='The roads are open. Explore, hunt and uncover secrets.';}
+    this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    if(node&&!this.waypoint&&Math.hypot(this.hero.x-node.x,this.hero.y-node.y)>260)this.waypoint={x:node.x,y:node.y+50,label:node.label};
   }
   openWorldMap(){
     if(this.mapUI)return;this.openNow();FX.sfx('click');
@@ -709,6 +716,7 @@ class MapScene extends Phaser.Scene{
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{
       const r=n.region,routes=(game.routes||[]).filter(x=>x.area===r.id);
+      if(this._bn!==n.id){this._bn=n.id;FX.banner(r.name,r.subtitle||'');}
       const cur=routes.find(x=>x.unlocked&&!x.complete)||routes.filter(x=>x.unlocked).at(-1);
       p.innerHTML=`<h2>${esc(r.name)}</h2><p>Recommended levels ${esc(r.minLevel)}–${esc(r.maxLevel)} · ${r.unlocked?'Route open':'Story locked'}</p>`+
         (cur?`<p><strong>${esc(cur.name)}</strong><br><small>${cur.complete?'Patrol route':esc(cur.mission)}</small></p><button id="setout" ${inTown?'':'disabled'}>${cur.complete?'Hunt':'Set out'} →</button>${inTown?'':'<p><small>Finish your current expedition first.</small></p>'}`:'<p>This passage is held by monsters.</p>');
@@ -771,7 +779,7 @@ class TrailScene extends Phaser.Scene{
     const text=game.mode==='OBJECTIVE'&&mo?mo.title+': '+mo.help+'  (Work '+mo.progress+'/2'+(mo.escort?', supply integrity '+mo.integrity+'/100':'')+')'
       :game.mode==='SHRINE'?'A mossy spring and an abandoned supply cache. Choose one.'
       :game.mode==='COMPLETE'?(route?.ending||'A trail reclaimed.')
-      :game.mode==='DEFEAT'?'The wardens found you. Your expedition is over.'
+      :game.mode==='DEFEAT'?'The wardens found you. Tip: read the enemy warning each turn. Defend when it says Heavy strike, and use your abilities instead of only Attack.'
       :room===4?(route?.guardian||'Your quarry awaits.')+' Watch for heavy attacks.'
       :room===2?'A sheltered waystation. Running water, and a chance to catch your breath.'
       :room===0?(route?.opening||'The road begins.')
