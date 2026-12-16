@@ -1,0 +1,104 @@
+# The Kingdom of Cindergard: world map design
+
+Design document for the future huge overworld. It keeps every place already in the game (Cindergard, Whispering Woods, Stonefang Caves, Forgotten Ruins, Dragon's Spire, Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach, plus the gathering grounds) and adds the towns, roads and geography a real kingdom would have. Coordinates are in **tiles** (48 px each at current scale) on a proposed **360 x 260 tile** map (about 17,000 x 12,500 px), roughly 25 times today's 38 x 30 map. North is up.
+
+## Geography
+- **The Ember Basin** (centre): a broad river valley around the capital, rich farmland, the oldest roads. The **Cinder River** runs from the mountains in the north-east down through the capital to the sea in the south-west.
+- **The Stonefang Range** (north and east): mountain wall, mines, passes. The **Spire** is its tallest peak in the far north-east, the Ash comes from there.
+- **The Whispering Woods** (west): old forest, woodcutters, hunters, the missing patrol.
+- **The Grey Marches** (south-east): marsh and ruins, the **Forgotten Ruins** and the drowned archive.
+- **The Saltreach Coast** (south and south-west): cliffs, harbours, fishing islands, trade by sea to other realms (future expansion).
+- **Ember Ward**: a ring of ward-stones around the heartland, about 70 tiles from the capital. Inside the ring the land is safe and tended; outside it the Ash creeps, monsters grow stronger and settlements are smaller and poorer. Danger level rises with distance from the capital, which also drives enemy level (level 1 near Cindergard's outer roads, 60 at the Spire).
+
+## Settlement tiers (how big, how grand)
+| Tier | Looks like | Population | Services |
+|---|---|---|---|
+| **Capital** (1) | Royal city on a walled hill: white-stone keep, bell towers, banners, grand avenue, five districts, harbour canal | 100+ ambient, 30 named | Everything: all shops, guild hall, royal court, bank, arena, library, barracks, best training |
+| **City** (2) | Walled trading towns with a market square, stone houses, a lord's hall | 60+ | Full shops, specialty trade, notice board, bank branch |
+| **Town** (3) | Timber and stone, a green, chapel, inn, several workshops | 30 to 50 | Inn, general store, one specialty, quests |
+| **Village** (4) | Cottages around a well, fields, a mill or dock | 15 to 30 | Inn, general store |
+| **Hamlet or camp** (5) | A handful of buildings: waystation, lodge, camp, shrine | 5 to 12 | Rest, basic supplies, a rumour |
+
+**Visual rule:** grandeur falls with distance from the capital. Near Cindergard: paved roads, stone buildings, tiled roofs, statues, lamps, guards in livery. Mid-ring: cobbled streets, timber and thatch. Outskirts: dirt tracks, log cabins, palisades, patched roofs, refugees. Ash-touched lands: burned frames, cracked ward-stones, ghost lamps.
+
+## The capital: Cindergard (centre, tile 180, 130)
+Built on a hill above the Cinder River, enclosed by a curtain wall with four gatehouses (the grand **King's Gate** south, the **Lantern Gate** west, the **Stone Gate** east, the **River Gate** north).
+- **Crown District** (top of the hill): the **Ember Keep** (royal palace), throne hall, ward-forge (heart of the ember-ward), royal garden, chapel of the Lantern.
+- **Guild Quarter**: Wayfarer Guild Hall (existing guild system), barracks (Captain Elin), the **Dungeon Lodge**, training yard, arena.
+- **Market Quarter**: central square, the Hearthforge, Apothecary, general stores, tailor, jeweller, bank, auction house, inn row (**The Lantern Inn** and others).
+- **Craft Row**: smiths, carpenters, tanners, glassblowers; the crafting stations.
+- **Lowtown and Riverside**: houses of the ordinary people, docks and canal boats, taverns, thieves' alley, the noticeboard for small jobs.
+- Landmarks to see from far away: bell towers, the ember-ward glow over the keep, long banners.
+
+## Towns and villages (existing in bold, proposed in plain)
+Distances are in tiles from Cindergard (a walker covers about 6 tiles per second today, so 100 tiles is roughly 3 minutes on foot; transport should cut that).
+
+### Central ring (safe, levels 1 to 10, tier 3 to 4)
+- **Hearthglen** (village, 40 tiles west, 160,130): farming village, now struggling. Rebuildable. Food, herbs, healing potions. Home of Elder Marl.
+- **Millbrook** (village, 35 SE, 205,150): mill on the Cinder River, flour and bread, bridge toll.
+- **Fairhollow** (town, 30 N, 180,100): crossroads market, caravan stop, grain trade. First transport hub.
+- **Stonebridge** (village, 45 E, 225,130): big stone bridge, a lord's watchtower, ward-stone nearby.
+- **The Woodcutters' Camp** (hamlet, 50 W, 130,125): start of Old Timberline route.
+
+### Whispering Woods (west, levels 1 to 15, tier 4 to 5)
+- **Old Timberline** (hamlet, 70 W, 110,125): route start.
+- **Hollow Reach** (hamlet, 85 W, 95,110): silent watch post, dark signal fires.
+- **Tessa's Rest** (camp, 95 W, 85,140): ranger camp, Tessa Reed's base.
+- **Blighted Grove** (ruined hamlet, 110 W, 70,120): wolf den, the first Ash sign.
+- **Elderwood** (town, 90 NW, 90,80): elf-built tree-town of hunters, herbal craft. Specialty: bows, leather, herbs.
+
+### Stonefang Range (north and north-east, levels 16 to 30, tier 3 to 5)
+- **Ironhold** (city, 90 NE, 240,70): dwarven-style mining city carved into the mountain; **mining specialty** (ore, smelting, best weapon and armour crafting).
+- **Stonefang Camp** (existing village, 70 NE, 225,85): miners' camp at the cave mouth. Rowan Flint. Mining supplies.
+- **Entrance Tunnels** / **Deep Shaft** / **The Fracture** (hamlets and mine stations along the cave routes).
+- **Frostgate Pass** (hamlet, 120 N, 180,10): mountain pass to the far north, frozen road, caravan guard post.
+- **Highwatch** (fortress town, 100 NNE, 215,55): border fortress, garrison, siege weapons.
+
+### Grey Marches and Forgotten Ruins (south-east, levels 31 to 45, tier 4 to 5)
+- **Lanternfall** (existing village, 100 SE, 260,200): ghost hamlet, the Archive's keeper.
+- **Outer Colonnade**, **Sunken Hall**, **The Drowned Archive**: ruin sites along the route.
+- **Marshmere** (town, 80 SSE, 220,185): stilt town on the marsh, reed craft, herbalists, smugglers.
+- **Gravewatch** (hamlet, 110 SE, 250,170): graveyard keepers.
+
+### Saltreach Coast (south and south-west, levels 20 to 40, tier 2 to 4)
+- **Saltreach** (existing village, upgrade to city, 110 SW, 110,210): **port and trade specialty**: ferries, boats, foreign goods.
+- **Pike's Landing** (village, 95 SSW, 140,200): fishing village, **fishing grounds** nearby.
+- **Gull Rock** (hamlet, offshore, 90,235): lighthouse and the Fishing Island gathering node.
+- **Drowned Cove** (hamlet, 130 SW, 70,230): smugglers.
+- **Brinewick** (town, 90 S, 190,215): salt works, preserved food, tanning.
+
+### Dragon's Spire and the Ash (far north-east, levels 46 to 60, tier 4 to 5)
+- **Ashwatch** (existing village, upgrade, 150 NE, 300,60): refugee camp. Salvage and late repair. Captain Elin's forward base.
+- **Ashen Approach** / **The Scarred Path**: burned road camps.
+- **The Wyrm's Hollow** (final route site) at the Spire's foot, **Dragon's Spire** itself, 180 NE (330,30).
+- **Cinderfall** (ruined town, 140 NE, 280,45): former mountain city lost to the Ash. Late quest hub.
+
+### Future (expansion past Cindergard)
+- **Crossroads Fair** (rotating event town, 100 E, 280,130), **Saltreach Harbour** sea routes to other realms (see `WORLD.md`), eastern deserts and beyond the sea.
+
+## Roads and travel
+- **The Royal Road**: paved, fastest, links the capital to each of the four great directions (King's Gate south to Brinewick and Saltreach, Lantern Gate west to Hearthglen and the Woods, Stone Gate east to Stonebridge and Ironhold, River Gate north to Fairhollow and Frostgate).
+- **Cross roads** link towns of the same ring; **tracks** lead to hamlets and camps; **trails** to ruins and dungeons (slow, dangerous).
+- **Rivers**: Cinder River crossed by bridges at Stonebridge and Millbrook; ferries elsewhere.
+- **Transport** (see the transport ideas in HANDOFF.md): **caravan and coach lines** along the Royal Road (pay coins, skip travel time, random road events at the cost of nothing but time), **ferries** along the coast and river, **mounts** (horse earned at level 10, faster and carries more), and **signposts and waystation fast travel** that unlock as you visit. Distant towns (Ironhold, Ashwatch, Saltreach) unlock after story progress.
+- **Travel time target:** about 3 to 4 minutes by foot between neighbouring ring towns, about 20 s by coach; crossing the whole kingdom about 20 minutes on foot, about 3 minutes by chained coaches.
+
+## ASCII overview (north up, one character is about 15 tiles)
+```
+            Frostgate Pass         Cinderfall  Ashwatch   * Dragon's Spire
+                  |                    \         /       /
+      Elderwood  Fairhollow--Highwatch--Ironhold--Stonefang Camp
+          |         |            \         |
+ Blighted  Hollow  Hearthglen==CINDERGARD==Stonebridge--Crossroads Fair
+ Grove--Tessa--Reach  |   (capital)  |  \
+                  Millbrook      Marshmere  Gravewatch
+      Pike's Landing     \         |          Lanternfall
+  Saltreach (port)    Brinewick   Outer Colonnade--Sunken Hall--Drowned Archive
+  Gull Rock   Drowned Cove
+```
+`==` Royal Road, `--` cross roads and tracks.
+
+## Mapping to the existing game
+- Existing region routes (12 story routes) stay as they are; they become expeditions that start from the nearest town or camp instead of from Cindergard's gate.
+- Current overworld node positions (`POS` in `VILLAGE_NODES`, region node percentages in `regionPos`) should be replaced with the coordinates above, scaled to the final map size.
+- Build order: (1) fixed-size 360 x 260 map data and a tile-baking pipeline, (2) the Royal Road and the four neighbouring villages, (3) Cindergard as a grand scrolling capital, (4) each ring outward with its specialty town, (5) transport. Each town follows the tier table and the building, services and specialty rules already in `HANDOFF.md`.
