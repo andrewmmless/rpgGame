@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 74
+- commits: 75
 - activeDays: 5
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-15
@@ -31,6 +31,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-15**: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
+- **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
 
 ## Up next
 
@@ -45,6 +46,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `20e6d7b` 2026-12-15 Baseline roadmap (11 milestones), realm expansion moved post-launch
 - `6bd26a4` 2026-12-15 Plan: realm and side expansion beyond Cindergard
 - `da3f243` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
 - `e20d532` 2026-12-15 One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors

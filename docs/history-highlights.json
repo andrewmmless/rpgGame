@@ -117,6 +117,16 @@
         "design"
       ],
       "text": "docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun."
+    },
+    {
+      "title": "World bible",
+      "commit": null,
+      "date": "2026-12-15",
+      "tags": [
+        "design",
+        "story"
+      ],
+      "text": "docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed."
     }
   ],
   "next": [

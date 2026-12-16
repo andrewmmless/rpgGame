@@ -8,9 +8,9 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-15",
+  "generated": "2026-12-16",
   "stats": {
-    "commits": 74,
+    "commits": 75,
     "activeDays": 5,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-15",
@@ -140,6 +140,16 @@
         "design"
       ],
       "text": "docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun."
+    },
+    {
+      "title": "World bible",
+      "commit": null,
+      "date": "2026-12-15",
+      "tags": [
+        "design",
+        "story"
+      ],
+      "text": "docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed."
     }
   ],
   "next": [
@@ -522,6 +532,11 @@
       "hash": "6bd26a4",
       "date": "2026-12-15",
       "subject": "Plan: realm and side expansion beyond Cindergard"
+    },
+    {
+      "hash": "20e6d7b",
+      "date": "2026-12-15",
+      "subject": "Baseline roadmap (11 milestones), realm expansion moved post-launch"
     }
   ]
 }

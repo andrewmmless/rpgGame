@@ -133,7 +133,7 @@ Goal: the world acts when you are not looking at it.
 
 Goal: a clear main thread with characters people care about, and choices that matter.
 
-- [ ] **P0 M** Story bible: premise, cast, factions, five acts, what each region reveals, what is hidden until the end. Written once in `docs/STORY.md`.
+- [x] **P0 M** Story bible: premise, cast, factions, five acts, what each region reveals, what is hidden until the end. First draft in `docs/WORLD.md`; review the proposed parts and answer its open questions.
 - [ ] **P0 L** Five acts as in-world scenes at the region gates and bosses (short, skippable, replayable from the journal).
 - [ ] **P0 M** The sealed-order choice (reveal or protect the witness) with consequences you can see in towns, shops and the finale.
 - [ ] **P0 M** Three side stories per region with their own small casts and rewards, each ending with a world change.
