@@ -68,7 +68,8 @@ class UIScene extends Phaser.Scene{
       c.add([g,this.add.text(19,17,label,{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
       c.setSize(38,34).setInteractive(new Phaser.Geom.Rectangle(0,0,38,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');fn();}).on('pointerover',()=>c.setScale(1.08)).on('pointerout',()=>c.setScale(1));return c;};
     small(OFFX+W-142,'⛶',()=>this.toggleFull());small(OFFX+W-186,'?',()=>this.showHelp());
-    this.input.keyboard.on('keydown',e=>this.onKey(e));
+    if(window.__wfKeyH)window.removeEventListener('keydown',window.__wfKeyH);
+    window.__wfKeyH=e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;this.onKey(e);};window.addEventListener('keydown',window.__wfKeyH);
     this._paste=e=>{const f=this.entries[this.cursor];if(!f||f.type!=='field')return;const s=((e.clipboardData&&e.clipboardData.getData('text'))||'').replace(/[^\x20-\x7e]/g,'').slice(0,+f.el.maxLength>0?+f.el.maxLength:40);if(s){f.el.value=(f.el.value+s).slice(0,+f.el.maxLength>0?+f.el.maxLength:40);this.draw();}e.preventDefault();};
     window.addEventListener('paste',this._paste);this.events.once('shutdown',()=>window.removeEventListener('paste',this._paste));
     this.time.addEvent({delay:500,loop:true,callback:()=>{const f=this.entries[this.cursor];if(f&&f.type==='field')this.draw();}});
@@ -188,8 +189,6 @@ class UIScene extends Phaser.Scene{
   onKey(ev){
     const k=ev.key;
     if(this.help){this.showHelp();return;}
-    if(k==='f'||k==='F'){this.toggleFull();return;}
-    if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
     const fe=this.entries[this.cursor];
     if(fe&&fe.type==='field'){
       const n=this.entries.length;
@@ -202,6 +201,8 @@ class UIScene extends Phaser.Scene{
       if(k.length===1&&!ev.ctrlKey&&!ev.metaKey&&/^[\x20-\x7e]$/.test(k)&&fe.el.value.length<(+fe.el.maxLength>0?+fe.el.maxLength:40)){fe.el.value+=(fe.el.id==='t-code'?k.toLowerCase():k);this.draw();}
       return;
     }
+    if(k==='f'||k==='F'){this.toggleFull();return;}
+    if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
     const noNav=this.registry.get('noNav'),has=this.entries.length>0;
     if(has){
       const cols=(Math.max(...this.entries.map(e=>e.label.length))>22||this.entries.some(e=>e.type==='field'))?1:2,n=this.entries.length;
@@ -264,9 +265,9 @@ class TitleScene extends Phaser.Scene{
     this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
     this.mode='login';this.panelFor();
   }
-  panelFor(){
+  panelFor(err){
     const reg=this.mode==='register';
-    $('panel').innerHTML=`<h2>${reg?'Create your account':'Welcome, traveller'}</h2><p>${reg?'Pick an account name and a password. You will make your hero next.':'Sign in to continue your adventure.'}</p>`+
+    $('panel').innerHTML=`<h2>${reg?'Create your account':'Welcome, traveller'}</h2><p>${err?esc(err):reg?'Pick an account name and a password (10+ characters). You will make your hero next.':'Sign in to continue your adventure.'}</p>`+
       `<input id="a-user" data-label="Account name" maxlength="40" value="${esc(this.u||'')}"><input id="a-pass" type="password" data-label="Password" maxlength="100" value="">`+
       `<button id="a-go">${reg?'Create account':'Sign in'}</button><button id="a-switch">${reg?'I already have an account':'New here? Create an account'}</button>`;
     $('a-user').oninput=e=>this.u=e.target.value;
@@ -275,7 +276,7 @@ class TitleScene extends Phaser.Scene{
       const u=$('a-user').value.trim(),pw=$('a-pass').value;if(!u||!pw){flash('Enter an account name and a password.');FX.sfx('deny');return;}
       $('a-go').disabled=true;
       try{if(reg)await rawPost('/api/register',{username:u,password:pw});await rawPost('/api/login',{username:u,password:pw},true);FX.sfx('level');location.reload();}
-      catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
+      catch(e){let m=e.message||'That did not work.';if(reg&&/already taken/i.test(m))m='That account name already has an account. Choose "I already have an account" below and sign in.';else if(!reg&&/incorrect/i.test(m))m='Account name or password is incorrect. Passwords are case-sensitive. No account yet? Choose "New here?" below.';flash(m);FX.sfx('deny');this.u=u;this.panelFor(m);}};
   }
 }
 // Character creation: pick a name and a class with the four heroes on stage.
