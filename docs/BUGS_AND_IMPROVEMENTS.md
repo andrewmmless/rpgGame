@@ -5,7 +5,7 @@ Method: static checks (`node --check`, no TODO/FIXME markers), 102 JUnit tests (
 ## Known bugs and risks
 1. **Safari full screen and lag unverified.** Fixes shipped (page-level fullscreen, cached gradients) but not confirmed on a real display. Check for black bars, stretched canvas, choppy movement.
 2. **"Request failed" on Hunt** never reproduced. The client now retries once and gives clear messages; confirm on Render.
-3. **Sticky interaction targets** are untested against real wandering villagers (town) and ghosts (map). Watch for prompts that fail to switch.
+3. Map prompts now keep their target inside a wider leave distance even when nothing else is near (verified by moving the hero across a node edge: no flicker). Town prompts use the same idea but are still untested against live wandering villagers.
 4. **Villages**: untested with other players; no presence there, no building collision, the five layouts are identical (only palette, text and shops differ).
 5. ~~Overlong dock text~~ fixed: font is 18px, shrinking to 17 or 16 for long lines (still check the longest story lines).
 6. ~~Retry on POST double-submit~~ fixed: only GET requests are retried now.

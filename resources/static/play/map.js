@@ -802,7 +802,7 @@ class MapScene extends Phaser.Scene{
     if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
-    {const cur=this.nearNode;if(cur&&best&&cur.id!==best.id){
+    {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
       let d=1e9,lim=100;
       if(cur.kind==='player'){const g=this.ghosts&&this.ghosts.get(cur.gid);if(g&&game.mode==='TOWN'){d=Math.hypot(this.hero.x-g.sp.x,this.hero.y-g.sp.y);lim=150;}}
       else if(cur.kind==='poi'||cur.kind==='event'){d=Math.hypot(this.hero.x-cur.x,this.hero.y-cur.y-30);lim=105;}
