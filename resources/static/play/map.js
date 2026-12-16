@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let csrf,game;
 async function api(path,body){
   const headers={};if(body!==undefined){headers[csrf.headerName]=csrf.token;headers['Content-Type']='application/json';}
-  const res=await fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify({...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
+  const res=await fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
   const text=res.status===204?'':await res.text();let data=null;try{data=JSON.parse(text);}catch{}
   if(!res.ok){const e=new Error(data?.error||'Request failed');e.status=res.status;throw e;}
   return data;
@@ -264,7 +264,7 @@ class CombatScene extends Phaser.Scene{
 class TownScene extends Phaser.Scene{
   constructor(){super('town');}
   preload(){
-    ['inn','forge','market','board','barracks','gate','fountain'].forEach(k=>{if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:240,height:240});});
+    ['inn','forge','market','board','barracks','gate','fountain','lodge'].forEach(k=>{if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:240,height:240});});
     if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
   }
   create(){
@@ -284,6 +284,7 @@ class TownScene extends Phaser.Scene{
       {id:'market',x:560,y:210,label:'Apothecary'},
       {id:'barracks',x:750,y:210,label:'Captain Elin'},
       {id:'board',x:150,y:470,label:'Noticeboard'},
+      {id:'lodge',x:750,y:470,label:'Dungeon Lodge'},
       {id:'gate',x:W/2,y:H-90,label:'To the kingdom map'}];
     this.places=defs;
     defs.forEach(d=>{
@@ -326,6 +327,9 @@ class TownScene extends Phaser.Scene{
     if(game.mode!=='TOWN'){go(this);return;}
     this.refreshHud();this.showPanel(this.near);
   }
+  async openParty(){try{await loadParty();if(!party.joined){flash('No active party.');return;}this.scene.start('dungeon');}catch(e){flash(e.message);}}
+  async createParty(id){try{party=await api('/api/coop/create',{dungeon:id});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
+  async joinParty(code){try{party=await api('/api/coop/join',{code:String(code||'').trim()});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   showPanel(id){
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN';
     const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
@@ -355,6 +359,13 @@ class TownScene extends Phaser.Scene{
       const st=game.story,conv=st&&['brief','accept','report'].includes(st.action);
       html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');
       binds=[['t-s',()=>this.act('story',st.action,'You speak with the Captain.')]];
+    }else if(id==='lodge'){
+      const cs=(game.dungeonContracts||[]);
+      html=head('The Dungeon Lodge','two-player contracts','Four rooms: a guard, a vault-or-shrine choice, a trap and a boss. Bring a friend.')+
+        (game.coopActive?b('t-resume','Return to your dungeon party →',false):cs.map((c,i)=>b('t-c'+i,'Take: '+esc(c.name)+' (Lv '+c.minLevel+'–'+c.maxLevel+')',!town||!c.unlocked,i===0)).join('')+
+        '<div style="margin-top:6px">Have a code? <input id="t-code" maxlength="16" style="width:110px;padding:6px;border-radius:6px;border:1px solid #6b4f3a;background:#14100e;color:#fff;text-transform:uppercase" placeholder="CODE">'+b('t-join','Join',!town,false)+'</div>');
+      binds=[['t-resume',()=>this.openParty()],['t-join',()=>this.joinParty($('t-code').value)]];
+      cs.forEach((c,i)=>binds.push(['t-c'+i,()=>this.createParty(c.id)]));
     }else if(id==='gate'){
       html=head('The city gate','road to the kingdom','Out the gate: Whispering Woods, Stonefang Caves and beyond.')+b('t-g','Leave for the kingdom map →',false);
       binds=[['t-g',()=>this.scene.start('map')]];
@@ -448,7 +459,129 @@ class PackScene extends Phaser.Scene{
   }
 }
 
-const startScene=game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
+// ---------- Two-player dungeons ----------
+let party={joined:false};
+async function loadParty(){party=await api('/api/coop');return party;}
+const classTint={WARRIOR:0xe0a060,MAGE:0x9ab8ff,CLERIC:0xfff0a0,ROGUE:0xb0e0a0};
+
+class DungeonScene extends Phaser.Scene{
+  constructor(){super('dungeon');}
+  preload(){
+    if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
+    ['woods','caves','ruins'].forEach(k=>{});
+    this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
+    const k='enemy-'+this.dk;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:320,height:320});
+  }
+  mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);this.send(action,value);}
+  async send(action,value){
+    try{party=await api('/api/coop/move',{id:party.id,round:party.round,action,value:value??''});FX.sfx(action==='choose'?'hit':'click');}
+    catch(e){flash(e.message);FX.sfx('deny');try{await loadParty();}catch(_){}}
+    this.refresh();
+  }
+  refresh(){
+    if(!party.joined){this.scene.start('town');return;}
+    this.registry.set('dsig','');this.scene.restart();
+  }
+  create(){
+    const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
+    FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
+    this.add.rectangle(W/2,H/2,W,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
+    this.add.rectangle(W/2,H*.74,W,H*.5,0x000000,.25);
+    // room track
+    if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=170+i*190,cur=i+1===d.room,done=i+1<d.room;
+      this.add.circle(x,38,cur?17:13,done?0x4f8f4a:cur?0xe8a35a:0x555555).setStrokeStyle(3,0xf3e6d3);
+      this.add.text(x,62,n,{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
+      if(i<3)this.add.rectangle(x+95,38,110,4,done?0x4f8f4a:0x555555);});}
+    if(st==='LOBBY')return this.lobby();
+    if(['VICTORY','DEFEAT','ABANDONED'].includes(st))return this.finish();
+    // party members on the left
+    (party.members||[]).forEach((m,i)=>{
+      const x=150+i*120,y=430-i*50;const h=this.add.image(x,y,'hero').setDisplaySize(110,110).setTint(classTint[m.type]||0xffffff);
+      this.tweens.add({targets:h,y:y-6,yoyo:true,repeat:-1,duration:600+i*120});
+      this.add.text(x,y+58,m.name+(m.you?' (you)':''),{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
+      const bw=110;this.add.rectangle(x-bw/2,y+84,bw,10,0x000000,.7).setOrigin(0,.5).setStrokeStyle(1,0xf3e6d3);
+      this.add.rectangle(x-bw/2+1,y+84,Math.max(0,(bw-2)*m.health/m.maxHealth),6,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5);
+      this.add.text(x,y+92,m.health+'/'+m.maxHealth+(m.ready?'  ✓':''),{fontFamily:'Georgia',fontSize:'12px',color:'#fff',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+      if(m.health===0)h.setAlpha(.35).setAngle(80);
+    });
+    const e=party.enemy;
+    if(st==='BATTLE'){
+      const big=this.dk==='dragon';const sp=this.add.image(680,310,'enemy-'+this.dk).setDisplaySize(big?400:260,big?226:260);
+      this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:1400});
+      this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
+      this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
+      this.add.rectangle(W-329,120,Math.max(0,298*e.health/Math.max(1,e.maxHealth)),10,0xc0392b).setOrigin(0,.5);
+    }
+    if(st==='HAZARD'){
+      for(let i=0;i<6;i++){const bx=420+i*70;const blade=this.add.rectangle(bx,330,10,160,0xbfc4d0).setStrokeStyle(2,0x555);this.tweens.add({targets:blade,y:{from:250,to:410},yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
+      this.add.text(W/2+60,170,d.hazard,{fontFamily:'Georgia',fontSize:'28px',color:'#ffd9a0',stroke:'#000',strokeThickness:6}).setOrigin(.5);
+      this.add.rectangle(W/2+60,215,300,16,0x000000,.7).setStrokeStyle(2,0xf3e6d3);this.add.rectangle(W/2+60-148,215,296*d.progress/3,12,0x4f8f4a).setOrigin(0,.5);
+      this.add.text(W/2+60,238,'Disarmed '+d.progress+'/3 · hits both for '+d.hazardDamage+' each turn',{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    }
+    if(st==='CHOICE'){
+      [['vault',560,'Vault','+50% coins, +25% XP\nTrap: -12% health each',0xe8c24a],['shrine',760,'Shrine','Heal 35% health\n+15 resource',0x7fd6ff]].forEach(([k,x,n,txt,col])=>{
+        const door=this.add.rectangle(x,300,150,200,0x14100e).setStrokeStyle(4,col).setInteractive({useHandCursor:party.host});
+        this.add.circle(x,270,28,col,.8);this.add.text(x,330,n,{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+        this.add.text(x,420,txt,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+        if(party.host)door.on('pointerdown',()=>this.mv('path',k));});
+    }
+    // intent / narration
+    const lines=(party.lastRoundEvents||[]).slice(-4);
+    this.add.rectangle(W/2,H-96,W-40,82,0x14100e,.8).setStrokeStyle(2,0x6b4f3a);
+    this.add.text(W/2,H-96,(e&&e.intent&&st!=='CHOICE'?'▶ '+e.intent+'\n':'')+lines.join('\n'),{fontFamily:'Georgia',fontSize:'13px',color:'#f3e6d3',wordWrap:{width:W-70},align:'center'}).setOrigin(.5);
+    // panel
+    const pan=$('panel'),waiting=me&&me.ready,B=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    let html='';
+    if(st==='BATTLE'||st==='HAZARD'){
+      const hz=st==='HAZARD',task=hz?'Disarm':(d&&d.room===4?d.task:null);
+      html+=(task?B('d-obj',esc(task),waiting,true):'')+(hz?'':B('d-atk','⚔ Attack',waiting,true))+B('d-def','◇ Defend',waiting)+B('d-pro','Protect partner',waiting)+B('d-mend','Mend · 12r',waiting||me.resource<12)+B('d-pot','♜ Potion ('+me.potions+')',waiting||!me.potions||me.health===me.maxHealth);
+      if(!hz)html+='<div style="margin-top:4px">'+(me.abilities||[]).map(a=>`<button data-ab="${esc(a.id)}" ${waiting||a.cooldown>0||me.resource<a.cost?'disabled':''} style="background:#2f4a6b">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+'</div>';
+      html+=waiting?'<p>Move locked. Waiting for your partner…</p>':'';
+    }else if(st==='CHOICE')html=party.host?'<p>Choose a door: Vault (bonus, trap) or Shrine (heal).</p>'+B('d-vault','Open the vault',false,true)+B('d-shrine','Rest at the shrine',false):'<p>Waiting for the host to choose.</p>';
+    else if(st==='RESCUE'){html=me.health>0?'<p>Your partner is down! Rescue them within the minute.</p>'+B('d-rescue','Rescue partner',false,true):'<p>You are down. Waiting for your partner to rescue you…</p>';}
+    html+=B('d-leave','Leave party',false);
+    pan.innerHTML='<div>'+html+'</div>';
+    const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+    on('d-obj',()=>this.mv('choose','OBJECTIVE'));on('d-atk',()=>this.mv('choose','ATTACK'));on('d-def',()=>this.mv('choose','DEFEND'));on('d-pro',()=>this.mv('choose','PROTECT'));on('d-mend',()=>this.mv('choose','MEND'));on('d-pot',()=>this.mv('choose','POTION'));
+    on('d-vault',()=>this.mv('path','vault'));on('d-shrine',()=>this.mv('path','shrine'));on('d-rescue',()=>this.mv('rescue'));on('d-leave',()=>this.leave());
+    pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>this.mv('choose','ability:'+b.dataset.ab));
+    this.poll();
+  }
+  async leave(){try{await api('/api/coop/move',{id:party.id,round:party.round,action:'leave',value:''});}catch(e){flash(e.message);}party={joined:false};game=await api('/api/game');this.scene.start('town');}
+  lobby(){
+    this.add.text(W/2,150,'Dungeon party',{fontFamily:'Georgia',fontSize:'34px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(.5);
+    this.add.text(W/2,210,'Party code',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85'}).setOrigin(.5);
+    this.add.text(W/2,252,String(party.id).toUpperCase(),{fontFamily:'monospace',fontSize:'54px',color:'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5);
+    this.add.text(W/2,310,party.missionName||'',{fontFamily:'Georgia',fontSize:'22px',color:'#f3e6d3'}).setOrigin(.5);
+    (party.members||[]).forEach((m,i)=>{this.add.image(W/2-70+i*140,430,'hero').setDisplaySize(100,100).setTint(classTint[m.type]||0xffffff);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
+    if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
+    const pan=$('panel'),ready=(party.members||[]).length===2;
+    pan.innerHTML='<div><p>Share the code with a friend. Both players need to unlock this contract.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-leave" style="background:#4a3320">Leave party</button></div>';
+    const s=$('d-start');if(s)s.onclick=()=>{s.disabled=true;this.send('start','');};
+    $('d-leave').onclick=()=>this.leave();
+    this.poll();
+  }
+  finish(){
+    const win=party.state==='VICTORY';
+    this.add.text(W/2,150,win?'Victory!':party.state==='ABANDONED'?'The party disbanded':'Defeated',{fontFamily:'Georgia',fontSize:'48px',color:win?'#ffd24a':'#ff8a7a',stroke:'#000',strokeThickness:8}).setOrigin(.5);
+    if(win){FX.sfx('victory');FX.burst(this,W/2,170,0xffd24a,50,420);
+      (party.rewards||[]).forEach((r,i)=>this.add.text(W/2,250+i*70,`${r.name}: +${r.xp} XP, +${r.coins} coins${r.item?'\nFound '+r.item.name:''}`,{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:4}).setOrigin(.5,0));
+      if(party.dungeon&&party.dungeon.vault)this.add.text(W/2,420,'Vault bonus applied',{fontFamily:'Georgia',fontSize:'18px',color:'#e8c24a'}).setOrigin(.5);
+    }else{FX.sfx('defeat');this.add.text(W/2,250,'No clear rewards. Rest and try again.',{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3'}).setOrigin(.5);}
+    $('panel').innerHTML='<div><button id="d-leave">Return to town →</button></div>';$('d-leave').onclick=()=>this.leave();
+  }
+  poll(){
+    // Refresh while waiting on the other player; restart the scene only when something changed.
+    const sig=()=>[party.state,party.round,(party.members||[]).map(m=>m.ready+':'+m.health).join(','),(party.members||[]).length].join('|');
+    const start=sig();
+    this.pollTimer=this.time.addEvent({delay:2000,loop:true,callback:async()=>{
+      try{const p=await api('/api/coop');if(!p.joined){party={joined:false};game=await api('/api/game');this.scene.start('town');return;}
+        const before=start;party=p;if(sig()!==before){this.scene.restart();}}catch(e){}}});
+  }
+}
+
+if(game.coopActive){try{await loadParty();}catch(e){}}
+const startScene=(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
 })();

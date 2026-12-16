@@ -22,7 +22,7 @@ public class CoopController {
     public record Join(String code,Long generation) {} public record Move(String id,int round,String action,String value) {}
     private String membership(String user){return jdbc.query("SELECT party_id FROM hearthglen.rpg_coop_members WHERE username=?",(rs,n)->rs.getString(1),user).stream().findFirst().orElse(null);}
     private CoopDungeon party(String id,boolean lock){return jdbc.query("SELECT payload FROM hearthglen.rpg_coop WHERE id=?"+(lock?" FOR UPDATE":""),(rs,n)->json.readValue(rs.getString(1),CoopDungeon.class),id).stream().findFirst().orElseThrow(()->new IllegalArgumentException("Party not found."));}
-    private void save(String id,CoopDungeon party){jdbc.update("UPDATE hearthglen.rpg_coop SET payload=?,active=? WHERE id=?",json.writeValueAsString(party),Set.of("LOBBY","BATTLE","RESCUE").contains(party.state),id);}
+    private void save(String id,CoopDungeon party){jdbc.update("UPDATE hearthglen.rpg_coop SET payload=?,active=? WHERE id=?",json.writeValueAsString(party),CoopDungeon.LIVE.contains(party.state),id);}
     private GameSave character(String user){String text=jdbc.query("SELECT payload FROM hearthglen.rpg_saves WHERE username=? FOR UPDATE",(rs,n)->rs.getString(1),user).stream().findFirst().orElseThrow(()->new IllegalArgumentException("Create a normal character first."));return json.readValue(text,GameSave.class);}
     private GameSave eligible(String user){GameSave save=character(user);CoopDungeon.require(membership(user)==null,"Leave your existing party first.");Boolean ranked=jdbc.queryForObject("SELECT ranked FROM hearthglen.rpg_scores WHERE username=?",Boolean.class,user);CoopDungeon.require(Boolean.TRUE.equals(ranked),"Co-op requires a normal, server-created character.");return save;}
     @GetMapping public Map<String,Object> get(Principal principal){String id=membership(principal.getName());return id==null?Map.of("joined",false):view(id,party(id,false),principal.getName());}
@@ -37,13 +37,14 @@ public class CoopController {
             case "approach" -> p.chooseApproach(user,body.value());
             case "start" -> {p.duoUnlocked=social.duoUnlocked(p);p.start(user,System.currentTimeMillis());}
             case "choose" -> p.choose(user,body.round(),body.value(),System.currentTimeMillis(),new Random());
+            case "path" -> p.choosePath(user,body.value(),System.currentTimeMillis());
             case "rescue" -> p.rescue(user,System.currentTimeMillis());
             case "end_rescue" -> p.endRescue(System.currentTimeMillis());
             case "cover" -> p.cover(body.round(),System.currentTimeMillis(),new Random());
-            case "leave" -> {if(Set.of("LOBBY","BATTLE","RESCUE").contains(p.state)){p.state="ABANDONED";p.say("A player left. The party returned to town.");}jdbc.update("DELETE FROM hearthglen.rpg_coop_members WHERE username=? AND party_id=?",user,id);}
+            case "leave" -> {if(CoopDungeon.LIVE.contains(p.state)){p.state="ABANDONED";p.say("A player left. The party returned to town.");}jdbc.update("DELETE FROM hearthglen.rpg_coop_members WHERE username=? AND party_id=?",user,id);}
             default -> throw new IllegalArgumentException("Unknown party action.");
         }
-        if(Set.of("BATTLE","RESCUE").contains(before)&&!Set.of("BATTLE","RESCUE").contains(p.state)){finish(p);if(p.state.equals("VICTORY"))social.completed(p);}
+        if(CoopDungeon.RUNNING.contains(before)&&!CoopDungeon.RUNNING.contains(p.state)){finish(p);if(p.state.equals("VICTORY"))social.completed(p);}
         save(id,p);return body.action().equals("leave")?Map.<String,Object>of("joined",false):view(id,p,user);
     });}
     private void finish(CoopDungeon party){
@@ -63,6 +64,7 @@ public class CoopController {
         }
     }
     private Map<String,Object> view(String id,CoopDungeon p,String user){Map<String,Object> out=new LinkedHashMap<>();out.put("missionName",p.missionName());out.put("scene",SharedMissionScene.view(p));out.put("lastRoundEvents",p.lastRoundEvents);out.put("trophy",p.state.equals("VICTORY")&&p.storyRoute!=null&&p.storyRoute%3==2?BossMaterials.name(p.storyRoute/3):"");out.put("storyChoice",p.members.isEmpty()?"":StoryConsequences.choice(p.members.get(0).original.claimed()));out.put("approach",p.approach);out.put("story",p.storyRoute!=null);out.put("stage",p.stage+1);
+        if(p.dungeonRun())out.put("dungeon",Map.ofEntries(Map.entry("room",p.room+1),Map.entry("rooms",4),Map.entry("roomName",p.roomName()),Map.entry("vault",p.vault),Map.entry("progress",p.objectiveProgress),Map.entry("task",p.contract().task()),Map.entry("taskHelp",p.contract().taskHelp()),Map.entry("hazard",p.contract().hazard()),Map.entry("hazardDamage",p.hazardDamage()),Map.entry("taskCycles",p.taskCycles)));
         if(p.storyRoute!=null)out.put("objective",Map.of("title",p.objective().title,"action",p.objective().action,"help",p.objective().help,"progress",p.objectiveProgress,"target",3,"integrity",p.integrity,"escort",p.objective()==MissionObjective.ESCORT));
         out.put("comboCooldown",Math.max(0,p.comboReadyRound-p.round));out.put("joined",true);out.put("id",id);out.put("state",p.state);out.put("host",user.equals(p.leader));out.put("round",p.round);out.put("rescuesUsed",p.rescuesUsed);out.put("duoUnlocked",p.duoUnlocked);out.put("duoUsed",p.duoUsed);out.put("deadline",p.deadline);out.put("serverTime",System.currentTimeMillis());out.put("log",p.log);out.put("rewards",p.rewards);out.put("enemy",Map.of("name",p.enemyName(),"health",p.enemyHealth,"maxHealth",p.enemyMaxHealth,"intent",p.intent(),"phase",p.phase()));
         out.put("members",p.members.stream().map(m->{Player player=m.player();Map<String,Object> row=new LinkedHashMap<>();row.put("name",player.getName());row.put("type",player.getPlayerClass());row.put("level",player.getLevel());row.put("originalLevel",m.original.player().level());row.put("health",m.health);row.put("maxHealth",player.getMaxHealth());row.put("resource",m.resource);row.put("maxResource",player.getMaxResource());row.put("potions",m.potions);row.put("you",m.username.equals(user));row.put("ready",m.action!=null);row.put("action",m.action==null?"":m.action);row.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"cooldown",m.cooldowns.getOrDefault(a.id(),0))).toList());return row;}).toList());return out;}
