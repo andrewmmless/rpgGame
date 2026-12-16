@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 77
+- commits: 79
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4454
-- testLines: 787
+- linesOfCode: 4601
+- testLines: 808
 - regions: 4
 - routes: 12
 - classes: 4
@@ -34,6 +34,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
 - **2026-12-16**: Walkable expedition roads. Routes are now a scrolling road you walk along: enemies stand on the road, walking into one starts the fight with a charge-in, a campfire waystation, a boss gate, objectives as props, and a return-to-camp sign. Combat actions animate (lunge, block, potion sparkle). Replaces the Continue-button slideshow.
 - **2026-12-16**: Difficulty modes. Story, Standard and Heroic. Heroic enemies hit 50% harder and pay 40% more XP and coins; Story enemies hit 30% softer.
+- **2026-12-16**: Weaknesses, road events, creature journal. Enemies have damage weaknesses and resistances shown in combat. Six roaming road events with choices appear in the overworld, with a daily cap. A creature journal records every enemy met. Trees block movement. Fixed restored fights losing weaknesses and difficulty scaling.
 
 ## Up next
 
@@ -48,6 +49,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `297dd7d` 2026-12-16 Enemy weaknesses and resistances (shown in combat), roaming road events with choices (daily cap), tree collision
+- `9a149b7` 2026-12-16 Difficulty modes (Story / Standard / Heroic) with server-side scaling and a menu toggle
 - `ce2f9b7` 2026-12-16 Walkable expedition roads replace the slideshow trail: visible encounters, waystation, boss gate, in-world objectives; combat action animations
 - `3ea942e` 2026-12-16 World bible: identity, history, cast, regions, factions, magic, tone
 - `20e6d7b` 2026-12-15 Baseline roadmap (11 milestones), realm expansion moved post-launch

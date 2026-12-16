@@ -147,6 +147,16 @@
         "gameplay"
       ],
       "text": "Story, Standard and Heroic. Heroic enemies hit 50% harder and pay 40% more XP and coins; Story enemies hit 30% softer."
+    },
+    {
+      "title": "Weaknesses, road events, creature journal",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "gameplay",
+        "balance"
+      ],
+      "text": "Enemies have damage weaknesses and resistances shown in combat. Six roaming road events with choices appear in the overworld, with a daily cap. A creature journal records every enemy met. Trees block movement. Fixed restored fights losing weaknesses and difficulty scaling."
     }
   ],
   "next": [

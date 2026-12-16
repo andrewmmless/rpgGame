@@ -64,7 +64,7 @@ Goal: a new player understands the game, feels clever, and wants to continue.
 
 Goal: walking, fighting and picking things up feel good.
 
-- [ ] **P0 M** Movement: smooth acceleration, collision with trees, water and buildings (currently open ground), camera follow with a slight lead, click-to-walk with pathing around obstacles.
+- [ ] **P0 M** Movement (trees now block the overworld; still to do: water, buildings, road routes, acceleration): smooth acceleration, collision with trees, water and buildings (currently open ground), camera follow with a slight lead, click-to-walk with pathing around obstacles.
 - [ ] **P0 M** Hotbar (keys 1 to 4): potion, two abilities, a tool or consumable; usable in the overworld and in fights. No menu needed.
 - [ ] **P0 L** Backpack grid overlay with drag and drop, hover compare, rarity colours, quick sell and quick equip, sort and filter, stack counts, and a clear capacity.
 - [ ] **P0 M** Combat feel (started: hero lunges, block flash, potion sparkle): hit flashes, damage numbers, screen shake on heavy hits, status icons, enemy telegraph animations, ability effects, victory and defeat moments.
@@ -79,7 +79,7 @@ Goal: walking, fighting and picking things up feel good.
 
 Goal: no single best button; the correct play changes each fight; hard but fair.
 
-- [ ] **P0 M** Enemy families with a weakness and a counter: armoured (use armour piercing, heavy hits), evasive (stun, area), swarming (area, guard), casters (interrupt), healers (burst), summoners (kill the source), tanks (guard-break).
+- [x] **P0 M** Enemy families with a weakness and a counter (shipped: fire, ice, holy, arcane weaknesses and poison, physical, ice, fire resistances per enemy, shown in combat and the creature journal; still to do: weapon-based armour piercing, evasive and swarm families): armoured (use armour piercing, heavy hits), evasive (stun, area), swarming (area, guard), casters (interrupt), healers (burst), summoners (kill the source), tanks (guard-break).
 - [ ] **P0 M** Resource tension: abilities cost resource, Defend and specific actions restore it, potions are limited and cost coins; tune so a route needs planning.
 - [ ] **P0 M** Elites and ambushes: a surprise second enemy, mid-fight behaviour change at half health, a timed objective. At least one per route.
 - [ ] **P0 M** Group fights (two enemies) with target choice.
@@ -120,10 +120,10 @@ Goal: every area looks, sounds and plays differently, and entering one is an eve
 Goal: the world acts when you are not looking at it.
 
 - [ ] **P0 M** NPC routines: villagers walk between work, meals, home and sleep by time of day; lines change with time and your story progress.
-- [ ] **P0 M** Roaming encounters with choices, not only fights: stranded merchant, wounded knight, trapped animal, fork in the road. Each choice has a visible consequence.
+- [x] **P0 M** Roaming encounters with choices (six shipped: merchant, wounded knight, lost pup, shrine, fork, trap; daily cap; more to add), not only fights: stranded merchant, wounded knight, trapped animal, fork in the road. Each choice has a visible consequence.
 - [ ] **P0 M** World events every ~20 minutes (raid on a village, caravan escort, meteor crater, festival) announced to everyone online, with a shared reward.
 - [ ] **P1 M** Discoveries expanded to about 40 across all regions, with lore that connects to the main story; discovery log and map markers.
-- [ ] **P1 M** Collections: creature journal, fish and herb log, recipe book, lore set; sets give titles and cosmetics.
+- [ ] **P1 M** Collections (creature journal shipped; fish and herb log, recipe book, lore set still to do): creature journal, fish and herb log, recipe book, lore set; sets give titles and cosmetics.
 - [ ] **P1 M** Jobs and side activities: fishing, mining, foraging with mini-games; cooking; a pit-fighting arena; bounty board with daily and weekly targets; delivery runs; an inn card game.
 - [ ] **P1 M** Companions: Elin, Cedric and Tessa join certain routes and talk; a follower pet with small perks.
 - [ ] **P1 S** Rumours: a town gossip system that mentions what other players recently achieved.

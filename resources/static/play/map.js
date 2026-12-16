@@ -36,6 +36,11 @@ game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id
 // ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
 const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
 const FOLK_FRAMES=[85,88,98,100,86,87];
+// Creature journal: remembers every enemy you have met, what it is weak to, and how many you have beaten.
+const BEAST_ALL=['Rat','Goblin','Wild Boar','Bandit Scout','Forest Wolf','Alpha Wolf','Cave Spider','Skeleton','Bandit','Orc Grunt','Cave Troll','Orc Chieftain','Skeleton Knight','Wraith','Stone Golem','Dark Cultist','Gargoyle','Lich Acolyte','Wyvern','Frost Elemental','Shadow Knight','Storm Harpy','Ancient Guardian','Ashwing, the Red Wyrm'];
+const beastKey=()=>'wf-bestiary-'+(game.player.name||'x');
+const beastLoad=()=>{try{return JSON.parse(localStorage.getItem(beastKey()))||{};}catch(e){return {};}};
+function beastNote(e,kill){try{const b=beastLoad(),o=b[e.name]||{seen:0,kills:0};if(kill)o.kills++;else{o.seen++;o.level=e.level;o.boss=!!e.boss;o.weak=e.weak||[];o.resists=e.resists||[];}b[e.name]=o;localStorage.setItem(beastKey(),JSON.stringify(b));}catch(err){}}
 const ROAD_EVENTS=[
   {id:'merchant',npc:85,title:'A stranded merchant',text:'His cart wheel is cracked and the road is empty. "Please, friend. A hand, or at least a fair price?"',choices:[['help','Help fix the cart'],['haggle','Haggle for his goods'],['ignore','Walk on']]},
   {id:'knight',npc:97,title:'A wounded knight',text:'A knight of the old Watch leans against a tree, her armour dented. "Not dead yet. Spare a drink, or take what you will."',choices:[['aid','Tend her wounds'],['loot','Take her purse'],['leave','Leave her be']]},
@@ -365,6 +370,7 @@ function hub(scene){
     (scene.openWorldMap?BTN('h-map','World map',{desc:'See where you have been. Set a waypoint to walk to, or fast travel to places you have visited.'}):'')+
     (scene.sys.settings.key==='route'?BTN('h-town','Return to town',{desc:'Leave the expedition and go home. You keep what you have earned.'}):'')+
     BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
+    BTN('h-beast','Creature journal',{desc:'The creatures you have met and what each one is weak to.'})+
     BTN('h-journal','Journal'+(claimable?' ★'+claimable:''),{desc:'Quests, milestones and requests from the townsfolk. Claim finished rewards.'})+
     BTN('h-build','Build & skills',{desc:'Spend attribute points and choose a specialisation. Changes are made in the capital.'})+
     BTN('h-forge','The Forge',{dis:!town,desc:town?'Craft gear and potions from gathered materials.':'Open the forge when you are in the capital.'})+
@@ -374,7 +380,7 @@ function hub(scene){
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
-  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
@@ -395,6 +401,13 @@ const SCREENS={
     const arch=game.storyArchive||[];
     if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  bestiary(scene){
+    const b=beastLoad(),seen=BEAST_ALL.filter(n=>b[n]),extra=Object.keys(b).filter(n=>!BEAST_ALL.includes(n)&&b[n].seen);
+    let h=`<h2>Creature journal</h2><p>Discovered ${seen.length+extra.length} of ${BEAST_ALL.length}. Highlight one to read what it fears.</p>`;
+    [...seen,...extra].forEach((n,i)=>{const o=b[n];h+=BTN('b'+i,(o.boss?'☠ ':'')+n+(o.level?' · Lv '+o.level:''),{desc:(o.weak.length?'Weak to: '+o.weak.join(', ')+'. ':'No known weakness. ')+(o.resists.length?'Resists: '+o.resists.join(', ')+'. ':'')+'Met '+o.seen+'x, defeated '+(o.kills||0)+'x.'});});
+    if(!seen.length&&!extra.length)h+='<p>You have not met any creatures yet.</p>';
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
   },
   story(scene){
     const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>Highlight a chapter to read it.</p>';
@@ -790,7 +803,7 @@ async function run(scene,action,value){
     game=await api('/api/command',{version:game.version,action,value:value??''});
     if(wasCombat&&game.mode!=='COMBAT'&&scene.enemySprite&&action==='combat'&&value!=='FLEE'){
       if(game.mode==='DEFEAT'){FX.sfx('defeat');scene.cameras.main.shake(400,.01);scene.tweens.add({targets:scene.heroSprite,angle:90,alpha:.3,y:scene.heroSprite.y+30,duration:700,onComplete:()=>go(scene)});return;}
-      FX.sfx('victory');FX.burst(scene,scene.enemySprite.x,scene.enemySprite.y,0xffd24a,40,380);
+      beastNote({name:scene.registry.get('prevCombat')?.name||''},true);FX.sfx('victory');FX.burst(scene,scene.enemySprite.x,scene.enemySprite.y,0xffd24a,40,380);
       scene.tweens.add({targets:scene.enemySprite,alpha:0,scale:scene.enemySprite.scale*.4,angle:25,duration:800,onComplete:()=>go(scene)});return;
     }
     go(scene);
@@ -996,6 +1009,7 @@ class CombatScene extends Phaser.Scene{
     const e=game.enemy,p=game.player,kind=this.kind,arena=arenaOf(kind);
     FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
+    if(!prev)beastNote(e,false);
     if(arena==='woodland'){this.add.image(W/2,H/2,'land').setDisplaySize(CW,H);}
     else{const c={cavern:0x2a2630,spire:0x3a1f26,ruins:0x3d3a32}[arena];this.add.rectangle(W/2,H/2,CW,H,c);this.add.rectangle(W/2,H*.72,CW,H*.56,0x000000,.25);}
     this.add.rectangle(W/2,H/2,CW,H,0x000000,.18);
@@ -1011,13 +1025,13 @@ class CombatScene extends Phaser.Scene{
     this.add.text(W-30,22,(e.boss?'☠ ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
     this.bar(W-330,88,300,'ENEMY',e.health,e.maxHealth,0xc0392b,prev?.eh);
     {const wk=(e.weak||[]).length?'Weak: '+e.weak.join(', '):'',rs=(e.resists||[]).length?'Resists: '+e.resists.join(', '):'';
-     if(wk)this.add.text(W-30,112,wk,{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(1,0);
-     if(rs)this.add.text(W-30,wk?132:112,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
+     if(wk)this.add.text(W-30,108,wk,{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(1,0);
+     if(rs)this.add.text(W-30,wk?128:108,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
     const heavy=/Heavy/i.test(e.intent||'');
-    this.add.rectangle(W/2,150,640,44,heavy?0x7a1e1e:0x14100e,.85).setStrokeStyle(2,heavy?0xff6b4a:0x6b4f3a);
-    this.add.text(W/2,150,(heavy?'⚠ Brace for impact: ':'Enemy preparing: ')+(e.intent||''),{fontFamily:'Georgia',fontSize:'18px',color:'#f3e6d3',wordWrap:{width:610},align:'center'}).setOrigin(.5);
+    this.add.rectangle(W/2,184,640,44,heavy?0x7a1e1e:0x14100e,.85).setStrokeStyle(2,heavy?0xff6b4a:0x6b4f3a);
+    this.add.text(W/2,184,(heavy?'⚠ Brace for impact: ':'Enemy preparing: ')+(e.intent||''),{fontFamily:'Georgia',fontSize:'18px',color:'#f3e6d3',wordWrap:{width:610},align:'center'}).setOrigin(.5);
     if(heavy)this.tweens.add({targets:enemy,x:enemy.x+4,yoyo:true,repeat:-1,duration:80});
     // animate what just happened
     if(prev){
