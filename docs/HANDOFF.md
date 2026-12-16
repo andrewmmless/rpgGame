@@ -1,6 +1,6 @@
 # Handoff: Wayfarer, Chronicles of Cindergard
 
-Written 2026-12-16 so another engineer (or ChatGPT) can continue without the earlier conversation.
+Last updated 2026-12-16 (end of session, branch `rework` at the latest push) so another engineer (or ChatGPT) can continue without the earlier conversation.
 
 ## What this is
 A browser RPG. Java 17 + Spring Boot backend (game rules, saves, co-op), Phaser 3.90 2D client, Supabase for saves, deployed on Render. Owner: Andrew. Branch: `rework` (not yet merged to `main`). Goal: a fun, non-brainless RPG, solo and co-op, class-balanced, with a long-term arc of rising in rank toward figures of power (see "Open design question").
@@ -39,3 +39,11 @@ The user's original idea was to rise through ranks and become a figure of power,
 - Push only when asked (or when they said to wrap up and push at the usage limit). No personal data or real credentials in tests; use throwaway local accounts.
 - They want bugs fixed first, short readable text in dialogue, no enemy telegraphs, and little back-and-forth.
 - Prefer a cheaper model where it can do the job.
+
+## Status at end of session (2026-12-16)
+- Everything is committed and pushed to `origin/rework`. 102 Java tests pass. No console errors loading any scene.
+- Full prioritized list of known bugs, performance and gameplay work: `docs/BUGS_AND_IMPROVEMENTS.md`. Start there. Items 1 to 4 need a real Safari or the live Render site to verify.
+- Fixed at the very end: POST requests are no longer retried after a network error (only GETs), and long dock text shrinks (18, 17, 16 px by length).
+- Good first tasks: bake static tiles in town, village and overworld into a RenderTexture (biggest fps win); per-village layouts and quests; ability hotbar; two-enemy fights; remove the unused classic UI (`app.js`) and `TrailScene`; make skilled play harder (careful bots win 94 to 100%).
+- Testing tip: `window.__wf` exposes the Phaser game in the browser console. Switch scenes with `__wf.registry.set('village','saltreach'); __wf.scene.getScenes(true).filter(s=>s.sys.settings.key!=='ui').forEach(s=>s.scene.start('village'))`.
+- Do not add enemy warning bars back (the user removed them to make fights harder), and keep dialogue short and in character.
