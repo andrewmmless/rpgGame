@@ -135,4 +135,24 @@ class DungeonRoomsTest {
         p.choose("a",p.round,moves[0],5,new Random(1));p.choose("b",p.round,moves[1],5,new Random(1));
         assertEquals(before,p.members.get(target).health,"the targeted ledge player leaps clear");
     }
+
+    private int[] bossRound(int round,String a,String b){CoopDungeon p=atBoss();p.round=round;
+        int[] hp=p.members.stream().mapToInt(m->m.health).toArray();
+        p.choose("a",p.round,a,50,new Random(3));p.choose("b",p.round,b,50,new Random(3));
+        return new int[]{hp[0]-p.members.get(0).health,hp[1]-p.members.get(1).health};}
+    @Test void jumpingTheHeavyBlowAvoidsIt(){
+        assertEquals(2,2%3);assertEquals(0,2%2,"round 2: heavy strike on member 0");
+        int[] plain=bossRound(2,"ATTACK","ATTACK"),jumped=bossRound(2,"ATTACK@dodge","ATTACK");
+        assertTrue(plain[0]>0);assertEquals(0,jumped[0]);
+    }
+    @Test void eachPlayerJumpsTheSweepForThemselves(){
+        int[] plain=bossRound(1,"ATTACK","ATTACK"),oneJumped=bossRound(1,"ATTACK","ATTACK@dodge");
+        assertTrue(plain[0]>0&&plain[1]>0,"the root sweep hits both");
+        assertEquals(plain[0],oneJumped[0]);assertEquals(0,oneJumped[1]);
+    }
+    @Test void theLedgeStopsASingleStrikeButNotAHeavyBlow(){
+        assertEquals(1,3%2);assertEquals(0,3%3,"round 3: plain strike on member 1");
+        assertEquals(0,bossRound(3,"ATTACK","DEFEND@high")[1],"ledge dodges the plain strike");
+        assertTrue(bossRound(2,"DEFEND@high","ATTACK")[0]>0,"no shelter from the heavy blow");
+    }
 }

@@ -507,6 +507,9 @@ class DungeonScene extends Phaser.Scene{
   }
   mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
     const up=action==='choose'&&this.sv&&this.sv.y<this.GY-20&&this.sv.vy===0,orig=value;if(up)value=(value||'')+'@high';
+    const dd=party.dungeon,intent=(party.enemy&&party.enemy.intent)||'';
+    if(action==='choose'&&party.state==='BATTLE'&&dd&&dd.room===4&&this.sv&&this.foe&&/Heavy|sweep/i.test(intent)&&!this.wave){
+      this.dodgeGame(ok=>this.send(action,value+(ok?'@dodge':'')));return;}
     if(action==='choose'&&this.meSprite&&this.foe&&!up&&/ATTACK|ability|OBJECTIVE/.test(orig||'')){
       const s=this.meSprite,x0=s.x;FX.sfx('hit');
       this.tweens.add({targets:s,x:Math.min(this.foe.x-110,x0+380),duration:170,yoyo:true,hold:60,onYoyo:()=>{this.cameras.main.shake(90,.004);this.foe.setTint(0xff8a8a);this.time.delayedCall(120,()=>this.foe.clearTint&&this.foe.clearTint());},onComplete:()=>this.send(action,value)});
@@ -521,7 +524,7 @@ class DungeonScene extends Phaser.Scene{
     this.registry.set('dsig','');this.scene.restart();
   }
   create(){
-    this.followers=[];this.sv=null;this.meSprite=null;this.foe=null;
+    this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
     this.add.rectangle(W/2,H/2,W,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
@@ -596,6 +599,22 @@ class DungeonScene extends Phaser.Scene{
     pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>this.mv('choose','ability:'+b.dataset.ab));
     this.poll();
   }
+  dodgeGame(done){
+    const GY=this.GY,x0=this.foe.x-90,w=this.add.rectangle(x0,GY,46,260,0xff3b2f,.75).setOrigin(.5,1).setDepth(15).setStrokeStyle(3,0xffd0c0);
+    const msg=this.add.text(W/2,200,'JUMP!',{fontFamily:'Georgia',fontSize:'54px',color:'#ffdd55',stroke:'#000',strokeThickness:8}).setOrigin(.5).setDepth(40);
+    this.tweens.add({targets:msg,scale:{from:.8,to:1.25},yoyo:true,repeat:-1,duration:220});
+    FX.sfx('deny');this.wave={w,ok:false,seen:false,done,msg};
+  }
+  tickWave(){
+    const v=this.wave,s=this.sv,GY=this.GY,prev=v.w.x,now=performance.now(),h=Math.min(.25,(now-(v.last||now))/1000);v.last=now;v.w.x-=400*h;
+    if(s.x>v.w.x-42&&s.x<prev+42){v.seen=true;if(s.y<GY-32)v.ok=true;}
+    if(v.w.x<s.x-60||v.w.x<10){
+      this.wave=null;v.w.destroy();v.msg.destroy();
+      const r=this.add.text(s.x,s.y-130,v.ok?'DODGED!':'HIT!',{fontFamily:'Georgia',fontSize:'34px',color:v.ok?'#7dff9a':'#ff6a5a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(40);
+      this.tweens.add({targets:r,y:r.y-40,alpha:0,duration:900,onComplete:()=>r.destroy()});FX.sfx(v.ok?'click':'deny');
+      this.time.delayedCall(260,()=>v.done(v.ok));
+    }
+  }
   sideWorld(st){
     const S=48,GY=this.GY=480,tile=(x,y,f,d=1)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(d);
     // cave back wall with a faint brick pattern, deeper shade lower down
@@ -627,7 +646,7 @@ class DungeonScene extends Phaser.Scene{
     s.vy+=1900*h;s.y+=s.vy*h;
     const fl=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.vy>=0&&s.y>=p.y&&s.y-s.vy*h<=p.y+4);
     const top=fl?fl.y:GY;if(s.y>=top){s.y=top;s.vy=0;}
-    this.meSprite.setPosition(s.x,s.y);this.registry.set('side',s);
+    this.meSprite.setPosition(s.x,s.y);this.registry.set('side',s);if(this.wave)this.tickWave();
     const up=s.y<GY-20&&s.vy===0,txt=up?'On the ledge: you dodge single hits (if your partner stays down),\nbut hit weaker and cannot disarm.':'Jump onto a ledge to dodge single hits — but your partner must stay on the ground.';
     if(this.hint&&this.hint.text!==txt)this.hint.setText(txt);
   }
