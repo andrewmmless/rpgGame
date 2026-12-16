@@ -184,7 +184,7 @@ class UIScene extends Phaser.Scene{
     const hasMenu=this.entries.length>0,tw=hasMenu?this.layout().x0-64:W-80;
     let tt=null;if(this.title){tt=text(36,y0+16,this.title,22,GOLDS,true,{wordWrap:{width:tw}});if(tt.height>34){tt.setFontSize(18);}}
     const ce=this.entries[this.cursor],cd=ce&&(ce.desc||(ce.type==='field'?'Just start typing. Enter or Tab moves on. You can paste too.':''));
-    const bt=text(36,y0+(tt?16+tt.height+8:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),16,CREAM,false,{wordWrap:{width:tw},lineSpacing:4});
+    const bt=text(36,y0+(tt?16+tt.height+8:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),19,CREAM,false,{wordWrap:{width:tw},lineSpacing:6});
     if(!cd&&this.shown<this.body.length){
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
     }
@@ -1287,12 +1287,12 @@ class TownScene extends Phaser.Scene{
   talk(f){
     const pl=game.player,cleared=(game.cleared||[]).length;
     const L={
-      folk0:['Seventy winters I’ve watched this gate. Heroes come, heroes go. Mind the Spire, young one.','The inn’s soup is better than the guard’s rations. Trust an old man on that.',cleared?'You cleared a region? Hm. Maybe this one is different.':'Haven’t been past the Whispering Woods yet? Everyone starts there.'],
-      folk1:['I sell nothing, but I hear everything. The Hollow Reach has been quiet. Too quiet.','Have you found the glints? Little lights, here and out in the wilds. Travellers leave things behind.','Lv '+pl.level+'? Not bad. The captain will have a use for you.'],
-      folk2:['Wolves are getting bolder. Whatever drives them, it isn’t hunger.','The forge keeps me in barrels and Iven in coin. A fair trade.','Walk the roads at dusk and you’ll see the lanterns come alive. Pretty, until the howling starts.'],
-      folk3:['I swear the well is whispering. No, don’t look. It stops when you look.','Someone carved a message on the east wall. Dare you to read it.'],
-      folk4:['Shh! I’m hiding. Don’t tell Mira. I hid my soldier under a stone, west side.','You’re a real hero? Do you have a sword? Can I touch it?'],
-      folk5:['May the Lantern keep you, '+pl.name+'. The light is a promise: someone is waiting for you to return.','Rest at the inn before the Spire. Even heroes need sleep.']
+      folk0:['Seventy winters I have watched this gate, and I have buried more heroes than I can name. Do me a kindness and be the exception.','Mara\u2019s soup beats guard rations by a mile. I would know, I have eaten both for sixty years.',cleared?'You cleared a region? Hm. Maybe you are the one who finally proves me wrong.':'Not past the Whispering Woods yet? Everyone starts there. Few finish.'],
+      folk1:['I sell nothing, but I hear everything, and what I hear from the Hollow Reach is silence. That worries me more than howling.','Have you spotted the glints? Little lights in town and out on the road. Travellers leave pieces of themselves behind.','Level '+pl.level+'? Well. Captain Elin will find a use for you, and she is not easy to impress.'],
+      folk2:['Wolves are bolder every week. Whatever drives them, it is not hunger. They look afraid.','The forge keeps me in barrels and Iven in coin. Honest work, honest sweat, and I do not ask where the iron comes from.','Walk the roads at dusk and you will see the lanterns wake up. Pretty. Right up until the howling starts.'],
+      folk3:['I swear the well is whispering. No, do not look! It stops when you look. It is shy, like my husband.','Someone carved a message on the east wall. I dare you to read it without getting a chill.'],
+      folk4:['Shh! I am hiding from Mira, she is IT. I buried my tin soldier under a stone, west side. Do not tell.','You are a real hero? Do you have a sword? Can I touch it? Just the handle. Pleeease.'],
+      folk5:['May the Lantern keep you, '+pl.name+'. The light is a promise that someone is waiting for you to come back. I wait for many.','Rest at the inn before the Spire. Even heroes need sleep, and it is far harder to win when your eyes are closing.']
     }[f.id]||['Good day.'];
     const line=L[f.talk++%L.length];FX.sfx('coin');
     $('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);
