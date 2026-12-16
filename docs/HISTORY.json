@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 83,
+    "commits": 84,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4649,
-    "testLines": 880,
+    "linesOfCode": 4693,
+    "testLines": 906,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -218,6 +218,15 @@
         "balance"
       ],
       "text": "Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two."
+    },
+    {
+      "title": "Invite players from the map",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "multiplayer"
+      ],
+      "text": "Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud."
     }
   ],
   "next": [
@@ -645,6 +654,11 @@
       "hash": "7a8e372",
       "date": "2026-12-16",
       "subject": "Day and night cycle on the overworld"
+    },
+    {
+      "hash": "477828b",
+      "date": "2026-12-16",
+      "subject": "Co-op balance: early-route threat curve and regression tests for careful and mashing pairs"
     }
   ]
 }

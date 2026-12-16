@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 83
+- commits: 84
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4649
-- testLines: 880
+- linesOfCode: 4693
+- testLines: 906
 - regions: 4
 - routes: 12
 - classes: 4
@@ -39,6 +39,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Elite enemies. Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards.
 - **2026-12-16**: Day and night on the overworld. The overworld now cycles through day, evening, night and dawn on an eight-minute loop, with warm dusk tones and a deep blue night.
 - **2026-12-16**: Co-op balance pass. Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two.
+- **2026-12-16**: Invite players from the map. Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud.
 
 ## Up next
 
@@ -53,6 +54,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `477828b` 2026-12-16 Co-op balance: early-route threat curve and regression tests for careful and mashing pairs
 - `7a8e372` 2026-12-16 Day and night cycle on the overworld
 - `1a757e0` 2026-12-16 Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix
 - `f8160ae` 2026-12-16 First-run story intro and one-time teaching tips

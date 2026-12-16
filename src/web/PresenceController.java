@@ -10,6 +10,12 @@ public class PresenceController {
     public record Ping(String scene,double x,double y,String cls,Boolean flip,String name) {}
     record Seen(String name,String scene,double x,double y,String cls,boolean flip,long at) {}
     record Mates(Set<String> names,long until) {}
+    public record InviteBody(String to,String code,String label) {}
+    public record Decline(String code) {}
+    record Invite(String from,String fromName,String code,String label,long at) {}
+    static final long INVITE_TTL=120000;
+    static final int MAX_INVITES=5;
+    private final Map<String,List<Invite>> invites=new ConcurrentHashMap<>();
     static final long TTL=8000,MATE_CACHE=20000;
     static final int MAX_SHOWN=40;
     static final Set<String> SCENES=Set.of("map","town"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE");
@@ -59,6 +65,29 @@ public class PresenceController {
             Seen s=e.getValue();
             others.add(Map.of("id",id(e.getKey()),"name",s.name(),"scene",s.scene(),"x",s.x(),"y",s.y(),"cls",s.cls(),"flip",s.flip(),"friend",friends.contains(e.getKey())));
         }
-        return Map.of("others",others,"online",online);
+        List<Map<String,Object>> mine=new ArrayList<>();
+        List<Invite> pending=invites.get(user);
+        if(pending!=null)synchronized(pending){pending.removeIf(i->now-i.at()>INVITE_TTL);for(Invite i:pending)mine.add(Map.of("from",i.fromName(),"code",i.code(),"label",i.label()));}
+        return Map.of("others",others,"online",online,"invites",mine);
+    }
+    @PostMapping("/invite")
+    public Map<String,Object> invite(Principal principal,@RequestBody InviteBody body){
+        String user=principal.getName();long now=System.currentTimeMillis();
+        if(body.to()==null||body.code()==null||!body.code().matches("[a-z0-9]{4,16}"))throw new IllegalArgumentException("That invite is not valid.");
+        String label=clean(body.label(),"a dungeon contract");
+        String target=seen.entrySet().stream().filter(e->id(e.getKey()).equals(body.to())&&now-e.getValue().at()<=TTL*2).map(Map.Entry::getKey).findFirst().orElseThrow(()->new IllegalArgumentException("That adventurer is no longer nearby."));
+        if(target.equals(user))throw new IllegalArgumentException("You cannot invite yourself.");
+        Seen me=seen.get(user);
+        List<Invite> list=invites.computeIfAbsent(target,k->Collections.synchronizedList(new ArrayList<>()));
+        synchronized(list){list.removeIf(i->now-i.at()>INVITE_TTL||i.from().equals(user));
+            if(list.size()>=MAX_INVITES)throw new IllegalArgumentException("That adventurer has too many invitations right now.");
+            list.add(new Invite(user,me==null?user:me.name(),body.code().toLowerCase(Locale.ROOT),label,now));}
+        return Map.of("sent",true);
+    }
+    @PostMapping("/decline")
+    public Map<String,Object> decline(Principal principal,@RequestBody Decline body){
+        List<Invite> list=invites.get(principal.getName());
+        if(list!=null&&body.code()!=null)synchronized(list){list.removeIf(i->i.code().equalsIgnoreCase(body.code()));}
+        return Map.of("ok",true);
     }
 }

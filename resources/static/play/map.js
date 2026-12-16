@@ -542,13 +542,18 @@ function installPresence(scene,key){
         g.tx=o.x;g.ty=o.y;g.sp.setFlipX(!!o.flip);
       });
       for(const [n,g] of ghosts)if(!now.has(n)){g.sp.destroy();g.lb.destroy();ghosts.delete(n);}
+      const inv=(r.invites||[]).find(i=>!(scene.seenInv||(scene.seenInv=new Set())).has(i.code));
+      if(inv&&world&&!scene.open&&game.mode==='TOWN'){scene.seenInv.add(inv.code);scene.openNow();FX.sfx('coin');
+        $('panel').innerHTML=`<h2>${esc(inv.from)} invites you</h2><p>${esc(inv.from)} wants you for ${esc(inv.label)}, a two-player dungeon. Your party is formed the moment you accept.</p><button id="iv-yes">Accept</button><button id="iv-no">Decline</button>`;
+        $('iv-yes').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});party=await api('/api/coop/join',{code:inv.code});game=await api('/api/game');scene.scene.start('dungeon');}catch(e){flash(e.message);scene.game.events.emit('uiClose');}};
+        $('iv-no').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});}catch(e){}scene.game.events.emit('uiClose');};}
       const n=ghosts.size,online=r.online||1;
       note.setText(online<=1?'You are the only adventurer online right now':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
     }catch(e){}
     busy=false;
   };
   const ev=scene.time.addEvent({delay:400,loop:true,callback:tick});tick();
-  scene.events.on('update',(_,dt)=>{for(const g of ghosts.values()){const k=Math.min(1,dt/120);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
+  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/120);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
   scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
 }
 
@@ -770,8 +775,9 @@ class MapScene extends Phaser.Scene{
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
+    if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
     for(const m of this.mobs){
@@ -784,7 +790,16 @@ class MapScene extends Phaser.Scene{
   }
   showPanel(n){
     const scene=this,p=$('panel');
-    if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='event'){
+    if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='player'){
+      this.registry.set('closable',true);const cs=(game.dungeonContracts||[]);
+      p.innerHTML=`<h2>Invite ${esc(n.gname)}</h2><p>Choose a two-player dungeon. They will get an invitation and join your party when they accept.</p>`+cs.map((c,i)=>`<button id="iv${i}" ${c.unlocked?'':'disabled'}>${esc(c.name)} (Lv ${c.minLevel}–${c.maxLevel})${c.unlocked?'':' · locked'}</button>`).join('');
+      cs.forEach((c,i)=>{const el=$('iv'+i);if(el&&c.unlocked)el.onclick=async()=>{
+        p.querySelectorAll('button').forEach(x=>x.disabled=true);
+        try{party=await api('/api/coop/create',{dungeon:c.id});await api('/api/presence/invite',{to:n.gid,code:party.id,label:c.name});game=await api('/api/game');flash('Invitation sent to '+n.gname+'.');scene.scene.start('dungeon');}
+        catch(e){flash(e.message);scene.game.events.emit('uiClose');}};});
+      return;
+    }
+    if(n.kind==='event'){
       const e=n.def;this.registry.set('closable',true);
       p.innerHTML=`<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>`+e.choices.map(([c,l])=>`<button id="ev-${c}">${esc(l)}</button>`).join('');
       e.choices.forEach(([c])=>{$('ev-'+c).onclick=async()=>{

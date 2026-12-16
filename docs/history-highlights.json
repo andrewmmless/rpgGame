@@ -195,6 +195,15 @@
         "balance"
       ],
       "text": "Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two."
+    },
+    {
+      "title": "Invite players from the map",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "multiplayer"
+      ],
+      "text": "Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud."
     }
   ],
   "next": [

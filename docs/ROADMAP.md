@@ -177,7 +177,7 @@ Goal: playing with others is the best way to play, and solo is fully complete.
 - [x] **P0** One shared world with everyone online visible.
 - [ ] **P0 M** Presence polish: smooth interpolation, name tags with title and level, mute and block, a toggle to hide others.
 - [ ] **P0 M** Parties: invite by walking up and pressing a key; party shares objectives and sees each other on the compass.
-- [ ] **P0 M** Co-op start from region gates and dungeon entrances, with solo and co-op both balanced and both rewarding.
+- [ ] **P0 M** Co-op start (invite from the map shipped: walk up to a nearby player, Enter, choose a dungeon, they get an Accept prompt) from region gates and dungeon entrances, with solo and co-op both balanced and both rewarding.
 - [ ] **P0 M** Safety: report, block, profanity filter on names and chat, rate limits, and an admin view of reports.
 - [ ] **P1 M** Quick chat and an optional text chat with filters; guild chat.
 - [ ] **P1 M** Shared world events with participation rewards.
