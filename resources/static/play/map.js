@@ -1205,7 +1205,7 @@ class TownScene extends Phaser.Scene{
     kload(this);
   }
   create(){
-    FX.enter(this,'town','leaves');
+    FX.enter(this,'town','leaves');this.solids=[];
     // ---- pixel-art town built from Kenney tiles (16px scaled x3) ----
     const S=48,COLS=19,ROWS=15,tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
     const rnd=new Phaser.Math.RandomDataGenerator(['cindergard']);
@@ -1227,7 +1227,8 @@ class TownScene extends Phaser.Scene{
     };
     const house=(tx,ty,style)=>{const s=STY[style];
       [...s.roof,...s.wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));
-      this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);};
+      this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);
+      this.solids.push({x:tx*S,y:(ty+1)*S+8,w:4*S,h:3*S-22});};
     const defs=[
       {id:'inn',tx:0,ty:1,style:'red',label:'The Lantern Inn',door:1},
       {id:'forge',tx:4.8,ty:1,style:'grey',label:'Hearthforge',door:1},
@@ -1243,7 +1244,7 @@ class TownScene extends Phaser.Scene{
     // castle gate at the bottom of the road
     // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
     {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
-      [[6,12],[11,12]].forEach(([x0,y0],i)=>{g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
+      [[6,12],[11,12]].forEach(([x0,y0],i)=>{this.solids.push({x:x0*S,y:(y0-1)*S+10,w:2*S,h:2*S-6});g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
         this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
         this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
       g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
@@ -1253,7 +1254,7 @@ class TownScene extends Phaser.Scene{
     this.places=defs;
     defs.forEach(d=>{const ly=d.id==='gate'?11*S-8:d.id==='board'?10*S+34:d.y+6;this.add.text(d.id==='board'?3*S:d.x,ly,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);});
     // trees (two tiles tall) and a plaza of stones in the middle
-    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[4,12],[14,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);});
+    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[4,12],[14,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);this.solids.push({x:x*S+10,y:(y+1)*S+4,w:28,h:30});});
     [[7,5,43],[11,5,43],[7,8,43],[11,8,43]].forEach(([x,y,f])=>tile(x,y,f,1));
     [[15,13,29],[3,5,29],[16,5,5],[1,5,5]].forEach(([x,y,f])=>tile(x,y,f,1));
     FX.smoke(this,(0+3.5)*S,1*S+14);FX.smoke(this,(4.8+3.5)*S,1*S+14);
@@ -1332,7 +1333,11 @@ class TownScene extends Phaser.Scene{
     const k=this.keys,sp=250*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
+    if(dx||dy){const bl=(x,y)=>(this.solids||[]).some(r=>x>r.x-8&&x<r.x+r.w+8&&y+22>r.y&&y+22<r.y+r.h),stuck=bl(this.hero.x,this.hero.y),ox=this.hero.x,oy=this.hero.y,nx=Phaser.Math.Clamp(ox+dx,20,W-20),ny=Phaser.Math.Clamp(oy+dy,40,H-20);
+      // per-axis movement so the hero slides along walls and trunks instead of sticking; if already inside a solid, movement is free so you can never be trapped
+      if(stuck||!bl(nx,oy))this.hero.x=nx;if(stuck||!bl(this.hero.x,ny))this.hero.y=ny;
+      if(this.target&&this.hero.x===ox&&this.hero.y===oy)this.target=null;
+      if(dx)this.hero.setFlipX(dx<0);this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
     this.folk.forEach(f=>f.sh.setPosition(f.x,f.y+20));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});
     // Everything in reach. Doors come first (the usual goal), then people, then secrets; Tab switches.
@@ -1728,7 +1733,7 @@ class VillageScene extends TownScene{
   constructor(){super('village');}
   create(){
     const V=this.V=VILLAGES[this.game.registry.get('village')]||VILLAGES.hearthglen;this.vid=this.game.registry.get('village')||'hearthglen';
-    FX.enter(this,'village','leaves');
+    FX.enter(this,'village','leaves');this.solids=[];
     const S=48,COLS=19,ROWS=15,tint=V.tint,tile=(tx,ty,f,d=1,sheet='kt')=>{const t=this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);if(tint&&d<2)t.setTint(tint);return t;};
     const rnd=new Phaser.Math.RandomDataGenerator([this.vid]);
     const path=new Set(),addRect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)path.add(x+','+y);};
@@ -1739,13 +1744,13 @@ class VillageScene extends TownScene{
       const T=!has(x,y-1),B=!has(x,y+1),L=!has(x-1,y),R=!has(x+1,y);
       tile(x,y,T&&L?12:T&&R?14:B&&L?36:B&&R?38:T?13:B?37:L?24:R?26:25,0);}
     const roofs={red:[[52,53,54,55],[64,65,66,67]],grey:[[48,49,50,51],[60,61,62,63]]},walls={red:[[72,73,73,75],[84,85,84,86]],redgrey:[[76,77,77,79],[88,89,88,90]],grey:[[76,77,77,79],[88,89,88,91]]};
-    const house=(tx,ty,wall,roof)=>{[...roofs[roof],...walls[wall]].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);};
+    const house=(tx,ty,wall,roof)=>{[...roofs[roof],...walls[wall]].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);this.solids.push({x:tx*S,y:(ty+1)*S+8,w:4*S,h:3*S-22});};
     const defs=[];
     [['vinn',V.inn,.0,'red'],['vshop',V.shop,6.7,'redgrey'],['velder',V.elder,13.2,V.roof==='red'?'grey':'red']].forEach(([id,b,tx,st])=>{
       house(tx,1,st,V.roof==='grey'&&id!=='velder'?'grey':'red');defs.push({id,label:b.label,x:(tx+1.5)*S,y:(1+4)*S-6});});
     // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
     {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
-      [[6,12],[11,12]].forEach(([x0,y0],i)=>{g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
+      [[6,12],[11,12]].forEach(([x0,y0],i)=>{this.solids.push({x:x0*S,y:(y0-1)*S+10,w:2*S,h:2*S-6});g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
         this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
         this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
       g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
@@ -1754,7 +1759,7 @@ class VillageScene extends TownScene{
     defs.push({id:'vgate',x:W/2,y:11*S+4,label:'Back to the road'});
     this.places=defs;
     defs.forEach(d=>this.add.text(d.x,d.id==='vgate'?11*S-8:d.y+6,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6));
-    for(let i=0;i<14;i++){const x=rnd.between(0,18),y=rnd.between(5,12);if(has(x,y)||has(x,y-1)||x===9)continue;if(rnd.frac()<V.trees*8){const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);}else tile(x,y,rnd.frac()<.5?43:29,1);}
+    for(let i=0;i<14;i++){const x=rnd.between(0,18),y=rnd.between(5,12);if(has(x,y)||has(x,y-1)||x===9)continue;if(rnd.frac()<V.trees*8){const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);this.solids.push({x:x*S+10,y:(y+1)*S+4,w:28,h:30});}else{const f=rnd.frac()<.5?43:29;tile(x,y,f,1);if(f===43)this.solids.push({x:x*S+6,y:y*S+10,w:36,h:30});}}
     FX.smoke(this,(.0+1.5)*S,1*S+14);FX.smoke(this,(13.2+1.5)*S,1*S+14);
     this.folk=V.folk.map(([nm,lines],i)=>{const [x,y]=[[300,380],[640,400],[470,560],[180,330]][i];
       const s=this.add.image(x,y,'kd',FOLK_FRAMES[(i+hashStr(this.vid))%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);s.home={x,y};s.id='folk'+i;s.nm=nm;s.lines=lines;s.talk=0;
