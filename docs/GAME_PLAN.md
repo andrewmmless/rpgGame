@@ -1,5 +1,7 @@
 # Wayfarer: plan to make it a living world
 
+The detailed, checkable work list is in `ROADMAP.md`. This file is the vision.
+
 Goal: less "beat mob, next mob". Every five minutes of play should give the player a place to go, someone to meet, a choice to make, or a thing to discover. Play happens in the world, not in menus.
 
 ## 1. Design pillars
@@ -107,7 +109,7 @@ Measured with the bot harness (`scratchpad/sim.py`, 5 routes, no gear): a player
 - **Home:** guild hall rooms and a personal house with furniture from crafting and events.
 - **Emotes, titles, banners and emblems** to show off.
 
-## 11. Expansion: Cindergard is realm one
+## 11. Expansion: Cindergard is realm one (post-launch, far down the line)
 
 Cindergard is the first realm: a holy-knight, wizard and frontier-kingdom fantasy. The game grows into several realms, each with its own starting point, theme, factions and story, joined by one shared world.
 

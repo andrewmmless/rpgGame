@@ -108,15 +108,25 @@
         "balance"
       ],
       "text": "Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus."
+    },
+    {
+      "title": "Baseline roadmap",
+      "commit": null,
+      "date": "2026-12-15",
+      "tags": [
+        "design"
+      ],
+      "text": "docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun."
     }
   ],
   "next": [
-    "Expansion design: realms and sides beyond Cindergard (see GAME_PLAN section 11)",
-    "Region gates and camps with arrival moments",
-    "Hotbar and backpack grid inventory",
-    "Hearthglen and Saltreach towns with NPC routines",
-    "World events, roaming choice encounters, weather",
-    "Customisation: cosmetics, pets, housing",
-    "Emotes, parties, trading, co-op from the gate"
+    "M0 stability: browser smoke test, save snapshots, Render checks",
+    "First fifteen minutes: opening scene, guided first fight",
+    "Hotbar, backpack grid, readable combat",
+    "Combat depth: enemy weaknesses, elites, difficulty modes, balance bot in CI",
+    "Region gates, camps and a full Whispering Woods pass",
+    "Story acts, NPC routines, world events",
+    "Customisation, parties, trading, art and audio pass",
+    "After launch: more realms and sides (docs/GAME_PLAN.md section 11)"
   ]
 }

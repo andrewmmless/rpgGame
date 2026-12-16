@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 73
+- commits: 74
 - activeDays: 5
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-15
@@ -30,19 +30,22 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-15**: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
 - **2026-12-15**: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
+- **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 
 ## Up next
 
-- Expansion design: realms and sides beyond Cindergard (see GAME_PLAN section 11)
-- Region gates and camps with arrival moments
-- Hotbar and backpack grid inventory
-- Hearthglen and Saltreach towns with NPC routines
-- World events, roaming choice encounters, weather
-- Customisation: cosmetics, pets, housing
-- Emotes, parties, trading, co-op from the gate
+- M0 stability: browser smoke test, save snapshots, Render checks
+- First fifteen minutes: opening scene, guided first fight
+- Hotbar, backpack grid, readable combat
+- Combat depth: enemy weaknesses, elites, difficulty modes, balance bot in CI
+- Region gates, camps and a full Whispering Woods pass
+- Story acts, NPC routines, world events
+- Customisation, parties, trading, art and audio pass
+- After launch: more realms and sides (docs/GAME_PLAN.md section 11)
 
 ## Every commit
 
+- `6bd26a4` 2026-12-15 Plan: realm and side expansion beyond Cindergard
 - `da3f243` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
 - `e20d532` 2026-12-15 One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors
 - `f302e09` 2026-12-15 Fix sign-in: shortcut keys no longer steal typing (h, f, ?), clearer account errors, native key handling
