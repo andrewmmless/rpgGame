@@ -93,4 +93,15 @@ Items today are thin: a weapon and an armour slot, rarity, an attack or defence 
 - **Economy**: vendor buy and sell prices by town trade (see specialty towns), rarer loot from elites and harder difficulties, no guaranteed best item at one shop, and coins sinks (repair, reforge, travel) so the economy stays balanced.
 - **Server and tests**: items live in `Equipment.java` and the save in `GameSave` (schema versioned); extend with a migration, keep the 102 tests green, and add tests for affix rolls, set bonuses and balance (the balance harness in `SoloBalanceTest` must still pass the bands).
 - **Presentation**: icons per item type and rarity colour borders, an inspect panel, hover compare, and equipped gear shown on the hero sprite when art allows.
-Interpretation note: the request was worded loosely ("enter a better like item part"), so this section assumes it means a deeper item and loot system; adjust if the user meant something else.
+
+### Equipping menu: not static (clarified by the user)
+The user clarified the main complaint: the equipment screen feels static. Today `PackScene` shows a flat 6-column grid of icons, a detail panel on the right and buttons (equip, improve, protect, sell, open chest) driven from the dock menu. Rebuild it as a lively, direct-manipulation screen:
+- **Paper-doll layout**: the hero sprite in the middle with slots arranged around it (head, chest, hands, feet, weapon, off-hand, rings, amulet, cloak, trinket). Equipped gear is visible on the sprite when art allows.
+- **Drag and drop** items from the bag onto slots (and back), with snap, glow on valid slots and a red flash on invalid ones; click-to-equip and right-click or hold for a context menu (equip, compare, improve, protect, favourite, sell, salvage). Keyboard and controller support must still work (the dock menu mirrors the DOM `#panel`; keep entries reachable by number keys).
+- **Live comparison**: hovering any item shows its stats beside the equipped one with green and red deltas, affix text, set progress and requirements; show the effect on total attack, defence, health and resource, and on weakness and resistance coverage.
+- **Animation and feedback**: items slide into slots, rarity shimmer, upgrade success and failure effects, sell coin pop, a satisfying equip sound; the hero idle plays a small reaction.
+- **Tabs and filters**: all, weapons, armour, accessories, consumables, materials; sort by level, rarity, power, recent; search box; favourites and lock; bag capacity shown, with quick-sell junk and salvage.
+- **Presets (loadouts)**: save and swap gear sets (for example "Fire damage", "Tank") in one click, available in town and at camps.
+- **Where it opens**: the Esc menu, a hotkey (I), and every town's inn or stash, with the bag also reachable mid-route without leaving the scene as a slide-in overlay.
+- **Performance**: reuse icon textures and update in place instead of rebuilding the whole scene on each selection (this scene is the slowest in the scan, see `docs/BUGS_AND_IMPROVEMENTS.md`).
+Interpretation of the earlier loose wording ("enter a better like item part") is now settled: it means both a deeper item system (above) and this more dynamic equipping interface.
