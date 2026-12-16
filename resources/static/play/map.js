@@ -62,6 +62,10 @@ class UIScene extends Phaser.Scene{
     mb.add([mg,this.add.text(44,17,'☰ Menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
     mb.setSize(88,34).setInteractive(new Phaser.Geom.Rectangle(0,0,88,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMenu');}).on('pointerover',()=>mb.setScale(1.05)).on('pointerout',()=>mb.setScale(1));
     mb.setVisible(false);this.mb=mb;
+    const small=(x,label,fn)=>{const c=this.add.container(x,H-42).setDepth(1001),g=this.add.graphics();g.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,38,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,32,28,6);
+      c.add([g,this.add.text(19,17,label,{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
+      c.setSize(38,34).setInteractive(new Phaser.Geom.Rectangle(0,0,38,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');fn();}).on('pointerover',()=>c.setScale(1.08)).on('pointerout',()=>c.setScale(1));return c;};
+    small(W-142,'⛶',()=>this.toggleFull());small(W-186,'?',()=>this.showHelp());
     this.input.keyboard.on('keydown',e=>this.onKey(e));
     this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
     this.time.addEvent({delay:1000,loop:true,callback:()=>{if(!this.entries.length&&!this.body)this.rebuild(true);}});
@@ -105,7 +109,8 @@ class UIScene extends Phaser.Scene{
         bar(30,y0+50,260,pl.health,pl.maxHealth,0x4f9a4a,'HP '+pl.health+'/'+pl.maxHealth);bar(320,y0+50,200,pl.resource,pl.maxResource,0x4a7ac8,'Resource '+pl.resource+'/'+pl.maxResource);
         add(this.add.text(560,y0+14,pl.coins+' coins   '+pl.potions+' potions',{fontFamily:UFONT,fontSize:'18px',color:'#3b2a1e'}));
       }
-      add(this.add.text(30,y0+98,hint?'▶ Enter / click: '+hint:'Arrows or WASD: move   Enter: talk / use   Esc: menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:hint?'bold':'normal',color:hint?'#a8421e':'#6b5a48'}));
+      add(this.add.text(30,y0+98,hint?'▶ Press Enter (or click here): '+hint:'Nothing nearby. Walk up to a building, person or ✦ glint.',{fontFamily:UFONT,fontSize:'16px',fontStyle:hint?'bold':'normal',color:hint?'#a8421e':'#6b5a48'}));
+      add(this.add.text(30,y0+124,'MOVE  WASD / arrows / click     USE  Enter     MENU  Esc     FULLSCREEN  F     HELP  H',{fontFamily:UFONT,fontSize:'13px',color:'#6b5a48'}));
       if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
       return;
     }
@@ -142,8 +147,24 @@ class UIScene extends Phaser.Scene{
     if(e.type==='field'){this.typing=!this.typing;this.sig='';this.rebuild();return;}
     FX.sfx('click');e.el.click();
   }
+  toggleFull(){try{this.scale.toggleFullscreen();}catch(e){}}
+  showHelp(){
+    if(this.help){this.help.destroy();this.help=null;return;}
+    const c=this.help=this.add.container(0,0).setDepth(2000),g=this.add.graphics();
+    g.fillStyle(0x000000,.72).fillRect(0,0,W,H+DOCK).fillStyle(0x3b2a1e,1).fillRoundedRect(70,40,W-140,H+DOCK-80,14).fillStyle(0xf6efdc,1).fillRoundedRect(76,46,W-152,H+DOCK-92,11);
+    const rows=[['HOW TO PLAY',''],['Move','Arrow keys or WASD, or click on the ground to walk there'],['Talk / use','Press Enter (or E) when the prompt at the bottom shows something nearby, or click the prompt'],['Menu','Esc or M, or click the ☰ Menu button. Pack, journal, build, forge, guild and more'],['Inside a menu','Arrows or WASD move the ▶ cursor. Enter or Z picks. Esc or X goes back. Number keys 1-9 pick quickly'],['Typing','On a text box press Enter, type, then Enter again'],['Fullscreen','F key, or the ⛶ button'],['This help','H key, or the ? button'],['In dungeons','Arrow keys walk and jump (Up). Number keys choose actions. Red ▼ shows who the boss targets'],['Goal','Explore the kingdom, glint spots (✦) hold secrets. Region monsters chase you. Gather, craft, clear regions, face Ashwing'],['','Press any key or click to close']];
+    let y=72;rows.forEach(([a,b],i)=>{
+      c.add(this.add.text(110,y,a,{fontFamily:UFONT,fontSize:i===0?'26px':'17px',fontStyle:'bold',color:i===0?'#a8421e':'#a8421e'}));
+      if(b)c.add(this.add.text(290,y+1,b,{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:W-370},lineSpacing:3}));
+      y+=i===0?52:(b.length>70?62:46);});
+    c.add(g);g.setDepth(-1);c.sendToBack(g);
+    const z=this.add.zone(0,0,W,H+DOCK).setOrigin(0).setInteractive();z.on('pointerdown',()=>this.showHelp());c.add(z);
+  }
   onKey(ev){
     const k=ev.key;
+    if(this.help){this.showHelp();return;}
+    if(!this.typing&&(k==='f'||k==='F')){this.toggleFull();return;}
+    if(!this.typing&&(k==='h'||k==='H'||k==='?')){this.showHelp();return;}
     if(this.typing){
       const f=this.entries[this.cursor];
       if(k==='Enter'||k==='Escape'){this.typing=false;this.sig='';this.rebuild();return;}
