@@ -672,6 +672,7 @@ class MapScene extends Phaser.Scene{
     const st=game.story||{},rs=game.routes||[],find=id=>this.wn.find(n=>n.id===id);let txt,node=null;
     if(!st.accepted){txt='Speak to Captain Elin in Cindergard';node=find('CAPITAL');}
     else{const r=rs.find(x=>x.unlocked&&!x.complete);if(r){txt=r.name+': '+r.mission;node=find(r.area);}else txt='The roads are open. Explore, hunt and uncover secrets.';}
+    if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
     this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(node&&!this.waypoint&&Math.hypot(this.hero.x-node.x,this.hero.y-node.y)>260)this.waypoint={x:node.x,y:node.y+50,label:node.label};
   }
