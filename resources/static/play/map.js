@@ -47,6 +47,139 @@ function enemyImg(scene,x,y,kind,size){
   return scene.add.image(x,y,'kd',ENEMY_FRAME[kind]??110).setDisplaySize(size,size);
 }
 
+
+// ---------- In-canvas dialogue box + menu (Pokemon style). Mirrors the hidden #panel DOM. ----------
+const DOCK=170,UFONT="'Courier New', Menlo, monospace";
+class UIScene extends Phaser.Scene{
+  constructor(){super('ui');}
+  create(){
+    this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.shown=0;this.body='';this.hint='';
+    this.layer=this.add.container(0,0).setDepth(1000);
+    this.mo=new MutationObserver(()=>{clearTimeout(this.q);this.q=setTimeout(()=>this.rebuild(),0);});
+    this.mo.observe($('panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled'],characterData:true});
+    this.registry.events.on('changedata',(p,k)=>{if(k==='hint'||k==='closable'||k==='noNav'){this.sig='';this.rebuild();}});
+    const mb=this.add.container(W-98,H-42).setDepth(1001),mg=this.add.graphics();mg.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,88,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,82,28,6);
+    mb.add([mg,this.add.text(44,17,'☰ Menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
+    mb.setSize(88,34).setInteractive(new Phaser.Geom.Rectangle(0,0,88,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMenu');}).on('pointerover',()=>mb.setScale(1.05)).on('pointerout',()=>mb.setScale(1));
+    this.input.keyboard.on('keydown',e=>this.onKey(e));
+    this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
+    this.time.addEvent({delay:1000,loop:true,callback:()=>{if(!this.entries.length&&!this.body)this.rebuild(true);}});
+    this.rebuild();
+  }
+  read(){
+    const p=$('panel'),clone=p.cloneNode(true),entries=[];
+    p.querySelectorAll('button,input').forEach(el=>{
+      if(el.tagName==='BUTTON')entries.push({type:'btn',el,label:el.textContent.replace(/\s+/g,' ').trim(),disabled:el.disabled});
+      else entries.push({type:'field',el,label:'Code'});});
+    clone.querySelectorAll('button,input').forEach(e=>e.remove());
+    const h=clone.querySelector('h2,h3');let title='';if(h){title=h.textContent.replace(/\s+/g,' ').trim();h.remove();}
+    clone.querySelectorAll('br,p,div,li').forEach(e=>e.insertAdjacentText('beforebegin','\n'));
+    const body=clone.textContent.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+    const nm=game&&game.player?game.player.name:'you';
+    return {title,body:(!title&&!body&&entries.length)?'What will '+nm+' do?':body,entries};
+  }
+  rebuild(force){
+    const m=this.read();
+    if(this.registry.get('closable')&&m.entries.length)m.entries.push({type:'close',label:'Close',disabled:false});
+    const sig=m.title+'|'+m.body+'|'+m.entries.map(e=>e.label+e.disabled).join(',')+'|'+(this.registry.get('hint')||'')+'|'+(this.typing?'T':'');
+    if(!force&&sig===this.sig)return;this.sig=sig;
+    const sameBody=m.body===this.body;this.entries=m.entries;this.title=m.title;
+    if(!sameBody){this.body=m.body;this.shown=0;}
+    this.cursor=Math.min(this.cursor,Math.max(0,this.entries.length-1));
+    this.draw();
+  }
+  draw(){
+    this.layer.removeAll(true);if(this.tw)this.tw.remove();
+    const y0=H+6,h=DOCK-12,L=this.layer,add=o=>{L.add(o);return o;};
+    const g=add(this.add.graphics());
+    g.fillStyle(0x14100e,1).fillRect(0,H,W,DOCK);
+    const hint=this.registry.get('hint')||'';
+    if(!this.entries.length&&!this.body){
+      // idle strip: player status and controls
+      const pl=game&&game.player;
+      g.fillStyle(0x3b2a1e,1).fillRoundedRect(10,y0,W-20,h,10).fillStyle(0xf6efdc,1).fillRoundedRect(14,y0+4,W-28,h-8,8);
+      if(pl){
+        add(this.add.text(30,y0+14,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  Lv '+pl.level,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#3b2a1e'}));
+        const bar=(x,yy,w,v,mx,col,lab)=>{g.fillStyle(0x3b2a1e,1).fillRect(x,yy,w,14).fillStyle(col,1).fillRect(x+2,yy+2,Math.max(0,(w-4)*Math.min(1,v/Math.max(1,mx))),10);add(this.add.text(x,yy+17,lab,{fontFamily:UFONT,fontSize:'14px',color:'#3b2a1e'}));};
+        bar(30,y0+50,260,pl.health,pl.maxHealth,0x4f9a4a,'HP '+pl.health+'/'+pl.maxHealth);bar(320,y0+50,200,pl.resource,pl.maxResource,0x4a7ac8,'Resource '+pl.resource+'/'+pl.maxResource);
+        add(this.add.text(560,y0+14,pl.coins+' coins   '+pl.potions+' potions',{fontFamily:UFONT,fontSize:'18px',color:'#3b2a1e'}));
+      }
+      add(this.add.text(30,y0+98,hint?'▶ Enter / click: '+hint:'Arrows or WASD: move   Enter: talk / use   Esc: menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:hint?'bold':'normal',color:hint?'#a8421e':'#6b5a48'}));
+      if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
+      return;
+    }
+    g.fillStyle(0x3b2a1e,1).fillRoundedRect(10,y0,W-20,h,10).fillStyle(0xf6efdc,1).fillRoundedRect(14,y0+4,W-28,h-8,8).lineStyle(2,0xa8805a,1).strokeRoundedRect(18,y0+8,W-36,h-16,6);
+    const hasMenu=this.entries.length>0,tw=hasMenu?470:W-70;
+    if(this.title)add(this.add.text(32,y0+14,this.title,{fontFamily:UFONT,fontSize:'19px',fontStyle:'bold',color:'#a8421e',wordWrap:{width:tw}}));
+    const bt=add(this.add.text(32,y0+(this.title?42:20),this.body.slice(0,this.shown),{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:tw},lineSpacing:3}));
+    if(this.shown<this.body.length){
+      this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
+    }
+    if(!hasMenu)return;
+    // menu: grid, 2 columns unless labels are long
+    const long=Math.max(...this.entries.map(e=>e.label.length))>22,cols=long?1:2,rows=4,cw=long?380:190,x0=500,ch=Math.floor((h-24)/rows);
+    const total=Math.ceil(this.entries.length/cols),cur=Math.floor(this.cursor/cols),start=Phaser.Math.Clamp(cur-rows+1,0,Math.max(0,total-rows));
+    g.lineStyle(3,0x3b2a1e,1).strokeRect(x0-14,y0+12,W-x0-14,h-24);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const idx=(start+r)*cols+c,e=this.entries[idx];if(!e)continue;
+      const x=x0+c*cw,yy=y0+18+r*ch,sel=idx===this.cursor;
+      let label=e.type==='field'?'Code: '+(e.el.value||'')+(this.typing&&sel?'_':''):e.label;
+      const mx=long?36:cols===2?(Math.floor(cw/9.2)):30;if(label.length>mx)label=label.slice(0,mx-1)+'…';
+      add(this.add.text(x+(sel?18:6),yy,label,{fontFamily:UFONT,fontSize:'15px',fontStyle:sel?'bold':'normal',color:e.disabled?'#9a8a78':'#3b2a1e'}));
+      if(sel)add(this.add.text(x,yy-1,'▶',{fontFamily:UFONT,fontSize:'16px',color:'#a8421e'}));
+      const z=add(this.add.zone(x,yy-3,cw-4,ch-2).setOrigin(0).setInteractive({useHandCursor:true}));
+      z.on('pointerover',()=>{if(this.cursor!==idx){this.cursor=idx;this.draw();}});z.on('pointerdown',()=>this.choose(idx));
+    }
+    if(total>rows&&start+rows<total)add(this.add.text(W-40,y0+h-34,'▼',{fontFamily:UFONT,fontSize:'16px',color:'#a8421e'}));
+    if(total>rows&&start>0)add(this.add.text(W-40,y0+14,'▲',{fontFamily:UFONT,fontSize:'16px',color:'#a8421e'}));
+  }
+  choose(i){
+    const e=this.entries[i];if(!e)return;
+    if(e.disabled){FX.sfx('deny');return;}
+    if(e.type==='close'){FX.sfx('click');this.game.events.emit('uiClose');return;}
+    if(e.type==='field'){this.typing=!this.typing;this.sig='';this.rebuild();return;}
+    FX.sfx('click');e.el.click();
+  }
+  onKey(ev){
+    const k=ev.key;
+    if(this.typing){
+      const f=this.entries[this.cursor];
+      if(k==='Enter'||k==='Escape'){this.typing=false;this.sig='';this.rebuild();return;}
+      if(k==='Backspace'){f.el.value=f.el.value.slice(0,-1);this.draw();return;}
+      if(k.length===1&&/[A-Za-z0-9]/.test(k)&&f.el.value.length<(+f.el.maxLength>0?+f.el.maxLength:16)){f.el.value+=k.toLowerCase();this.draw();}
+      return;
+    }
+    const noNav=this.registry.get('noNav'),has=this.entries.length>0;
+    if(has){
+      const cols=Math.max(...this.entries.map(e=>e.label.length))>22?1:2,n=this.entries.length;
+      if(!noNav){
+        if(k==='ArrowDown'||k==='s'||k==='S'){this.cursor=Math.min(n-1,this.cursor+cols);this.draw();return;}
+        if(k==='ArrowUp'||k==='w'||k==='W'){this.cursor=Math.max(0,this.cursor-cols);this.draw();return;}
+        if(k==='ArrowRight'||k==='d'||k==='D'){this.cursor=Math.min(n-1,this.cursor+1);this.draw();return;}
+        if(k==='ArrowLeft'||k==='a'||k==='A'){this.cursor=Math.max(0,this.cursor-1);this.draw();return;}
+      }
+      if(k==='Enter'||(k===' '&&!noNav)||k==='z'||k==='Z'){this.choose(this.cursor);return;}
+      if(/^[1-9]$/.test(k)){const i=+k-1;if(i<n){this.cursor=i;this.choose(i);}return;}
+      if(k==='Escape'||k==='x'||k==='X'){const ci=this.entries.findIndex(e=>e.type==='close');if(ci>=0)this.choose(ci);return;}
+    }else{
+      if(k==='Enter'||k==='z'||k==='Z'||k==='e'||k==='E')this.game.events.emit('uiInteract');
+      if(k==='Escape'||k==='m'||k==='M')this.game.events.emit('uiMenu');
+    }
+  }
+}
+
+// Shared by the walkable scenes: a panel opens only when the player presses Enter near something, and freezes walking.
+function setupInteract(scene,onOpen,onMenu){
+  scene.open=false;scene.registry.set('noNav',false);scene.registry.set('closable',false);scene.registry.set('hint','');
+  const ev=scene.game.events;
+  const interact=()=>{if(scene.open||!scene.scene.isActive())return;onOpen();};
+  const menu=()=>{if(scene.open||!scene.scene.isActive())return;scene.open=true;scene.registry.set('closable',true);onMenu();};
+  const close=()=>{if(!scene.scene.isActive())return;scene.open=false;scene.registry.set('closable',false);$('panel').innerHTML='';scene.refreshHint&&scene.refreshHint();};
+  ev.on('uiInteract',interact);ev.on('uiMenu',menu);ev.on('uiClose',close);
+  scene.events.once('shutdown',()=>{ev.off('uiInteract',interact);ev.off('uiMenu',menu);ev.off('uiClose',close);scene.registry.set('hint','');scene.registry.set('closable',false);scene.registry.set('noNav',false);$('panel').innerHTML='';});
+  scene.openNow=()=>{scene.open=true;scene.registry.set('closable',true);};
+}
+
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -95,17 +228,20 @@ class MapScene extends Phaser.Scene{
     this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);this.at=null;this.near=undefined;this.target=null;
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
+    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.cameras.main.setBackgroundColor('#14100e');
-    this.showPanel(cap);this.near=cap.id;
+    this.near=cap.id;
+    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>{this.openNow();$('panel').innerHTML='<h2>Menu</h2><p>The kingdom of Cindergard.</p><button id="mm-pack">Equipment &amp; pack</button><button id="mm-classic">Journal, guild &amp; more (classic)</button>';$('mm-pack').onclick=()=>{this.open=false;this.scene.start('pack');};$('mm-classic').onclick=()=>location.href='/';});
+    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();
   }
   update(_,dt){
+    if(this.open)return;
     const k=this.keys,sp=240*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
     if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
     let best=null,bd=80;for(const n of nodes){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
-    const id=best?best.id:null;if(id!==this.near){this.near=id;if(best)this.showPanel(best);else{$('panel').innerHTML='<h2>The Kingdom of Cindergard</h2><p>Walk with the arrow keys or WASD, or click where to go. Step up to a landmark to travel there.</p>';}}
+    const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
   }
   showPanel(n){
     const scene=this,p=$('panel');    const inTown=game.mode==='TOWN';
@@ -334,9 +470,11 @@ class TownScene extends Phaser.Scene{
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.target=null;this.near=undefined;
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
+    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
-    this.refreshHud();this.showPanel(null);
+    this.refreshHud();
+    setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
+    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);this.registry.set('hint',pl?pl.label:'');};this.refreshHint();
   }
   wander(s){
     this.time.delayedCall(Phaser.Math.Between(800,3500),()=>{
@@ -345,12 +483,13 @@ class TownScene extends Phaser.Scene{
   }
   refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
   update(_,dt){
+    if(this.open)return;
     const k=this.keys,sp=230*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
     if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
     let best=null,bd=95;for(const d of this.places){const dist=Math.hypot(this.hero.x-d.x,this.hero.y-(d.y+70));if(dist<bd){bd=dist;best=d;}}
-    const id=best?best.id:null;if(id!==this.near){this.near=id;this.showPanel(id);}
+    const id=best?best.id:null;if(id!==this.near){this.near=id;this.refreshHint();}
   }
   async act(action,value,msg){
     const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -368,9 +507,9 @@ class TownScene extends Phaser.Scene{
     const head=(t,who,line)=>`<h2>${t} <small style="font-weight:normal;opacity:.7">· ${who}</small></h2><p>${line}</p>`;
     let html='',binds=[];
     if(!id){
-      html=`<h2>Cindergard</h2><p>Walk with the arrow keys or WASD, or click where to go. Step up to a building to use it.</p>`+
-        b('t-pack','Equipment &amp; pack',false,true)+b('t-classic','Journal, guild &amp; lodge (classic)',false,false);
-      binds=[['t-pack',()=>this.scene.start('pack')],['t-classic',()=>location.href='/']];
+      html=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
+        b('t-pack','Equipment &amp; pack',false,true)+b('t-snd',FX.muted?'Sound: off':'Sound: on',false,false)+b('t-classic','Journal, guild &amp; more (classic)',false,false);
+      binds=[['t-pack',()=>{this.open=false;this.scene.start('pack');}],['t-snd',()=>{FX.toggleMute&&FX.toggleMute();this.showPanel(null);}],['t-classic',()=>location.href='/']];
     }else if(id==='inn'){
       const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
@@ -528,7 +667,7 @@ class DungeonScene extends Phaser.Scene{
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
     this.add.rectangle(W/2,H/2,W,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
-    const sideOn=['BATTLE','HAZARD','CHOICE','RESCUE'].includes(st);if(sideOn)this.sideWorld(st);
+    const sideOn=['BATTLE','HAZARD','CHOICE','RESCUE'].includes(st);this.registry.set('noNav',sideOn);if(sideOn)this.sideWorld(st);
     // room track
     if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=170+i*190,cur=i+1===d.room,done=i+1<d.room;
       this.add.circle(x,38,cur?17:13,done?0x4f8f4a:cur?0xe8a35a:0x555555).setStrokeStyle(3,0xf3e6d3);
@@ -686,5 +825,5 @@ class DungeonScene extends Phaser.Scene{
 if(game.coopActive){try{await loadParty();}catch(e){}}
 const startScene=(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene])];})(),backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H+DOCK,callbacks:{postBoot:g=>g.scene.start('ui')},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();
