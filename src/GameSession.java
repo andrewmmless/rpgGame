@@ -42,7 +42,7 @@ public final class GameSession {
     private void workObjective(){
         require(missionActive()&&(mode==Mode.COMBAT||mode==Mode.OBJECTIVE),"No mission objective here.");
         if(mode==Mode.COMBAT){fight("OBJECTIVE");return;}
-        setMissionValue("work",Math.min(2,missionValue("work",0)+1));say("The company secures the site: "+missionValue("work",0)+"/2.");
+        setMissionValue("work",2);say("The company secures the site.");
         if(missionValue("work",0)==2)finishRoom();
     }
     private int totalXp(){int total=player.getXp();for(int level=1;level<player.getLevel();level++)total+=Balance.xpNeeded(level);return total;}

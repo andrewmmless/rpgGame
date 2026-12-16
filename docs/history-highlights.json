@@ -214,6 +214,16 @@
         "fixes"
       ],
       "text": "Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag."
+    },
+    {
+      "title": "Cleaner fights and road prompts",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "visuals",
+        "fixes"
+      ],
+      "text": "Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line."
     }
   ],
   "next": [

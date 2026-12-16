@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 85
+- commits: 87
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4694
+- linesOfCode: 4737
 - testLines: 906
 - regions: 4
 - routes: 12
@@ -41,6 +41,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Co-op balance pass. Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two.
 - **2026-12-16**: Invite players from the map. Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud.
 - **2026-12-16**: Partner shown in dungeons, fixes and speed-ups. Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag.
+- **2026-12-16**: Cleaner fights and road prompts. Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line.
 
 ## Up next
 
@@ -55,6 +56,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `dc44792` 2026-12-16 Ignore held-key repeats so fights no longer auto-swing
+- `656fffe` 2026-12-16 Fix stuck text-only dialogues, overlapping panel titles, fullscreen sizing; show co-op partner; reduce lag
 - `872d721` 2026-12-16 Invite nearby players to a dungeon party from the shared map
 - `477828b` 2026-12-16 Co-op balance: early-route threat curve and regression tests for careful and mashing pairs
 - `7a8e372` 2026-12-16 Day and night cycle on the overworld

@@ -36,6 +36,8 @@ game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id
 // ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
 const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
 const FOLK_FRAMES=[85,88,98,100,86,87];
+// Dock text must be glanceable: first sentence only, capped. The full story stays in the Journal's story archive.
+function shortLine(s,max=95){s=String(s||'').trim();const m=s.match(/^.*?[.!?](\s|$)/);let o=m?m[0].trim():s;if(o.length>max)o=o.slice(0,max-1).replace(/\s+\S*$/,'')+'…';return o;}
 // One-time tips teach the game as you meet each idea, then never appear again.
 function tipOnce(scene,id,text,pos){
   const key='wf-tip-'+(game.player.name||'x')+'-'+id;try{if(localStorage.getItem(key))return;}catch(e){}
@@ -901,7 +903,7 @@ class RouteScene extends Phaser.Scene{
     const names=['Departure','Front line','Waystation','Final approach','Guardian'];
     xs.forEach((sx,i)=>{
       const y=ROAD0*S+S*1.5;
-      if(i<room){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
+      if(i<room||(game.mode==='OBJECTIVE'&&i===room)){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
       if(i===2){ // waystation: campfire and spring
         this.add.rectangle(sx,y+12,70,18,0x3a2a1e).setDepth(4);
         const fire=this.add.text(sx,y-6,'🔥',{fontSize:'42px'}).setOrigin(.5).setDepth(6);this.tweens.add({targets:fire,scale:1.15,yoyo:true,repeat:-1,duration:420});
@@ -944,12 +946,12 @@ class RouteScene extends Phaser.Scene{
     if(shrine){
       const p=$('panel'),m=game.mode;
       p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A mossy spring and an abandoned supply cache. Choose one before moving on.</p><button id="c-spring">Drink at the spring: +45% health</button><button id="c-cache">Take the supplies</button>'
-        :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')} (Work ${esc(mo?.progress)}/2${mo?.escort?', supply integrity '+esc(mo.integrity)+'/100':''})</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button>`
-        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(route.ending||'A trail reclaimed.')}</p><button id="c-town">Return to town</button>`
+        :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
+        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}</p><button id="c-town">Return to town</button>`
         :`<h2>Defeated</h2><p>The wardens found you. Tip: read the enemy warning each turn. Defend when it says Heavy strike, and use your abilities instead of only Attack.</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
-      this.hero.setPosition(xs[room]-60,ROAD0*S+S*1.5+30);
+      this.hero.setPosition(game.mode==='OBJECTIVE'?xs[room]+110:xs[room]-60,ROAD0*S+S*1.5+30);
       this.hshadow.setPosition(this.hero.x,this.hero.y+26);
       if(game.mode==='DEFEAT')this.hero.setAngle(90).setAlpha(.75);
       if(game.mode==='COMPLETE'){FX.sfx('victory');this.cameras.main.flash(500,255,230,160);FX.burst(this,this.hero.x,this.hero.y-20,0xffd24a,40,320);}
@@ -1035,6 +1037,47 @@ class TrailScene extends Phaser.Scene{
 }
 
 const enemyKind=n=>/Ashwing|Victoria|Wyvern/i.test(n)?'dragon':/Rat/i.test(n)?'rat':/Boar/i.test(n)?'boar':/Spider/i.test(n)?'spider':/Wolf/i.test(n)?'wolf':/Skeleton/i.test(n)?'skeleton':/Knight|Cedric Ashford/i.test(n)?'knight':/Cultist|Lich|Wraith/i.test(n)?'caster':/Golem|Guardian|Warden/i.test(n)?'golem':/Elemental/i.test(n)?'elemental':/Harpy|Gargoyle/i.test(n)?'winged':/Goblin|Orc|Troll/i.test(n)?'orc':'bandit';
+// Layered fight backdrop: sky, distant silhouettes, mid-ground scenery, a tiled floor and a little light so the arena is a place, not a flat colour.
+function fightBackdrop(sc,arena){
+  const HZ=352,S=48,X0=-Math.ceil(OFFX/S)*S-S,X1=W+Math.ceil(OFFX/S)*S+S,rnd=new Phaser.Math.RandomDataGenerator(['arena'+arena]);
+  const T={woodland:{sky:[0x6fa8d8,0xcfe6c4],far:0x2f5a3a,floor:0xffffff,fl:[0,1,2],shade:0x000000},cavern:{sky:[0x14101c,0x2c2538],far:0x1a1624,floor:0x8a7f98,fl:[25],shade:0x0a0612},
+    ruins:{sky:[0x1b2a3c,0x56607a],far:0x252c3c,floor:0x9aa09a,fl:[25],shade:0x0a0e18},spire:{sky:[0x3a0f14,0xc2562a],far:0x2a0c10,floor:0x8a5a52,fl:[25],shade:0x200608}}[arena];
+  const g=sc.add.graphics().setDepth(-5);
+  g.fillGradientStyle(T.sky[0],T.sky[0],T.sky[1],T.sky[1],1).fillRect(X0,0,X1-X0,HZ+10);
+  // sun, moon or ember glow
+  if(arena==='woodland'){sc.add.circle(150,100,50,0xfff6c8,.9).setDepth(-4);sc.add.circle(150,100,90,0xfff6c8,.18).setDepth(-4);}
+  else if(arena==='ruins'){sc.add.circle(740,90,40,0xe8eefc,.85).setDepth(-4);sc.add.circle(740,90,80,0xcfe0ff,.15).setDepth(-4);}
+  else if(arena==='spire'){const eg=sc.add.circle(450,HZ+30,260,0xff6a2a,.22).setDepth(-4);sc.tweens.add({targets:eg,alpha:.4,yoyo:true,repeat:-1,duration:1800});}
+  // clouds / smoke drifting
+  if(arena!=='cavern')for(let i=0;i<5;i++){const c=sc.add.ellipse(rnd.between(X0,X1),rnd.between(40,200),rnd.between(140,260),rnd.between(26,44),arena==='spire'?0x4a1a18:0xffffff,arena==='woodland'?.5:.12).setDepth(-3);sc.tweens.add({targets:c,x:c.x+rnd.between(60,140),yoyo:true,repeat:-1,duration:rnd.between(9000,16000),ease:'Sine.easeInOut'});}
+  // far silhouettes along the horizon
+  const far=(x,f,sheet,sc2,dy)=>sc.add.image(x,HZ+dy,sheet,f).setOrigin(.5,1).setScale(sc2).setTint(T.far).setAlpha(.9).setDepth(-2);
+  for(let x=X0;x<X1;x+=rnd.between(46,90)){
+    if(arena==='woodland'){far(x,rnd.between(3,4),'kt',4,6);far(x,15,'kt',4,52);}
+    else if(arena==='cavern'){far(x,43,'kt',rnd.between(4,7),20);}
+    else if(arena==='ruins'){far(x,rnd.frac()<.5?64:65,'kd',rnd.between(4,6),20);}
+    else{far(x,43,'kt',rnd.between(5,8),24);}
+  }
+  g.fillStyle(T.far,1).fillRect(X0,HZ+14,X1-X0,18);
+  // floor: tiles with a darker, hazy far edge that fades toward the viewer
+  for(let y=HZ+14,r=0;y<H;y+=S,r++)for(let x=X0;x<X1;x+=S){
+    const f=T.fl[rnd.between(0,T.fl.length-1)],im=sc.add.image(x,y,arena==='ruins'||arena==='spire'?'kd':'kt',arena==='ruins'||arena==='spire'?49:f).setOrigin(0).setScale(3).setDepth(-1);
+    im.setTint(T.floor);if(r===0)im.setAlpha(.9);}
+  const haze=sc.add.graphics().setDepth(0);haze.fillGradientStyle(T.shade,T.shade,T.shade,T.shade,.55,.55,0,0).fillRect(X0,HZ+14,X1-X0,120);
+  // mid-ground scenery (in front of the horizon, behind the fighters)
+  for(let i=0;i<9;i++){const x=rnd.between(X0+20,X1-20);if(x>130&&x<760&&Math.abs(x-450)<330&&rnd.frac()<.6)continue;
+    const y=HZ+rnd.between(60,120);
+    if(arena==='woodland'){sc.add.image(x,y-48,'kt',rnd.frac()<.5?3:4).setScale(3).setDepth(0).setAlpha(.95);sc.add.image(x,y,'kt',rnd.frac()<.5?15:16).setScale(3).setDepth(0).setAlpha(.95);}
+    else if(arena==='ruins')sc.add.image(x,y,'kd',rnd.frac()<.5?64:65).setScale(3).setTint(0xb0b8b0).setDepth(0);
+    else sc.add.image(x,y,'kt',43).setScale(3).setTint(arena==='spire'?0xa86a5a:0x8a8098).setDepth(0);}
+  // grass tufts and mushrooms in the foreground
+  if(arena==='woodland')for(let i=0;i<10;i++)sc.add.image(rnd.between(X0,X1),rnd.between(HZ+130,H-20),'kt',[27,28,29][rnd.between(0,2)]).setScale(3).setDepth(1).setAlpha(.9);
+  // light: warm shafts in the woods, torches in caves, drifting embers handled by FX.enter ambience
+  if(arena==='woodland')for(let i=0;i<4;i++){const s=sc.add.rectangle(120+i*210,160,46,520,0xfff2b0,.09).setAngle(18).setDepth(2);sc.tweens.add({targets:s,alpha:.03,yoyo:true,repeat:-1,duration:2600+i*500});}
+  if(arena==='cavern'||arena==='ruins')[110,450,790].forEach((x,i)=>{const gl=sc.add.circle(x,HZ-70,70,arena==='cavern'?0xff9a3c:0x7ab8ff,.16).setDepth(1),fl=sc.add.circle(x,HZ-70,8,arena==='cavern'?0xffd24a:0xbfe0ff).setDepth(2);sc.add.rectangle(x,HZ-48,6,34,0x5a3b22).setDepth(1);sc.tweens.add({targets:[gl,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:300+i*80});});
+  // dark edges keep focus on the fight
+  const v=sc.add.graphics().setDepth(3);v.fillGradientStyle(0x000000,0x000000,0x000000,0x000000,.5,.5,0,0).fillRect(X0,H-90,X1-X0,90);
+}
 const arenaOf=k=>['rat','wolf','boar','bandit'].includes(k)?'woodland':['orc','spider','skeleton'].includes(k)?'cavern':['dragon','elemental','winged'].includes(k)?'spire':'ruins';
 
 class CombatScene extends Phaser.Scene{
@@ -1063,9 +1106,7 @@ class CombatScene extends Phaser.Scene{
     FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
     if(!prev)beastNote(e,false);
-    if(arena==='woodland'){this.add.image(W/2,H/2,'land').setDisplaySize(CW,H);}
-    else{const c={cavern:0x2a2630,spire:0x3a1f26,ruins:0x3d3a32}[arena];this.add.rectangle(W/2,H/2,CW,H,c);this.add.rectangle(W/2,H*.72,CW,H*.56,0x000000,.25);}
-    this.add.rectangle(W/2,H/2,CW,H,0x000000,.18);
+    fightBackdrop(this,arena);
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
