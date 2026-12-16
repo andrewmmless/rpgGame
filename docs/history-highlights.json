@@ -263,6 +263,15 @@
         "story"
       ],
       "text": "Dialogue text is larger and Cindergard's townsfolk now have distinct voices. Five village markers appear on the overworld; walking into them is coming soon."
+    },
+    {
+      "title": "Five walkable villages",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "world"
+      ],
+      "text": "Hearthglen, Stonefang Camp, Lanternfall, Ashwatch and Saltreach are now enterable from the world map, each with an inn, a shop, an elder, villagers with their own voices, and hidden secrets."
     }
   ],
   "next": [

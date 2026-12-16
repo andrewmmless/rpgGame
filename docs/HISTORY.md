@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 100
+- commits: 102
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4936
+- linesOfCode: 4935
 - testLines: 967
 - regions: 4
 - routes: 12
@@ -46,6 +46,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: No more enemy warnings, no more ward step. The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message.
 - **2026-12-16**: Harder, fairer fights and a balance harness. Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective.
 - **2026-12-16**: Easier to read, more character. Dialogue text is larger and Cindergard's townsfolk now have distinct voices. Five village markers appear on the overworld; walking into them is coming soon.
+- **2026-12-16**: Five walkable villages. Hearthglen, Stonefang Camp, Lanternfall, Ashwatch and Saltreach are now enterable from the world map, each with an inn, a shop, an elder, villagers with their own voices, and hidden secrets.
 
 ## Up next
 
@@ -60,6 +61,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `ac7184f` 2026-12-16 Enable walkable villages, reposition markers, expose game handle for debugging
+- `7e017bb` 2026-12-16 Add handoff document for continuing development
 - `f85398e` 2026-12-16 Larger dock text and more characterful townsfolk lines
 - `6ddfddd` 2026-12-16 Village nodes on the overworld and a data-driven village scene (entry disabled until tested), pack back button
 - `a636c72` 2026-12-16 Mage and Rogue vitals, keep guardian levels, update rally test
