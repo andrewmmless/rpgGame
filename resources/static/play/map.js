@@ -210,7 +210,9 @@ class UIScene extends Phaser.Scene{
     if(e.type==='field'){this.cursor=i;this.draw();return;}
     FX.sfx('click');e.el.click();
   }
-  toggleFull(){try{this.scale.toggleFullscreen();}catch(e){}}
+  toggleFull(){try{const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
+    // whole page goes fullscreen (works in Safari too); the header hides and the game refits to the real area
+    if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(e){flash('Full screen is not available in this browser.');}}
   showHelp(){
     if(this.help){this.help.destroy();this.help=null;return;}
     const c=this.help=this.add.container(OFFX,0).setDepth(2000),g=this.add.graphics();
@@ -397,7 +399,7 @@ function hub(scene){
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
-  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
@@ -1043,8 +1045,11 @@ function fightBackdrop(sc,arena){
   const HZ=352,S=48,X0=-Math.ceil(OFFX/S)*S-S,X1=W+Math.ceil(OFFX/S)*S+S,rnd=new Phaser.Math.RandomDataGenerator(['arena'+arena]);
   const T={woodland:{sky:[0x6fa8d8,0xcfe6c4],far:0x2f5a3a,floor:0xffffff,fl:[0,1,2],shade:0x000000},cavern:{sky:[0x1f1a30,0x4a3e62],far:0x2c2540,floor:0xb4a8c8,fl:[25],shade:0x0a0612},
     ruins:{sky:[0x1b2a3c,0x56607a],far:0x252c3c,floor:0x9aa09a,fl:[25],shade:0x0a0e18},spire:{sky:[0x3a0f14,0xc2562a],far:0x2a0c10,floor:0x8a5a52,fl:[25],shade:0x200608}}[arena];
+  const hex=(c,a)=>'rgba('+(c>>16&255)+','+(c>>8&255)+','+(c&255)+','+a+')';
+  // gradients are painted once into canvas textures (Graphics gradients are re-drawn every frame and lag in Safari)
+  const vgrad=(name,y,h,c0,a0,c1,a1,depth)=>{const key='fb-'+name+'-'+(X1-X0)+'-'+h;if(!sc.textures.exists(key)){const c=sc.textures.createCanvas(key,X1-X0,h),x=c.getContext(),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,hex(c0,a0));g.addColorStop(1,hex(c1,a1));x.fillStyle=g;x.fillRect(0,0,X1-X0,h);c.refresh();}return sc.add.image(X0,y,key).setOrigin(0).setDepth(depth);};
   const g=sc.add.graphics().setDepth(-5);
-  g.fillGradientStyle(T.sky[0],T.sky[0],T.sky[1],T.sky[1],1).fillRect(X0,0,X1-X0,HZ+10);
+  vgrad('sky'+arena,0,HZ+10,T.sky[0],1,T.sky[1],1,-5);
   // sun, moon or ember glow
   if(arena==='woodland'){sc.add.circle(150,100,50,0xfff6c8,.9).setDepth(-4);sc.add.circle(150,100,90,0xfff6c8,.18).setDepth(-4);}
   else if(arena==='ruins'){sc.add.circle(740,90,40,0xe8eefc,.85).setDepth(-4);sc.add.circle(740,90,80,0xcfe0ff,.15).setDepth(-4);}
@@ -1064,7 +1069,7 @@ function fightBackdrop(sc,arena){
   for(let y=HZ+14,r=0;y<H;y+=S,r++)for(let x=X0;x<X1;x+=S){
     const f=T.fl[rnd.between(0,T.fl.length-1)],im=sc.add.image(x,y,arena==='ruins'||arena==='spire'?'kd':'kt',arena==='ruins'||arena==='spire'?49:f).setOrigin(0).setScale(3).setDepth(-1);
     im.setTint(T.floor);if(r===0)im.setAlpha(.9);}
-  const haze=sc.add.graphics().setDepth(0);haze.fillGradientStyle(T.shade,T.shade,T.shade,T.shade,.55,.55,0,0).fillRect(X0,HZ+14,X1-X0,120);
+  vgrad('haze'+arena,HZ+14,120,T.shade,.55,T.shade,0,0);
   // mid-ground scenery (in front of the horizon, behind the fighters)
   for(let i=0;i<9;i++){const x=rnd.between(X0+20,X1-20);if(x>130&&x<760&&Math.abs(x-450)<330&&rnd.frac()<.6)continue;
     const y=HZ+rnd.between(60,120);
@@ -1077,7 +1082,7 @@ function fightBackdrop(sc,arena){
   if(arena==='woodland')for(let i=0;i<4;i++){const s=sc.add.rectangle(120+i*210,160,46,520,0xfff2b0,.09).setAngle(18).setDepth(2);sc.tweens.add({targets:s,alpha:.03,yoyo:true,repeat:-1,duration:2600+i*500});}
   if(arena==='cavern'||arena==='ruins')[110,450,790].forEach((x,i)=>{const gl=sc.add.circle(x,HZ-70,46,arena==='cavern'?0xff9a3c:0x7ab8ff,.12).setDepth(1),fl=sc.add.circle(x,HZ-70,8,arena==='cavern'?0xffd24a:0xbfe0ff).setDepth(2);sc.add.rectangle(x,HZ-48,6,34,0x5a3b22).setDepth(1);sc.tweens.add({targets:[gl,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:300+i*80});});
   // dark edges keep focus on the fight
-  const v=sc.add.graphics().setDepth(3);v.fillGradientStyle(0x000000,0x000000,0x000000,0x000000,.5,.5,0,0).fillRect(X0,H-90,X1-X0,90);
+  vgrad('edge',H-90,90,0x000000,0,0x000000,.5,3);
 }
 const arenaOf=k=>['rat','wolf','boar','bandit'].includes(k)?'woodland':['orc','spider','skeleton'].includes(k)?'cavern':['dragon','elemental','winged'].includes(k)?'spire':'ruins';
 
@@ -1228,7 +1233,10 @@ class TownScene extends Phaser.Scene{
     this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
     this.refreshHud();
     setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
-    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);const f=this.folk.find(x=>x.id===this.near),sp=this.tpois.find(x=>x.id===this.near);this.registry.set('hint',pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'');};this.refreshHint();installPresence(this,'town');
+    const labelOf=id=>{const pl=this.places.find(d=>d.id===id),f=this.folk.find(x=>x.id===id),sp=this.tpois.find(x=>x.id===id);return pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'';};
+    this.pick=0;this.cands=[];
+    this.refreshHint=()=>{let h=labelOf(this.near);const c=this.cands||[];if(h&&c.length>1){const nx=c[(this.pick+1)%c.length];h+='   ·   Tab: '+labelOf(nx.id);}this.registry.set('hint',h);};this.refreshHint();installPresence(this,'town');
+    this.input.keyboard.addCapture('TAB');this.input.keyboard.on('keydown-TAB',()=>{if(!this.open&&this.cands.length>1){this.pick=(this.pick+1)%this.cands.length;this.near=this.cands[this.pick].id;FX.sfx('click');this.hintDirty=true;}});
   }
   townExtras(){
     const S=48,key=n=>'wf-'+n+'-'+(game.player.name||'x');
@@ -1274,7 +1282,9 @@ class TownScene extends Phaser.Scene{
   }
   wander(s){
     this.time.delayedCall(Phaser.Math.Between(800,3500),()=>{
-      if(!s.scene)return;const tx=Phaser.Math.Clamp(s.home.x+Phaser.Math.Between(-90,90),30,W-30),ty=Phaser.Math.Clamp(s.home.y+Phaser.Math.Between(-50,50),250,H-60);
+      if(!s.scene)return;let tx=s.x,ty=s.y;for(let i=0;i<8;i++){const ax=Phaser.Math.Clamp(s.home.x+Phaser.Math.Between(-90,90),30,W-30),ay=Phaser.Math.Clamp(s.home.y+Phaser.Math.Between(-50,50),250,H-60);
+        // villagers never stand in a doorway or on the gate
+        if(!this.places.some(d=>Math.hypot(ax-d.x,ay-(d.y+70))<110)){tx=ax;ty=ay;break;}}
       s.setFlipX(tx<s.x);this.tweens.add({targets:s,x:tx,y:ty,duration:Phaser.Math.Between(1500,3000),ease:'Sine.easeInOut',onComplete:()=>this.wander(s)});});
   }
   refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
@@ -1286,10 +1296,22 @@ class TownScene extends Phaser.Scene{
     if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
     this.folk.forEach(f=>f.sh.setPosition(f.x,f.y+20));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});
-    let best=null,bd=95;for(const d of this.places){const dist=Math.hypot(this.hero.x-d.x,this.hero.y-(d.y+70));if(dist<bd){bd=dist;best=d;}}
-    let cd=55;for(const f of this.folk){const dist=Math.hypot(this.hero.x-f.x,this.hero.y-f.y);if(dist<cd){cd=dist;best=f;}}
-    for(const o of this.tpois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y);if(dist<60&&dist<cd){cd=dist;best=o;}}
-    const id=best?best.id:null;if(id!==this.near){this.near=id;this.refreshHint();}
+    // Everything in reach. Doors come first (the usual goal), then people, then secrets; Tab switches.
+    // The choice is sticky: ranges use a wider "leave" distance than "enter" distance, the shown target never changes by itself while it is still in reach,
+    // and any other change waits a moment, so wandering villagers cannot make the prompt flicker or change just as you press Enter.
+    const act=this.act2||(this.act2=new Set()),enter={p:95,f:55,o:60},leave={p:125,f:90,o:90},cands=[],rank={p:0,f:1,o:2};
+    const consider=(o,kind,dx,dy)=>{const dist=Math.hypot(this.hero.x-dx,this.hero.y-dy),lim=(act.has(o.id)?leave:enter)[kind];if(dist<lim)cands.push({o,kind,dist});};
+    this.places.forEach(d=>consider(d,'p',d.x,d.y+70));this.folk.forEach(f=>consider(f,'f',f.x,f.y));this.tpois.forEach(o=>consider(o,'o',o.x,o.y));
+    const prev=this.candOrder||[];
+    cands.sort((a,b)=>rank[a.kind]-rank[b.kind]||((prev.indexOf(a.o.id)<0?999:prev.indexOf(a.o.id))-(prev.indexOf(b.o.id)<0?999:prev.indexOf(b.o.id)))||a.dist-b.dist);
+    const was=new Set(act);act.clear();cands.forEach(c=>act.add(c.o.id));this.candOrder=cands.map(c=>c.o.id);
+    const list=cands.map(c=>c.o);this.cands=list;
+    let id=this.near;
+    if(!list.some(o=>o.id===id)){id=list.length?list[0].id:null;this.pick=0;} // current target left reach: take the first one
+    else{const first=list[0];if(first&&this.places.includes(first)&&!this.places.some(d=>d.id===id)&&!was.has(first.id))id=first.id; // a door that has just come into reach beats a person
+      this.pick=Math.max(0,list.findIndex(o=>o.id===id));}
+    const now=this.time.now,changed=id!==this.near,countChanged=list.length!==this.hintCount;
+    if(changed||(countChanged&&now-(this.hintAt||0)>450)||this.hintDirty){this.near=id;this.hintCount=list.length;this.hintAt=now;this.hintDirty=false;this.refreshHint();}
   }
   async act(action,value,msg){
     const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -1415,7 +1437,7 @@ class PackScene extends Phaser.Scene{
         b('p-sell',confirm?`Confirm sell · ${sel.value} coins`:`Sell · ${sel.value} coins`,!town||sel.equipped||sel.protected,confirm);
     }
     if(game.chests)html+=b('p-chest',`Open chest (${game.chests})`,!town||game.inventory.length>=30,true);
-    html+=b('p-back','← Back to town');
+    html+=b('p-back','← Back');
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
     const act=async(action,value,msg)=>{pan.querySelectorAll('button').forEach(x=>x.disabled=true);
       try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(action==='sell'?'coin':action==='open_chest'?'level':'equip');}
@@ -1428,7 +1450,7 @@ class PackScene extends Phaser.Scene{
       on('p-pr',()=>act('protect_item',i.id,sel.protected?'No longer protected.':'Protected from selling.'));
       on('p-sell',()=>{if(this.sellConfirm===i.id)act('sell',i.id,'Sold '+i.name+'.');else{this.sellConfirm=i.id;this.scene.restart();}});}
     on('p-chest',()=>act('open_chest','','Chest opened.'));
-    on('p-back',()=>this.scene.start('town'));
+    on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route'].includes(f)?f:'town');});
   }
 }
 
@@ -1630,6 +1652,6 @@ if(!startScene){location.href='/?classic=1';return;}
 new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
-        CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+        CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

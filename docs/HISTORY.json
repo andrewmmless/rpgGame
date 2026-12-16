@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 87,
+    "commits": 90,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4737,
+    "linesOfCode": 4766,
     "testLines": 906,
     "regions": 4,
     "routes": 12,
@@ -247,6 +247,15 @@
         "fixes"
       ],
       "text": "Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line."
+    },
+    {
+      "title": "Steadier town prompts and Safari fixes",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "fixes"
+      ],
+      "text": "Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag."
     }
   ],
   "next": [
@@ -694,6 +703,21 @@
       "hash": "dc44792",
       "date": "2026-12-16",
       "subject": "Ignore held-key repeats so fights no longer auto-swing"
+    },
+    {
+      "hash": "edc5748",
+      "date": "2026-12-16",
+      "subject": "Layered fight backdrops, one-press site objective with Return to camp, shorter dock text"
+    },
+    {
+      "hash": "e7324d9",
+      "date": "2026-12-16",
+      "subject": "Fix stuck menu after route end (stale panel), add Return to camp at waystation, clear cleared gate, tidy menu labels"
+    },
+    {
+      "hash": "1438a2d",
+      "date": "2026-12-16",
+      "subject": "Combat button descriptions, clearer cave backdrop"
     }
   ]
 }

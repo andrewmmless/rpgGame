@@ -224,6 +224,15 @@
         "fixes"
       ],
       "text": "Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line."
+    },
+    {
+      "title": "Steadier town prompts and Safari fixes",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "fixes"
+      ],
+      "text": "Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag."
     }
   ],
   "next": [

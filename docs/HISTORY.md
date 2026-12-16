@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 87
+- commits: 90
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4737
+- linesOfCode: 4766
 - testLines: 906
 - regions: 4
 - routes: 12
@@ -42,6 +42,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Invite players from the map. Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud.
 - **2026-12-16**: Partner shown in dungeons, fixes and speed-ups. Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag.
 - **2026-12-16**: Cleaner fights and road prompts. Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line.
+- **2026-12-16**: Steadier town prompts and Safari fixes. Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag.
 
 ## Up next
 
@@ -56,6 +57,9 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `1438a2d` 2026-12-16 Combat button descriptions, clearer cave backdrop
+- `e7324d9` 2026-12-16 Fix stuck menu after route end (stale panel), add Return to camp at waystation, clear cleared gate, tidy menu labels
+- `edc5748` 2026-12-16 Layered fight backdrops, one-press site objective with Return to camp, shorter dock text
 - `dc44792` 2026-12-16 Ignore held-key repeats so fights no longer auto-swing
 - `656fffe` 2026-12-16 Fix stuck text-only dialogues, overlapping panel titles, fullscreen sizing; show co-op partner; reduce lag
 - `872d721` 2026-12-16 Invite nearby players to a dungeon party from the shared map
