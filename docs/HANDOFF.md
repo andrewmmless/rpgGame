@@ -79,3 +79,18 @@ Towns today have three shop buildings and a gate. They need to feel lived in:
 
 ### Kingdom map design (see `docs/KINGDOM_MAP.md`)
 The user asked for a realistic kingdom map with a grand royal capital and less important outskirts towns. `docs/KINGDOM_MAP.md` has the full design: geography, five settlement tiers (capital to hamlet) with a "grandeur falls with distance" visual rule, the capital's districts and four gates, about 35 towns, villages and hamlets (existing ones kept, many new) with tile coordinates on a proposed 360 x 260 map, roads, transport and travel time targets, and an ASCII overview. Treat it as the target for the huge-overworld work.
+
+## Better items (user request: "add a better item part")
+Items today are thin: a weapon and an armour slot, rarity, an attack or defence number, one optional attribute (`WeaponAttribute`), upgrade levels, protect and sell, plus a pack grid screen. Make items a real part of the game:
+- **More slots**: helmet, chest, gloves, boots, ring x2, amulet, cloak, off-hand or relic, plus a trinket or tool slot (pickaxe, fishing rod, lantern) tied to gathering.
+- **Affixes and identity**: each item rolls a base type plus 0 to 4 affixes (for example "of Embers": fire damage, "Warded": less poison damage, "Swift": faster cooldowns) so no two drops feel the same and builds differ. Tie affixes to the enemy weakness system (`Weakness.java`): fire, ice, holy, arcane, poison.
+- **Named and legendary items** with a story (dropped from specific bosses, found in town secrets, rewarded by quests), some changing how an ability works.
+- **Item sets** (a Cindergard Watch set, Stonefang miner set, Lanternfall shroud) with 2, 4 and 6 piece bonuses.
+- **Crafting and upgrading**: use gathered materials, specialty towns (see town services above), repair, reforge an affix, enchant, socket gems. Keep the existing upgrade and protect system working.
+- **Class and level gating** with clear requirements, class-specific weapon types and stances (see the roadmap's weapon moves), and comparison tooltips that always show the stat difference and affix text.
+- **Consumables and food**: potions beyond the single health potion (resource, antidote, strength, fire resistance), cooked meals with timed buffs from farming and fishing towns, scrolls from scholar towns.
+- **Quality of life**: stacks, sort and filter, favourites (lock), quick-equip (best by stat), quick-sell junk, salvage into materials, a bigger bag via upgrades, and a safe vault or stash in each town.
+- **Economy**: vendor buy and sell prices by town trade (see specialty towns), rarer loot from elites and harder difficulties, no guaranteed best item at one shop, and coins sinks (repair, reforge, travel) so the economy stays balanced.
+- **Server and tests**: items live in `Equipment.java` and the save in `GameSave` (schema versioned); extend with a migration, keep the 102 tests green, and add tests for affix rolls, set bonuses and balance (the balance harness in `SoloBalanceTest` must still pass the bands).
+- **Presentation**: icons per item type and rarity colour borders, an inspect panel, hover compare, and equipped gear shown on the hero sprite when art allows.
+Interpretation note: the request was worded loosely ("enter a better like item part"), so this section assumes it means a deeper item and loot system; adjust if the user meant something else.
