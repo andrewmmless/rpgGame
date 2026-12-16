@@ -117,6 +117,12 @@ public final class GameSession {
                 require(mode!=Mode.DEFEAT,"Recover before returning.");
                 mode=Mode.TOWN;enemy=null;combat=null;towerFloor=0;say("Returned to the Crown District. Rest at the inn before your next expedition.");
             }
+            case "drink" -> {
+                require(mode==Mode.TOWN||mode==Mode.TRAIL||mode==Mode.SHRINE,"You can only drink between fights here; in a fight use the Potion button.");
+                require(player.getPotions()>0,"You have no potions.");
+                require(player.getHealth()<player.getMaxHealth(),"You are already at full health.");
+                player.usePotion();say("You drink a potion and feel steadier.");
+            }
             case "rest" -> {
                 inTown();player.setHealth(player.getMaxHealth());player.setResource(player.getMaxResource());
                 say("A warm meal and a good night's rest. Health and resource fully restored, free of charge.");

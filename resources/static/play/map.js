@@ -120,6 +120,12 @@ class UIScene extends Phaser.Scene{
     const nm=game&&game.player?game.player.name:'you';
     return {title,body:(!title&&!body&&entries.length)?'What will '+nm+' do?':body,entries};
   }
+  async quickPotion(){
+    if(this.drinking)return;this.drinking=true;
+    try{if(!game.player.potions){flash('No potions. Nell sells them in town.');return;}if(game.player.health>=game.player.maxHealth){flash('You are already at full health.');return;}
+      game=await api('/api/command',{version:game.version,action:'drink',value:''});FX.sfx('heal');flash('You drink a potion. HP '+game.player.health+'/'+game.player.maxHealth);}
+    catch(e){flash(e.message);}finally{this.drinking=false;}
+  }
   rebuild(force){
     const m=this.read();
     if(this.registry.get('closable')&&(m.entries.length||m.title||m.body))m.entries.push({type:'close',label:'Close',disabled:false});
@@ -166,7 +172,7 @@ class UIScene extends Phaser.Scene{
         g.fillStyle(0x6b3f22,1).fillRoundedRect(30,y0+84,W-60,28,8);g.lineStyle(2,GOLD,1).strokeRoundedRect(30,y0+84,W-60,28,8);
         text(44,y0+88,'▶  Enter  ·  '+hint,16,GOLDS,true);
       }else text(34,y0+88,'Nothing nearby. Walk up to a building, a person or a ✦ glint.',15,MUTED,false);
-      let kx=34;[['WASD','move'],['Enter','use'],['M','map'],['Esc','menu'],['F','full'],['H','help']].forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
+      let kx=34;[['WASD','move'],['Enter','use'],['M','map'],['Q','potion'],['Esc','menu'],['F','full'],['H','help']].forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
       if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
       return;
     }
@@ -262,6 +268,7 @@ class UIScene extends Phaser.Scene{
       if(k==='Enter'||k==='z'||k==='Z'||k==='e'||k==='E')this.game.events.emit('uiInteract');
       if(k==='Escape')this.game.events.emit('uiMenu');
       else if(k==='m'||k==='M')this.game.events.emit('uiMap');
+      else if(k==='q'||k==='Q')this.quickPotion();
     }
   }
 }
