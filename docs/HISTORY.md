@@ -33,6 +33,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Up next
 
+- Expansion design: realms and sides beyond Cindergard (see GAME_PLAN section 11)
 - Region gates and camps with arrival moments
 - Hotbar and backpack grid inventory
 - Hearthglen and Saltreach towns with NPC routines
@@ -42,7 +43,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
-- `a302a61` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
+- `da3f243` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
 - `e20d532` 2026-12-15 One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors
 - `f302e09` 2026-12-15 Fix sign-in: shortcut keys no longer steal typing (h, f, ?), clearer account errors, native key handling
 - `6ec14a9` 2026-12-15 Redesign action and dialogue boxes (dark gold panels, card buttons, number badges, keycap chips), colour grading, hero shadows, wider fog reveal

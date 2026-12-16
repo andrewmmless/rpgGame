@@ -106,3 +106,29 @@ Measured with the bot harness (`scratchpad/sim.py`, 5 routes, no gear): a player
 - **Pets and companions:** pick and name a companion with its own small perks and look.
 - **Home:** guild hall rooms and a personal house with furniture from crafting and events.
 - **Emotes, titles, banners and emblems** to show off.
+
+## 11. Expansion: Cindergard is realm one
+
+Cindergard is the first realm: a holy-knight, wizard and frontier-kingdom fantasy. The game grows into several realms, each with its own starting point, theme, factions and story, joined by one shared world.
+
+**Realm model**
+- A **realm** is a self-contained starting area: its own capital, three to four regions, a main story, a cast, music, art style, class flavour and enemies. Cindergard is "The Crown Realm".
+- Each realm has **sides** you can pledge to (for example Crown Knights vs. the Ashen Court). The side you pick changes your starting town, quest givers, shops, gear sets, abilities flavour and some story outcomes. Rival sides can meet in contested regions and in PvP events.
+- Players start in one realm and **travel between realms** later by road, ship (Saltreach port) or gate. Levels, gear and friends carry across.
+
+**Candidate realms (to design later)**
+| Realm | Theme | Sides |
+|---|---|---|
+| Crown Realm (Cindergard) | Holy knights, wizards, ember dragons | Crown Knights, Wardens of the Wood |
+| Frostmarch | Northern clans, ice, rune smiths | Clan Hearth, the Ice Court |
+| Sunscar Empire | Desert, caravans, scholar mages | Caravan League, the Sun Throne |
+| The Drowned Coast | Pirates, sea gods, smugglers | Harbour Guild, the Tide Cult |
+| The Gloam | Shadow courts, vampires, thieves | Night Court, the Lamplighters |
+
+**What to do now so expansion is cheap later**
+1. Make the world data-driven: regions, routes, enemies, NPCs, shops and story beats come from realm data files, not hard-coded Cindergard names in Java and the client.
+2. Add a `realm` and `side` field to the save, the character and the presence data (shown on name tags and the map).
+3. Keep classes realm-neutral at the core (Warrior, Mage, Cleric, Rogue) with realm-specific flavour, abilities and gear skins layered on top, so a new realm adds identity without rebalancing everything.
+4. Build the world map and travel as "realm map" plus "world map": the world map shows realms; the realm map shows what we have now.
+5. Plan the character-creation screen as origin first (realm and side), then class and look.
+6. Keep the shared-world presence realm-aware so players meet in the right place, with a hub (ports, the Crossroads Fair) where realms mix.

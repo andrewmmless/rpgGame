@@ -134,6 +134,7 @@
     }
   ],
   "next": [
+    "Expansion design: realms and sides beyond Cindergard (see GAME_PLAN section 11)",
     "Region gates and camps with arrival moments",
     "Hotbar and backpack grid inventory",
     "Hearthglen and Saltreach towns with NPC routines",
@@ -503,7 +504,7 @@
       "subject": "One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors"
     },
     {
-      "hash": "a302a61",
+      "hash": "da3f243",
       "date": "2026-12-15",
       "subject": "Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website"
     }
