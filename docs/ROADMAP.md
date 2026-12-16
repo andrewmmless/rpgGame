@@ -54,7 +54,7 @@ Goal: a new player understands the game, feels clever, and wants to continue.
 - [ ] **P0 M** Opening sequence: a short in-world scene (arriving at the gate, Captain Elin, the missing wagons) instead of text menus.
 - [ ] **P0 M** Guided first fight that teaches Defend, abilities and potions one at a time, with the enemy warning highlighted. Skippable.
 - [ ] **P0 S** Character creation: name, class with a short playable preview, appearance basics (see M8), one starting choice with a real trade-off.
-- [ ] **P0 S** First-run hints that appear once (move, interact, map, menu) and never again; replace the long help panel as the primary teaching.
+- [x] **P0 S** First-run hints that appear once (shipped: story intro card for new heroes plus one-time tips for move, map, first fight, heavy strikes, weaknesses, low health) (move, interact, map, menu) and never again; replace the long help panel as the primary teaching.
 - [ ] **P0 S** First quest chain with obvious markers: Elin, the woodcutter camp, first fight, first chest, first level up, first shop.
 - [ ] **P1 S** Safe first minutes: no death possible in the first two fights; gentle failure afterwards with a clear hint.
 - [ ] **P1 M** Returning-player recap: "Last time you..." and the next objective on login.

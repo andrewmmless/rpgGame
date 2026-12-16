@@ -36,6 +36,19 @@ game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id
 // ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
 const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
 const FOLK_FRAMES=[85,88,98,100,86,87];
+// One-time tips teach the game as you meet each idea, then never appear again.
+function tipOnce(scene,id,text,pos){
+  const key='wf-tip-'+(game.player.name||'x')+'-'+id;try{if(localStorage.getItem(key))return;}catch(e){}
+  if(scene.tipBusy){scene.time.delayedCall(2500,()=>{if(scene.sys&&scene.sys.isActive())tipOnce(scene,id,text,pos);});return;}
+  try{localStorage.setItem(key,'1');}catch(e){}scene.tipBusy=true;
+  const x=pos?pos.x:W/2,y=pos?pos.y:120,wrap=Math.min(520,text.length*9);
+  const tx=scene.add.text(x,y,text,{fontFamily:UFONT,fontSize:'16px',color:'#ffe9b0',align:'center',wordWrap:{width:wrap}}).setOrigin(.5).setDepth(951),
+    box=scene.add.rectangle(x,y,tx.width+32,tx.height+22,0x1f1826,.94).setStrokeStyle(2,0xe8c060).setDepth(950);
+  if(pos&&pos.fixed){box.setScrollFactor(0);tx.setScrollFactor(0);}
+  box.setAlpha(0);tx.setAlpha(0);
+  scene.tweens.add({targets:[box,tx],alpha:1,duration:300});
+  scene.time.delayedCall(7000,()=>scene.tweens.add({targets:[box,tx],alpha:0,duration:600,onComplete:()=>{box.destroy();tx.destroy();scene.tipBusy=false;}}));
+}
 // Creature journal: remembers every enemy you have met, what it is weak to, and how many you have beaten.
 const BEAST_ALL=['Rat','Goblin','Wild Boar','Bandit Scout','Forest Wolf','Alpha Wolf','Cave Spider','Skeleton','Bandit','Orc Grunt','Cave Troll','Orc Chieftain','Skeleton Knight','Wraith','Stone Golem','Dark Cultist','Gargoyle','Lich Acolyte','Wyvern','Frost Elemental','Shadow Knight','Storm Harpy','Ancient Guardian','Ashwing, the Red Wyrm'];
 const beastKey=()=>'wf-bestiary-'+(game.player.name||'x');
@@ -591,7 +604,7 @@ class MapScene extends Phaser.Scene{
     this.explore(WW,WH,S);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
-    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');
+    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S){
     const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
@@ -641,6 +654,27 @@ class MapScene extends Phaser.Scene{
     else{const r=rs.find(x=>x.unlocked&&!x.complete);if(r){txt=r.name+': '+r.mission;node=find(r.area);}else txt='The roads are open. Explore, hunt and uncover secrets.';}
     this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(node&&!this.waypoint&&Math.hypot(this.hero.x-node.x,this.hero.y-node.y)>260)this.waypoint={x:node.x,y:node.y+50,label:node.label};
+  }
+  firstRun(){
+    const key='wf-intro-'+(game.player.name||'x');let seen=false;try{seen=!!localStorage.getItem(key);}catch(e){}
+    if(!seen&&game.player.level<=1&&!(game.kills>0)&&!(game.cleared||[]).length)this.showIntro(key);else this.queueTips();
+  }
+  showIntro(key){
+    const pages=[['The Kingdom of Cindergard','An ember-ward keeps the Ash from the mountain passes. For generations, it has held.'],['The wagons have stopped','Relief carts no longer reach Hearthglen. Captain Elin Ward is taking volunteers into the frontier company.'],['You answer','Speak to Captain Elin in the capital. Walk to the glowing gate and press Enter. Your road begins there.']];
+    this.openNow();let i=0;
+    const c=this.add.container(0,0).setScrollFactor(0).setDepth(97),bg=this.add.rectangle(CW/2,H/2,CW,H,0x07060b,.92),
+      ti=this.add.text(CW/2,H/2-70,'',{fontFamily:UFONT,fontSize:'42px',fontStyle:'bold',color:'#ffd878',stroke:'#2a1608',strokeThickness:6}).setOrigin(.5),
+      bd=this.add.text(CW/2,H/2+10,'',{fontFamily:UFONT,fontSize:'22px',color:'#f3e6d3',align:'center',wordWrap:{width:640},lineSpacing:8}).setOrigin(.5),
+      hn=this.add.text(CW/2,H-70,'Enter or click to continue  ·  Esc to skip',{fontFamily:UFONT,fontSize:'16px',color:'#9a8f7c'}).setOrigin(.5);
+    c.add([bg,ti,bd,hn]);this.tweens.add({targets:hn,alpha:.4,yoyo:true,repeat:-1,duration:800});
+    const show=()=>{ti.setText(pages[i][0]);bd.setText(pages[i][1]);ti.setAlpha(0);bd.setAlpha(0);this.tweens.add({targets:[ti,bd],alpha:1,duration:500});};
+    let done=false;const finish=()=>{if(done)return;done=true;c.destroy(true);try{localStorage.setItem(key,'1');}catch(e){}this.open=false;this.registry.set('closable',false);this.input.keyboard.off('keydown-ENTER',next);this.game.events.off('uiClose',finish);this.queueTips();};
+    const next=()=>{if(done)return;i++;FX.sfx('click');if(i>=pages.length)finish();else show();};
+    this.input.keyboard.on('keydown-ENTER',next);bg.setInteractive().on('pointerdown',next);this.game.events.on('uiClose',finish);show();
+  }
+  queueTips(){
+    this.time.delayedCall(1800,()=>tipOnce(this,'move','Walk with WASD or click the ground. Enter talks to people and opens places.',{x:CW/2,y:120,fixed:true}));
+    this.time.delayedCall(50000,()=>tipOnce(this,'map','Press M for your world map, or Esc for the menu.',{x:CW/2,y:120,fixed:true}));
   }
   spawnEvent(time){
     const e=Phaser.Utils.Array.GetRandom(ROAD_EVENTS);
@@ -1045,6 +1079,12 @@ class CombatScene extends Phaser.Scene{
       else if(hurt<0)this.float(hero.x,hero.y-100,'+'+(-hurt),'#7bff9a');
       if(dmg<=0&&hurt<=0&&prev.pr===p.resource)this.float(W/2,260,'Turn resolved','#fff');
     }
+    // one-time teaching tips
+    {const pos={x:W/2,y:250,fixed:false},p0=p;
+     tipOnce(this,'fight1','Press 1 to Attack. The bar above the enemy shows what it will do next.',pos);
+     if(/Heavy/i.test(e.intent||''))tipOnce(this,'heavy','Heavy strike incoming! Defend (press 2) halves the damage.',pos);
+     if((e.weak||[]).length)tipOnce(this,'weak','Gold Weak shows what hurts it most. Use matching abilities for big damage.',pos);
+     if(p0.health<p0.maxHealth*.4&&p0.potions>0)tipOnce(this,'lowhp','Low health. Use a Potion (press 3) before it is too late.',pos);}
     // buttons
     const pan=$('panel'),ab=(game.abilities||[]).filter(a=>a.unlockLevel<=p.level);
     const mo=game.missionObjective;

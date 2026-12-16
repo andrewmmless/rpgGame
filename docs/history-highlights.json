@@ -157,6 +157,15 @@
         "balance"
       ],
       "text": "Enemies have damage weaknesses and resistances shown in combat. Six roaming road events with choices appear in the overworld, with a daily cap. A creature journal records every enemy met. Trees block movement. Fixed restored fights losing weaknesses and difficulty scaling."
+    },
+    {
+      "title": "First-run intro and one-time tips",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "onboarding"
+      ],
+      "text": "New heroes get a three-page story intro. Short one-time tips teach movement, the map, attacking, heavy strikes, weaknesses and low health, then never repeat."
     }
   ],
   "next": [
