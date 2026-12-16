@@ -506,7 +506,8 @@ class DungeonScene extends Phaser.Scene{
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
-    if(action==='choose'&&this.meSprite&&this.foe&&/ATTACK|ability|OBJECTIVE/.test(value||'')){
+    const up=action==='choose'&&this.sv&&this.sv.y<this.GY-20&&this.sv.vy===0,orig=value;if(up)value=(value||'')+'@high';
+    if(action==='choose'&&this.meSprite&&this.foe&&!up&&/ATTACK|ability|OBJECTIVE/.test(orig||'')){
       const s=this.meSprite,x0=s.x;FX.sfx('hit');
       this.tweens.add({targets:s,x:Math.min(this.foe.x-110,x0+380),duration:170,yoyo:true,hold:60,onYoyo:()=>{this.cameras.main.shake(90,.004);this.foe.setTint(0xff8a8a);this.time.delayedCall(120,()=>this.foe.clearTint&&this.foe.clearTint());},onComplete:()=>this.send(action,value)});
     }else this.send(action,value);}
@@ -599,10 +600,11 @@ class DungeonScene extends Phaser.Scene{
     for(let x=0;x<W;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
     // floating platforms (jump up!)
     this.plats=[{x:110,y:392,w:3},{x:330,y:308,w:3}];
-    this.plats.forEach(p=>{for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
+    this.plats.forEach(p=>{this.add.text(p.x+p.w*24,p.y-18,'LEDGE',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe9a8',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(6);for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
     // a few mushrooms and bushes on the ground for life
     [[60,29],[400,5],[860,29]].forEach(([x,f])=>this.add.image(x,GY-24,'kt',f).setScale(3).setDepth(4));
     this.keys=this.input.keyboard.addKeys({left:'LEFT',right:'RIGHT',up:'UP',a:'A',d:'D',w:'W',space:'SPACE'});
+    this.hint=this.add.text(W/2,150,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe9a8',stroke:'#000',strokeThickness:4,align:'center'}).setOrigin(.5).setDepth(22);
   }
   update(_,dt){
     if(this.followers)this.followers.forEach(f=>f());
@@ -617,6 +619,8 @@ class DungeonScene extends Phaser.Scene{
     const fl=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.vy>=0&&s.y>=p.y&&s.y-s.vy*h<=p.y+4);
     const top=fl?fl.y:GY;if(s.y>=top){s.y=top;s.vy=0;}
     this.meSprite.setPosition(s.x,s.y);this.registry.set('side',s);
+    const up=s.y<GY-20&&s.vy===0,txt=up?'On the ledge: you dodge single hits (if your partner stays down),\nbut hit weaker and cannot disarm.':'Jump onto a ledge to dodge single hits — but your partner must stay on the ground.';
+    if(this.hint&&this.hint.text!==txt)this.hint.setText(txt);
   }
   async leave(){try{await api('/api/coop/move',{id:party.id,round:party.round,action:'leave',value:''});}catch(e){flash(e.message);}party={joined:false};game=await api('/api/game');this.scene.start('town');}
   lobby(){

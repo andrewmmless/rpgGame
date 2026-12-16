@@ -112,4 +112,27 @@ class DungeonRoomsTest {
         for(DungeonContract c:DungeonContract.ALL){assertFalse(c.guard().isBlank());assertFalse(c.hazard().isBlank());assertFalse(c.task().isBlank());guards.add(c.guard());tasks.add(c.task());}
         assertEquals(DungeonContract.ALL.size(),guards.size());assertEquals(DungeonContract.ALL.size(),tasks.size());
     }
+
+    @Test void ledgeCannotDisarmButDodgesTheHazardWhilePartnerWorksTheGround(){
+        CoopDungeon p=atHazard("shrine");int[] hp=p.members.stream().mapToInt(m->m.health).toArray();
+        bothChoose(p,"OBJECTIVE@high","OBJECTIVE");
+        assertEquals(1,p.objectiveProgress,"only the ground worker disarms");
+        assertEquals(hp[0],p.members.get(0).health,"the ledge player dodges the hazard");
+        assertTrue(p.members.get(1).health<hp[1],"the ground worker is hit");
+    }
+    @Test void bothOnTheLedgeGetsNoCoverAndNoProgress(){
+        CoopDungeon p=atHazard("shrine");int[] hp=p.members.stream().mapToInt(m->m.health).toArray();
+        bothChoose(p,"OBJECTIVE@high","OBJECTIVE@high");
+        assertEquals(0,p.objectiveProgress);
+        assertTrue(p.members.get(0).health<hp[0]);assertTrue(p.members.get(1).health<hp[1]);
+    }
+    @Test void ledgeDodgesSingleTargetHitsButNotSweeps(){
+        CoopDungeon p=party();int target=p.round%2,other=1-target;
+        int before=p.members.get(target).health;
+        String[] moves=new String[2];moves[target]="DEFEND@high";moves[other]="DEFEND";
+        // round 0 is a single-target strike on member 0 (round%3==0)
+        assertEquals(0,p.round%3);
+        p.choose("a",p.round,moves[0],5,new Random(1));p.choose("b",p.round,moves[1],5,new Random(1));
+        assertEquals(before,p.members.get(target).health,"the targeted ledge player leaps clear");
+    }
 }

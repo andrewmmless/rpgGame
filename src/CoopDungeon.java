@@ -32,6 +32,7 @@ public class CoopDungeon {
     public List<String> lastRoundEvents=new ArrayList<>();
     public static class Member {
         public String username,action;
+        public boolean high;
         public GameSave original;
         public int health,resource,potions;
         public int syncedLevel;
@@ -100,14 +101,17 @@ public class CoopDungeon {
     public boolean regionalBoss(){return storyRoute==null?room==3&&!contract().id().equals("ROOTBOUND"):stage==2&&storyRoute%3==2;}
     private Enemy bossEnemy(){Enemy e=new Enemy(enemyName(),level,enemyMaxHealth,16+3*(level-1),5+level,0,0,0,0).asBoss();e.restoreHealth(enemyHealth);return e;}
     public String phase(){return regionalBoss()?bossEnemy().phase():"";}
-    public String intent(){if(dungeonRun()&&state.equals("HAZARD"))return contract().hazard()+" strikes both of you for "+hazardDamage()+" each turn unless disarmed ("+objectiveProgress+"/3). Defend to halve it.";if(dungeonRun()&&state.equals("CHOICE"))return "Choose the vault or the shrine.";if(regionalBoss()&&enemyHealth>0)return bossEnemy().intent(round)+" · Target: "+members.get(round%2).original.player().name()+". Protect can intercept; both guard against heavy sweeps.";if(enemyHealth==0)return "Enemy defeated — complete the objective.";String target=members.size()<2?"your party":members.get(round%2).original.player().name();return round%3==2?"Heavy strike against "+target+" — defend or have your partner protect you.":round%3==1?"Root sweep hits both players.":"Strike against "+target+".";}
-    public void choose(String user,int expectedRound,String action,long now,Random random){require(fighting()&&round==expectedRound,"The round has changed. Refresh your party.");Member member=members.stream().filter(m->m.username.equals(user)).findFirst().orElseThrow();require(member.action==null,"Your move is already locked in.");validate(member,action);member.action=action;if(members.stream().allMatch(m->m.action!=null))resolve(now,random);}
-    public void cover(int expectedRound,long now,Random random){require(fighting()&&round==expectedRound,"The round has changed.");require(now>=deadline,"Give your partner a minute to choose.");require(members.stream().anyMatch(m->m.action!=null),"Choose your own move first.");for(Member m:members)if(m.action==null)m.action="DEFEND";say("The missing move defaults to defend.");resolve(now,random);}
+    public String intent(){String base=intent0();return dungeonRun()||storyRoute!=null?base+" Ledge: dodges single hits (partner must stay on the ground), weaker attacks, cannot disarm.":base;}
+    private String intent0(){if(dungeonRun()&&state.equals("HAZARD"))return contract().hazard()+" strikes both of you for "+hazardDamage()+" each turn unless disarmed ("+objectiveProgress+"/3). Defend to halve it.";if(dungeonRun()&&state.equals("CHOICE"))return "Choose the vault or the shrine.";if(regionalBoss()&&enemyHealth>0)return bossEnemy().intent(round)+" · Target: "+members.get(round%2).original.player().name()+". Protect can intercept; both guard against heavy sweeps.";if(enemyHealth==0)return "Enemy defeated — complete the objective.";String target=members.size()<2?"your party":members.get(round%2).original.player().name();return round%3==2?"Heavy strike against "+target+" — defend or have your partner protect you.":round%3==1?"Root sweep hits both players.":"Strike against "+target+".";}
+    public boolean ledge(int i){return members.size()==2&&members.get(i).high&&!members.get(1-i).high;}
+    public void choose(String user,int expectedRound,String action,long now,Random random){require(fighting()&&round==expectedRound,"The round has changed. Refresh your party.");Member member=members.stream().filter(m->m.username.equals(user)).findFirst().orElseThrow();require(member.action==null,"Your move is already locked in.");boolean high=action!=null&&action.endsWith("@high");if(high)action=action.substring(0,action.length()-5);validate(member,action);member.action=action;member.high=high;if(members.stream().allMatch(m->m.action!=null))resolve(now,random);}
+    public void cover(int expectedRound,long now,Random random){require(fighting()&&round==expectedRound,"The round has changed.");require(now>=deadline,"Give your partner a minute to choose.");require(members.stream().anyMatch(m->m.action!=null),"Choose your own move first.");for(Member m:members)if(m.action==null){m.action="DEFEND";m.high=false;}say("The missing move defaults to defend.");resolve(now,random);}
     private void validate(Member m,String action){require(action!=null,"Choose a move.");Player p=m.player();
         if(state.equals("HAZARD")){require(Set.of("OBJECTIVE","DEFEND","PROTECT","MEND","POTION").contains(action),"Only disarming, guarding, mending or potions work in a trap room.");if(action.equals("MEND"))require(p.getResource()>=12,"Mend needs 12 resource.");if(action.equals("POTION"))require(p.getPotions()>0&&p.getHealth()<p.getMaxHealth(),"No potion needed or available.");return;}if(action.startsWith("ability:")){Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals(action.substring(8))).findFirst().orElse(null);require(a!=null&&m.cooldowns.getOrDefault(a.id(),0)==0&&p.getResource()>=a.cost(),"Ability unavailable or insufficient resource.");}else{require(Set.of("ATTACK","DEFEND","PROTECT","MEND","POTION","RALLY","OBJECTIVE").contains(action),"Unknown party move.");if(action.equals("OBJECTIVE"))require(dungeonRun()?room==3:(objectiveProgress<3||objective()==MissionObjective.ESCORT),"No objective work is needed.");if(action.equals("RALLY"))require(duoUnlocked&&!duoUsed,"Rally requires bond milestone 3 and can be used once per run.");if(action.equals("MEND"))require(p.getResource()>=12,"Mend needs 12 resource.");if(action.equals("POTION"))require(p.getPotions()>0&&p.getHealth()<p.getMaxHealth(),"No potion needed or available.");}}
     private void resolveHazard(long now){
         Player[] players=members.stream().map(Member::player).toArray(Player[]::new);
-        int workers=(int)members.stream().filter(m->"OBJECTIVE".equals(m.action)).count();
+        int workers=(int)members.stream().filter(m->"OBJECTIVE".equals(m.action)&&!m.high).count();
+        for(int i=0;i<2;i++)if("OBJECTIVE".equals(members.get(i).action)&&members.get(i).high)say(players[i].getName()+" cannot reach the "+contract().hazard()+" from the ledge.");
         boolean[] guard=new boolean[2];
         for(int i=0;i<2;i++){String a=members.get(i).action;if(a.equals("DEFEND"))guard[i]=true;if(a.equals("PROTECT")){guard[1-i]=true;guard[i]=true;}}
         for(int i=0;i<2;i++){Member m=members.get(i);Player p=players[i];m.cooldowns.replaceAll((id,n)->Math.max(0,n-1));
@@ -121,7 +125,7 @@ public class CoopDungeon {
             }}
         objectiveProgress=Math.min(3,objectiveProgress+workers);
         if(objectiveProgress>=3){say("Click! The "+contract().hazard()+" falls silent.");}
-        else for(int i=0;i<2;i++){int dmg=hazardDamage();if(guard[i])dmg=Math.max(1,dmg/2);say(contract().hazard()+" hits "+players[i].getName()+" for "+players[i].receiveDamage(dmg,DamageType.PHYSICAL)+".");}
+        else for(int i=0;i<2;i++){if(ledge(i)&&workers>0){say(players[i].getName()+" stays clear on the ledge.");continue;}int dmg=hazardDamage();if(guard[i])dmg=Math.max(1,dmg/2);say(contract().hazard()+" hits "+players[i].getName()+" for "+players[i].receiveDamage(dmg,DamageType.PHYSICAL)+".");}
         for(int i=0;i<2;i++){players[i].restoreResource(4);players[i].endTurn();members.get(i).store(players[i]);members.get(i).action=null;}
         round++;deadline=now+60000;
         if(Arrays.stream(players).anyMatch(Player::isDead)){
@@ -145,7 +149,7 @@ public class CoopDungeon {
         for(int i=0;i<2;i++){Member m=members.get(i);Player p=players[i];String action=m.action;int before=enemy.getHealth();m.cooldowns.replaceAll((id,n)->Math.max(0,n-1));List<String> effects=new ArrayList<>();CombatAction kind=CombatAction.ATTACK;
             switch(action){
                 case "OBJECTIVE" -> {kind=CombatAction.ABILITY;objectiveProgress=Math.min(3,objectiveProgress+1);if(dungeonRun())say(p.getName()+": "+contract().task()+" ("+objectiveProgress+"/3).");else{if(objective()==MissionObjective.ESCORT)integrity=Math.min(100,integrity+15);say(p.getName()+": "+objective().action+" ("+objectiveProgress+"/3).");}}
-                case "ATTACK" -> {if(!enemy.isDead())say(p.getName()+" strikes for "+enemy.receiveDamage(p.rollDamage(random,-2,2),DamageType.PHYSICAL)+".");}
+                case "ATTACK" -> {if(!enemy.isDead()){int raw=p.rollDamage(random,-2,2);if(ledge(i))raw=Math.max(1,raw*7/10);say(p.getName()+" strikes for "+enemy.receiveDamage(raw,DamageType.PHYSICAL)+"."+(ledge(i)?" (from the ledge)":""));}}
                 case "DEFEND","PROTECT" -> {kind=CombatAction.DEFEND;say(p.getName()+(action.equals("PROTECT")?" protects their partner.":" defends."));}
                 case "MEND" -> {kind=CombatAction.ABILITY;p.spendResource(12);Player partner=players[1-i];int hp=partner.getHealth();partner.heal(Math.max(10,partner.getMaxHealth()/5));say(p.getName()+" mends "+partner.getName()+" for "+(partner.getHealth()-hp)+" health.");}
                 case "RALLY" -> {kind=CombatAction.DEFEND;if(!duoUsed){duoUsed=true;for(Player partner:players){partner.heal(Math.max(1,partner.getMaxHealth()/10));partner.restoreResource(6);}say("Together: Rally restores 10% health and 6 resource to both partners.");}else say(p.getName()+" supports the rally.");}
@@ -167,12 +171,12 @@ public class CoopDungeon {
             else if(regionalBoss()){
                 int target=round%2,recipient=protector[target]>=0?protector[target]:target;
                 List<String> events=new ArrayList<>();
-                enemy.performPlannedTurn(planned,players[recipient],random,events);
+                if(ledge(recipient)&&planned!=Enemy.Move.GUARD&&planned!=Enemy.Move.RECOVER)events.add(players[recipient].getName()+" leaps clear from the ledge.");else enemy.performPlannedTurn(planned,players[recipient],random,events);
                 if(planned==Enemy.Move.HEAVY){int other=1-recipient;int splash=players[other].receiveDamage(Math.max(1,bossAttack/2),DamageType.PHYSICAL);events.add("The shockwave hits "+players[other].getName()+" for "+splash+".");}
                 for(String line:events)say(line);
             }
             else {int[] targets=round%3==1?new int[]{0,1}:new int[]{round%2};for(int target:targets){int raw=16+3*(level-1);if(round%3==2)raw*=2;if(round%3==1)raw=(int)Math.round(raw*.75);if(taskWorkers>0)raw=Math.max(1,raw*(4-taskWorkers)/4);if(storyRoute!=null&&objective()==MissionObjective.SEAL&&workers>0)raw=(raw+1)/2;
-                if(storyRoute!=null&&objective()==MissionObjective.INVESTIGATE&&"OBJECTIVE".equals(members.get(target).action))raw=(int)Math.round(raw*1.25);int recipient=protector[target]>=0?protector[target]:target;int damage=players[recipient].receiveDamage(raw,DamageType.PHYSICAL);say(enemyName()+" hits "+players[recipient].getName()+" for "+damage+".");}}
+                if(storyRoute!=null&&objective()==MissionObjective.INVESTIGATE&&"OBJECTIVE".equals(members.get(target).action))raw=(int)Math.round(raw*1.25);int recipient=protector[target]>=0?protector[target]:target;if(round%3!=1&&ledge(recipient)){say(players[recipient].getName()+" leaps clear from the ledge.");continue;}int damage=players[recipient].receiveDamage(raw,DamageType.PHYSICAL);say(enemyName()+" hits "+players[recipient].getName()+" for "+damage+".");}}
             enemy.endTurn();
         }
         for(Player p:players)p.removeStatus("party-guard");
