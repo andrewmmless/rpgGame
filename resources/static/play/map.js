@@ -32,10 +32,14 @@ const px=([x,y])=>({x:x/100*W,y:y/100*H});
 const regionArt={WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruins',DRAGONS_SPIRE:'spire'},gatherArt=['grove','mine','island'];
 const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,50]),open:true}];
 game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id]||'woods',label:r.name,region:r,...px(regionPos[i]),open:r.unlocked}));
+const VILLAGE_NODES=[];Object.entries({hearthglen:1,stonefang:1,lanternfall:1,ashwatch:1,saltreach:1}).forEach(()=>{});
+(()=>{const VV=['hearthglen','stonefang','lanternfall','ashwatch','saltreach'],POS={hearthglen:[30,40],stonefang:[58,30],lanternfall:[72,43],ashwatch:[79,63],saltreach:[62,70]},NM={hearthglen:'Hearthglen',stonefang:'Stonefang Camp',lanternfall:'Lanternfall',ashwatch:'Ashwatch',saltreach:'Saltreach'},RG={hearthglen:'WHISPERING_WOODS',stonefang:'STONEFANG_CAVES',lanternfall:'FORGOTTEN_RUINS',ashwatch:'DRAGONS_SPIRE',saltreach:'STONEFANG_CAVES'};
+  VV.forEach(id=>{const r=game.regions.find(x=>x.id===RG[id]);const n={id:'V_'+id,vid:id,kind:'village',art:'village',label:NM[id],...px(POS[id]),open:id==='hearthglen'||!!(r&&r.unlocked)};nodes.push(n);VILLAGE_NODES.push(n);});})();
 (game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
 
 
 // ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
+const hashStr=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
 const FOLK_FRAMES=[85,88,98,100,86,87];
 // Dock text must be glanceable: first sentence only, capped. The full story stays in the Journal's story archive.
@@ -606,6 +610,7 @@ class MapScene extends Phaser.Scene{
       else if(n.id==='STONEFANG_CAVES'){[108,109,110].forEach((f,i)=>put(tx-1+i,bot-1,f));[111,112,113].forEach((f,i)=>put(tx-1+i,bot,f));put(tx-2,bot,96);put(tx+2,bot,98);}
       else if(n.id==='FORGOTTEN_RUINS'){[-2,-1,0,1,2].forEach(i=>{put(tx+i,bot,i%2?65:64,'kd');if(i%2===0&&i!==0)put(tx+i,bot-1,64,'kd');});put(tx-1,bot+0,76,'kd');put(tx,bot-1,43);put(tx+1,bot-1,43);put(tx-2,bot+1,43);}
       else if(n.id==='DRAGONS_SPIRE'){[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
+      else if(n.kind==='village'){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);house(tx+1,bot-2,[[76,77,77,79],[88,89,88,90]],GREY);put(tx-3,bot,29);put(tx+3,bot,5);}
       else if(n.kind==='gather'){const art={grove:[5,29,5],mine:[43,115,106],island:[93,94,106]}[n.art]||[5,5,5];art.forEach((f,i)=>put(tx-1+i,bot,f));}
       const locked=!n.open;
       if(locked)objs.forEach(o=>o.setTint(0x666677));
@@ -721,7 +726,7 @@ class MapScene extends Phaser.Scene{
     const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
     T(CW/2,30,'World map of Cindergard',{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
     T(CW/2,54,'Click a place to travel. Press M or Esc to close.',{fontSize:'14px',color:'#cdbfa3'});
-    const col=n=>n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a;
+    const col=n=>n.kind==='capital'?0xffd24a:n.kind==='village'?0xf0b050:n.kind==='gather'?0x5ec27a:0xe0705a;
     this.wn.forEach(n=>{
       const known=n.kind==='capital'||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known)return;
       const vis=this.visited.has(n.id),x=ox+n.x*sc,y=oy+n.y*sc;
@@ -837,6 +842,10 @@ class MapScene extends Phaser.Scene{
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
       $('go-town').onclick=()=>{if(inTown)scene.scene.start('town');else go(scene);};
+    }else if(n.kind==='village'){
+      if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
+      else if(!window.wfVillages){p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p><small>Walkable village coming soon.</small></p>`;}
+      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><button id="go-vil" ${inTown?'':'disabled'}>Enter ${esc(n.label)}</button>${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
     }else if(n.kind==='gather'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{
@@ -1181,7 +1190,7 @@ class CombatScene extends Phaser.Scene{
 }
 
 class TownScene extends Phaser.Scene{
-  constructor(){super('town');}
+  constructor(key){super(key||'town');}
   preload(){
     kload(this);
   }
@@ -1463,7 +1472,7 @@ class PackScene extends Phaser.Scene{
       on('p-pr',()=>act('protect_item',i.id,sel.protected?'No longer protected.':'Protected from selling.'));
       on('p-sell',()=>{if(this.sellConfirm===i.id)act('sell',i.id,'Sold '+i.name+'.');else{this.sellConfirm=i.id;this.scene.restart();}});}
     on('p-chest',()=>act('open_chest','','Chest opened.'));
-    on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route'].includes(f)?f:'town');});
+    on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route','village'].includes(f)?f:'town');});
   }
 }
 
@@ -1662,9 +1671,121 @@ class DungeonScene extends Phaser.Scene{
 if(game.coopActive){try{await loadParty();}catch(e){}}
 const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
+// ---------- Villages: smaller walkable towns out on the roads ----------
+const VILLAGES={
+  hearthglen:{name:'Hearthglen',sub:'The farm village the road forgot',region:'WHISPERING_WOODS',pos:[30,40],tint:null,trees:.12,roof:'red',dusk:.2,
+    inn:{label:'The Wheatsheaf',who:'Hana, innkeeper',line:'Plain beds, hot stew, and a door that locks. After the wagons stopped coming, we kept the lamp lit anyway.'},
+    shop:{label:'Hearthglen Stores',who:'Odo, grocer',line:'Mostly turnips these days, but I keep a few potions under the counter for the brave.'},
+    elder:{label:'Elder Marl',who:'Marl, village elder',line:'Our granaries are half empty and the wolves grow bold. Clear the Timberline road and Hearthglen will remember you.'},
+    folk:[['Farmer Brisk',['Wheat does not grow itself and, lately, neither do wagons arrive.','Tessa Reed passes through now and then. She says the fires on the Hollow Reach went dark.']],['Little Pip',['I found a feather that glows! Do not tell the elder.','Are you a hero? Heroes should have bigger hats.']],['Wren the Shepherd',['My flock will not graze near the Blighted Grove. Sheep know.','Nights are loud now. Howling, then quiet. The quiet is worse.']],['Old Dunmore',['I was a Cindergard watchman once. The ward hummed like a kettle back then.','It hums lower now. Listen at the standing stone, if you dare.']]],
+    secrets:[['The scarecrow','Its coat is a Cindergard Watch jacket. A name is stitched inside: Edda Vane.'],['The village well','A rope hangs down into the dark. Far below, something taps back.'],['A buried lunchbox','Inside: a medal, a ribbon, and a note reading "For the one who comes back."']]},
+  stonefang:{name:'Stonefang Camp',sub:'Lamps at the mouth of the mountain',region:'STONEFANG_CAVES',pos:[58,30],tint:0xcdb596,trees:.03,roof:'grey',dusk:.3,
+    inn:{label:'The Lantern Shift',who:'Bryn, camp cook',line:'Hot iron-pot stew for the shift. Sleep light; the mountain talks at night.'},
+    shop:{label:'Quartermaster',who:'Dag, quartermaster',line:'Picks, rope and potions. We rationed everything after the tunnels were sealed.'},
+    elder:{label:'Keeper Rowan',who:'Rowan Flint',line:'My people are still below. Bring them out and I will tell you who sealed the tunnels.'},
+    folk:[['Miner Hale',['The drums below are not orcs at play. They are signals.','We never sealed the lower shafts. We were told to.']],['Tuck the Runner',['I carry messages between the lamps. Fast legs, slow pay.','The Deep Shaft lift is held by something big.']],['Mother Tolliver',['My boy went down with the night shift. Bring him a blanket if you see him.','You look like you could use soup. Everyone could.']],['Sapper Orla',['I count cracks in the ceiling for a living. Today: seventeen new.','Stay off the ladders at the Fracture.']]],
+    secrets:[['A cracked lamp','Engraved: "Light the way down. Someone will want to climb back." Rowan keeps this one.'],['An ore cart','A child hid in here once during a collapse. The chalk marks of a counting game remain.'],['The tally wall','Names, hundreds, each with a scratch. Some scratches are fresh.']]},
+  lanternfall:{name:'Lanternfall',sub:'Where the ghosts keep the lamps lit',region:'FORGOTTEN_RUINS',pos:[72,43],tint:0x93a3c9,trees:.05,roof:'grey',dusk:.45,
+    inn:{label:'The Quiet Room',who:'Mistress Vael, caretaker',line:'Beds are made fresh each dusk. No one remembers making them. Sleep well.'},
+    shop:{label:'The Ember Cart',who:'Corwin, peddler',line:'I sell to the living and, once, to a lantern that paid in old coin. Potions are fresh.'},
+    elder:{label:'The Archivist',who:'Isolde, archivist',line:'The Archive holds the kingdom oaths. Read the pact, and the Order will not like what you learn.'},
+    folk:[['Whispering Ned',['They do not mean harm. They only want someone to listen.','Count the bells at midnight. They never agree.']],['Lady Orsolya',['I was nobody important in life. In death I sort the lamp oil.','You walk like someone in a hurry. Do not.']],['Tamsin the Student',['I copy faded oaths into a notebook. The ink is wrong, always wrong.','The Sunken Hall hums if you press an ear to the floor.']],['Boy with a lantern',['Mine does not need oil. Do not ask why.','Follow the blue ones. Avoid the green.']]],
+    secrets:[['A stopped clock','Its hands read the hour the ward first flickered. Someone wound it again anyway.'],['A lantern with no flame','Warm to the touch. A voice, very faint: "Thank you for staying."'],['The oath stone','"We swear to hold the boundary." Below, in newer cuts: "and to tell the truth."']]},
+  ashwatch:{name:'Ashwatch',sub:'A camp at the foot of the Spire',region:'DRAGONS_SPIRE',pos:[79,63],tint:0xa89690,trees:.02,roof:'red',dusk:.4,
+    inn:{label:'The Last Hearth',who:'Greta, camp mother',line:'Everyone here lost something. We share what is left, and the fire.'},
+    shop:{label:'Salvage Stall',who:'Jory, salvager',line:'Scraps of the old world, a few potions, and a hat I will not sell.'},
+    elder:{label:'Captain Elin',who:'Elin Ward',line:'We hold this camp because no one else will. When you climb, remember who is waiting below.'},
+    folk:[['Refugee Tam',['We walked three days from Hearthglen. The road was cold, then ash.','The dragon does not hunt us. It watches. That is its own kind of fear.']],['Ash Nurse Dree',['I heal burns that do not burn. Ask no more.','Rest. The Spire will still be there.']],['Veteran Kol',['I climbed the stair once. It is broken above the second ledge.','Ashwing keeps a promise nobody else remembers.']],['Child with a drawing',['That is you! And that is a dragon. It is smiling.','I made it for luck.']]],
+    secrets:[['A burned banner','The Cindergard sigil, half melted. Beneath it, an older mark: two hands clasped.'],['The wishing stones','Piled by those who left. Each has a name scratched on the underside.'],['A scorched ledger','Supply counts in two hands. The second hand adds: "We will not run out. We will not."']]},
+  saltreach:{name:'Saltreach',sub:'A port at the edge of the known world',region:'STONEFANG_CAVES',pos:[62,70],tint:0xe2d4a4,trees:.04,roof:'redgrey',dusk:.15,
+    inn:{label:'The Gull and Anchor',who:'Pike, landlord',line:'Salt on the sheets and a story in every cup. Beds are free for those with the Ward seal.'},
+    shop:{label:'Harbour Chandlery',who:'Mags, chandler',line:'Rope, tar, tonics. Ships come in from beyond the mountains, though fewer each season.'},
+    elder:{label:'Harbourmaster',who:'Harbourmaster Quill',line:'Beyond the sea there are other kingdoms. For now, the harbour waits for the Ash to settle.'},
+    folk:[['Sailor Neve',['We sail when the ward flickers. The sea feels the pulse.','I have seen towers on the horizon. Not ours.']],['Net-mender Olo',['The catch is thin and strange: fish with ember eyes.','Do not drink from the east pier.']],['Gull Mother',['She is a gull, but she runs this harbour. Argue and see.','She stole my sandwich.']],['Ship boy Cam',['Someday I will sail past the edge of the map!','Captain says the edge is just fog. I say it is a door.']]],
+    secrets:[['A message in a bottle','"Is anyone still there? We saw your lights go out." No signature.'],['An anchor with a name','Carved: "Wayfarer". The chain leads into deep water.'],['The tide chart','Marked in red: the day the sea stopped obeying the moon.']]}
+};
+class VillageScene extends TownScene{
+  constructor(){super('village');}
+  create(){
+    const V=this.V=VILLAGES[this.game.registry.get('village')]||VILLAGES.hearthglen;this.vid=this.game.registry.get('village')||'hearthglen';
+    FX.enter(this,'village','leaves');
+    const S=48,COLS=19,ROWS=15,tint=V.tint,tile=(tx,ty,f,d=1,sheet='kt')=>{const t=this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);if(tint&&d<2)t.setTint(tint);return t;};
+    const rnd=new Phaser.Math.RandomDataGenerator([this.vid]);
+    const path=new Set(),addRect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)path.add(x+','+y);};
+    addRect(1,6,17,7);addRect(8,6,10,13);addRect(3,8,5,9);addRect(13,8,16,9);
+    const has=(x,y)=>path.has(x+','+y);
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(!has(x,y)){const r=rnd.frac();tile(x,y,r<.06?1:r<.1?2:0,0);continue;}
+      const T=!has(x,y-1),B=!has(x,y+1),L=!has(x-1,y),R=!has(x+1,y);
+      tile(x,y,T&&L?12:T&&R?14:B&&L?36:B&&R?38:T?13:B?37:L?24:R?26:25,0);}
+    const roofs={red:[[52,53,54,55],[64,65,66,67]],grey:[[48,49,50,51],[60,61,62,63]]},walls={red:[[72,73,73,75],[84,85,84,86]],redgrey:[[76,77,77,79],[88,89,88,90]],grey:[[76,77,77,79],[88,89,88,91]]};
+    const house=(tx,ty,wall,roof)=>{[...roofs[roof],...walls[wall]].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);};
+    const defs=[];
+    [['vinn',V.inn,.0,'red'],['vshop',V.shop,6.7,'redgrey'],['velder',V.elder,13.2,V.roof==='red'?'grey':'red']].forEach(([id,b,tx,st])=>{
+      house(tx,1,st,V.roof==='grey'&&id!=='velder'?'grey':'red');defs.push({id,label:b.label,x:(tx+1.5)*S,y:(1+4)*S-6});});
+    tile(8,12,111,2);tile(9,12,112,2);tile(10,12,113,2);tile(8,13,108,2);tile(9,13,109,2);tile(10,13,110,2);
+    defs.push({id:'vgate',x:W/2,y:11*S+4,label:'Back to the road'});
+    this.places=defs;
+    defs.forEach(d=>this.add.text(d.x,d.id==='vgate'?11*S-8:d.y+6,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6));
+    for(let i=0;i<14;i++){const x=rnd.between(0,18),y=rnd.between(5,12);if(has(x,y)||has(x,y-1)||x===9)continue;if(rnd.frac()<V.trees*8){const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);}else tile(x,y,rnd.frac()<.5?43:29,1);}
+    FX.smoke(this,(.0+1.5)*S,1*S+14);FX.smoke(this,(13.2+1.5)*S,1*S+14);
+    this.folk=V.folk.map(([nm,lines],i)=>{const [x,y]=[[300,380],[640,400],[470,560],[180,330]][i];
+      const s=this.add.image(x,y,'kd',FOLK_FRAMES[(i+hashStr(this.vid))%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);s.home={x,y};s.id='folk'+i;s.nm=nm;s.lines=lines;s.talk=0;
+      this.add.ellipse(0,0,30,10,0x000000,.25).setDepth(8);s.sh=this.children.list[this.children.list.length-1];this.wander(s);return s;});
+    this.townExtras();
+    this.hshadow=this.add.ellipse(W/2,444,38,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,W/2,420,54).setDepth(10);
+    this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
+    this.target=null;this.near=undefined;
+    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
+    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
+    this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);this.refreshHud();
+    setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
+    const labelOf=id=>{const pl=this.places.find(d=>d.id===id),f=this.folk.find(x=>x.id===id),sp=this.tpois.find(x=>x.id===id);return pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'';};
+    this.pick=0;this.cands=[];
+    this.refreshHint=()=>{let h=labelOf(this.near);const c=this.cands||[];if(h&&c.length>1){const nx=c[(this.pick+1)%c.length];h+='   ·   Tab: '+labelOf(nx.id);}this.registry.set('hint',h);};this.refreshHint();
+    this.input.keyboard.addCapture('TAB');this.input.keyboard.on('keydown-TAB',()=>{if(!this.open&&this.cands.length>1){this.pick=(this.pick+1)%this.cands.length;this.near=this.cands[this.pick].id;FX.sfx('click');this.hintDirty=true;}});
+    FX.banner(V.name,V.sub);this.markVisited();
+  }
+  markVisited(){try{const k='wf-villages-'+(game.player.name||'x'),s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(!s.has(this.vid)){s.add(this.vid);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}}
+  townExtras(){
+    const S=48,V=this.V,key=n=>'wf-'+n+'-'+(game.player.name||'x');
+    this.dusk=this.add.rectangle(0,0,CW,H,V.tint||0x14185a,V.dusk).setOrigin(0).setScrollFactor(0).setDepth(35);this.add.rectangle(W/2,H/2,CW,H,V.tint?Phaser.Display.Color.ValueToColor(0x6aa05a).clone().darken(10).color:0x6aa05a).setDepth(-1);
+    {const r=new Phaser.Math.RandomDataGenerator(['sides'+this.vid]),tr=(x,y,f)=>{const t=this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(y>H-100?3:2);if(V.tint)t.setTint(V.tint);return t;};
+      const put=(x0,x1)=>{for(let x=x0;x<x1;x+=S){for(let y=0;y<H-S;y+=S){const q=r.frac();
+        if(q<V.trees+.04){const g=r.frac()<.5;tr(x,y,g?3:4);tr(x,y+S,g?15:16);}else if(q<.24)tr(x,y,r.frac()<.5?1:2).setDepth(0);else if(q<.27)tr(x,y,29).setDepth(1);}}};
+      const lo=-Math.ceil(OFFX/S)*S;put(lo,-S);put(19*S,W-lo);}
+    this.lamps=[];[[2.5,5.2],[7.3,5.2],[12.2,5.2],[16.8,5.2],[7.5,9],[11.5,9]].forEach(([x,y])=>{
+      this.add.rectangle(x*S,y*S-12,5,24,0x3a2a1c).setDepth(5);
+      const l=this.add.circle(x*S,y*S-26,64,0xffc860,0).setDepth(34).setBlendMode(Phaser.BlendModes.ADD);this.lamps.push(l);
+      this.add.circle(x*S,y*S-26,6,0xffe9a0).setDepth(6);});
+    const POS=[[90,330],[820,330],[640,590]];
+    const found=new Set((()=>{try{return JSON.parse(localStorage.getItem(key('vpoi-'+this.vid)))||[];}catch(e){return [];}})());
+    this.tfound=found;this.tkey=key('vpoi-'+this.vid);
+    this.tpois=V.secrets.map((l,i)=>{const o={id:'tp'+i,x:POS[i][0],y:POS[i][1],title:l[0],text:l[1]};o.label=found.has(o.id)?'Re-read: '+l[0]:'Something glints…';
+      o.g=this.add.circle(o.x,o.y,16,0xffe08a,.35).setDepth(4);o.s=this.add.text(o.x,o.y,'✦',{fontSize:'24px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
+      o.tw=this.tweens.add({targets:[o.g,o.s],scale:1.3,alpha:.6,yoyo:true,repeat:-1,duration:900+i*70});
+      if(found.has(o.id)){o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
+      return o;});
+  }
+  talk(f){const line=f.lines[f.talk++%f.lines.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
+  showPanel(id){
+    if(typeof id!=='string'||!['vinn','vshop','velder','vgate'].includes(id))return super.showPanel(id);
+    const p=$('panel'),pl=game.player,town=game.mode==='TOWN',V=this.V;
+    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;
+    let html='',binds=[];
+    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You rest and recover.')]];}
+    else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
+      binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>{this.game.registry.set('packFrom','village');this.scene.start('pack');}]];}
+    else if(id==='velder'){const r=(game.routes||[]).find(x=>x.area===V.region&&x.unlocked&&!x.complete);const next=r?'Next here: '+r.name+'. '+shortLine(r.mission):'You have walked every road here. Hunt or explore.';html=head(V.elder.label,V.elder.who,V.elder.line)+'<p><small>'+esc(next)+'</small></p>';}
+    else if(id==='vgate'){html=head('The road','back to the kingdom map','The wild lies beyond the last lamp.')+b('t-g','Leave for the map →',false);binds=[['t-g',()=>{const n=VILLAGE_NODES.find(x=>x.vid===this.vid);if(n)this.game.registry.set('resume',{k:'map',x:n.x*2,y:n.y*2+70});this.scene.start('map');}]];}
+    p.innerHTML=html;this.registry.set('closable',true);binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});
+  }
+}
+
 new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();
