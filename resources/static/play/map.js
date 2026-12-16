@@ -70,7 +70,7 @@ class UIScene extends Phaser.Scene{
   read(){
     const p=$('panel'),clone=p.cloneNode(true),entries=[];
     p.querySelectorAll('button,input').forEach(el=>{
-      if(el.tagName==='BUTTON')entries.push({type:'btn',el,label:el.textContent.replace(/\s+/g,' ').trim(),disabled:el.disabled});
+      if(el.tagName==='BUTTON')entries.push({type:'btn',el,label:el.textContent.replace(/\s+/g,' ').trim(),disabled:el.disabled,desc:el.getAttribute('data-desc')||''});
       else entries.push({type:'field',el,label:el.getAttribute('data-label')||'Code'});});
     clone.querySelectorAll('button,input').forEach(e=>e.remove());
     const h=clone.querySelector('h2,h3');let title='';if(h){title=h.textContent.replace(/\s+/g,' ').trim();h.remove();}
@@ -112,8 +112,9 @@ class UIScene extends Phaser.Scene{
     g.fillStyle(0x3b2a1e,1).fillRoundedRect(10,y0,W-20,h,10).fillStyle(0xf6efdc,1).fillRoundedRect(14,y0+4,W-28,h-8,8).lineStyle(2,0xa8805a,1).strokeRoundedRect(18,y0+8,W-36,h-16,6);
     const hasMenu=this.entries.length>0,tw=hasMenu?470:W-70;
     if(this.title)add(this.add.text(32,y0+14,this.title,{fontFamily:UFONT,fontSize:'19px',fontStyle:'bold',color:'#a8421e',wordWrap:{width:tw}}));
-    const bt=add(this.add.text(32,y0+(this.title?42:20),this.body.slice(0,this.shown),{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:tw},lineSpacing:3}));
-    if(this.shown<this.body.length){
+    const cd=this.entries[this.cursor]&&this.entries[this.cursor].desc;
+    const bt=add(this.add.text(32,y0+(this.title?42:20),cd?cd.slice(0,330):this.body.slice(0,this.shown),{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:tw},lineSpacing:3}));
+    if(!cd&&this.shown<this.body.length){
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
     }
     if(!hasMenu)return;
@@ -268,6 +269,112 @@ class CreateScene extends Phaser.Scene{
   }
 }
 
+
+// ---------- Menu hub and extra screens (journal, build, forge, gathering, rivals, adventurers) ----------
+const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
+async function sact(scene,action,value,msg){
+  try{game=await api('/api/command',{version:game.version,action,value:value??''});if(msg)flash(typeof msg==='function'?msg():msg);FX.sfx(/craft|upgrade|claim|gather|survey/.test(action)?'level':'coin');}
+  catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
+  if(game.mode!=='TOWN'){scene.open=false;go(scene);return;}
+  if(scene.refreshHud)scene.refreshHud();
+  scene.screenRefresh&&scene.screenRefresh();
+}
+function showScreen(scene,name,arg){
+  scene.screenRefresh=()=>showScreen(scene,name,arg);
+  const R=SCREENS[name](scene,arg);$('panel').innerHTML=R.html;
+  (R.binds||[]).forEach(([id,fn])=>{const el=$(id);if(el)el.onclick=fn;});
+  const back=$('s-back');if(back)back.onclick=()=>{scene.screenRefresh=null;hub(scene);};
+}
+function hub(scene){
+  scene.openNow&&scene.openNow();scene.screenRefresh=null;
+  const pl=game.player,town=game.mode==='TOWN',claimable=journalQuests().filter(q=>q.complete&&!game.claimed.includes(q.id)).length;
+  $('panel').innerHTML=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
+    BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
+    BTN('h-journal','Journal'+(claimable?' ★'+claimable:''),{desc:'Quests, milestones and requests from the townsfolk. Claim finished rewards.'})+
+    BTN('h-build','Build & skills',{desc:'Spend attribute points and choose a specialisation. Changes are made in the capital.'})+
+    BTN('h-forge','The Forge',{dis:!town,desc:town?'Craft gear and potions from gathered materials.':'Open the forge when you are in the capital.'})+
+    BTN('h-rival','Rival bouts',{desc:'Optional practice fights with Cedric Ashford. No death penalty.'})+
+    BTN('h-board','Adventurers',{desc:'See how other heroes on this server are doing.'})+
+    BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
+    BTN('h-classic','Guild (classic)',{desc:'The guild hall, friends and other screens that are not in the game world yet.'});
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+  on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
+  on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});on('h-classic',()=>location.href='/?classic=1');
+}
+function journalQuests(){
+  return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
+    ...game.regions.filter(r=>r.unlocked).map((r,i)=>({id:r.id,name:r.quest,desc:'Defeat '+r.boss+' in '+r.name+'.',complete:game.cleared.includes(r.id),progress:game.cleared.includes(r.id)?'Complete':'In progress',reward:(50+20*(r.minLevel-1)+Math.floor((r.minLevel-1)**2/2))+' XP + '+(40+i*40)+' coins'}))];
+}
+const SCREENS={
+  journal(scene){
+    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
+    qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
+      h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});
+      binds.push(['j'+i,()=>sact(scene,'claim',q.id,'Reward claimed.')]);});
+    (game.npcQuests||[]).filter(q=>!q.complete).forEach((q,i)=>{
+      const can=q.accepted?q.owned>=q.amount:true;
+      h+=BTN('n'+i,(q.accepted?'Deliver: ':'Help: ')+q.title,{dis:!can,desc:q.speaker+': '+(q.text||'')+(q.accepted?' Materials '+q.owned+'/'+q.amount+'. Reward '+q.coins+' coins.':'')});
+      binds.push(['n'+i,()=>sact(scene,q.accepted?'npc_deliver':'npc_accept',q.id,q.accepted?'Delivered.':'You offer to help.')]);});
+    const arch=game.storyArchive||[];
+    if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  story(scene){
+    const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>Highlight a chapter to read it.</p>';
+    arch.forEach((s,i)=>{h+=BTN('st'+i,s.name,{desc:s.text});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>showScreen(scene,'journal')]]};
+  },
+  build(scene){
+    const b=game.build,town=game.mode==='TOWN',binds=[];
+    if(!b)return {html:'<h2>Build & skills</h2><p>No build yet.</p>'+BTN('s-back','‹ Back')};
+    const fx={POWER:'+1 attack per point',VITALITY:'+4 maximum health per point',ARMOUR:'+1 armour per point',FOCUS:'+2 maximum resource per point'};
+    let h=`<h2>Build · ${esc(b.specialisation)}</h2><p>${b.points} attribute points to spend.${town?'':' Finish your expedition first.'}</p>`;
+    b.attributes.forEach((a,i)=>{h+=BTN('a'+i,a.id.charAt(0)+a.id.slice(1).toLowerCase()+' '+a.points+'  [+1]',{dis:!town||!b.points||a.points>=60,desc:(fx[a.id]||'')+'. Up to 60 points.'});binds.push(['a'+i,()=>sact(scene,'attribute',a.id,'Point added.')]);});
+    (b.specialisations||[]).forEach((sp,i)=>{h+=BTN('p'+i,(b.specialisation===sp.name?'● ':'○ ')+sp.name,{dis:!town||!b.canSpecialise||b.specialisation===sp.name,desc:sp.description+(b.canSpecialise?'':' Clear the Woods to unlock specialisations.')});binds.push(['p'+i,()=>sact(scene,'specialise',sp.id,'Path chosen.')]);});
+    h+=BTN('s-reset','Reset build (free)',{dis:!town,desc:'Take back every attribute point and respec.'});binds.push(['s-reset',()=>sact(scene,'reset_build','','Build reset.')]);
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  forge(scene){
+    const binds=[],rs=(game.recipes||[]).filter(r=>r.unlocked||r.ready).sort((a,b)=>Number(b.ready)-Number(a.ready)||a.level-b.level);
+    let h='<h2>The Forge · Iven</h2><p>Craft gear and potions from the materials you gather.</p>';
+    if(!rs.length)h+='<p>No recipes unlocked yet. Gather materials and clear regions to unlock more.</p>';
+    rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=30;
+      const mats=r.ingredients.map(x=>(x.owned>=x.amount?'✓ ':'')+x.name+' '+x.owned+'/'+x.amount).join(', ');
+      h+=BTN('r'+i,(r.ready&&!full?'★ ':'')+r.name+' · '+r.coins+'c',{dis:!r.ready||full||game.mode!=='TOWN',desc:r.result+' Needs: '+mats+'.'+(full?' (Bag full.)':'')+(r.ready?'':' Not ready yet.')});
+      binds.push(['r'+i,()=>sact(scene,'craft',r.id,'Crafted '+r.name+'.')]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  gather(scene,id){
+    const g=(game.gathering||[]).find(x=>x.id===id),binds=[];
+    if(!g)return {html:'<h2>Gathering</h2><p>Unknown site.</p>'+BTN('s-back','‹ Back')};
+    const pr=g.progression,verb=g.id==='FISHING'?'Fish':g.id==='MINING'?'Mine':'Chop';
+    let h=`<h2>${esc(g.name)}</h2><p>${esc(g.label)} · Profession level ${g.level}/10${g.mastered?' (mastered)':' · XP '+g.xp+'/100'}\nResource ${game.player.resource}/${game.player.maxResource}. A trip costs 8 resource and earns 25 profession XP.</p>`;
+    if(!g.open)h+='<p>The road is not safe yet. Advance the story to open it.</p>';
+    g.sites.forEach((s,i)=>{
+      h+=BTN('g'+i,verb+': '+s.name+' ('+s.owned+')',{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:s.unlocked?s.material+' · '+s.owned+' stored. Costs 8 resource.':'Requires profession level '+s.requiredLevel+'.'});
+      binds.push(['g'+i,()=>sact(scene,'gather',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You gather materials.')]);
+      h+=BTN('x'+i,'Explore: '+s.name,{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:'Look for discoveries. Costs 12 resource, earns 35 profession XP, fewer materials. Three trips guarantee a find.'});
+      binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);});
+    if(pr&&pr.toolRank<3){h+=BTN('s-tool','Improve '+pr.toolName,{dis:!g.open||g.level<pr.toolLevel||game.player.coins<pr.toolCoins||pr.basicOwned<pr.toolMaterials,desc:'Rank '+pr.toolRank+'/3. Next: level '+pr.toolLevel+', '+pr.toolCoins+' coins, '+pr.toolMaterials+' materials ('+pr.basicOwned+' owned). Each rank adds one material per trip.'});binds.push(['s-tool',()=>sact(scene,'upgrade_tool',g.id,'Tool improved.')]);}
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[...binds,['s-back',()=>{scene.screenRefresh=null;scene.open=false;$('panel').innerHTML='';scene.registry.set('closable',false);scene.refreshHint&&scene.refreshHint();}]]};
+  },
+  rival(scene){
+    const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
+    let h='<h2>The practice yard · Cedric</h2><p>Optional bouts. Health, resource and potions are restored after a win, loss or escape.</p>';
+    if(!ds.length)h+='<p>Cedric will meet you here after Hollow Reach.</p>';
+    ds.forEach((d,i)=>{h+=BTN('d'+i,(d.complete?'✓ ':'')+d.title+' · Lv '+d.level,{dis:d.complete||game.mode!=='TOWN',desc:d.opening+(d.complete?' (Complete)':' Win for '+d.coins+' coins.')});binds.push(['d'+i,()=>sact(scene,'rival',d.id)]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  board(scene){
+    const L=scene._leaders;
+    if(!L){api('/api/leaderboard').then(r=>{scene._leaders=r;if(scene.screenRefresh)showScreen(scene,'board');}).catch(()=>{});return {html:'<h2>The adventurers</h2><p>Reading the board…</p>'+BTN('s-back','‹ Back')};}
+    let h='<h2>The adventurers</h2><p>Ranked by tower floor, bosses cleared, level, then wins.</p>';
+    L.slice(0,12).forEach((p,i)=>{h+=BTN('l'+i,(i+1)+'. '+p.name+' · Lv '+p.level,{desc:String(p.type).toLowerCase()+' · '+p.kills+' wins · '+p.bosses+'/4 bosses'+(p.tower?' · tower '+p.tower:'')+(p.ranked?'':' · practice')});});
+    h+=BTN('s-back','‹ Back');return {html:h};
+  }
+};
+
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -319,7 +426,7 @@ class MapScene extends Phaser.Scene{
     this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.cameras.main.setBackgroundColor('#14100e');
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>{this.openNow();$('panel').innerHTML='<h2>Menu</h2><p>The kingdom of Cindergard.</p><button id="mm-pack">Equipment &amp; pack</button><button id="mm-classic">Journal, guild &amp; more (classic)</button>';$('mm-pack').onclick=()=>{this.open=false;this.scene.start('pack');};$('mm-classic').onclick=()=>location.href='/?classic=1';});
+    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();
   }
   update(_,dt){
@@ -338,8 +445,7 @@ class MapScene extends Phaser.Scene{
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
       $('go-town').onclick=()=>{if(inTown)scene.scene.start('town');else go(scene);};
     }else if(n.kind==='gather'){
-      p.innerHTML=`<h2>${esc(n.label)}</h2><p>${n.open?'Profession level '+esc(n.g.level)+'. Gathering still runs in the classic view for now.':'Story locked.'}</p><button id="go-classic" ${n.open?'':'disabled'}>Open in classic view</button>`;
-      $('go-classic').onclick=()=>location.href='/?classic=1';
+      if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{
       const r=n.region,routes=(game.routes||[]).filter(x=>x.area===r.id);
       const cur=routes.find(x=>x.unlocked&&!x.complete)||routes.filter(x=>x.unlocked).at(-1);
@@ -595,9 +701,7 @@ class TownScene extends Phaser.Scene{
     const head=(t,who,line)=>`<h2>${t} <small style="font-weight:normal;opacity:.7">· ${who}</small></h2><p>${line}</p>`;
     let html='',binds=[];
     if(!id){
-      html=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
-        b('t-pack','Equipment &amp; pack',false,true)+b('t-snd',FX.muted?'Sound: off':'Sound: on',false,false)+b('t-classic','Journal, guild &amp; more (classic)',false,false);
-      binds=[['t-pack',()=>{this.open=false;this.scene.start('pack');}],['t-snd',()=>{FX.toggleMute&&FX.toggleMute();this.showPanel(null);}],['t-classic',()=>location.href='/?classic=1']];
+      hub(this);return;
     }else if(id==='inn'){
       const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
@@ -605,15 +709,15 @@ class TownScene extends Phaser.Scene{
     }else if(id==='forge'){
       const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
-        b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Crafting (classic)',false,false)+(full?'<p>Backpack full.</p>':'');
-      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>location.href='/?classic=1']];
+        b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Craft at the forge',false,false)+(full?'<p>Backpack full.</p>':'');
+      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>showScreen(this,'forge')]];
     }else if(id==='market'){
       html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
     }else if(id==='board'){
       const lesson=!(game.claimed||[]).includes('training');
-      html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; local tasks (classic)',false,false);
-      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>location.href='/?classic=1']];
+      html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; requests',false,false);
+      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>showScreen(this,'journal')]];
     }else if(id==='barracks'){
       const st=game.story,conv=st&&['brief','accept','report'].includes(st.action);
       html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');
