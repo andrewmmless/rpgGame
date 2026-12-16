@@ -125,6 +125,14 @@ public final class GameSession {
                 require(player.getHealth()<player.getMaxHealth(),"You are already at full health.");
                 player.usePotion();say("You drink a potion and feel steadier.");
             }
+            case "buy_mount" -> {
+                inTown();
+                require(value.equals("horse"),"Choose a riding horse.");
+                require(!claimed.contains("mount:horse"),"You already own a riding horse.");
+                require(player.spendCoins(60),"A riding horse costs 60 coins.");
+                claimed.add("mount:horse");
+                say("The Royal Stable saddles your riding horse.");
+            }
             case "rest" -> {
                 inTown();player.setHealth(player.getMaxHealth());player.setResource(player.getMaxResource());
                 say("A warm meal and a good night's rest. Health and resource fully restored, free of charge.");

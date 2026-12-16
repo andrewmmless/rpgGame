@@ -42,7 +42,7 @@ const TOWNS = {
   }
 };
 
-function buildTown(scene, id, village) {
+function buildTown(scene, id, village, timberlineRestored) {
   const plan = TOWNS[id], [width,height] = plan.size, [cx,cy] = plan.square;
   const royal = id === 'capital', port = id === 'saltreach';
   const random = new Phaser.Math.RandomDataGenerator(['town-' + id]);
@@ -311,6 +311,7 @@ function buildTown(scene, id, village) {
     tile(cx-5,cy+1,83);
     solid((cx-5)*16,(cy+1)*16+8,16,8);
     place('board','Noticeboard',cx-4.5,cy+3);
+    building(cx-9,cy+12,5,['stable','Royal Stable']);
   }
 
   // Service courtyards, coach squares and the river are kept clear of house lots.
@@ -426,7 +427,11 @@ function buildTown(scene, id, village) {
     }
     skiff(cx-6,cy+8);
   } else if(id==='hearthglen') {
-    stall(cx-10,cy+4,'#648834');stall(cx+7,cy+4,'#d27930');
+    if(timberlineRestored){
+      stall(cx-10,cy+4,'#648834');
+      stall(cx+7,cy+4,'#d27930');
+      stall(cx-10,cy+7,'#a55333');
+    }
     for(const x of [cx-6,cx+3])garden(x,cy+4,48);
     for(const [x,y] of [[15,15],[79,15],[48,57]]){
       building(x-7,y-2,4,null);
@@ -488,6 +493,13 @@ function buildTown(scene, id, village) {
     place('coach-'+name,'Coach',x+2.5,y+2);
     for(const dx of [-3,3]) lamp((x+dx)*16,(y+1)*16);
   }
+  const statueX=(cx-5.5)*16,statueY=(cy+3)*16;
+  box(statueX-7,statueY-3,14,6,'#827789');
+  box(statueX-4,statueY-21,8,20,'#515178');
+  box(statueX-2,statueY-24,4,9,'#798dc1');
+  box(statueX-2,statueY-16,4,6,'#99edfa');
+  solid(statueX-6,statueY-4,12,7);
+  place('waystone','Waystone',cx-5.5,cy+4);
   for(const x of [-10,10])lamp((cx+x)*16,cy*16);
   for(let y=10;y<height-7;y+=6) {
     if(water(y)||near(plan.lanes,y,2)) continue;
