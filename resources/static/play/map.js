@@ -761,8 +761,12 @@ class TownScene extends Phaser.Scene{
     [[15,13,29],[3,5,29],[16,5,5],[1,5,5]].forEach(([x,y,f])=>tile(x,y,f,1));
     FX.smoke(this,(0+3.5)*S,1*S+14);FX.smoke(this,(4.8+3.5)*S,1*S+14);
     // wandering villagers add life
-    this.folk=[[300,380],[620,400],[480,560]].map(([x,y],i)=>{
-      const s=this.add.image(x,y,'kd',FOLK_FRAMES[i]).setDisplaySize(44,44).setDepth(9);s.home={x,y};this.wander(s);return s;});
+    const NAMES=['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'];
+    this.folk=[[300,380],[620,400],[480,560],[150,330],[760,330],[260,590]].map(([x,y],i)=>{
+      const s=this.add.image(x,y,'kd',FOLK_FRAMES[i]).setDisplaySize(44,44).setDepth(9);s.home={x,y};s.id='folk'+i;s.nm=NAMES[i];s.talk=0;
+      this.add.ellipse(0,0,30,10,0x000000,.25).setDepth(8);s.sh=this.children.list[this.children.list.length-1];
+      this.wander(s);return s;});
+    this.townExtras();
     this.hero=heroImg(this,W/2,420,54).setDepth(10);
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.target=null;this.near=undefined;
@@ -771,7 +775,44 @@ class TownScene extends Phaser.Scene{
     this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
     this.refreshHud();
     setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
-    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);this.registry.set('hint',pl?pl.label:'');};this.refreshHint();
+    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);const f=this.folk.find(x=>x.id===this.near),sp=this.tpois.find(x=>x.id===this.near);this.registry.set('hint',pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'');};this.refreshHint();
+  }
+  townExtras(){
+    const S=48,key=n=>'wf-'+n+'-'+(game.player.name||'x');
+    this.dusk=this.add.rectangle(0,0,W,H,0x14185a,.2).setOrigin(0).setDepth(35);
+    // warm lantern light that glows at dusk
+    this.lamps=[];[[2.5,5.2],[7.3,5.2],[12.2,5.2],[16.8,5.2],[3.2,9.7],[16.8,12.4],[7.5,9],[11.5,9]].forEach(([x,y])=>{
+      this.add.rectangle(x*S,y*S-12,5,24,0x3a2a1c).setDepth(5);
+      const l=this.add.circle(x*S,y*S-26,64,0xffc860,0).setDepth(34).setBlendMode(Phaser.BlendModes.ADD);this.lamps.push(l);
+      this.add.circle(x*S,y*S-26,6,0xffe9a0).setDepth(6);});
+    // secrets
+    const LORE=[['A loose cobblestone','Under it, a child’s tin soldier and a note: "Property of Pell. Keep out." You put it back.'],['The wishing well’s rim','Coins from a hundred travellers glint below. One is stamped with a dragon you do not recognise.'],['Scratched into the wall','"Ashwing was here first." Below it, in another hand: "No. We were."'],['A barrel behind the inn','Full of apples. A cat watches you, deeply unimpressed.'],['The old gatepost','Notches mark the height of every hero who left for the Spire. Very few notches have a second mark beside them.']];
+    const POS=[[70,320],[840,300],[900-60,580],[300,260],[610,600]];
+    const found=new Set((()=>{try{return JSON.parse(localStorage.getItem(key('townpoi')))||[];}catch(e){return [];}})());
+    this.tfound=found;this.tkey=key('townpoi');
+    this.tpois=LORE.map((l,i)=>{const o={id:'tp'+i,x:POS[i][0],y:POS[i][1],title:l[0],text:l[1]};o.label=found.has(o.id)?'Re-read: '+l[0]:'Something glints…';
+      o.g=this.add.circle(o.x,o.y,16,0xffe08a,.35).setDepth(4);o.s=this.add.text(o.x,o.y,'✦',{fontSize:'24px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
+      o.tw=this.tweens.add({targets:[o.g,o.s],scale:1.3,alpha:.6,yoyo:true,repeat:-1,duration:900+i*70});
+      if(found.has(o.id)){o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
+      return o;});
+  }
+  talk(f){
+    const pl=game.player,cleared=(game.cleared||[]).length;
+    const L={
+      folk0:['Seventy winters I’ve watched this gate. Heroes come, heroes go. Mind the Spire, young one.','The inn’s soup is better than the guard’s rations. Trust an old man on that.',cleared?'You cleared a region? Hm. Maybe this one is different.':'Haven’t been past the Whispering Woods yet? Everyone starts there.'],
+      folk1:['I sell nothing, but I hear everything. The Hollow Reach has been quiet. Too quiet.','Have you found the glints? Little lights, here and out in the wilds. Travellers leave things behind.','Lv '+pl.level+'? Not bad. The captain will have a use for you.'],
+      folk2:['Wolves are getting bolder. Whatever drives them, it isn’t hunger.','The forge keeps me in barrels and Iven in coin. A fair trade.','Walk the roads at dusk and you’ll see the lanterns come alive. Pretty, until the howling starts.'],
+      folk3:['I swear the well is whispering. No, don’t look. It stops when you look.','Someone carved a message on the east wall. Dare you to read it.'],
+      folk4:['Shh! I’m hiding. Don’t tell Mira. I hid my soldier under a stone, west side.','You’re a real hero? Do you have a sword? Can I touch it?'],
+      folk5:['May the Lantern keep you, '+pl.name+'. The light is a promise: someone is waiting for you to return.','Rest at the inn before the Spire. Even heroes need sleep.']
+    }[f.id]||['Good day.'];
+    const line=L[f.talk++%L.length];FX.sfx('coin');
+    $('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);
+  }
+  findSecret(o){
+    const first=!this.tfound.has(o.id);
+    if(first){this.tfound.add(o.id);o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');o.label='Re-read: '+o.title;FX.sfx('level');FX.burst(this,o.x,o.y,0xffe08a,26,240);try{localStorage.setItem(this.tkey,JSON.stringify([...this.tfound]));}catch(e){}}
+    $('panel').innerHTML='<h2>'+esc(o.title)+'</h2><p>'+esc(o.text)+(first?'\n\n✦ Town secret '+this.tfound.size+'/'+this.tpois.length:'')+'</p>';this.registry.set('closable',true);
   }
   wander(s){
     this.time.delayedCall(Phaser.Math.Between(800,3500),()=>{
@@ -779,13 +820,17 @@ class TownScene extends Phaser.Scene{
       s.setFlipX(tx<s.x);this.tweens.add({targets:s,x:tx,y:ty,duration:Phaser.Math.Between(1500,3000),ease:'Sine.easeInOut',onComplete:()=>this.wander(s)});});
   }
   refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
-  update(_,dt){
+  update(time,dt){
     if(this.open)return;
-    const k=this.keys,sp=230*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    const k=this.keys,sp=250*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
+    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
+    this.folk.forEach(f=>f.sh.setPosition(f.x,f.y+20));
+    const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});
     let best=null,bd=95;for(const d of this.places){const dist=Math.hypot(this.hero.x-d.x,this.hero.y-(d.y+70));if(dist<bd){bd=dist;best=d;}}
+    let cd=55;for(const f of this.folk){const dist=Math.hypot(this.hero.x-f.x,this.hero.y-f.y);if(dist<cd){cd=dist;best=f;}}
+    for(const o of this.tpois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y);if(dist<60&&dist<cd){cd=dist;best=o;}}
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.refreshHint();}
   }
   async act(action,value,msg){
@@ -799,6 +844,8 @@ class TownScene extends Phaser.Scene{
   async createParty(id){try{party=await api('/api/coop/create',{dungeon:id});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   async joinParty(code){try{party=await api('/api/coop/join',{code:String(code||'').trim()});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   showPanel(id){
+    if(typeof id==='string'&&id.startsWith('folk')){this.talk(this.folk.find(f=>f.id===id));return;}
+    if(typeof id==='string'&&id.startsWith('tp')){this.findSecret(this.tpois.find(o=>o.id===id));return;}
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN';
     const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${t} <small style="font-weight:normal;opacity:.7">· ${who}</small></h2><p>${line}</p>`;
