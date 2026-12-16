@@ -859,6 +859,10 @@ class MapScene extends Phaser.Scene{
   tracker(){
     const st=game.story||{},rs=game.routes||[],find=id=>this.wn.find(n=>n.id===id);let txt,node=null;
     if(!st.accepted){txt='Speak to Captain Elin in Cindergard';node=find('CAPITAL');}
+    else if(timberline()?.unlocked&&!timberlineRestored()){
+      txt='Find Elder Marl in Hearthglen';
+      node=find('V_hearthglen');
+    }
     else{const r=rs.find(x=>x.unlocked&&!x.complete);if(r){txt=r.name+': '+r.mission;node=find(r.area);}else txt='The roads are open. Explore, hunt and uncover secrets.';}
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
     this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
@@ -912,9 +916,9 @@ class MapScene extends Phaser.Scene{
     g.lineStyle(2,0xe6ba72,.95).strokeRect(ox-4,oy-4,mw+8,mh+8);
     const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
     T(CW/2,30,'World map of Cindergard',{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
-    T(CW/2,54,'Click a place to travel. Press M or Esc to close.',{fontSize:'14px',color:'#cdbfa3'});
+    T(CW/2,54,'Click a place to travel. Press Esc to close.',{fontSize:'14px',color:'#cdbfa3'});
     this.wn.forEach(n=>{
-      const known=n.kind==='capital'||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known)return;
+      const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known)return;
       const vis=this.visited.has(n.id),x=ox+n.x*sc,y=oy+n.y*sc;
       const icon=n.kind==='capital'?'castle':n.kind==='village'?'village':n.kind==='gather'?'gather':n.art==='caves'?'cave':n.art;
       g.fillStyle(0x2c2030,.94).fillCircle(x,y,14);
@@ -928,8 +932,7 @@ class MapScene extends Phaser.Scene{
     if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(ox+this.waypoint.x*sc,oy+this.waypoint.y*sc,8);}
     const hx=ox+this.hero.x*sc,hy=oy+this.hero.y*sc,ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
     g.fillStyle(0xffffff,1).fillCircle(hx,hy,5);g.lineStyle(2,0x000000,1).strokeCircle(hx,hy,5);T(hx,hy-16,'You',{fontSize:'13px',color:'#ffffff'});
-    $('panel').innerHTML='<h2>World map</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p><button id="m-close">Close map</button>';
-    $('m-close').onclick=()=>this.closeWorldMap(true);
+    $('panel').innerHTML='<h2>World map</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p>';
   }
   closeWorldMap(full){
     if(!this.mapUI)return;this.mapUI.destroy(true);this.mapUI=null;
