@@ -423,28 +423,28 @@ class MapScene extends Phaser.Scene{
   preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
-    const S=48,COLS=19,ROWS=15,tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
+    const K=2,S=48,COLS=38,ROWS=30,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K})),tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
     const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
-    this.add.rectangle(W/2,H/2,W,H,0x6aa05a);
-    const cap=nodes[0],cx=Math.round(cap.x/S),cy=Math.round(cap.y/S);
+    this.add.rectangle(WW/2,WH/2,WW,WH,0x6aa05a);
+    const cap=wn[0],cx=Math.round(cap.x/S),cy=Math.round(cap.y/S);
     // dirt roads from the capital to every landmark (2 tiles wide, L-shaped)
     const road=new Set(),add=(x,y)=>{road.add(x+','+y);};
-    nodes.slice(1).forEach(n=>{const nx=Math.round(n.x/S),ny=Math.round(n.y/S);
+    wn.slice(1).forEach(n=>{const nx=Math.round(n.x/S),ny=Math.round(n.y/S);
       for(let x=Math.min(cx,nx);x<=Math.max(cx,nx);x++){add(x,cy);add(x,cy+1);}
       for(let y=Math.min(cy,ny);y<=Math.max(cy,ny);y++){add(nx,y);add(nx+1,y);}});
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=rnd.frac();
       if(road.has(x+','+y))tile(x,y,rnd.frac()<.2?39+rnd.between(0,3):25,0);
       else tile(x,y,r<.05?1:r<.09?2:0,0);}
     // scenery
-    for(let i=0;i<46;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
+    for(let i=0;i<190;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
       if(road.has(x+','+y)||road.has(x+','+(y+1)))continue;
-      if(nodes.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
+      if(wn.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
       const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);else tile(x,y+1,k===2?27:28,2);}
     // landmarks
     const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));};
     const RED=[[52,53,54,55],[64,65,66,67]],GREY=[[48,49,50,51],[60,61,62,63]];
     this.nodeObjs=[];
-    nodes.forEach(n=>{
+    wn.forEach(n=>{
       const c=n.kind==='capital',tx=Math.round(n.x/S),bot=Math.floor(n.y/S)-1,objs=[];
       const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
       if(c){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);put(tx-3,bot-1,16);put(tx-3,bot,16);put(tx+2,bot-1,15);put(tx+2,bot,15);}
@@ -459,30 +459,90 @@ class MapScene extends Phaser.Scene{
       this.nodeObjs.push({n,c:objs[0]||lab,t:lab});
     });
     // drifting clouds
-    const cloudMask=this.make.graphics().fillStyle(0xffffff).fillRoundedRect(0,0,W,H,25).createGeometryMask();
-    for(let i=0;i<3;i++){const c=this.add.image(Phaser.Math.Between(0,W),70+i*190,'cloud').setDisplaySize(160,60).setDepth(40).setAlpha(.55);c.setMask(cloudMask);
-      this.tweens.add({targets:c,x:W+120,duration:60000+i*15000,repeat:-1,onRepeat:()=>{c.x=-120;}});}
+    for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
+      this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
     this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);this.at=null;this.near=undefined;this.target=null;
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
-    this.cameras.main.setBackgroundColor('#14100e');
+    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};});
+    this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(W,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
+    this.explore(WW,WH,S);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();
   }
-  update(_,dt){
+  explore(WW,WH,S){
+    const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
+    const rnd=new Phaser.Math.RandomDataGenerator(['wander']);
+    this.WW=WW;this.WH=WH;
+    // fog of war
+    if(!this.textures.exists('fogbrush')){const c=this.textures.createCanvas('fogbrush',360,360),x=c.getContext(),g=x.createRadialGradient(180,180,20,180,180,180);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.95)');g.addColorStop(.7,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,360,360);c.refresh();}
+    this.fog=this.add.renderTexture(0,0,WW,WH).setOrigin(0).setDepth(30);this.fog.fill(0x0a0912,.9);
+    this.seen=new Set(ls('fog',[]));this.cell=null;
+    this.seen.forEach(k=>{const [cx,cy]=k.split(',').map(Number);this.fog.erase('fogbrush',cx*64-180+32,cy*64-180+32);});
+    // day and night
+    this.dusk=this.add.rectangle(0,0,W,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
+    // discoveries
+    const LORE=[['A rusted guild banner','Half buried in the roots, a banner of the old Cindergard Watch. Someone sewed a name into the hem: Edda Vane, who never came home.'],['A sealed supply cache','Oilcloth, hard bread and a note: "Held the road as long as we could. Take what you need."'],['The traveller’s cairn','Every passing pilgrim adds a stone. You add one too, and the wind seems to approve.'],['A cracked ward-stone','Faint amber light still pulses inside. The ward guarded this road before Ashwing woke.'],['An abandoned campfire','Still warm. Whoever lit it left in a hurry, boots pressed deep into the mud.'],['Moonwell','Clear water that glows a little when you lean over it. The villagers say it remembers wishes.'],['A fallen knight’s helm','Dented, empty, and facing north. You leave it that way.'],['Wolf tracks, very large','Too big for any wolf of the Whispering Woods. Something older walks these paths.'],['A hidden shrine','A tiny stone altar, swept clean by someone who visits often. Fresh flowers lie before it.'],['The lookout stump','From here you can see the Spire. A smudge of red smoke curls above it.'],['A lost merchant’s crate','Cheese, mostly, and a ledger of debts owed to the crown. You leave the cheese.'],['Old battlefield markers','Rows of small iron flags, rusted red. The grass grows greener here than anywhere else.']];
+    const found=new Set(ls('poi',[])),spots=[];let tries=0;
+    while(spots.length<LORE.length&&tries++<4000){const x=rnd.between(160,WW-160),y=rnd.between(160,WH-160);
+      if(this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+    this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
+      o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
+      o.g=this.add.circle(sp.x,sp.y,18,0xffe08a,.35).setDepth(4);o.s=this.add.text(sp.x,sp.y,'✦',{fontSize:'26px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
+      o.tw=this.tweens.add({targets:[o.g,o.s],scale:1.35,alpha:.6,yoyo:true,repeat:-1,duration:900+i*60});
+      if(found.has(o.id))this.markFound(o);
+      return o;});
+    this.found=found;this.poiKey=key('poi');this.fogKey=key('fog');
+    this.counter=this.add.text(12,10,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    // roaming monsters
+    const KIND={WHISPERING_WOODS:'wolf',STONEFANG_CAVES:'spider',FORGOTTEN_RUINS:'skeleton',DRAGONS_SPIRE:'winged'};
+    this.mobs=[];this.wn.filter(n=>n.kind==='region'&&n.open).forEach(n=>{for(let i=0;i<2;i++){const hx=n.x+rnd.between(-170,170),hy=n.y+rnd.between(60,170);
+      const sp=enemyImg(this,hx,hy,KIND[n.id]||'rat',54).setDepth(8);this.mobs.push({sp,n,hx,hy,tx:hx,ty:hy,next:0});}});
+    this.lastEnc=0;this.puff=0;
+    // minimap
+    this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=Math.round(130*WH/WW);
+    this.events.once('shutdown',()=>this.saveExplore());
+    this.reveal(true);
+  }
+  markFound(o){o.tw&&o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
+  saveExplore(){try{localStorage.setItem(this.fogKey,JSON.stringify([...this.seen]));localStorage.setItem(this.poiKey,JSON.stringify([...this.found]));}catch(e){}}
+  reveal(force){
+    const cx=Math.floor(this.hero.x/64),cy=Math.floor(this.hero.y/64),k=cx+','+cy;
+    if(!force&&k===this.cell)return;this.cell=k;
+    if(!this.seen.has(k)){this.seen.add(k);if(this.seen.size%12===0)this.saveExplore();}
+    this.fog.erase('fogbrush',cx*64-180+32,cy*64-180+32);
+    const mw=this.mmW,sc=mw/this.WW,ox=W-mw-10,g=this.mm;g.clear();g.fillStyle(0x000000,.65).fillRect(ox,10,mw,this.mmH);g.lineStyle(2,0xf3e6d3,.9).strokeRect(ox,10,mw,this.mmH);
+    g.fillStyle(0x6aa05a,.85);this.seen.forEach(kk=>{const [a,b]=kk.split(',').map(Number);g.fillRect(ox+a*64*sc,10+b*64*sc,64*sc+1,64*sc+1);});
+    this.wn.forEach(n=>{if(n.kind==='capital'||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64))){g.fillStyle(n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a,1).fillCircle(ox+n.x*sc,10+n.y*sc,3.5);}});
+    g.fillStyle(0xffffff,1).fillCircle(ox+this.hero.x*sc,10+this.hero.y*sc,3);
+    const total=Math.ceil(this.WW/64)*Math.ceil(this.WH/64);
+    this.counter.setText('✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
+  }
+  update(time,dt){
     if(this.open)return;
-    const k=this.keys,sp=240*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    const WW=this.WW,WH=this.WH,k=this.keys,sp=275*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
-    let best=null,bd=80;for(const n of nodes){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
+    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,WW-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,WH-20);if(dx)this.hero.setFlipX(dx<0);
+      this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
+      this.reveal();}
+    this.dusk.setAlpha(.17+.17*Math.sin(time/19000));
+    let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
+    for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
+    for(const m of this.mobs){
+      const dh=Math.hypot(this.hero.x-m.sp.x,this.hero.y-m.sp.y);
+      if(dh<210&&time>this.lastEnc+9000){const v=70*dt/1000;m.sp.x+=(this.hero.x-m.sp.x)/dh*v;m.sp.y+=(this.hero.y-m.sp.y)/dh*v;m.sp.setFlipX(this.hero.x<m.sp.x);m.sp.setTint(0xffb0b0);}
+      else{m.sp.clearTint();if(time>m.next){m.next=time+2500+Math.random()*2500;m.tx=m.hx+Phaser.Math.Between(-120,120);m.ty=m.hy+Phaser.Math.Between(-90,90);}
+        const vx=m.tx-m.sp.x,vy=m.ty-m.sp.y,d=Math.hypot(vx,vy);if(d>3){m.sp.x+=vx/d*30*dt/1000;m.sp.y+=vy/d*30*dt/1000;m.sp.setFlipX(vx<0);}}
+      if(dh<50&&time>this.lastEnc+9000){this.lastEnc=time;this.cameras.main.shake(220,.008);FX.sfx('hurt');this.nearNode=m.n;this.openNow();flash('A creature blocks your path!');this.showPanel(m.n);return;}
+    }
   }
   showPanel(n){
-    const scene=this,p=$('panel');    const inTown=game.mode==='TOWN';
+    const scene=this,p=$('panel');
+    if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
