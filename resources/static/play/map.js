@@ -9,7 +9,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let csrf,game;
 async function api(path,body){
   const headers={};if(body!==undefined){headers[csrf.headerName]=csrf.token;headers['Content-Type']='application/json';}
-  const res=await fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
+  let res;const send=()=>fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
+  try{res=await send();}catch(err){ // network blip or the free server waking up: retry once before complaining
+    await new Promise(r=>setTimeout(r,1500));try{res=await send();}catch(err2){throw new Error('Cannot reach the server right now (it may be waking up). Wait a few seconds and try again.');}}
   const text=res.status===204?'':await res.text();let data=null;try{data=JSON.parse(text);}catch{}
   if(res.status===403&&body!==undefined&&!api.retry&&path!=='/api/csrf'){api.retry=true;try{csrf=await api('/api/csrf');return await api(path,body);}finally{api.retry=false;}}
   if(!res.ok){const e=new Error(data?.error||(res.status===401?'You were signed out. Reload the page to sign in again.':res.status===403?'The session expired. Try that again.':res.status===429?'Too many requests. Wait a moment.':'The server hit a problem ('+res.status+'). Try again in a moment.'));e.status=res.status;throw e;}
@@ -958,7 +960,7 @@ class RouteScene extends Phaser.Scene{
       p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+45% health)</button><button id="c-cache">Take supplies</button><button id="c-town">Return to camp</button>'
         :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
         :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}</p><button id="c-town">Return to town</button>`
-        :`<h2>Defeated</h2><p>You fell. Tip: Defend when it warns of a Heavy strike, and use abilities.</p><button id="c-recover">Recover in town</button>`;
+        :`<h2>Defeated</h2><p>You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
       this.hero.setPosition(game.mode==='OBJECTIVE'?xs[room]+110:xs[room]-60,ROAD0*S+S*1.5+30);
@@ -1026,7 +1028,7 @@ class TrailScene extends Phaser.Scene{
     const text=game.mode==='OBJECTIVE'&&mo?mo.title+': '+mo.help+'  (Work '+mo.progress+'/2'+(mo.escort?', supply integrity '+mo.integrity+'/100':'')+')'
       :game.mode==='SHRINE'?'A mossy spring and an abandoned supply cache. Choose one.'
       :game.mode==='COMPLETE'?(route?.ending||'A trail reclaimed.')
-      :game.mode==='DEFEAT'?'You fell. Tip: Defend when it warns of a Heavy strike, and use abilities.'
+      :game.mode==='DEFEAT'?'You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.'
       :room===4?(route?.guardian||'Your quarry awaits.')+' Watch for heavy attacks.'
       :room===2?'A sheltered waystation. Running water, and a chance to catch your breath.'
       :room===0?(route?.opening||'The road begins.')
@@ -1136,10 +1138,7 @@ class CombatScene extends Phaser.Scene{
      if(rs)this.add.text(W-30,wk?128:108,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
-    const heavy=/Heavy/i.test(e.intent||'');
-    this.add.rectangle(W/2,184,640,44,heavy?0x7a1e1e:0x14100e,.85).setStrokeStyle(2,heavy?0xff6b4a:0x6b4f3a);
-    this.add.text(W/2,184,(heavy?'⚠ Brace for impact: ':'Enemy preparing: ')+(e.intent||''),{fontFamily:'Georgia',fontSize:'18px',color:'#f3e6d3',wordWrap:{width:610},align:'center'}).setOrigin(.5);
-    if(heavy)this.tweens.add({targets:enemy,x:enemy.x+4,yoyo:true,repeat:-1,duration:80});
+    // no enemy telegraph: you read the fight from its pattern and the combat log, not from a warning bar
     // animate what just happened
     if(prev){
       const dmg=prev.eh-e.health,hurt=prev.ph-p.health,isSpell=prev.act.startsWith('ability:');
@@ -1154,8 +1153,7 @@ class CombatScene extends Phaser.Scene{
     }
     // one-time teaching tips
     {const pos={x:W/2,y:250,fixed:false},p0=p;
-     tipOnce(this,'fight1','Press 1 to Attack. The bar above the enemy shows what it will do next.',pos);
-     if(/Heavy/i.test(e.intent||''))tipOnce(this,'heavy','Heavy strike incoming! Defend (press 2) halves the damage.',pos);
+     tipOnce(this,'fight1','Press 1 to Attack, 2 to Defend. Learn how each enemy fights: big hits follow a wind-up turn.',pos);
      if((e.weak||[]).length)tipOnce(this,'weak','Gold Weak shows what hurts it most. Use matching abilities for big damage.',pos);
      if(p0.health<p0.maxHealth*.4&&p0.potions>0)tipOnce(this,'lowhp','Low health. Use a Potion (press 3) before it is too late.',pos);}
     // buttons
@@ -1163,12 +1161,12 @@ class CombatScene extends Phaser.Scene{
     const mo=game.missionObjective;
     const btn=(id,label,dis,prim,desc)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3a2e"'} ${desc?'data-desc="'+esc(desc)+'"':''}>${label}</button> `;
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">`+
-      btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Use it when the warning says Heavy strike.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+
-      (mo?btn('a-obj',esc(mo.action),!mo.escort&&mo.progress>=2,true,(mo.help||'')+' It takes your turn and deals no damage.'):'')+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
+      btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Good right after an enemy gathers its strength.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+
+      ``+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
       ab.map(a=>`<button data-ab="${esc(a.id)}" ${a.cooldown>0||a.cost>p.resource?'disabled':''} style="background:#2f4a6b" title="${a.cost} resource · ${a.baseCooldown} turn cooldown">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+`</div>`;
     const lock=()=>pan.querySelectorAll('button').forEach(x=>x.disabled=true);
     const on=(id,a,v)=>{const el=$(id);if(el)el.onclick=()=>{lock();run(this,a,v);};};
-    on('a-atk','combat','ATTACK');on('a-def','combat','DEFEND');on('a-pot','combat','POTION');on('a-run','combat','FLEE');on('a-obj','objective','');
+    on('a-atk','combat','ATTACK');on('a-def','combat','DEFEND');on('a-pot','combat','POTION');on('a-run','combat','FLEE');
     pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{lock();run(this,'combat','ability:'+b.dataset.ab);});
     this.input.keyboard.on('keydown-A',()=>{if(!$('a-atk').disabled){lock();run(this,'combat','ATTACK');}});
   }

@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 90,
+    "commits": 92,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4766,
-    "testLines": 906,
+    "linesOfCode": 4797,
+    "testLines": 902,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -256,6 +256,16 @@
         "fixes"
       ],
       "text": "Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag."
+    },
+    {
+      "title": "No more enemy warnings, no more ward step",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "combat",
+        "fixes"
+      ],
+      "text": "The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message."
     }
   ],
   "next": [
@@ -718,6 +728,16 @@
       "hash": "1438a2d",
       "date": "2026-12-16",
       "subject": "Combat button descriptions, clearer cave backdrop"
+    },
+    {
+      "hash": "9eef923",
+      "date": "2026-12-16",
+      "subject": "Sticky town interaction targets with Tab switching, villagers avoid doors, Safari fullscreen, cached gradients to cut lag, pack back button returns to origin"
+    },
+    {
+      "hash": "1d2529b",
+      "date": "2026-12-16",
+      "subject": "New top bar: brand, signed-in chip and Settings menu (sound, full screen, help, sign out); sticky overworld targets"
     }
   ]
 }

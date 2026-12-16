@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 90
+- commits: 92
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4766
-- testLines: 906
+- linesOfCode: 4797
+- testLines: 902
 - regions: 4
 - routes: 12
 - classes: 4
@@ -43,6 +43,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Partner shown in dungeons, fixes and speed-ups. Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag.
 - **2026-12-16**: Cleaner fights and road prompts. Fights now have layered backdrops (sky, silhouettes, scenery, lit floor) per arena. Held keys no longer auto-attack. After a won fight, one press secures the site and a Return to camp option is always offered. Long dock text is shortened to one glanceable line.
 - **2026-12-16**: Steadier town prompts and Safari fixes. Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag.
+- **2026-12-16**: No more enemy warnings, no more ward step. The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message.
 
 ## Up next
 
@@ -57,6 +58,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `1d2529b` 2026-12-16 New top bar: brand, signed-in chip and Settings menu (sound, full screen, help, sign out); sticky overworld targets
+- `9eef923` 2026-12-16 Sticky town interaction targets with Tab switching, villagers avoid doors, Safari fullscreen, cached gradients to cut lag, pack back button returns to origin
 - `1438a2d` 2026-12-16 Combat button descriptions, clearer cave backdrop
 - `e7324d9` 2026-12-16 Fix stuck menu after route end (stale panel), add Return to camp at waystation, clear cleared gate, tidy menu labels
 - `edc5748` 2026-12-16 Layered fight backdrops, one-press site objective with Return to camp, shorter dock text

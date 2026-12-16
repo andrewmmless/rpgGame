@@ -209,14 +209,14 @@ public final class GameSession {
         }
         if(missionActive()&&result.outcome()!=CombatResult.Outcome.FLED){
             if(work&&able){setMissionValue("work",Math.min(2,missionValue("work",0)+1));say("Mission work "+missionValue("work",0)+"/2.");}
-            if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.ESCORT){int integrity=missionValue("integrity",100);setMissionValue("integrity",Math.max(0,Math.min(100,integrity+(work&&able?15:-5))));}
+            if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.ESCORT){int integrity=missionValue("integrity",100);setMissionValue("integrity",Math.max(0,Math.min(100,integrity)));}
             if(missionValue("integrity",100)==0){if(player.isDead())applyDeathPenalty();mode=Mode.DEFEAT;combat=null;say("The convoy was lost. Your existing progress and gear are safe; regroup and try again.");return;}
         }
         switch(result.outcome()) {
             case VICTORY -> {
                 kills++;drop(enemy.isBoss());
-                if(missionActive()&&missionValue("work",0)<2){mode=Mode.OBJECTIVE;say("Enemy defeated. Secure the mission site before advancing.");}
-                else finishRoom();
+                if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
+                finishRoom();
                 combat=null;
             }
             case DEFEAT -> {

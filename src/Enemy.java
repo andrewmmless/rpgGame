@@ -53,7 +53,7 @@ public class Enemy extends Character {
         performPlannedTurn(move(round),target,random,events);
     }
     public void performPlannedTurn(Move next, Player target, java.util.Random random, java.util.List<String> events) {
-        if(next==Move.CHARGE) {events.add(name+" gathers strength. A heavy strike is coming!");return;}
+        if(next==Move.CHARGE) {events.add(name+" gathers strength.");return;}
         if(next==Move.GUARD) {
             applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));
             events.add(name+" guards. Use this opening to recover or prepare.");return;

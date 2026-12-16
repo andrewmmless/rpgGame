@@ -233,6 +233,16 @@
         "fixes"
       ],
       "text": "Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag."
+    },
+    {
+      "title": "No more enemy warnings, no more ward step",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "combat",
+        "fixes"
+      ],
+      "text": "The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message."
     }
   ],
   "next": [
