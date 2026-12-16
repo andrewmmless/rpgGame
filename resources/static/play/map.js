@@ -10,7 +10,8 @@ let csrf,game;
 async function api(path,body){
   const headers={};if(body!==undefined){headers[csrf.headerName]=csrf.token;headers['Content-Type']='application/json';}
   let res;const send=()=>fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
-  try{res=await send();}catch(err){ // network blip or the free server waking up: retry once before complaining
+  try{res=await send();}catch(err){ // network blip or the free server waking up. Only reads are retried: a repeated POST could act twice.
+    if(body!==undefined)throw new Error('Cannot reach the server right now (it may be waking up). Your last action may not have gone through; check and try again.');
     await new Promise(r=>setTimeout(r,1500));try{res=await send();}catch(err2){throw new Error('Cannot reach the server right now (it may be waking up). Wait a few seconds and try again.');}}
   const text=res.status===204?'':await res.text();let data=null;try{data=JSON.parse(text);}catch{}
   if(res.status===403&&body!==undefined&&!api.retry&&path!=='/api/csrf'){api.retry=true;try{csrf=await api('/api/csrf');return await api(path,body);}finally{api.retry=false;}}
@@ -184,7 +185,7 @@ class UIScene extends Phaser.Scene{
     const hasMenu=this.entries.length>0,tw=hasMenu?this.layout().x0-64:W-80;
     let tt=null;if(this.title){tt=text(36,y0+16,this.title,22,GOLDS,true,{wordWrap:{width:tw}});if(tt.height>34){tt.setFontSize(18);}}
     const ce=this.entries[this.cursor],cd=ce&&(ce.desc||(ce.type==='field'?'Just start typing. Enter or Tab moves on. You can paste too.':''));
-    const bt=text(36,y0+(tt?16+tt.height+8:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),19,CREAM,false,{wordWrap:{width:tw},lineSpacing:6});
+    const bt=text(36,y0+(tt?16+tt.height+8:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),this.body.length>260?16:this.body.length>170?17:18,CREAM,false,{wordWrap:{width:tw},lineSpacing:this.body.length>260?3:5});
     if(!cd&&this.shown<this.body.length){
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
     }

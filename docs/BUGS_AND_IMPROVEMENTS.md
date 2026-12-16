@@ -7,8 +7,8 @@ Method: static checks (`node --check`, no TODO/FIXME markers), 102 JUnit tests (
 2. **"Request failed" on Hunt** never reproduced. The client now retries once and gives clear messages; confirm on Render.
 3. **Sticky interaction targets** are untested against real wandering villagers (town) and ghosts (map). Watch for prompts that fail to switch.
 4. **Villages**: untested with other players; no presence there, no building collision, the five layouts are identical (only palette, text and shops differ).
-5. **Overlong dock text** possible: dialogue font is now 18px; the longest road-event and story lines may overflow the 170px dock.
-6. **Retry on POST** after a network error could double-submit a command. The version check normally returns 409, but co-op `/api/coop/move` has no version, so test it.
+5. ~~Overlong dock text~~ fixed: font is 18px, shrinking to 17 or 16 for long lines (still check the longest story lines).
+6. ~~Retry on POST double-submit~~ fixed: only GET requests are retried now.
 7. **Co-op boss jump-dodge** reads the enemy intent from the server; if intent text changes the dodge cue silently stops working (see `DungeonScene`, search `Heavy|sweep`).
 8. **Rogue/Mage early game** still the shakiest in `SoloBalanceTest` (careful-play win rate can dip on routes 1 and 2 with unlucky seeds).
 9. **Careful-play win rate is 94 to 100%**: arguably too easy for skilled players; mash play loses (about 15%). Consider tougher guardians or resource pressure.
