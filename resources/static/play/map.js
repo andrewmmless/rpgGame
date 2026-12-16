@@ -225,6 +225,8 @@ class UIScene extends Phaser.Scene{
     const k=ev.key;
     if(this.help){this.showHelp();return;}
     const fe=this.entries[this.cursor];
+    // a held key must not keep firing actions (it made fights auto-swing); only text fields and menu navigation may repeat
+    if(ev.repeat&&!(fe&&fe.type==='field')&&!/^(Arrow|[wasdWASD]$)/.test(k))return;
     if(fe&&fe.type==='field'){
       const n=this.entries.length;
       if(k==='Enter'){const nx=this.entries[this.cursor+1];this.cursor=Math.min(n-1,this.cursor+1);this.draw();if(nx&&nx.type!=='field')this.choose(this.cursor);return;}
