@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 82
+- commits: 83
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4647
-- testLines: 820
+- linesOfCode: 4649
+- testLines: 880
 - regions: 4
 - routes: 12
 - classes: 4
@@ -38,6 +38,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: First-run intro and one-time tips. New heroes get a three-page story intro. Short one-time tips teach movement, the map, attacking, heavy strikes, weaknesses and low health, then never repeat.
 - **2026-12-16**: Elite enemies. Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards.
 - **2026-12-16**: Day and night on the overworld. The overworld now cycles through day, evening, night and dawn on an eight-minute loop, with warm dusk tones and a deep blue night.
+- **2026-12-16**: Co-op balance pass. Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two.
 
 ## Up next
 
@@ -52,6 +53,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `7a8e372` 2026-12-16 Day and night cycle on the overworld
 - `1a757e0` 2026-12-16 Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix
 - `f8160ae` 2026-12-16 First-run story intro and one-time teaching tips
 - `28c220a` 2026-12-16 Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates

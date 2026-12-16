@@ -185,6 +185,16 @@
         "visuals"
       ],
       "text": "The overworld now cycles through day, evening, night and dawn on an eight-minute loop, with warm dusk tones and a deep blue night."
+    },
+    {
+      "title": "Co-op balance pass",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "multiplayer",
+        "balance"
+      ],
+      "text": "Co-op story routes now ramp their threat from about half strength at route one to full strength by route seven. A new balance test proves careful pairs win all twelve routes and that simply mashing Attack still wins the first two."
     }
   ],
   "next": [

@@ -39,7 +39,7 @@ Goal: nothing breaks, nothing is lost, and we can change things safely.
 - [ ] **P0 M** Save safety: version every save, keep the last N snapshots per character, add a one-click restore for support. Done when a bad deploy cannot lose a character.
 - [ ] **P0 S** Verify which branch Render deploys, document the deploy steps, and set `REMEMBER_ME_KEY` and other required settings.
 - [ ] **P0 S** Verify the keep-alive ping works on Render (no sleep) and document how to check it.
-- [ ] **P0 M** Rebuild lost work: chapter-one co-op balance pass (Attack-spam loses from route two on) and the auto-attack option.
+- [x] **P0 M** Rebuild lost work: co-op balance pass (shipped: forgiving early-route threat curve, regression test where careful pairs win every route and mashing Attack wins routes one and two); still to do: the auto-attack option.
 - [ ] **P1 M** Server input validation and abuse limits on every API (rate limits, payload size, name filters). Done when fuzzing finds no 500s.
 - [ ] **P1 S** Structured logging with a request id; log combat and save errors with enough context to reproduce.
 - [ ] **P1 M** Client code split: break `map.js` (about 1,400 long lines) into modules (ui, scenes, screens, net, presence). Done when no file is over about 500 lines and behaviour is unchanged.
