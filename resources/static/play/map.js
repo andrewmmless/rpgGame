@@ -1348,7 +1348,10 @@ class TownScene extends Phaser.Scene{
     try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(/buy/.test(action)?'coin':action==='rest'?'heal':'level');if(action==='rest')FX.burst(this,this.hero.x,this.hero.y-20,0xfff0a0,22,200);}
     catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
     if(game.mode!=='TOWN'){go(this);return;}
-    this.refreshHud();this.showPanel(this.near);
+    this.refreshHud();
+    // resting or a one-shot lesson ends the visit: close the panel and show the result instead of leaving a lone Close button
+    if(['rest','train'].includes(action)){this.game.events.emit('uiClose');return;}
+    this.showPanel(this.near);
   }
   async openParty(){try{await loadParty();if(!party.joined){flash('No active party.');return;}this.scene.start('dungeon');}catch(e){flash(e.message);}}
   async createParty(id){try{party=await api('/api/coop/create',{dungeon:id});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
@@ -1365,7 +1368,7 @@ class TownScene extends Phaser.Scene{
     }else if(id==='inn'){
       const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
-      binds=[['t-rest',()=>this.act('rest','','You rest and recover.')]];
+      binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')]];
     }else if(id==='forge'){
       const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
@@ -1782,7 +1785,7 @@ class VillageScene extends TownScene{
     const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;
     let html='',binds=[];
-    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You rest and recover.')]];}
+    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')]];}
     else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>{this.game.registry.set('packFrom','village');this.scene.start('pack');}]];}
     else if(id==='velder'){const r=(game.routes||[]).find(x=>x.area===V.region&&x.unlocked&&!x.complete);const next=r?'Next here: '+r.name+'. '+shortLine(r.mission):'You have walked every road here. Hunt or explore.';html=head(V.elder.label,V.elder.who,V.elder.line)+'<p><small>'+esc(next)+'</small></p>';}
