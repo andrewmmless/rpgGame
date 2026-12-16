@@ -30,7 +30,11 @@ public class FoundationTest {
         engine.performAction(CombatAction.ATTACK);check(p.getHealth()==p.getMaxHealth(),"No dead enemy retaliation");
         check(p.getXp()==10&&p.getCoins()==2,"Victory rewards");engine.performAction(CombatAction.ATTACK);
         check(p.getXp()==10&&p.getCoins()==2,"Rewards exactly once");
-        p=new Warrior("Test");p.setHealth(1);p.gainXp(72);check(p.getLevel()==3&&p.getXp()==0,"Multi-level XP");check(p.getHealth()==p.getMaxHealth(),"Level heals");
+        p=new Warrior("Test");p.setHealth(1);
+        int missingHealth=p.getMaxHealth()-p.getHealth();
+        p.gainXp(Balance.xpNeeded(1)+Balance.xpNeeded(2));
+        check(p.getLevel()==3&&p.getXp()==0,"Multi-level XP");
+        check(p.getHealth()==p.getMaxHealth()-missingHealth,"Level preserves missing health");
         p.gainXp(Integer.MAX_VALUE);check(p.getLevel()==100&&p.getXp()==0,"XP cap without overflow");
         p=new Warrior("Test");p.setHealth(50);int potions=p.getPotions();check(p.usePotion()&&p.getHealth()==90&&p.getPotions()==potions-1,"Potion scaling");
         Player guarded=new Warrior("G"),plain=new Warrior("P");
@@ -62,7 +66,7 @@ public class FoundationTest {
         Files.createDirectories(Path.of("saves"));
         Path legacy=Path.of("saves","Legacy.txt");
         String old="Name=Legacy\nClass=Mage\nLevel=2\nXp=10\nXpToNextLevel=35\nHealth=12\nMaxHealth=24\nCoins=4\nPotions=1\nSwordDamage=2\n";
-        Files.writeString(legacy,old);p=SaveManager.loadPlayer("Legacy");check(p!=null&&p.getMaxHealth()==90&&p.getHealth()==45&&p.getXp()==12,"Legacy save migration");check(Files.readString(legacy).equals(old),"Legacy unchanged");Files.delete(legacy);
+        Files.writeString(legacy,old);p=SaveManager.loadPlayer("Legacy");check(p!=null&&p.getLevel()==2&&p.getMaxHealth()==PlayerClass.MAGE.health+10&&p.getHealth()==p.getMaxHealth()/2&&p.getXp()==10*Balance.xpNeeded(2)/35,"Legacy save migration");check(Files.readString(legacy).equals(old),"Legacy unchanged");Files.delete(legacy);
         check(SaveManager.loadPlayer("../escape")==null,"Save path validation");
         for(int level:new int[]{1,5,10,16,25})for(PlayerClass type:PlayerClass.values()) {
             double total=0;int wins=0;

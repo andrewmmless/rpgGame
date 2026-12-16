@@ -421,7 +421,7 @@ function hub(scene){
       $('ch-x').onclick=()=>hub(scene);
     }catch(e){flash(e.message);}
   });
-  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
@@ -550,8 +550,8 @@ const SCREENS={
 // ---------- Shared world: guild mates walk beside you in the overworld and the town ----------
 function installPresence(scene,key){
   const ghosts=new Map(),world=key==='map',
-    note=scene.add.text(12,world?32:40,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
-  if(world)note.setScrollFactor(0);
+    note=scene.add.text(12,world?32:12,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
+  note.setScrollFactor(0).setDepth(960);
   scene.ghosts=ghosts;
   let busy=false,stopped=false;
   const tick=async()=>{
@@ -576,7 +576,7 @@ function installPresence(scene,key){
         $('iv-yes').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});party=await api('/api/coop/join',{code:inv.code});game=await api('/api/game');scene.scene.start('dungeon');}catch(e){flash(e.message);scene.game.events.emit('uiClose');}};
         $('iv-no').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});}catch(e){}scene.game.events.emit('uiClose');};}
       const n=ghosts.size,online=r.online||1;
-      note.setText(online<=1?'You are the only adventurer online right now':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
+      note.setText(online<=1?'':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
     }catch(e){}
     busy=false;
   };
@@ -585,12 +585,27 @@ function installPresence(scene,key){
   scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
 }
 
+// Every walkable scene registers scenery at the same point it draws the tile.
+// Ground frames are decorative, even when the same number is used for a prop.
+function sceneryTiles(scene, defaultDepth = 1, tint = 0xffffff, tintBelow = Infinity) {
+  return (tx, ty, frame, depth = defaultDepth, sheet = 'kt', color = tint) => {
+    const x = tx * 48, y = ty * 48;
+    if (depth > 0) scene.walk.tile(x, y, frame, sheet);
+    const tile = scene.add.image(x, y, sheet, frame).setOrigin(0).setScale(3).setDepth(depth);
+    if (color && color !== 0xffffff && depth < tintBelow) tile.setTint(color);
+    return tile;
+  };
+}
+
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
-    const K=2,S=48,COLS=38,ROWS=30,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K})),tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
+    const K=2,S=48,COLS=38,ROWS=30,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
+    const tile = sceneryTiles(this);
+    this.walk = new WalkSpace(20, 40, WW-20, WH-20);
+    this.nearGhost = null;
     const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
     this.add.rectangle(WW/2,WH/2,WW,WH,0x6aa05a);
     const cap=wn[0],cx=Math.round(cap.x/S),cy=Math.round(cap.y/S);
@@ -606,9 +621,9 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<190;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
       if(road.has(x+','+y)||road.has(x+','+(y+1)))continue;
       if(wn.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
-      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2){tile(x,y+1,k===0?15:16,2);(this.blocks=this.blocks||[]).push({x:x*S+S/2,y:(y+1)*S+S/2+6});}else tile(x,y+1,k===2?27:28,2);}
+      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);else tile(x,y+1,k===2?27:28,2);}
     // landmarks
-    const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));};
+    const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));this.walk.house(tx*S,ty*S);};
     const RED=[[52,53,54,55],[64,65,66,67]],GREY=[[48,49,50,51],[60,61,62,63]];
     this.nodeObjs=[];
     wn.forEach(n=>{
@@ -616,11 +631,29 @@ class MapScene extends Phaser.Scene{
       const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
       if(c){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);put(tx-3,bot-1,16);put(tx-3,bot,16);put(tx+2,bot-1,15);put(tx+2,bot,15);}
       else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
-      else if(n.id==='STONEFANG_CAVES'){ // a dark cave mouth set in boulders, with a carved arch above (the old grey slab looked like a wall)
-        [111,112,113].forEach((f,i)=>put(tx-1+i,bot-1,f));[0,1,2].forEach(i=>{put(tx-1+i,bot,25);objs[objs.length-1].setTint(0x1a120c);});
-        put(tx-2,bot-1,43);put(tx+2,bot-1,43);put(tx-2,bot,43);put(tx+2,bot,43);put(tx-3,bot,43);put(tx+3,bot,43);}
+      else if(n.id==='STONEFANG_CAVES'){ // a rock mound with a dark arched cave mouth, drawn as shapes (no tile slab)
+        const gx=this.add.graphics().setDepth(3),base=(bot+1)*S,cx=n.x;
+        const dome=(width,height,color,offset=0)=>{
+          const outline=Array.from({length:25},(_,i)=>{
+            const angle=Math.PI+i*Math.PI/24;
+            return {x:cx+Math.cos(angle)*width/2,y:base+offset+Math.sin(angle)*height};
+          });
+          gx.fillStyle(color,1).fillPoints(outline,true);
+        };
+        gx.fillStyle(0x000000,.22).fillEllipse(cx,base+4,250,26);
+        this.walk.add(cx-98,base-52,60,52);
+        this.walk.add(cx+38,base-52,60,52);
+        dome(230,104,0x4f535d);
+        dome(206,92,0x6d727d,-2);
+        dome(150,66,0x878c97,-14);
+        dome(96,68,0x9a9fa9);
+        dome(78,58,0x211b2b);
+        dome(61,49,0x120f1a);
+        gx.fillStyle(0x766958,1).fillTriangle(cx-38,base,cx+38,base,cx,base-24);
+        gx.fillStyle(0xffc860,.9).fillCircle(cx-64,base-18,5);gx.fillStyle(0xffc860,.18).fillCircle(cx-64,base-18,26); // torch glow
+        put(tx-3,bot,43);put(tx+3,bot,43);put(tx-2,bot-1,43);put(tx+2,bot-1,43);}
       else if(n.id==='FORGOTTEN_RUINS'){[-2,-1,0,1,2].forEach(i=>{put(tx+i,bot,i%2?65:64,'kd');if(i%2===0&&i!==0)put(tx+i,bot-1,64,'kd');});put(tx-1,bot+0,76,'kd');put(tx,bot-1,43);put(tx+1,bot-1,43);put(tx-2,bot+1,43);}
-      else if(n.id==='DRAGONS_SPIRE'){[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
+      else if(n.id==='DRAGONS_SPIRE'){this.walk.add((tx-1)*S,(bot-1)*S,2*S,2*S);[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
       else if(n.kind==='village'){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);house(tx+1,bot-2,[[76,77,77,79],[88,89,88,90]],GREY);put(tx-3,bot,29);put(tx+3,bot,5);}
       else if(n.kind==='gather'){const art={grove:[5,29,5],mine:[43,115,106],island:[93,94,106]}[n.art]||[5,5,5];art.forEach((f,i)=>put(tx-1+i,bot,f));}
       const locked=!n.open;
@@ -633,6 +666,7 @@ class MapScene extends Phaser.Scene{
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
     this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}this.at=null;this.near=undefined;this.target=null;
+    this.walk.place(this.hero);
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;});
@@ -657,7 +691,7 @@ class MapScene extends Phaser.Scene{
     const LORE=[['A rusted guild banner','Half buried in the roots, a banner of the old Cindergard Watch. Someone sewed a name into the hem: Edda Vane, who never came home.'],['A sealed supply cache','Oilcloth, hard bread and a note: "Held the road as long as we could. Take what you need."'],['The traveller’s cairn','Every passing pilgrim adds a stone. You add one too, and the wind seems to approve.'],['A cracked ward-stone','Faint amber light still pulses inside. The ward guarded this road before Ashwing woke.'],['An abandoned campfire','Still warm. Whoever lit it left in a hurry, boots pressed deep into the mud.'],['Moonwell','Clear water that glows a little when you lean over it. The villagers say it remembers wishes.'],['A fallen knight’s helm','Dented, empty, and facing north. You leave it that way.'],['Wolf tracks, very large','Too big for any wolf of the Whispering Woods. Something older walks these paths.'],['A hidden shrine','A tiny stone altar, swept clean by someone who visits often. Fresh flowers lie before it.'],['The lookout stump','From here you can see the Spire. A smudge of red smoke curls above it.'],['A lost merchant’s crate','Cheese, mostly, and a ledger of debts owed to the crown. You leave the cheese.'],['Old battlefield markers','Rows of small iron flags, rusted red. The grass grows greener here than anywhere else.']];
     const found=new Set(ls('poi',[])),spots=[];let tries=0;
     while(spots.length<LORE.length&&tries++<4000){const x=rnd.between(160,WW-160),y=rnd.between(160,WH-160);
-      if(this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       o.g=this.add.circle(sp.x,sp.y,18,0xffe08a,.35).setDepth(4);o.s=this.add.text(sp.x,sp.y,'✦',{fontSize:'26px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
@@ -669,7 +703,7 @@ class MapScene extends Phaser.Scene{
     // roaming monsters
     const KIND={WHISPERING_WOODS:'wolf',STONEFANG_CAVES:'spider',FORGOTTEN_RUINS:'skeleton',DRAGONS_SPIRE:'winged'};
     this.mobs=[];this.wn.filter(n=>n.kind==='region'&&n.open).forEach(n=>{for(let i=0;i<2;i++){const hx=n.x+rnd.between(-170,170),hy=n.y+rnd.between(60,170);
-      const sp=enemyImg(this,hx,hy,KIND[n.id]||'rat',54).setDepth(8);this.mobs.push({sp,n,hx,hy,tx:hx,ty:hy,next:0});}});
+      const sp=enemyImg(this,hx,hy,KIND[n.id]||'rat',54).setDepth(8);this.walk.place(sp);this.mobs.push({sp,n,hx:sp.x,hy:sp.y,tx:sp.x,ty:sp.y,next:0});}});
     this.lastEnc=0;this.puff=0;
     // minimap
     this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=Math.round(130*WH/WW);
@@ -717,7 +751,7 @@ class MapScene extends Phaser.Scene{
     const e=Phaser.Utils.Array.GetRandom(ROAD_EVENTS);
     for(let i=0;i<30;i++){
       const a=Math.random()*6.283,r=170+Math.random()*120,x=Phaser.Math.Clamp(this.hero.x+Math.cos(a)*r,100,this.WW-100),y=Phaser.Math.Clamp(this.hero.y+Math.sin(a)*r,100,this.WH-100);
-      if((this.blocks||[]).some(b=>Math.hypot(b.x-x,b.y-y)<50)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<150))continue;
+      if(this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<150))continue;
       const sp=this.add.image(x,y,'kd',e.npc).setDisplaySize(50,50).setDepth(9),glow=this.add.circle(x,y+12,34,0xffe08a,.28).setDepth(8),q=this.add.text(x,y-44,'?',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(9);
       this.tweens.add({targets:glow,scale:1.45,alpha:.08,yoyo:true,repeat:-1,duration:800});this.tweens.add({targets:q,y:q.y-8,yoyo:true,repeat:-1,duration:500});
       this.evt={id:'evt',kind:'event',x,y:y-30,def:e,label:'Talk: '+e.title,objs:[sp,glow,q]};
@@ -764,7 +798,7 @@ class MapScene extends Phaser.Scene{
       `<button id="m-fast" ${vis?'':'disabled'} data-desc="${vis?'Instantly appear at this place.':'Locked until you have walked there once.'}">Fast travel${vis?'':' (locked)'}</button>`+
       '<button id="m-back">Back to map</button>';
     $('m-walk').onclick=()=>{this.waypoint={x:n.x,y:n.y+50,label:n.label};this.target={x:n.x,y:n.y+50};this.closeWorldMap(true);flash('Waypoint set: '+n.label+'. Move keys take over.');};
-    $('m-fast').onclick=()=>{if(!vis)return;this.hero.setPosition(n.x,n.y+50);this.target=null;this.waypoint=null;this.closeWorldMap(true);this.cameras.main.flash(300,255,255,255);FX.sfx('level');this.reveal(true);flash('You arrive at '+n.label+'.');};
+    $('m-fast').onclick=()=>{if(!vis)return;this.walk.place(this.hero,n.x,n.y+50);this.target=null;this.waypoint=null;this.closeWorldMap(true);this.cameras.main.flash(300,255,255,255);FX.sfx('level');this.reveal(true);flash('You arrive at '+n.label+'.');};
     $('m-back').onclick=()=>{this.closeWorldMap();this.openWorldMap();};
   }
   drawWaypoint(time){
@@ -795,12 +829,9 @@ class MapScene extends Phaser.Scene{
     if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.5-.04+(warm*.08)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
-    const WW=this.WW,WH=this.WH,k=this.keys,sp=275*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
-    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
-    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){const hit=(x,y)=>{for(const b of this.blocks||[]){if(Math.abs(b.x-x)<22&&Math.abs(b.y-y-26)<16)return true;}return false;};
-      const nx=Phaser.Math.Clamp(this.hero.x+dx,20,WW-20),ny=Phaser.Math.Clamp(this.hero.y+dy,40,WH-20);
-      const ox=this.hero.x,oy=this.hero.y;if(!hit(nx,this.hero.y))this.hero.x=nx;if(!hit(this.hero.x,ny))this.hero.y=ny;if(this.target&&Math.abs(this.hero.x-ox)+Math.abs(this.hero.y-oy)<.2)this.target=null;if(dx)this.hero.setFlipX(dx<0);
+    const k=this.keys,sp=275*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    if(dx || dy || this.target){
+      this.walk.advance(this, dx, dy, sp);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
       this.reveal();}
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
@@ -821,10 +852,10 @@ class MapScene extends Phaser.Scene{
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
     for(const m of this.mobs){
       const dh=Math.hypot(this.hero.x-m.sp.x,this.hero.y-m.sp.y);
-      if(dh<210&&time>this.lastEnc+9000){const v=70*dt/1000;m.sp.x+=(this.hero.x-m.sp.x)/dh*v;m.sp.y+=(this.hero.y-m.sp.y)/dh*v;m.sp.setFlipX(this.hero.x<m.sp.x);m.sp.setTint(0xffb0b0);}
+      if(dh<210&&time>this.lastEnc+9000){const scale=Math.min(1,70*dt/1000/Math.max(1,dh));this.walk.move(m.sp,(this.hero.x-m.sp.x)*scale,(this.hero.y-m.sp.y)*scale);m.sp.setFlipX(this.hero.x<m.sp.x);m.sp.setTint(0xffb0b0);}
       else{m.sp.clearTint();if(time>m.next){m.next=time+2500+Math.random()*2500;m.tx=m.hx+Phaser.Math.Between(-120,120);m.ty=m.hy+Phaser.Math.Between(-90,90);}
-        const vx=m.tx-m.sp.x,vy=m.ty-m.sp.y,d=Math.hypot(vx,vy);if(d>3){m.sp.x+=vx/d*30*dt/1000;m.sp.y+=vy/d*30*dt/1000;m.sp.setFlipX(vx<0);}}
-      if(dh<50&&time>this.lastEnc+9000){this.lastEnc=time;this.cameras.main.shake(220,.008);FX.sfx('hurt');this.nearNode=m.n;this.openNow();flash('A creature blocks your path!');this.showPanel(m.n);return;}
+        const vx=m.tx-m.sp.x,vy=m.ty-m.sp.y,d=Math.hypot(vx,vy);if(d>3){const scale=Math.min(1,30*dt/1000/d);this.walk.move(m.sp,vx*scale,vy*scale);m.sp.setFlipX(vx<0);}}
+      if(dh<50&&this.walk.clear(m.sp,this.hero)&&time>this.lastEnc+9000){this.lastEnc=time;this.cameras.main.shake(220,.008);FX.sfx('hurt');this.nearNode=m.n;this.openNow();flash('A creature blocks your path!');this.showPanel(m.n);return;}
     }
   }
   showPanel(n){
@@ -901,7 +932,19 @@ async function run(scene,action,value){
     }
     go(scene);
   }
-  catch(e){flash(e.message);if(e.status===409){game=await api('/api/game');go(scene);}}
+  catch(e){
+    flash(e.message);
+    // A lost response can mean the command already succeeded. Reconcile
+    // with a read before restoring movement or unlocking combat controls.
+    if (e.status === 409 || scene instanceof RouteScene || wasCombat) {
+      try {
+        game = await api('/api/game');
+      } catch (refreshError) {
+        flash(refreshError.message);
+      }
+      if (scene.scene.isActive()) go(scene);
+    }
+  }
 }
 
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
@@ -912,11 +955,14 @@ class RouteScene extends Phaser.Scene{
     const route=game.route||{},room=Math.min(game.room||0,4),area=game.area||'WHISPERING_WOODS',shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
     const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
     this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
+    this.walk = new WalkSpace(60, ROAD0*S+30, xs[room]-70, (ROAD1+1)*S+50);
+    this.foe = null;
+    this.open = false;
     FX.enter(this,'route',null);
     const rnd=new Phaser.Math.RandomDataGenerator(['road'+(route.name||area)]);
     const BIOME={WHISPERING_WOODS:{tint:0xffffff,ov:0x0c1a0c,oa:.08,spark:0xcfe88a,kind:'wolf'},STONEFANG_CAVES:{tint:0x9a98b4,ov:0x120c1c,oa:.3,spark:0xffb870,kind:'spider'},FORGOTTEN_RUINS:{tint:0xb4b8a4,ov:0x0c1620,oa:.28,spark:0x9ad8ff,kind:'skeleton'},DRAGONS_SPIRE:{tint:0xc29a9a,ov:0x240c10,oa:.34,spark:0xff9a4a,kind:'winged'}}[area]||{tint:0xffffff,ov:0,oa:0,spark:0xffffff,kind:'wolf'};
     this.biome=BIOME;
-    const tile=(tx,ty,f,d=0,sheet='kt',tint=BIOME.tint)=>{const t=this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);if(tint!==0xffffff)t.setTint(tint);return t;};
+    const tile = sceneryTiles(this, 0, BIOME.tint);
     const rows=Math.ceil(WH/S);
     for(let y=0;y<rows;y++)for(let x=0;x<COLS;x++){
       const road=y>=ROAD0&&y<=ROAD1,edge=road&&(y===ROAD0||y===ROAD1);
@@ -952,6 +998,7 @@ class RouteScene extends Phaser.Scene{
       }
       const boss=i===4,kind=boss?enemyKind(route.guardian||''):BIOME.kind;
       if(boss){ // gate
+        for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
         const g=this.add.graphics().setDepth(4);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
         this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
       }
@@ -970,13 +1017,15 @@ class RouteScene extends Phaser.Scene{
     const amb=this.add.particles(0,0,'spark',{x:{min:0,max:CW},y:{min:0,max:H},lifespan:5200,speed:{min:5,max:14},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.8,end:0},tint:BIOME.spark,frequency:150,blendMode:'ADD'}).setDepth(800).setScrollFactor(0);
     // hero
     const sx0=room===0?220:xs[room-1]+110;
-    this.hshadow=this.add.ellipse(sx0,ROAD0*S+S*1.5+56,40,12,0x000000,.4).setDepth(9);
-    this.hero=heroImg(this,sx0,ROAD0*S+S*1.5+30,54).setDepth(10);
+    const spawnY = ROAD0*S + (room === 4 ? 66 : 102);
+    this.hshadow=this.add.ellipse(sx0,spawnY+26,40,12,0x000000,.4).setDepth(9);
+    this.hero=heroImg(this,sx0,spawnY,54).setDepth(10);
+    this.walk.place(this.hero);
     const prev=this.registry.get('prevRoom');this.registry.set('prevRoom',room);
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
     const cam=this.cameras.main;cam.setBackgroundColor('#14100e');cam.setSize(CW,H);cam.setBounds(0,0,WW,WH);cam.startFollow(this.hero,true,.12,.12,-60,0);cam.setRoundPixels(true);
     this.target=null;
-    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,WW-60),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
+    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
     // HUD
     const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
     this.add.text(14,34,room===4?'The guardian waits beyond the gate. Watch for heavy strikes.':room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
@@ -1005,12 +1054,10 @@ class RouteScene extends Phaser.Scene{
   }
   update(time,dt){
     if(this.shrine||this.open||this.trig)return;
-    const k=this.keys,sp=275*dt/1000,S=48;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
-    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
-    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    const stopX=this.xs[this.room]-70,minY=8*S+30,maxY=11*S+50;
-    if(dx||dy){
-      this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,60,stopX);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,minY,maxY);if(dx)this.hero.setFlipX(dx<0);
+    const k=this.keys,sp=275*dt/1000;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
+    const stopX=this.walk.bounds.right;
+    if(dx || dy || this.target){
+      this.walk.advance(this, dx, dy, sp);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
     }
     this.hshadow.setPosition(this.hero.x,this.hero.y+26);
@@ -1205,98 +1252,139 @@ class TownScene extends Phaser.Scene{
     kload(this);
   }
   create(){
-    FX.enter(this,'town','leaves');this.solids=[];
-    // ---- pixel-art town built from Kenney tiles (16px scaled x3) ----
-    const S=48,COLS=19,ROWS=15,tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
-    const rnd=new Phaser.Math.RandomDataGenerator(['cindergard']);
-    // path cells: a horizontal avenue, a vertical road to the gate, and spurs to the left and right plazas
-    const path=new Set();const addRect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)path.add(x+','+y);};
-    addRect(1,6,17,7);addRect(8,6,10,13);addRect(2,10,5,11);addRect(14,10,17,11);
-    const has=(x,y)=>path.has(x+','+y);
-    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-      if(!has(x,y)){const r=rnd.frac();tile(x,y,r<.06?1:r<.1?2:0,0);continue;}
-      const T=!has(x,y-1),B=!has(x,y+1),L=!has(x-1,y),R=!has(x+1,y);
-      const f=T&&L?12:T&&R?14:B&&L?36:B&&R?38:T?13:B?37:L?24:R?26:25;tile(x,y,f,0);
+    const id = this.vid || 'capital';
+    this.city = buildTown(this, id, this.V);
+    const {plan, homes, spawn} = this.city;
+    const [cols,rows] = plan.size;
+    const [cx,cy] = plan.square;
+    FX.enter(this,this.vid?'village':'town',id==='ashwatch'?'embers':'leaves');
+    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
+    this.folk=[];
+    const residents=this.V?.folk || ['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'].map(name=>[name]);
+    const positions=[[-5,0],[5,1],[-2,4],[7,2],[-7,3],[-3,1]];
+    const count=this.vid ? Math.min(38,homes.length+residents.length) : 120;
+    for(let i=0;i<count;i++){
+      const named=i<residents.length;
+      const home=i-residents.length;
+      const [x,y]=named ? [cx+positions[i][0],cy+positions[i][1]] :
+        home<homes.length ? homes[home] : [plan.streets[home%plan.streets.length],plan.lanes[home%plan.lanes.length]];
+      const s=this.add.image(x*48,y*48,'kd',FOLK_FRAMES[i%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);
+      this.walk.place(s);
+      s.home={x:s.x,y:s.y};
+      s.sh=this.add.ellipse(s.x,s.y+20,30,10,0x000000,.25).setDepth(8);
+      if(named){
+        s.id='folk'+i;
+        [s.nm,s.lines]=residents[i];
+        s.talk=0;
+        s.tag=this.add.text(s.x,s.y-28,s.nm,{fontFamily:'Georgia',fontSize:'14px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
+      }
+      this.folk.push(s);
+      this.wander(s);
     }
-    // little houses: roof (2 rows) + wall (2 rows); door in the bottom row
-    const STY={
-      red:{roof:[[52,53,54,55],[64,65,66,67]],wall:[[72,73,73,75],[84,85,84,86]]},
-      redgrey:{roof:[[52,53,54,55],[64,65,66,67]],wall:[[76,77,77,79],[88,89,88,90]]},
-      grey:{roof:[[48,49,50,51],[60,61,62,63]],wall:[[76,77,77,79],[88,89,88,91]]},
-      greydoor:{roof:[[48,49,50,51],[60,61,62,63]],wall:[[76,77,77,79],[88,90,91,88]]}
-    };
-    const house=(tx,ty,style)=>{const s=STY[style];
-      [...s.roof,...s.wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));
-      this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);
-      this.solids.push({x:tx*S,y:(ty+1)*S+8,w:4*S,h:3*S-22});};
-    const defs=[
-      {id:'inn',tx:0,ty:1,style:'red',label:'The Lantern Inn',door:1},
-      {id:'forge',tx:4.8,ty:1,style:'grey',label:'Hearthforge',door:1},
-      {id:'market',tx:9.7,ty:1,style:'redgrey',label:'Apothecary',door:1},
-      {id:'barracks',tx:14.6,ty:1,style:'greydoor',label:'Captain Elin',door:1}];
-    defs.forEach(d=>house(d.tx,d.ty,d.style));
-    // doors: the hero must stand just below the door tile
-    defs.forEach(d=>{d.x=(d.tx+d.door+.5)*S;d.y=(d.ty+4)*S-6;});
-    // lodge (lower right) and noticeboard (lower left)
-    house(14.6,8,'greydoor');defs.push({id:'lodge',tx:14.6,ty:8,label:'Dungeon Lodge',x:(14.6+1+.5)*S,y:(8+4)*S-6});
-    tile(2,9,83,3).setScale(6);this.add.text(2*S+48,10*S+26,'',{});
-    defs.push({id:'board',x:3*S,y:10*S+4,label:'Noticeboard'});
-    // castle gate at the bottom of the road
-    // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
-    {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
-      [[6,12],[11,12]].forEach(([x0,y0],i)=>{this.solids.push({x:x0*S,y:(y0-1)*S+10,w:2*S,h:2*S-6});g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
-        this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
-        this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
-      g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
-      for(let x=8;x<=10;x++)for(let y=13;y<=13;y++)tile(x,y,25,1);}
-
-    defs.push({id:'gate',x:W/2,y:11*S+4,label:'To the kingdom map'});
-    this.places=defs;
-    defs.forEach(d=>{const ly=d.id==='gate'?11*S-8:d.id==='board'?10*S+34:d.y+6;this.add.text(d.id==='board'?3*S:d.x,ly,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);});
-    // trees (two tiles tall) and a plaza of stones in the middle
-    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[4,12],[14,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);this.solids.push({x:x*S+10,y:(y+1)*S+4,w:28,h:30});});
-    [[7,5,43],[11,5,43],[7,8,43],[11,8,43]].forEach(([x,y,f])=>tile(x,y,f,1));
-    [[15,13,29],[3,5,29],[16,5,5],[1,5,5]].forEach(([x,y,f])=>tile(x,y,f,1));
-    FX.smoke(this,(0+3.5)*S,1*S+14);FX.smoke(this,(4.8+3.5)*S,1*S+14);
-    // wandering villagers add life
-    const NAMES=['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'];
-    this.folk=[[300,380],[620,400],[480,560],[150,330],[760,330],[260,590]].map(([x,y],i)=>{
-      const s=this.add.image(x,y,'kd',FOLK_FRAMES[i]).setDisplaySize(44,44).setDepth(9);s.home={x,y};s.id='folk'+i;s.nm=NAMES[i];s.talk=0;
-      this.add.ellipse(0,0,30,10,0x000000,.25).setDepth(8);s.sh=this.children.list[this.children.list.length-1];
-      this.wander(s);return s;});
     this.townExtras();
-    this.hshadow=this.add.ellipse(W/2,444,38,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,W/2,420,54).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='town'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}
+    this.hero=heroImg(this,...spawn,54).setDepth(10);
+    const resume=this.registry.get('resume');
+    if(resume?.k===this.sys.settings.key){
+      this.hero.setPosition(resume.x,resume.y);
+      this.registry.remove('resume');
+    }
+    this.walk.place(this.hero);
+    this.hshadow=this.add.ellipse(this.hero.x,this.hero.y+24,38,12,0x000000,.38).setDepth(9);
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
-    this.target=null;this.near=undefined;
-    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
-    this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
-    this.refreshHud();
-    setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
-    const labelOf=id=>{const pl=this.places.find(d=>d.id===id),f=this.folk.find(x=>x.id===id),sp=this.tpois.find(x=>x.id===id);return pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'';};
+    const camera=this.cameras.main;
+    camera.setSize(CW,H).setBounds(0,0,cols*48,rows*48).centerOn(this.hero.x,this.hero.y);
+    camera.startFollow(this.hero,true,.15,.15,0,70);
+    this.target=null;
+    this.near=undefined;
+    this.act2=new Set();
+    this.candOrder=[];
+    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',sprint:'SHIFT'});
+    this.input.on('pointerdown',p=>{
+      if(this.open || p.y>H)return;
+      if(p.x>CW-192 && p.y<151){this.directory();return;}
+      const point=camera.getWorldPoint(p.x,p.y);
+      const b=this.walk.bounds;
+      this.target={x:Phaser.Math.Clamp(point.x,b.left,b.right),y:Phaser.Math.Clamp(point.y,b.top,b.bottom)};
+    });
+    const style={fontFamily:'Georgia',fontSize:'17px',color:'#fff',stroke:'#171221',strokeThickness:4};
+
+    this.wardText=this.add.text(CW/2,12,'',{...style,fontSize:'20px',color:'#ffe4a1',backgroundColor:'#231e2adb',padding:{x:12,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(960);
+    const mapX=CW-100, mapY=71;
+    this.add.rectangle(mapX,mapY,178,126,0x1d1a24,.93).setStrokeStyle(2,0xe0be76).setScrollFactor(0).setDepth(960);
+    this.mapScale=Math.min(170/cols,118/rows);
+    this.add.image(mapX,mapY,'streets-'+id).setScale(this.mapScale/16).setScrollFactor(0).setDepth(961);
+    for(const d of this.places){
+      this.add.circle(mapX+(d.x/48-cols/2)*this.mapScale,mapY+((d.y+70)/48-rows/2)*this.mapScale,2.8,0xffdc78).setScrollFactor(0).setDepth(962);
+    }
+    this.pin=this.add.circle(0,0,4,0xffffff).setStrokeStyle(2,0x12313f).setScrollFactor(0).setDepth(963);
+    this.add.text(mapX,136,'M  Directions    Shift  Run',{...style,fontSize:'14px'}).setOrigin(.5,0).setScrollFactor(0).setDepth(964);
+    const directions=()=>{if(!this.open)this.directory();};
+    this.game.events.on('uiMap',directions);
+    this.events.once('shutdown',()=>this.game.events.off('uiMap',directions));
+    setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>hub(this));
+    const labelOf=id=>{
+      if(!id)return '';
+      const d=this.places.find(d=>d.id===id) || this.tpois.find(o=>o.id===id);
+      const f=this.folk.find(f=>f.id===id);
+      return d?.label || (f?'Talk to '+f.nm:'');
+    };
     this.pick=0;this.cands=[];
-    this.refreshHint=()=>{let h=labelOf(this.near);const c=this.cands||[];if(h&&c.length>1){const nx=c[(this.pick+1)%c.length];h+='   ·   Tab: '+labelOf(nx.id);}this.registry.set('hint',h);};this.refreshHint();installPresence(this,'town');
-    this.input.keyboard.addCapture('TAB');this.input.keyboard.on('keydown-TAB',()=>{if(!this.open&&this.cands.length>1){this.pick=(this.pick+1)%this.cands.length;this.near=this.cands[this.pick].id;FX.sfx('click');this.hintDirty=true;}});
+    this.refreshHint=()=>{
+      let h=labelOf(this.near);
+      if(h&&this.cands.length>1)h+='   ·   Tab: '+labelOf(this.cands[(this.pick+1)%this.cands.length].id);
+      this.registry.set('hint',h);
+    };
+    this.refreshHint();
+    installPresence(this,this.vid||'town');
+    this.input.keyboard.addCapture('TAB');
+    this.input.keyboard.on('keydown-TAB',()=>{
+      if(this.open||this.cands.length<2)return;
+      this.pick=(this.pick+1)%this.cands.length;
+      this.near=this.cands[this.pick].id;
+      FX.sfx('click');
+      this.hintDirty=true;
+    });
+    if(this.vid)this.markVisited();
+  }
+  openPack(){
+    this.registry.set('resume',{k:this.sys.settings.key,x:this.hero.x,y:this.hero.y});
+    this.registry.set('packFrom',this.sys.settings.key);
+    this.scene.start('pack');
+  }
+  directory(districts=false,coach=false){
+    this.openNow();
+    this.target=null;
+    const plan=this.city.plan;
+    const stops=plan.wards.map(([label,x,y])=>({label,x:(x+2.5)*48,y:(y+2)*48}));
+    const doors=this.places.filter(d=>!d.id.startsWith('coach')).map(d=>({...d,y:d.y+70}));
+    const order=['inn','market','forge','board','barracks','lodge','gate','keep','vinn','vshop','velder','vgate'];
+    const priority=d=>order.includes(d.id)?order.indexOf(d.id):order.length;
+    const goals=districts?stops:doors.sort((a,b)=>priority(a)-priority(b));
+    const panel=$('panel');
+    panel.innerHTML='<h2>'+esc(plan.name)+(coach?' · Coach stops':' · Walk to')+'</h2>'+
+      goals.map((d,i)=>'<button id="walk-'+i+'">'+esc(d.label)+'</button>').join('')+
+      (coach?'':'<button id="change-list">'+(districts?'Shops and gates':'Districts')+'</button>');
+    if(!coach)$('change-list').onclick=()=>this.directory(!districts);
+    goals.forEach((d,i)=>{
+      $('walk-'+i).onclick=()=>{
+        this.game.events.emit('uiClose');
+        if(coach){
+          this.walk.place(this.hero,d.x,d.y);
+          this.cameras.main.centerOn(this.hero.x,this.hero.y);
+          this.cameras.main.flash(230,255,239,194);
+        }else this.target={x:d.x,y:d.y};
+      };
+    });
   }
   townExtras(){
-    const S=48,key=n=>'wf-'+n+'-'+(game.player.name||'x');
-    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);this.add.rectangle(W/2,H/2,CW,H,0x6aa05a).setDepth(-1);
-    // woods and meadow flowing out past the town on wide screens
-    {const r=new Phaser.Math.RandomDataGenerator(['sides']),tr=(x,y,f)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(y>H-100?3:2);
-      const put=(x0,x1)=>{for(let x=x0;x<x1;x+=S){for(let y=0;y<H-S;y+=S){const q=r.frac();
-        if(q<.16){const g=r.frac()<.5;tr(x,y,g?3:4);tr(x,y+S,g?15:16);}else if(q<.24)tr(x,y,r.frac()<.5?1:2).setDepth(0);else if(q<.27)tr(x,y,29).setDepth(1);}}};
-      const lo=-Math.ceil(OFFX/S)*S;put(lo,-S);put(19*S,W-lo);}
-    // warm lantern light that glows at dusk
-    this.lamps=[];[[2.5,5.2],[7.3,5.2],[12.2,5.2],[16.8,5.2],[3.2,9.7],[16.8,12.4],[7.5,9],[11.5,9]].forEach(([x,y])=>{
-      this.add.rectangle(x*S,y*S-12,5,24,0x3a2a1c).setDepth(5);
-      const l=this.add.circle(x*S,y*S-26,64,0xffc860,0).setDepth(34).setBlendMode(Phaser.BlendModes.ADD);this.lamps.push(l);
-      this.add.circle(x*S,y*S-26,6,0xffe9a0).setDepth(6);});
-    // secrets
+    const key=n=>'wf-'+n+'-'+(game.player.name||'x');
+
     const LORE=[['A loose cobblestone','Under it, a child’s tin soldier and a note: "Property of Pell. Keep out." You put it back.'],['The wishing well’s rim','Coins from a hundred travellers glint below. One is stamped with a dragon you do not recognise.'],['Scratched into the wall','"Ashwing was here first." Below it, in another hand: "No. We were."'],['A barrel behind the inn','Full of apples. A cat watches you, deeply unimpressed.'],['The old gatepost','Notches mark the height of every hero who left for the Spire. Very few notches have a second mark beside them.']];
-    const POS=[[70,320],[840,300],[900-60,580],[300,260],[610,600]];
-    const found=new Set((()=>{try{return JSON.parse(localStorage.getItem(key('townpoi')))||[];}catch(e){return [];}})());
-    this.tfound=found;this.tkey=key('townpoi');
-    this.tpois=LORE.map((l,i)=>{const o={id:'tp'+i,x:POS[i][0],y:POS[i][1],title:l[0],text:l[1]};o.label=found.has(o.id)?'Re-read: '+l[0]:'Something glints…';
+    const POS=this.city.plan.secrets.map(([x,y])=>[x*48,y*48]);
+    this.tkey=key(this.vid?'vpoi-'+this.vid:'townpoi');
+    const found=new Set((()=>{try{return JSON.parse(localStorage.getItem(this.tkey))||[];}catch(e){return [];}})());
+    this.tfound=found;
+    this.tpois=(this.V?.secrets||LORE).map((l,i)=>{const o={id:'tp'+i,x:POS[i][0],y:POS[i][1],title:l[0],text:l[1]};o.label=found.has(o.id)?'Re-read: '+l[0]:'Something glints…';
       o.g=this.add.circle(o.x,o.y,16,0xffe08a,.35).setDepth(4);o.s=this.add.text(o.x,o.y,'✦',{fontSize:'24px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:1.3,alpha:.6,yoyo:true,repeat:-1,duration:900+i*70});
       if(found.has(o.id)){o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
@@ -1322,30 +1410,44 @@ class TownScene extends Phaser.Scene{
   }
   wander(s){
     this.time.delayedCall(Phaser.Math.Between(800,3500),()=>{
-      if(!s.scene)return;let tx=s.x,ty=s.y;for(let i=0;i<8;i++){const ax=Phaser.Math.Clamp(s.home.x+Phaser.Math.Between(-90,90),30,W-30),ay=Phaser.Math.Clamp(s.home.y+Phaser.Math.Between(-50,50),250,H-60);
+      if(!s.scene)return;
+      if(!s.id && !this.cameras.main.worldView.contains(s.x,s.y)){
+        this.wander(s);
+        return;
+      }
+      let tx=s.x,ty=s.y;
+      for(let i=0;i<8;i++){
+        const ax=s.home.x+Phaser.Math.Between(-90,90);
+        const ay=s.home.y+Phaser.Math.Between(-50,50);
         // villagers never stand in a doorway or on the gate
-        if(!this.places.some(d=>Math.hypot(ax-d.x,ay-(d.y+70))<110)){tx=ax;ty=ay;break;}}
+        if(!this.places.some(d=>Math.hypot(ax-d.x,ay-(d.y+70))<110)&&this.walk.clear(s,{x:ax,y:ay})){tx=ax;ty=ay;break;}}
       s.setFlipX(tx<s.x);this.tweens.add({targets:s,x:tx,y:ty,duration:Phaser.Math.Between(1500,3000),ease:'Sine.easeInOut',onComplete:()=>this.wander(s)});});
   }
-  refreshHud(){const p=game.player;this.hud.setText(`HP ${p.health}/${p.maxHealth}   ${p.resource}/${p.maxResource} resource   ${p.coins} coins   ${p.potions} potions   Lv ${p.level}`);}
   update(time,dt){
-    if(this.open)return;
-    const k=this.keys,sp=250*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
-    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
-    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){const bl=(x,y)=>(this.solids||[]).some(r=>x>r.x-8&&x<r.x+r.w+8&&y+22>r.y&&y+22<r.y+r.h),stuck=bl(this.hero.x,this.hero.y),ox=this.hero.x,oy=this.hero.y,nx=Phaser.Math.Clamp(ox+dx,20,W-20),ny=Phaser.Math.Clamp(oy+dy,40,H-20);
-      // per-axis movement so the hero slides along walls and trunks instead of sticking; if already inside a solid, movement is free so you can never be trapped
-      if(stuck||!bl(nx,oy))this.hero.x=nx;if(stuck||!bl(this.hero.x,ny))this.hero.y=ny;
-      if(this.target&&this.hero.x===ox&&this.hero.y===oy)this.target=null;
-      if(dx)this.hero.setFlipX(dx<0);this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
-    this.folk.forEach(f=>f.sh.setPosition(f.x,f.y+20));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
+    const k=this.keys,sp=(k.sprint.isDown?465:275)*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    if(!this.open && (dx || dy || this.target)){
+      this.walk.advance(this, dx, dy, sp);
+      this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
+    this.folk.forEach(f=>{
+      f.sh.setPosition(f.x,f.y+20);
+      f.tag?.setPosition(f.x,f.y-28);
+    });
+    this.hshadow.setPosition(this.hero.x,this.hero.y+24);
+    const {plan}=this.city;
+    const x=this.hero.x/48,y=this.hero.y/48;
+    this.pin.setPosition(CW-100+(x-plan.size[0]/2)*this.mapScale,71+(y-plan.size[1]/2)*this.mapScale);
+    const distance=ward=>Math.hypot(ward[1]-x,ward[2]-y);
+    const ward=plan.wards.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const caption=plan.name+'  ·  '+ward[0];
+    if(this.wardText.text!==caption)this.wardText.setText(caption);
     const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});
+    if(this.open)return;
     // Everything in reach. Doors come first (the usual goal), then people, then secrets; Tab switches.
     // The choice is sticky: ranges use a wider "leave" distance than "enter" distance, the shown target never changes by itself while it is still in reach,
     // and any other change waits a moment, so wandering villagers cannot make the prompt flicker or change just as you press Enter.
     const act=this.act2||(this.act2=new Set()),enter={p:95,f:55,o:60},leave={p:125,f:90,o:90},cands=[],rank={p:0,f:1,o:2};
     const consider=(o,kind,dx,dy)=>{const dist=Math.hypot(this.hero.x-dx,this.hero.y-dy),lim=(act.has(o.id)?leave:enter)[kind];if(dist<lim)cands.push({o,kind,dist});};
-    this.places.forEach(d=>consider(d,'p',d.x,d.y+70));this.folk.forEach(f=>consider(f,'f',f.x,f.y));this.tpois.forEach(o=>consider(o,'o',o.x,o.y));
+    this.places.forEach(d=>consider(d,'p',d.x,d.y+70));this.folk.forEach(f=>{if(f.id)consider(f,'f',f.x,f.y);});this.tpois.forEach(o=>consider(o,'o',o.x,o.y));
     const prev=this.candOrder||[];
     cands.sort((a,b)=>rank[a.kind]-rank[b.kind]||((prev.indexOf(a.o.id)<0?999:prev.indexOf(a.o.id))-(prev.indexOf(b.o.id)<0?999:prev.indexOf(b.o.id)))||a.dist-b.dist);
     const was=new Set(act);act.clear();cands.forEach(c=>act.add(c.o.id));this.candOrder=cands.map(c=>c.o.id);
@@ -1362,7 +1464,6 @@ class TownScene extends Phaser.Scene{
     try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(/buy/.test(action)?'coin':action==='rest'?'heal':'level');if(action==='rest')FX.burst(this,this.hero.x,this.hero.y-20,0xfff0a0,22,200);}
     catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
     if(game.mode!=='TOWN'){go(this);return;}
-    this.refreshHud();
     // resting or a one-shot lesson ends the visit: close the panel and show the result instead of leaving a lone Close button
     if(['rest','train'].includes(action)){this.game.events.emit('uiClose');return;}
     this.showPanel(this.near);
@@ -1371,6 +1472,17 @@ class TownScene extends Phaser.Scene{
   async createParty(id){try{party=await api('/api/coop/create',{dungeon:id});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   async joinParty(code){try{party=await api('/api/coop/join',{code:String(code||'').trim()});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   showPanel(id){
+    if(id?.startsWith('coach')){this.directory(true,true);return;}
+    if(id?.startsWith('exit-'))id='gate';
+    if(id==='keep'){
+      $('panel').innerHTML='<h2>The Ember Keep</h2><p>“The Crown keeps the names of every Wayfarer who returns. Bring your reports to Captain Elin in the Guild Quarter.”</p><button id="orders">Walk to Captain Elin</button>';
+      $('orders').onclick=()=>{
+        this.game.events.emit('uiClose');
+        const captain=this.places.find(d=>d.id==='barracks');
+        this.target={x:captain.x,y:captain.y+70};
+      };
+      return;
+    }
     if(typeof id==='string'&&id.startsWith('folk')){this.talk(this.folk.find(f=>f.id===id));return;}
     if(typeof id==='string'&&id.startsWith('tp')){this.findSecret(this.tpois.find(o=>o.id===id));return;}
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN';
@@ -1387,7 +1499,7 @@ class TownScene extends Phaser.Scene{
       const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
         b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Craft at the forge',false,false)+(full?'<p>Backpack full.</p>':'');
-      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>showScreen(this,'forge')]];
+      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()],['t-c',()=>showScreen(this,'forge')]];
     }else if(id==='market'){
       html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
@@ -1733,72 +1845,9 @@ class VillageScene extends TownScene{
   constructor(){super('village');}
   create(){
     const V=this.V=VILLAGES[this.game.registry.get('village')]||VILLAGES.hearthglen;this.vid=this.game.registry.get('village')||'hearthglen';
-    FX.enter(this,'village','leaves');this.solids=[];
-    const S=48,COLS=19,ROWS=15,tint=V.tint,tile=(tx,ty,f,d=1,sheet='kt')=>{const t=this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);if(tint&&d<2)t.setTint(tint);return t;};
-    const rnd=new Phaser.Math.RandomDataGenerator([this.vid]);
-    const path=new Set(),addRect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)path.add(x+','+y);};
-    addRect(1,6,17,7);addRect(8,6,10,13);addRect(3,8,5,9);addRect(13,8,16,9);
-    const has=(x,y)=>path.has(x+','+y);
-    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-      if(!has(x,y)){const r=rnd.frac();tile(x,y,r<.06?1:r<.1?2:0,0);continue;}
-      const T=!has(x,y-1),B=!has(x,y+1),L=!has(x-1,y),R=!has(x+1,y);
-      tile(x,y,T&&L?12:T&&R?14:B&&L?36:B&&R?38:T?13:B?37:L?24:R?26:25,0);}
-    const roofs={red:[[52,53,54,55],[64,65,66,67]],grey:[[48,49,50,51],[60,61,62,63]]},walls={red:[[72,73,73,75],[84,85,84,86]],redgrey:[[76,77,77,79],[88,89,88,90]],grey:[[76,77,77,79],[88,89,88,91]]};
-    const house=(tx,ty,wall,roof)=>{[...roofs[roof],...walls[wall]].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);this.solids.push({x:tx*S,y:(ty+1)*S+8,w:4*S,h:3*S-22});};
-    const defs=[];
-    [['vinn',V.inn,.0,'red'],['vshop',V.shop,6.7,'redgrey'],['velder',V.elder,13.2,V.roof==='red'?'grey':'red']].forEach(([id,b,tx,st])=>{
-      house(tx,1,st,V.roof==='grey'&&id!=='velder'?'grey':'red');defs.push({id,label:b.label,x:(tx+1.5)*S,y:(1+4)*S-6});});
-    // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
-    {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
-      [[6,12],[11,12]].forEach(([x0,y0],i)=>{this.solids.push({x:x0*S,y:(y0-1)*S+10,w:2*S,h:2*S-6});g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
-        this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
-        this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
-      g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
-      for(let x=8;x<=10;x++)for(let y=13;y<=13;y++)tile(x,y,25,1);}
-
-    defs.push({id:'vgate',x:W/2,y:11*S+4,label:'Back to the road'});
-    this.places=defs;
-    defs.forEach(d=>this.add.text(d.x,d.id==='vgate'?11*S-8:d.y+6,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6));
-    for(let i=0;i<14;i++){const x=rnd.between(0,18),y=rnd.between(5,12);if(has(x,y)||has(x,y-1)||x===9)continue;if(rnd.frac()<V.trees*8){const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);this.solids.push({x:x*S+10,y:(y+1)*S+4,w:28,h:30});}else{const f=rnd.frac()<.5?43:29;tile(x,y,f,1);if(f===43)this.solids.push({x:x*S+6,y:y*S+10,w:36,h:30});}}
-    FX.smoke(this,(.0+1.5)*S,1*S+14);FX.smoke(this,(13.2+1.5)*S,1*S+14);
-    this.folk=V.folk.map(([nm,lines],i)=>{const [x,y]=[[300,380],[640,400],[470,560],[180,330]][i];
-      const s=this.add.image(x,y,'kd',FOLK_FRAMES[(i+hashStr(this.vid))%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);s.home={x,y};s.id='folk'+i;s.nm=nm;s.lines=lines;s.talk=0;
-      this.add.ellipse(0,0,30,10,0x000000,.25).setDepth(8);s.sh=this.children.list[this.children.list.length-1];this.wander(s);return s;});
-    this.townExtras();
-    this.hshadow=this.add.ellipse(W/2,444,38,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,W/2,420,54).setDepth(10);
-    this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
-    this.target=null;this.near=undefined;
-    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
-    this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);this.refreshHud();
-    setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
-    const labelOf=id=>{const pl=this.places.find(d=>d.id===id),f=this.folk.find(x=>x.id===id),sp=this.tpois.find(x=>x.id===id);return pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'';};
-    this.pick=0;this.cands=[];
-    this.refreshHint=()=>{let h=labelOf(this.near);const c=this.cands||[];if(h&&c.length>1){const nx=c[(this.pick+1)%c.length];h+='   ·   Tab: '+labelOf(nx.id);}this.registry.set('hint',h);};this.refreshHint();
-    this.input.keyboard.addCapture('TAB');this.input.keyboard.on('keydown-TAB',()=>{if(!this.open&&this.cands.length>1){this.pick=(this.pick+1)%this.cands.length;this.near=this.cands[this.pick].id;FX.sfx('click');this.hintDirty=true;}});
-    FX.banner(V.name,V.sub);this.markVisited();
+    super.create();
   }
   markVisited(){try{const k='wf-villages-'+(game.player.name||'x'),s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(!s.has(this.vid)){s.add(this.vid);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}}
-  townExtras(){
-    const S=48,V=this.V,key=n=>'wf-'+n+'-'+(game.player.name||'x');
-    this.dusk=this.add.rectangle(0,0,CW,H,V.tint||0x14185a,V.dusk).setOrigin(0).setScrollFactor(0).setDepth(35);this.add.rectangle(W/2,H/2,CW,H,V.tint?Phaser.Display.Color.ValueToColor(0x6aa05a).clone().darken(10).color:0x6aa05a).setDepth(-1);
-    {const r=new Phaser.Math.RandomDataGenerator(['sides'+this.vid]),tr=(x,y,f)=>{const t=this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(y>H-100?3:2);if(V.tint)t.setTint(V.tint);return t;};
-      const put=(x0,x1)=>{for(let x=x0;x<x1;x+=S){for(let y=0;y<H-S;y+=S){const q=r.frac();
-        if(q<V.trees+.04){const g=r.frac()<.5;tr(x,y,g?3:4);tr(x,y+S,g?15:16);}else if(q<.24)tr(x,y,r.frac()<.5?1:2).setDepth(0);else if(q<.27)tr(x,y,29).setDepth(1);}}};
-      const lo=-Math.ceil(OFFX/S)*S;put(lo,-S);put(19*S,W-lo);}
-    this.lamps=[];[[2.5,5.2],[7.3,5.2],[12.2,5.2],[16.8,5.2],[7.5,9],[11.5,9]].forEach(([x,y])=>{
-      this.add.rectangle(x*S,y*S-12,5,24,0x3a2a1c).setDepth(5);
-      const l=this.add.circle(x*S,y*S-26,64,0xffc860,0).setDepth(34).setBlendMode(Phaser.BlendModes.ADD);this.lamps.push(l);
-      this.add.circle(x*S,y*S-26,6,0xffe9a0).setDepth(6);});
-    const POS=[[90,330],[820,330],[640,590]];
-    const found=new Set((()=>{try{return JSON.parse(localStorage.getItem(key('vpoi-'+this.vid)))||[];}catch(e){return [];}})());
-    this.tfound=found;this.tkey=key('vpoi-'+this.vid);
-    this.tpois=V.secrets.map((l,i)=>{const o={id:'tp'+i,x:POS[i][0],y:POS[i][1],title:l[0],text:l[1]};o.label=found.has(o.id)?'Re-read: '+l[0]:'Something glints…';
-      o.g=this.add.circle(o.x,o.y,16,0xffe08a,.35).setDepth(4);o.s=this.add.text(o.x,o.y,'✦',{fontSize:'24px',color:'#ffe08a',stroke:'#7a4a00',strokeThickness:3}).setOrigin(.5).setDepth(5);
-      o.tw=this.tweens.add({targets:[o.g,o.s],scale:1.3,alpha:.6,yoyo:true,repeat:-1,duration:900+i*70});
-      if(found.has(o.id)){o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
-      return o;});
-  }
   talk(f){const line=f.lines[f.talk++%f.lines.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
   showPanel(id){
     if(typeof id!=='string'||!['vinn','vshop','velder','vgate'].includes(id))return super.showPanel(id);
@@ -1808,7 +1857,7 @@ class VillageScene extends TownScene{
     let html='',binds=[];
     if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')]];}
     else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
-      binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>{this.game.registry.set('packFrom','village');this.scene.start('pack');}]];}
+      binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()]];}
     else if(id==='velder'){const r=(game.routes||[]).find(x=>x.area===V.region&&x.unlocked&&!x.complete);const next=r?'Next here: '+r.name+'. '+shortLine(r.mission):'You have walked every road here. Hunt or explore.';html=head(V.elder.label,V.elder.who,V.elder.line)+'<p><small>'+esc(next)+'</small></p>';}
     else if(id==='vgate'){html=head('The road','back to the kingdom map','The wild lies beyond the last lamp.')+b('t-g','Leave for the map →',false);binds=[['t-g',()=>{const n=VILLAGE_NODES.find(x=>x.vid===this.vid);if(n)this.game.registry.set('resume',{k:'map',x:n.x*2,y:n.y*2+70});this.scene.start('map');}]];}
     p.innerHTML=html;this.registry.set('closable',true);binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});
@@ -1817,7 +1866,7 @@ class VillageScene extends TownScene{
 
 window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
-        const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
+        const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town','village'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

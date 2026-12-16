@@ -18,7 +18,7 @@ public class PresenceController {
     private final Map<String,List<Invite>> invites=new ConcurrentHashMap<>();
     static final long TTL=8000,MATE_CACHE=20000;
     static final int MAX_SHOWN=40;
-    static final Set<String> SCENES=Set.of("map","town"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE");
+    static final Set<String> SCENES=Set.of("map","town","hearthglen","stonefang","lanternfall","ashwatch","saltreach"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE");
     private final SocialStore store;
     private final Map<String,Seen> seen=new ConcurrentHashMap<>();
     private final Map<String,Mates> mates=new ConcurrentHashMap<>();
@@ -44,7 +44,7 @@ public class PresenceController {
         String user=principal.getName();long now=System.currentTimeMillis();
         String scene=p.scene();
         if(scene!=null&&SCENES.contains(scene)&&Double.isFinite(p.x())&&Double.isFinite(p.y()))
-            seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min(4000,p.x())),Math.max(0,Math.min(4000,p.y())),
+            seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min(6720,p.x())),Math.max(0,Math.min(4800,p.y())),
                 CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),now));
         else seen.remove(user);
         seen.values().removeIf(s->now-s.at()>30000);

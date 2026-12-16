@@ -3,6 +3,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.security.Principal;
 import java.util.*;
 class InviteTest {
+    @Test void presenceUsesFullTownCoordinatesAndSeparatesVillages(){
+        PresenceController c=new PresenceController(null);
+        for(String scene:List.of("town","saltreach","stonefang","hearthglen","lanternfall","ashwatch")){
+            double x=scene.equals("town")?6250:4020;
+            double y=scene.equals("town")?4600:2500;
+            var position=new PresenceController.Ping(scene,x,y,"MAGE",false,"Ann");
+            c.ping(who("ann"),position);
+            var result=c.ping(who("bob"),position);
+            var others=(List<?>)result.get("others");
+            assertEquals(1,others.size());
+            var other=(Map<?,?>)others.get(0);
+            assertEquals(x,other.get("x"));
+            assertEquals(y,other.get("y"));
+            var outside=new PresenceController.Ping("map",100,100,"MAGE",false,"Bob");
+            assertEquals(List.of(),c.ping(who("bob"),outside).get("others"));
+        }
+    }
     static Principal who(String n){return ()->n;}
     @SuppressWarnings("unchecked") static List<Map<String,Object>> invites(Map<String,Object> r){return (List<Map<String,Object>>)r.get("invites");}
     @Test void nearbyPlayerReceivesInviteAndCanDeclineIt(){

@@ -71,7 +71,7 @@ const FX={
   enter(scene,key,ambient){
     sparkTex(scene);const same=scene.registry.get('lastKey')===key;scene.registry.set('lastKey',key);
     if(!same)scene.cameras.main.fadeIn(450,10,6,12);
-    {const cw=typeof CW!=='undefined'?CW:W,fixed=['map','route'].includes(scene.sys.settings.key),ox=fixed?0:-(cw-W)/2,key='vig'+cw+'x'+H;
+    {const cw=typeof CW!=='undefined'?CW:W,fixed=['map','route','town','village'].includes(scene.sys.settings.key),ox=fixed?0:-(cw-W)/2,key='vig'+cw+'x'+H;
       // drawn once into a canvas texture: a Graphics object with gradients is re-tessellated every frame, which made weaker browsers (Safari) lag
       if(!scene.textures.exists(key)){const c=scene.textures.createCanvas(key,cw,H),x=c.getContext(),a=.55,sw=Math.min(220,cw*.12),sh=130,edge=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(10,5,15,'+a+')');g.addColorStop(1,'rgba(10,5,15,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh);};
         edge(0,0,sw,0,0,0,sw,H);edge(cw,0,cw-sw,0,cw-sw,0,sw,H);edge(0,0,0,sh,0,0,cw,sh);edge(0,H,0,H-sh,0,H-sh,cw,sh);c.refresh();}
@@ -86,7 +86,7 @@ const FX={
       embers:{x:{min:0,max:W},y:H+10,lifespan:6000,speedY:{min:-50,max:-25},speedX:{min:-12,max:12},scale:{start:.4,end:0},alpha:{start:.9,end:0},tint:[0xff8a3a,0xffc04a],frequency:180,blendMode:'ADD'},
       dust:{x:{min:0,max:W},y:{min:0,max:H},lifespan:6000,speed:{min:4,max:12},angle:{min:0,max:360},scale:{start:.3,end:0},alpha:{start:.5,end:0},tint:0xcfc6b0,frequency:240}
     }[kind];
-    if(cfg){const e=scene.add.particles(0,0,kind==='leaves'?'leaf':'spark',cfg);e.setDepth(800);}
+    if(cfg){const e=scene.add.particles(0,0,kind==='leaves'?'leaf':'spark',cfg);e.setDepth(800);if(scene.walk)e.setScrollFactor(0);}
   },
   burst(scene,x,y,color=0xffd24a,n=18,speed=260){
     sparkTex(scene);

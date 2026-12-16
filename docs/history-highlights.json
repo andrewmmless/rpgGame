@@ -272,6 +272,18 @@
         "world"
       ],
       "text": "Hearthglen, Stonefang Camp, Lanternfall, Ashwatch and Saltreach are now enterable from the world map, each with an inn, a shop, an elder, villagers with their own voices, and hidden secrets."
+    },
+    {
+      "title": "Walking around obstacles",
+      "date": "2026-12-16",
+      "tags": ["world"],
+      "text": "Click to walk around obstacles in town, in villages, on the kingdom map and on expeditions. Walk behind treetops, slide along walls and pass through the open gates."
+    },
+    {
+      "title": "The streets of Cindergard",
+      "date": "2026-12-16",
+      "tags": ["world"],
+      "text": "Walk the royal capital and five expanded settlements. Visit the Ember Keep, cross the river bridges or explore Saltreach’s piers. Hold Shift to run, press M for directions or ride a coach between districts."
     }
   ],
   "next": [
