@@ -544,6 +544,15 @@ class DungeonScene extends Phaser.Scene{
       const follow=()=>{tag.setPosition(h.x,h.y-104);bar.setPosition(h.x,h.y-96);fill.setPosition(h.x-36,h.y-96);};follow();this.followers.push(follow);
       if(m.health===0)h.setAlpha(.35).setAngle(80);
     });
+    // telegraph: who is the enemy about to hit?
+    {const it=(party.enemy&&party.enemy.intent)||'',names=(party.members||[]).map(m=>m.name);
+      const sweep=/sweep|both of you|both players/i.test(it)&&!/against|Target:/.test(it)||(st==='HAZARD');
+      const tgt=(party.members||[]).findIndex(m=>it.includes('against '+m.name)||it.includes('Target: '+m.name));
+      if(st==='BATTLE'||st==='HAZARD'){
+        if(sweep||/sweep|shockwave/i.test(it)){const bar=this.add.rectangle(W/2,GY+4,W,14,0xff3b2f,.35).setDepth(5);this.tweens.add({targets:bar,alpha:{from:.1,to:.55},yoyo:true,repeat:-1,duration:420});}
+        if(tgt>=0&&st==='BATTLE'){const m=party.members[tgt],arrow=this.add.text(0,0,'▼',{fontFamily:'Georgia',fontSize:'26px',color:'#ff4a3d',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(30);
+          const mk=()=>{const sp=m.you?this.meSprite:null;arrow.setPosition(m.you&&sp?sp.x:150+tgt*90,(m.you&&sp?sp.y:GY)-124);};mk();this.followers.push(mk);this.tweens.add({targets:arrow,scale:{from:.9,to:1.3},yoyo:true,repeat:-1,duration:380});}
+      }}
     const e=party.enemy;
     if(st==='BATTLE'){
       const big=this.dk==='dragon';const sp=enemyImg(this,700,this.GY-(big?120:105),this.dk,big?270:210).setDepth(9);this.foe=sp;
@@ -599,7 +608,7 @@ class DungeonScene extends Phaser.Scene{
     // ground: grass edge on top, dirt below
     for(let x=0;x<W;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
     // floating platforms (jump up!)
-    this.plats=[{x:110,y:392,w:3},{x:330,y:308,w:3}];
+    this.plats=[{x:290,y:392,w:3},{x:470,y:308,w:3}];
     this.plats.forEach(p=>{this.add.text(p.x+p.w*24,p.y-18,'LEDGE',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe9a8',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(6);for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
     // a few mushrooms and bushes on the ground for life
     [[60,29],[400,5],[860,29]].forEach(([x,f])=>this.add.image(x,GY-24,'kt',f).setScale(3).setDepth(4));
