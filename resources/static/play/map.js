@@ -1,7 +1,9 @@
 // Wayfarer 2D client prototype: a walkable Cindergard region map.
 // Reads state from /api/game and sends the same commands as the classic UI.
 (async function(){
-const W=900,H=680; // same aspect as kingdom-map.svg so node percentages line up
+const W=900,H=680;
+// The canvas matches the window shape: 900-wide designs are centred, side areas are filled with scenery.
+const CW=Math.max(W,Math.min(1700,Math.round(850*innerWidth/Math.max(400,innerHeight-60)/2)*2)),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let csrf,game;
@@ -54,19 +56,22 @@ class UIScene extends Phaser.Scene{
   constructor(){super('ui');}
   create(){
     this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.shown=0;this.body='';this.hint='';
-    this.layer=this.add.container(0,0).setDepth(1000);
+    this.layer=this.add.container(OFFX,0).setDepth(1000);
     this.mo=new MutationObserver(()=>{clearTimeout(this.q);this.q=setTimeout(()=>this.rebuild(),0);});
     this.mo.observe($('panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled'],characterData:true});
     this.registry.events.on('changedata',(p,k)=>{if(k==='menuOK')this.mb.setVisible(!!this.registry.get('menuOK'));if(k==='hint'||k==='closable'||k==='noNav'){this.sig='';this.rebuild();}});
-    const mb=this.add.container(W-98,H-42).setDepth(1001),mg=this.add.graphics();mg.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,88,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,82,28,6);
+    const mb=this.add.container(OFFX+W-98,H-42).setDepth(1001),mg=this.add.graphics();mg.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,88,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,82,28,6);
     mb.add([mg,this.add.text(44,17,'☰ Menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
     mb.setSize(88,34).setInteractive(new Phaser.Geom.Rectangle(0,0,88,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMenu');}).on('pointerover',()=>mb.setScale(1.05)).on('pointerout',()=>mb.setScale(1));
     mb.setVisible(false);this.mb=mb;
     const small=(x,label,fn)=>{const c=this.add.container(x,H-42).setDepth(1001),g=this.add.graphics();g.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,38,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,32,28,6);
       c.add([g,this.add.text(19,17,label,{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
       c.setSize(38,34).setInteractive(new Phaser.Geom.Rectangle(0,0,38,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');fn();}).on('pointerover',()=>c.setScale(1.08)).on('pointerout',()=>c.setScale(1));return c;};
-    small(W-142,'⛶',()=>this.toggleFull());small(W-186,'?',()=>this.showHelp());
+    small(OFFX+W-142,'⛶',()=>this.toggleFull());small(OFFX+W-186,'?',()=>this.showHelp());
     this.input.keyboard.on('keydown',e=>this.onKey(e));
+    this._paste=e=>{const f=this.entries[this.cursor];if(!f||f.type!=='field')return;const s=((e.clipboardData&&e.clipboardData.getData('text'))||'').replace(/[^\x20-\x7e]/g,'').slice(0,+f.el.maxLength>0?+f.el.maxLength:40);if(s){f.el.value=(f.el.value+s).slice(0,+f.el.maxLength>0?+f.el.maxLength:40);this.draw();}e.preventDefault();};
+    window.addEventListener('paste',this._paste);this.events.once('shutdown',()=>window.removeEventListener('paste',this._paste));
+    this.time.addEvent({delay:500,loop:true,callback:()=>{const f=this.entries[this.cursor];if(f&&f.type==='field')this.draw();}});
     this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
     this.time.addEvent({delay:1000,loop:true,callback:()=>{if(!this.entries.length&&!this.body)this.rebuild(true);}});
     this.rebuild();
@@ -97,7 +102,7 @@ class UIScene extends Phaser.Scene{
     this.layer.removeAll(true);if(this.tw)this.tw.remove();
     const y0=H+6,h=DOCK-12,L=this.layer,add=o=>{L.add(o);return o;};
     const g=add(this.add.graphics());
-    g.fillStyle(0x14100e,1).fillRect(0,H,W,DOCK);
+    g.fillStyle(0x14100e,1).fillRect(-OFFX,H,CW,DOCK);
     const hint=this.registry.get('hint')||'';
     if(!this.entries.length&&!this.body){
       // idle strip: player status and controls
@@ -117,7 +122,7 @@ class UIScene extends Phaser.Scene{
     g.fillStyle(0x3b2a1e,1).fillRoundedRect(10,y0,W-20,h,10).fillStyle(0xf6efdc,1).fillRoundedRect(14,y0+4,W-28,h-8,8).lineStyle(2,0xa8805a,1).strokeRoundedRect(18,y0+8,W-36,h-16,6);
     const hasMenu=this.entries.length>0,tw=hasMenu?470:W-70;
     if(this.title)add(this.add.text(32,y0+14,this.title,{fontFamily:UFONT,fontSize:'19px',fontStyle:'bold',color:'#a8421e',wordWrap:{width:tw}}));
-    const cd=this.entries[this.cursor]&&this.entries[this.cursor].desc;
+    const ce=this.entries[this.cursor],cd=ce&&(ce.desc||(ce.type==='field'?'Just start typing. Enter or Tab moves on. You can paste too.':''));
     const bt=add(this.add.text(32,y0+(this.title?42:20),cd?cd.slice(0,330):this.body.slice(0,this.shown),{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:tw},lineSpacing:3}));
     if(!cd&&this.shown<this.body.length){
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
@@ -130,7 +135,7 @@ class UIScene extends Phaser.Scene{
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
       const idx=(start+r)*cols+c,e=this.entries[idx];if(!e)continue;
       const x=x0+c*cw,yy=y0+18+r*ch,sel=idx===this.cursor;
-      let label=e.type==='field'?e.label+': '+(e.el.type==='password'?'*'.repeat(e.el.value.length):(e.el.value||''))+(this.typing&&sel?'_':''):e.label;
+      let label=e.type==='field'?e.label+': '+(e.el.type==='password'?'*'.repeat(e.el.value.length):(e.el.value||''))+(sel&&Math.floor(Date.now()/500)%2===0?'|':' '):e.label;
       const mx=long?36:cols===2?(Math.floor(cw/9.2)):30;if(label.length>mx)label=label.slice(0,mx-1)+'…';
       add(this.add.text(x+(sel?18:6),yy,label,{fontFamily:UFONT,fontSize:'15px',fontStyle:sel?'bold':'normal',color:e.disabled?'#9a8a78':'#3b2a1e'}));
       if(sel)add(this.add.text(x,yy-1,'▶',{fontFamily:UFONT,fontSize:'16px',color:'#a8421e'}));
@@ -144,32 +149,37 @@ class UIScene extends Phaser.Scene{
     const e=this.entries[i];if(!e)return;
     if(e.disabled){FX.sfx('deny');return;}
     if(e.type==='close'){FX.sfx('click');this.game.events.emit('uiClose');return;}
-    if(e.type==='field'){this.typing=!this.typing;this.sig='';this.rebuild();return;}
+    if(e.type==='field'){this.cursor=i;this.draw();return;}
     FX.sfx('click');e.el.click();
   }
   toggleFull(){try{this.scale.toggleFullscreen();}catch(e){}}
   showHelp(){
     if(this.help){this.help.destroy();this.help=null;return;}
-    const c=this.help=this.add.container(0,0).setDepth(2000),g=this.add.graphics();
-    g.fillStyle(0x000000,.72).fillRect(0,0,W,H+DOCK).fillStyle(0x3b2a1e,1).fillRoundedRect(70,40,W-140,H+DOCK-80,14).fillStyle(0xf6efdc,1).fillRoundedRect(76,46,W-152,H+DOCK-92,11);
+    const c=this.help=this.add.container(OFFX,0).setDepth(2000),g=this.add.graphics();
+    g.fillStyle(0x000000,.72).fillRect(-OFFX,0,CW,H+DOCK).fillStyle(0x3b2a1e,1).fillRoundedRect(70,40,W-140,H+DOCK-80,14).fillStyle(0xf6efdc,1).fillRoundedRect(76,46,W-152,H+DOCK-92,11);
     const rows=[['HOW TO PLAY',''],['Move','Arrow keys or WASD, or click on the ground to walk there'],['Talk / use','Press Enter (or E) when the prompt at the bottom shows something nearby, or click the prompt'],['Menu','Esc or M, or click the ☰ Menu button. Pack, journal, build, forge, guild and more'],['Inside a menu','Arrows or WASD move the ▶ cursor. Enter or Z picks. Esc or X goes back. Number keys 1-9 pick quickly'],['Typing','On a text box press Enter, type, then Enter again'],['Fullscreen','F key, or the ⛶ button'],['This help','H key, or the ? button'],['In dungeons','Arrow keys walk and jump (Up). Number keys choose actions. Red ▼ shows who the boss targets'],['Goal','Explore the kingdom, glint spots (✦) hold secrets. Region monsters chase you. Gather, craft, clear regions, face Ashwing'],['','Press any key or click to close']];
     let y=72;rows.forEach(([a,b],i)=>{
       c.add(this.add.text(110,y,a,{fontFamily:UFONT,fontSize:i===0?'26px':'17px',fontStyle:'bold',color:i===0?'#a8421e':'#a8421e'}));
       if(b)c.add(this.add.text(290,y+1,b,{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:W-370},lineSpacing:3}));
       y+=i===0?52:(b.length>70?62:46);});
     c.add(g);g.setDepth(-1);c.sendToBack(g);
-    const z=this.add.zone(0,0,W,H+DOCK).setOrigin(0).setInteractive();z.on('pointerdown',()=>this.showHelp());c.add(z);
+    const z=this.add.zone(-OFFX,0,CW,H+DOCK).setOrigin(0).setInteractive();z.on('pointerdown',()=>this.showHelp());c.add(z);
   }
   onKey(ev){
     const k=ev.key;
     if(this.help){this.showHelp();return;}
-    if(!this.typing&&(k==='f'||k==='F')){this.toggleFull();return;}
-    if(!this.typing&&(k==='h'||k==='H'||k==='?')){this.showHelp();return;}
-    if(this.typing){
-      const f=this.entries[this.cursor];
-      if(k==='Enter'||k==='Escape'){this.typing=false;this.sig='';this.rebuild();return;}
-      if(k==='Backspace'){f.el.value=f.el.value.slice(0,-1);this.draw();return;}
-      if(k.length===1&&/^[\x20-\x7e]$/.test(k)&&f.el.value.length<(+f.el.maxLength>0?+f.el.maxLength:40)){f.el.value+=(f.el.id==='t-code'?k.toLowerCase():k);this.draw();}
+    if(k==='f'||k==='F'){this.toggleFull();return;}
+    if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
+    const fe=this.entries[this.cursor];
+    if(fe&&fe.type==='field'){
+      const n=this.entries.length;
+      if(k==='Enter'){const nx=this.entries[this.cursor+1];this.cursor=Math.min(n-1,this.cursor+1);this.draw();if(nx&&nx.type!=='field')this.choose(this.cursor);return;}
+      if(k==='Tab'){ev.preventDefault&&ev.preventDefault();this.cursor=ev.shiftKey?Math.max(0,this.cursor-1):Math.min(n-1,this.cursor+1);this.draw();return;}
+      if(k==='ArrowDown'){this.cursor=Math.min(n-1,this.cursor+1);this.draw();return;}
+      if(k==='ArrowUp'){this.cursor=Math.max(0,this.cursor-1);this.draw();return;}
+      if(k==='Escape'){const ci=this.entries.findIndex(e=>e.type==='close');if(ci>=0)this.choose(ci);return;}
+      if(k==='Backspace'){fe.el.value=fe.el.value.slice(0,-1);FX.sfx('click');this.draw();return;}
+      if(k.length===1&&!ev.ctrlKey&&!ev.metaKey&&/^[\x20-\x7e]$/.test(k)&&fe.el.value.length<(+fe.el.maxLength>0?+fe.el.maxLength:40)){fe.el.value+=(fe.el.id==='t-code'?k.toLowerCase():k);this.draw();}
       return;
     }
     const noNav=this.registry.get('noNav'),has=this.entries.length>0;
@@ -218,10 +228,10 @@ class TitleScene extends Phaser.Scene{
   create(){
     FX.enter(this,'map','fireflies');
     const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
-    this.add.rectangle(W/2,H/2,W,H,0x1b2a45);this.add.rectangle(W/2,H*.55,W,H*.5,0x2a3c5e,.8);
-    for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(0,W),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
+    this.add.rectangle(W/2,H/2,CW,H,0x1b2a45);this.add.rectangle(W/2,H*.55,CW,H*.5,0x2a3c5e,.8);
+    for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(-OFFX,W+OFFX),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
     const moon=this.add.circle(740,110,46,0xfff2c0,.95);this.tweens.add({targets:moon,scale:{from:1,to:1.05},yoyo:true,repeat:-1,duration:2500});
-    for(let x=0;x<19;x++){tile(x,10,0,0);tile(x,11,0,0);tile(x,12,0,0);tile(x,13,0,0);tile(x,14,0,0);}
+    const ex=Math.ceil(OFFX/S);for(let x=-ex;x<19+ex;x++){tile(x,10,0,0);tile(x,11,0,0);tile(x,12,0,0);tile(x,13,0,0);tile(x,14,0,0);}
     [[1,6,'red'],[6,7,'grey'],[11,6,'red'],[15,7,'grey']].forEach(([x,y,c])=>{const roof=c==='red'?[[52,53,54,55],[64,65,66,67]]:[[48,49,50,51],[60,61,62,63]],wall=c==='red'?[[72,73,73,75],[84,85,84,86]]:[[76,77,77,79],[88,89,88,91]];
       [...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(x+rx,y+ry,f,2).setTint(0x8f9cc8)));});
     [[0,9],[5,9],[10,9],[14,9],[18,9]].forEach(([x,y],i)=>{tile(x,y,i%2?3:4,3).setTint(0x7a88b4);tile(x,y+1,i%2?15:16,3).setTint(0x7a88b4);});
@@ -254,9 +264,9 @@ class CreateScene extends Phaser.Scene{
   preload(){kload(this);}
   create(){
     FX.enter(this,'town','leaves');
-    this.add.rectangle(W/2,H/2,W,H,0x2a2030);
-    for(let x=0;x<W;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
-    this.add.rectangle(W/2,H/2,W,H,0x120a1a,.45);
+    this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
+    for(let x=-Math.ceil(OFFX/48)*48;x<W+OFFX;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
+    this.add.rectangle(W/2,H/2,CW,H,0x120a1a,.45);
     this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
     this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];
@@ -487,7 +497,7 @@ class MapScene extends Phaser.Scene{
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};});
-    this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(W,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
+    this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
@@ -503,7 +513,7 @@ class MapScene extends Phaser.Scene{
     this.seen=new Set(ls('fog',[]));this.cell=null;
     this.seen.forEach(k=>{const [cx,cy]=k.split(',').map(Number);this.fog.erase('fogbrush',cx*64-180+32,cy*64-180+32);});
     // day and night
-    this.dusk=this.add.rectangle(0,0,W,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
+    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
     // discoveries
     const LORE=[['A rusted guild banner','Half buried in the roots, a banner of the old Cindergard Watch. Someone sewed a name into the hem: Edda Vane, who never came home.'],['A sealed supply cache','Oilcloth, hard bread and a note: "Held the road as long as we could. Take what you need."'],['The traveller’s cairn','Every passing pilgrim adds a stone. You add one too, and the wind seems to approve.'],['A cracked ward-stone','Faint amber light still pulses inside. The ward guarded this road before Ashwing woke.'],['An abandoned campfire','Still warm. Whoever lit it left in a hurry, boots pressed deep into the mud.'],['Moonwell','Clear water that glows a little when you lean over it. The villagers say it remembers wishes.'],['A fallen knight’s helm','Dented, empty, and facing north. You leave it that way.'],['Wolf tracks, very large','Too big for any wolf of the Whispering Woods. Something older walks these paths.'],['A hidden shrine','A tiny stone altar, swept clean by someone who visits often. Fresh flowers lie before it.'],['The lookout stump','From here you can see the Spire. A smudge of red smoke curls above it.'],['A lost merchant’s crate','Cheese, mostly, and a ledger of debts owed to the crown. You leave the cheese.'],['Old battlefield markers','Rows of small iron flags, rusted red. The grass grows greener here than anywhere else.']];
     const found=new Set(ls('poi',[])),spots=[];let tries=0;
@@ -534,7 +544,7 @@ class MapScene extends Phaser.Scene{
     if(!force&&k===this.cell)return;this.cell=k;
     if(!this.seen.has(k)){this.seen.add(k);if(this.seen.size%12===0)this.saveExplore();}
     this.fog.erase('fogbrush',cx*64-180+32,cy*64-180+32);
-    const mw=this.mmW,sc=mw/this.WW,ox=W-mw-10,g=this.mm;g.clear();g.fillStyle(0x000000,.65).fillRect(ox,10,mw,this.mmH);g.lineStyle(2,0xf3e6d3,.9).strokeRect(ox,10,mw,this.mmH);
+    const mw=this.mmW,sc=mw/this.WW,ox=CW-mw-10,g=this.mm;g.clear();g.fillStyle(0x000000,.65).fillRect(ox,10,mw,this.mmH);g.lineStyle(2,0xf3e6d3,.9).strokeRect(ox,10,mw,this.mmH);
     g.fillStyle(0x6aa05a,.85);this.seen.forEach(kk=>{const [a,b]=kk.split(',').map(Number);g.fillRect(ox+a*64*sc,10+b*64*sc,64*sc+1,64*sc+1);});
     this.wn.forEach(n=>{if(n.kind==='capital'||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64))){g.fillStyle(n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a,1).fillCircle(ox+n.x*sc,10+n.y*sc,3.5);}});
     g.fillStyle(0xffffff,1).fillCircle(ox+this.hero.x*sc,10+this.hero.y*sc,3);
@@ -614,8 +624,8 @@ class TrailScene extends Phaser.Scene{
   create(){
     const route=game.route,room=game.room||0,prev=this.registry.get('prevRoom');
     FX.enter(this,'trail',game.area==='DRAGONS_SPIRE'?'embers':'fireflies');
-    this.add.image(W/2,H/2,'land').setDisplaySize(W,H);
-    this.add.rectangle(W/2,H/2,W,H,0x000000,.25);
+    this.add.image(W/2,H/2,'land').setDisplaySize(CW,H);
+    this.add.rectangle(W/2,H/2,CW,H,0x000000,.25);
     this.add.text(W/2,40,route?route.name:'On the road',{fontFamily:'Georgia',fontSize:'34px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(.5);
     const names=['Departure','Front line','Waystation','Final approach','Guardian'],xs=[110,300,450,600,790],y=470;
     const g=this.add.graphics();g.lineStyle(8,0xddbf8b,.9);g.beginPath();g.moveTo(xs[0],y);xs.slice(1).forEach(x=>g.lineTo(x,y));g.strokePath();
@@ -682,9 +692,9 @@ class CombatScene extends Phaser.Scene{
     const e=game.enemy,p=game.player,kind=this.kind,arena=arenaOf(kind);
     FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
-    if(arena==='woodland'){this.add.image(W/2,H/2,'land').setDisplaySize(W,H);}
-    else{const c={cavern:0x2a2630,spire:0x3a1f26,ruins:0x3d3a32}[arena];this.add.rectangle(W/2,H/2,W,H,c);this.add.rectangle(W/2,H*.72,W,H*.56,0x000000,.25);}
-    this.add.rectangle(W/2,H/2,W,H,0x000000,.18);
+    if(arena==='woodland'){this.add.image(W/2,H/2,'land').setDisplaySize(CW,H);}
+    else{const c={cavern:0x2a2630,spire:0x3a1f26,ruins:0x3d3a32}[arena];this.add.rectangle(W/2,H/2,CW,H,c);this.add.rectangle(W/2,H*.72,CW,H*.56,0x000000,.25);}
+    this.add.rectangle(W/2,H/2,CW,H,0x000000,.18);
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
@@ -800,7 +810,12 @@ class TownScene extends Phaser.Scene{
   }
   townExtras(){
     const S=48,key=n=>'wf-'+n+'-'+(game.player.name||'x');
-    this.dusk=this.add.rectangle(0,0,W,H,0x14185a,.2).setOrigin(0).setDepth(35);
+    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);this.add.rectangle(W/2,H/2,CW,H,0x6aa05a).setDepth(-1);
+    // woods and meadow flowing out past the town on wide screens
+    {const r=new Phaser.Math.RandomDataGenerator(['sides']),tr=(x,y,f)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(y>H-100?3:2);
+      const put=(x0,x1)=>{for(let x=x0;x<x1;x+=S){for(let y=0;y<H-S;y+=S){const q=r.frac();
+        if(q<.16){const g=r.frac()<.5;tr(x,y,g?3:4);tr(x,y+S,g?15:16);}else if(q<.24)tr(x,y,r.frac()<.5?1:2).setDepth(0);else if(q<.27)tr(x,y,29).setDepth(1);}}};
+      const lo=-Math.ceil(OFFX/S)*S;put(lo,-S);put(19*S,W-lo);}
     // warm lantern light that glows at dusk
     this.lamps=[];[[2.5,5.2],[7.3,5.2],[12.2,5.2],[16.8,5.2],[3.2,9.7],[16.8,12.4],[7.5,9],[11.5,9]].forEach(([x,y])=>{
       this.add.rectangle(x*S,y*S-12,5,24,0x3a2a1c).setDepth(5);
@@ -926,7 +941,7 @@ class PackScene extends Phaser.Scene{
   }
   create(){
     FX.enter(this,'pack');
-    this.add.rectangle(W/2,H/2,W,H,0x1d1714);
+    this.add.rectangle(W/2,H/2,CW,H,0x1d1714);
     this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#f3e6d3'});
     const p=game.player;
     this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/30 items`,{fontFamily:'Georgia',fontSize:'18px',color:'#e8a35a'}).setOrigin(1,0);
@@ -1029,7 +1044,7 @@ class DungeonScene extends Phaser.Scene{
     this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
-    this.add.rectangle(W/2,H/2,W,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
+    this.add.rectangle(W/2,H/2,CW,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
     const sideOn=['BATTLE','HAZARD','CHOICE','RESCUE'].includes(st);this.registry.set('noNav',sideOn);if(sideOn)this.sideWorld(st);
     // room track
     if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=170+i*190,cur=i+1===d.room,done=i+1<d.room;
@@ -1120,14 +1135,15 @@ class DungeonScene extends Phaser.Scene{
   sideWorld(st){
     const S=48,GY=this.GY=480,tile=(x,y,f,d=1)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(d);
     // cave back wall with a faint brick pattern, deeper shade lower down
-    for(let y=0;y<GY;y+=S)for(let x=0;x<W;x+=S){this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x2a2a3a).setDepth(0);}
-    this.add.rectangle(W/2,GY/2,W,GY,0x07050a,.45).setDepth(0);
+    const X0=-Math.ceil(OFFX/S)*S;
+    for(let y=0;y<GY;y+=S)for(let x=X0;x<W-X0;x+=S){this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x2a2a3a).setDepth(0);}
+    this.add.rectangle(W/2,GY/2,CW,GY,0x07050a,.45).setDepth(0);
     // wall torches that flicker
     [150,450,750].forEach((x,i)=>{const y=170;this.add.rectangle(x,y+12,6,22,0x5a3b22).setDepth(1);
       const glow=this.add.circle(x,y-6,70,0xff9a3c,.13).setDepth(1),fl=this.add.circle(x,y-6,9,0xffd24a).setDepth(2);
       this.tweens.add({targets:[glow,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:260+i*70});});
     // ground: grass edge on top, dirt below
-    for(let x=0;x<W;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
+    for(let x=X0;x<W-X0;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
     // floating platforms (jump up!)
     this.plats=[{x:290,y:392,w:3},{x:470,y:308,w:3}];
     this.plats.forEach(p=>{this.add.text(p.x+p.w*24,p.y-18,'LEDGE',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe9a8',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(6);for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
@@ -1188,5 +1204,5 @@ class DungeonScene extends Phaser.Scene{
 if(game.coopActive){try{await loadParty();}catch(e){}}
 const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/?classic=1';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H+DOCK,callbacks:{postBoot:g=>g.scene.start('ui')},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

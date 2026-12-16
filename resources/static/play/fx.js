@@ -58,7 +58,7 @@ function sparkTex(scene){
   if(scene.textures.exists('spark'))return;
   const g=scene.make.graphics({x:0,y:0,add:false});g.fillStyle(0xffffff,1).fillCircle(8,8,8);g.generateTexture('spark',16,16);g.destroy();
   const g2=scene.make.graphics({x:0,y:0,add:false});g2.fillStyle(0xffffff,1).fillEllipse(8,5,14,8);g2.generateTexture('leaf',16,10);g2.destroy();
-  const cv=scene.textures.createCanvas('vig',W,H),c=cv.getContext(),gr=c.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);
+  const cw=typeof CW!=='undefined'?CW:W,cv=scene.textures.createCanvas('vig',cw,H),c=cv.getContext();c.scale(cw/W,1);const gr=c.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(10,5,15,.62)');c.fillStyle=gr;c.fillRect(0,0,W,H);cv.refresh();
 }
 const FX={
@@ -71,12 +71,12 @@ const FX={
   enter(scene,key,ambient){
     sparkTex(scene);const same=scene.registry.get('lastKey')===key;scene.registry.set('lastKey',key);
     if(!same)scene.cameras.main.fadeIn(450,10,6,12);
-    scene.add.image(W/2,H/2,'vig').setDepth(900).setScrollFactor(0);
+    {const cw=typeof CW!=='undefined'?CW:W;const fixed=scene.sys.settings.key==='map',vg=scene.add.graphics().setDepth(900).setScrollFactor(fixed?0:1),ox=fixed?0:-(cw-W)/2;vg.setPosition(ox,0);const col=0x0a050f,a=.55,sw=Math.min(220,cw*.12),sh=130;vg.fillGradientStyle(col,col,col,col,a,0,a,0).fillRect(0,0,sw,H);vg.fillGradientStyle(col,col,col,col,0,a,0,a).fillRect(cw-sw,0,sw,H);vg.fillGradientStyle(col,col,col,col,a,a,0,0).fillRect(0,0,cw,sh);vg.fillGradientStyle(col,col,col,col,0,0,a,a).fillRect(0,H-sh,cw,sh);}
     music(key);if(ambient)FX.ambient(scene,ambient);
   },
   ambient(scene,kind){
     const cfg={
-      fireflies:{x:{min:0,max:W},y:{min:60,max:H-60},lifespan:5000,speed:{min:6,max:18},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.9,end:0},tint:0xfff2a0,frequency:260,blendMode:'ADD'},
+      fireflies:{x:{min:typeof OFFX!=='undefined'&&scene.sys.settings.key!=='map'?-OFFX:0,max:typeof CW!=='undefined'?(scene.sys.settings.key==='map'?CW:W+OFFX):W},y:{min:60,max:H-60},lifespan:5000,speed:{min:6,max:18},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.9,end:0},tint:0xfff2a0,frequency:260,blendMode:'ADD'},
       leaves:{x:{min:-20,max:W},y:-20,lifespan:9000,speedX:{min:20,max:50},speedY:{min:25,max:50},rotate:{min:0,max:360},scale:{start:.7,end:.5},alpha:{start:.9,end:0},tint:[0x8fbf5a,0xc8a24a,0xb5532a],frequency:700},
       embers:{x:{min:0,max:W},y:H+10,lifespan:6000,speedY:{min:-50,max:-25},speedX:{min:-12,max:12},scale:{start:.4,end:0},alpha:{start:.9,end:0},tint:[0xff8a3a,0xffc04a],frequency:180,blendMode:'ADD'},
       dust:{x:{min:0,max:W},y:{min:0,max:H},lifespan:6000,speed:{min:4,max:12},angle:{min:0,max:360},scale:{start:.3,end:0},alpha:{start:.5,end:0},tint:0xcfc6b0,frequency:240}
