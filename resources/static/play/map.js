@@ -1041,7 +1041,7 @@ const enemyKind=n=>/Ashwing|Victoria|Wyvern/i.test(n)?'dragon':/Rat/i.test(n)?'r
 // Layered fight backdrop: sky, distant silhouettes, mid-ground scenery, a tiled floor and a little light so the arena is a place, not a flat colour.
 function fightBackdrop(sc,arena){
   const HZ=352,S=48,X0=-Math.ceil(OFFX/S)*S-S,X1=W+Math.ceil(OFFX/S)*S+S,rnd=new Phaser.Math.RandomDataGenerator(['arena'+arena]);
-  const T={woodland:{sky:[0x6fa8d8,0xcfe6c4],far:0x2f5a3a,floor:0xffffff,fl:[0,1,2],shade:0x000000},cavern:{sky:[0x14101c,0x2c2538],far:0x1a1624,floor:0x8a7f98,fl:[25],shade:0x0a0612},
+  const T={woodland:{sky:[0x6fa8d8,0xcfe6c4],far:0x2f5a3a,floor:0xffffff,fl:[0,1,2],shade:0x000000},cavern:{sky:[0x1f1a30,0x4a3e62],far:0x2c2540,floor:0xb4a8c8,fl:[25],shade:0x0a0612},
     ruins:{sky:[0x1b2a3c,0x56607a],far:0x252c3c,floor:0x9aa09a,fl:[25],shade:0x0a0e18},spire:{sky:[0x3a0f14,0xc2562a],far:0x2a0c10,floor:0x8a5a52,fl:[25],shade:0x200608}}[arena];
   const g=sc.add.graphics().setDepth(-5);
   g.fillGradientStyle(T.sky[0],T.sky[0],T.sky[1],T.sky[1],1).fillRect(X0,0,X1-X0,HZ+10);
@@ -1055,7 +1055,7 @@ function fightBackdrop(sc,arena){
   const far=(x,f,sheet,sc2,dy)=>sc.add.image(x,HZ+dy,sheet,f).setOrigin(.5,1).setScale(sc2).setTint(T.far).setAlpha(.9).setDepth(-2);
   for(let x=X0;x<X1;x+=rnd.between(46,90)){
     if(arena==='woodland'){far(x,rnd.between(3,4),'kt',4,6);far(x,15,'kt',4,52);}
-    else if(arena==='cavern'){far(x,43,'kt',rnd.between(4,7),20);}
+    else if(arena==='cavern'){far(x,43,'kt',rnd.between(3,5),20);if(rnd.frac()<.5)far(x+10,43,'kt',rnd.between(5,7),24);}
     else if(arena==='ruins'){far(x,rnd.frac()<.5?64:65,'kd',rnd.between(4,6),20);}
     else{far(x,43,'kt',rnd.between(5,8),24);}
   }
@@ -1075,7 +1075,7 @@ function fightBackdrop(sc,arena){
   if(arena==='woodland')for(let i=0;i<10;i++)sc.add.image(rnd.between(X0,X1),rnd.between(HZ+130,H-20),'kt',[27,28,29][rnd.between(0,2)]).setScale(3).setDepth(1).setAlpha(.9);
   // light: warm shafts in the woods, torches in caves, drifting embers handled by FX.enter ambience
   if(arena==='woodland')for(let i=0;i<4;i++){const s=sc.add.rectangle(120+i*210,160,46,520,0xfff2b0,.09).setAngle(18).setDepth(2);sc.tweens.add({targets:s,alpha:.03,yoyo:true,repeat:-1,duration:2600+i*500});}
-  if(arena==='cavern'||arena==='ruins')[110,450,790].forEach((x,i)=>{const gl=sc.add.circle(x,HZ-70,70,arena==='cavern'?0xff9a3c:0x7ab8ff,.16).setDepth(1),fl=sc.add.circle(x,HZ-70,8,arena==='cavern'?0xffd24a:0xbfe0ff).setDepth(2);sc.add.rectangle(x,HZ-48,6,34,0x5a3b22).setDepth(1);sc.tweens.add({targets:[gl,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:300+i*80});});
+  if(arena==='cavern'||arena==='ruins')[110,450,790].forEach((x,i)=>{const gl=sc.add.circle(x,HZ-70,46,arena==='cavern'?0xff9a3c:0x7ab8ff,.12).setDepth(1),fl=sc.add.circle(x,HZ-70,8,arena==='cavern'?0xffd24a:0xbfe0ff).setDepth(2);sc.add.rectangle(x,HZ-48,6,34,0x5a3b22).setDepth(1);sc.tweens.add({targets:[gl,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:300+i*80});});
   // dark edges keep focus on the fight
   const v=sc.add.graphics().setDepth(3);v.fillGradientStyle(0x000000,0x000000,0x000000,0x000000,.5,.5,0,0).fillRect(X0,H-90,X1-X0,90);
 }
@@ -1149,10 +1149,10 @@ class CombatScene extends Phaser.Scene{
     // buttons
     const pan=$('panel'),ab=(game.abilities||[]).filter(a=>a.unlockLevel<=p.level);
     const mo=game.missionObjective;
-    const btn=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3a2e"'}>${label}</button> `;
+    const btn=(id,label,dis,prim,desc)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3a2e"'} ${desc?'data-desc="'+esc(desc)+'"':''}>${label}</button> `;
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">`+
-      btn('a-atk','⚔ Attack',false,true)+btn('a-def','◇ Defend')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run')+
-      (mo?btn('a-obj',esc(mo.action),!mo.escort&&mo.progress>=2,true):'')+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
+      btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Use it when the warning says Heavy strike.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+
+      (mo?btn('a-obj',esc(mo.action),!mo.escort&&mo.progress>=2,true,(mo.help||'')+' It takes your turn and deals no damage.'):'')+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
       ab.map(a=>`<button data-ab="${esc(a.id)}" ${a.cooldown>0||a.cost>p.resource?'disabled':''} style="background:#2f4a6b" title="${a.cost} resource · ${a.baseCooldown} turn cooldown">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+`</div>`;
     const lock=()=>pan.querySelectorAll('button').forEach(x=>x.disabled=true);
     const on=(id,a,v)=>{const el=$(id);if(el)el.onclick=()=>{lock();run(this,a,v);};};
