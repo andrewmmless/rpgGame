@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 80,
+    "commits": 81,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4641,
-    "testLines": 808,
+    "linesOfCode": 4645,
+    "testLines": 820,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -189,6 +189,15 @@
         "onboarding"
       ],
       "text": "New heroes get a three-page story intro. Short one-time tips teach movement, the map, attacking, heavy strikes, weaknesses and low health, then never repeat."
+    },
+    {
+      "title": "Elite enemies",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards."
     }
   ],
   "next": [
@@ -601,6 +610,11 @@
       "hash": "28c220a",
       "date": "2026-12-16",
       "subject": "Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates"
+    },
+    {
+      "hash": "f8160ae",
+      "date": "2026-12-16",
+      "subject": "First-run story intro and one-time teaching tips"
     }
   ]
 }

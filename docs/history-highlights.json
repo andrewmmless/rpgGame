@@ -166,6 +166,15 @@
         "onboarding"
       ],
       "text": "New heroes get a three-page story intro. Short one-time tips teach movement, the map, attacking, heavy strikes, weaknesses and low health, then never repeat."
+    },
+    {
+      "title": "Elite enemies",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards."
     }
   ],
   "next": [

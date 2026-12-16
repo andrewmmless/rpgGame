@@ -81,7 +81,7 @@ Goal: no single best button; the correct play changes each fight; hard but fair.
 
 - [x] **P0 M** Enemy families with a weakness and a counter (shipped: fire, ice, holy, arcane weaknesses and poison, physical, ice, fire resistances per enemy, shown in combat and the creature journal; still to do: weapon-based armour piercing, evasive and swarm families): armoured (use armour piercing, heavy hits), evasive (stun, area), swarming (area, guard), casters (interrupt), healers (burst), summoners (kill the source), tanks (guard-break).
 - [ ] **P0 M** Resource tension: abilities cost resource, Defend and specific actions restore it, potions are limited and cost coins; tune so a route needs planning.
-- [ ] **P0 M** Elites and ambushes: a surprise second enemy, mid-fight behaviour change at half health, a timed objective. At least one per route.
+- [x] **P0 M** Elites (shipped: 14% of non-boss road fights, 1.6x health, 2.2x rewards, gold name) and ambushes: a surprise second enemy, mid-fight behaviour change at half health, a timed objective. At least one per route.
 - [ ] **P0 M** Group fights (two enemies) with target choice.
 - [ ] **P0 L** Class identity pass, each with a clear role and a skill ceiling:
   - Warrior: guard and counter, protects partners, wins by timing.

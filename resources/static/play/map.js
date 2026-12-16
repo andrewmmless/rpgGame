@@ -668,7 +668,7 @@ class MapScene extends Phaser.Scene{
       hn=this.add.text(CW/2,H-70,'Enter or click to continue  ·  Esc to skip',{fontFamily:UFONT,fontSize:'16px',color:'#9a8f7c'}).setOrigin(.5);
     c.add([bg,ti,bd,hn]);this.tweens.add({targets:hn,alpha:.4,yoyo:true,repeat:-1,duration:800});
     const show=()=>{ti.setText(pages[i][0]);bd.setText(pages[i][1]);ti.setAlpha(0);bd.setAlpha(0);this.tweens.add({targets:[ti,bd],alpha:1,duration:500});};
-    let done=false;const finish=()=>{if(done)return;done=true;c.destroy(true);try{localStorage.setItem(key,'1');}catch(e){}this.open=false;this.registry.set('closable',false);this.input.keyboard.off('keydown-ENTER',next);this.game.events.off('uiClose',finish);this.queueTips();};
+    let done=false;const finish=()=>{if(done)return;done=true;c.destroy(true);try{localStorage.setItem(key,'1');}catch(e){}this.time.delayedCall(450,()=>{this.open=false;this.registry.set('closable',false);});this.input.keyboard.off('keydown-ENTER',next);this.game.events.off('uiClose',finish);this.queueTips();};
     const next=()=>{if(done)return;i++;FX.sfx('click');if(i>=pages.length)finish();else show();};
     this.input.keyboard.on('keydown-ENTER',next);bg.setInteractive().on('pointerdown',next);this.game.events.on('uiClose',finish);show();
   }
@@ -1056,7 +1056,7 @@ class CombatScene extends Phaser.Scene{
     const hero=this.heroSprite=heroImg(this,220,420,150);
     this.tweens.add({targets:hero,y:hero.y-6,yoyo:true,repeat:-1,duration:600,ease:'Sine.easeInOut'});
     // HUD
-    this.add.text(W-30,22,(e.boss?'☠ ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
+    this.add.text(W-30,22,(e.boss?'☠ ':e.elite?'★ Elite ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:e.elite?'#ffd24a':'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
     this.bar(W-330,88,300,'ENEMY',e.health,e.maxHealth,0xc0392b,prev?.eh);
     {const wk=(e.weak||[]).length?'Weak: '+e.weak.join(', '):'',rs=(e.resists||[]).length?'Resists: '+e.resists.join(', '):'';
      if(wk)this.add.text(W-30,108,wk,{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(1,0);

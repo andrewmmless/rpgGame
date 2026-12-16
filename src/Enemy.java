@@ -1,7 +1,11 @@
 /** Encounter stats and reward ranges, independent of presentation. */
 public class Enemy extends Character {
+    private double damageScale=1.0,rewardScale=1.0;
 
-    private boolean boss;
+    private boolean boss,elite;
+    public boolean isElite(){return elite;}
+    /** Elites are tougher and pay more. withStats=false restores the flag only, for fights loaded from a save. */
+    public Enemy elite(boolean withStats){elite=true;rewardScale*=2.2;if(withStats){maxHealth=(int)(maxHealth*1.6);health=maxHealth;attackPower=(int)Math.round(attackPower*1.2);}return this;}
     public Enemy asBoss() { boss = true; return this; }
     public boolean isBoss() { return boss; }
     public void restoreHealth(int value) { if(value < 0 || value > maxHealth) throw new IllegalArgumentException(); health=value; }
@@ -83,7 +87,6 @@ public class Enemy extends Character {
         this.xpRewardMax = xpRewardMax;
     }
 
-    private double damageScale=1.0,rewardScale=1.0;
     /** Difficulty tuning: damageScale multiplies damage this enemy deals; rewardScale multiplies XP and coin rewards. */
     public Enemy tune(double damageScale,double rewardScale){this.damageScale=damageScale;this.rewardScale=rewardScale;return this;}
     public int rollCoinReward(java.util.Random gen) {
