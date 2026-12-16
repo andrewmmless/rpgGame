@@ -264,7 +264,7 @@ class UIScene extends Phaser.Scene{
 
 // Shared by the walkable scenes: a panel opens only when the player presses Enter near something, and freezes walking.
 function setupInteract(scene,onOpen,onMenu){
-  scene.open=false;scene.registry.set('menuOK',true);scene.registry.set('noNav',false);scene.registry.set('closable',false);scene.registry.set('hint','');
+  $('panel').innerHTML='';scene.open=false;scene.registry.set('menuOK',true);scene.registry.set('noNav',false);scene.registry.set('closable',false);scene.registry.set('hint','');
   const ev=scene.game.events;
   const interact=()=>{if(scene.open||!scene.scene.isActive())return;onOpen();};
   const menu=()=>{if(scene.open||!scene.scene.isActive())return;scene.open=true;scene.registry.set('closable',true);onMenu();};
@@ -387,13 +387,13 @@ function hub(scene){
     (scene.openWorldMap?BTN('h-map','World map',{desc:'See where you have been. Set a waypoint to walk to, or fast travel to places you have visited.'}):'')+
     (scene.sys.settings.key==='route'?BTN('h-town','Return to town',{desc:'Leave the expedition and go home. You keep what you have earned.'}):'')+
     BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
-    BTN('h-beast','Creature journal',{desc:'The creatures you have met and what each one is weak to.'})+
+    BTN('h-beast','Bestiary',{desc:'The creatures you have met and what each one is weak to.'})+
     BTN('h-journal','Journal'+(claimable?' ★'+claimable:''),{desc:'Quests, milestones and requests from the townsfolk. Claim finished rewards.'})+
     BTN('h-build','Build & skills',{desc:'Spend attribute points and choose a specialisation. Changes are made in the capital.'})+
     BTN('h-forge','The Forge',{dis:!town,desc:town?'Craft gear and potions from gathered materials.':'Open the forge when you are in the capital.'})+
     BTN('h-rival','Rival bouts',{desc:'Optional practice fights with Cedric Ashford. No death penalty.'})+
     BTN('h-board','Adventurers',{desc:'See how other heroes on this server are doing.'})+
-    BTN('h-diff','Difficulty: '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town,desc:town?'Story: gentler fights. Standard: the intended game. Heroic: enemies hit 50% harder, but pay 40% more XP and coins. Changes apply to the next fight.':'Change difficulty in the capital.'})+
+    BTN('h-diff','Mode: '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town,desc:town?'Story: gentler fights. Standard: the intended game. Heroic: enemies hit 50% harder, but pay 40% more XP and coins. Changes apply to the next fight.':'Change difficulty in the capital.'})+
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
@@ -903,7 +903,7 @@ class RouteScene extends Phaser.Scene{
     const names=['Departure','Front line','Waystation','Final approach','Guardian'];
     xs.forEach((sx,i)=>{
       const y=ROAD0*S+S*1.5;
-      if(i<room||(game.mode==='OBJECTIVE'&&i===room)){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
+      if(i<room||((game.mode==='OBJECTIVE'||game.mode==='COMPLETE')&&i===room)){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
       if(i===2){ // waystation: campfire and spring
         this.add.rectangle(sx,y+12,70,18,0x3a2a1e).setDepth(4);
         const fire=this.add.text(sx,y-6,'🔥',{fontSize:'42px'}).setOrigin(.5).setDepth(6);this.tweens.add({targets:fire,scale:1.15,yoyo:true,repeat:-1,duration:420});
@@ -944,11 +944,12 @@ class RouteScene extends Phaser.Scene{
     this.add.text(14,34,room===4?'The guardian waits beyond the gate. Watch for heavy strikes.':room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?(route.opening||'').slice(0,90):room===4?(route.guardian||''):(route.mission||''));
     if(shrine){
+      this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});
       const p=$('panel'),m=game.mode;
-      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A mossy spring and an abandoned supply cache. Choose one before moving on.</p><button id="c-spring">Drink at the spring: +45% health</button><button id="c-cache">Take the supplies</button>'
+      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+45% health)</button><button id="c-cache">Take supplies</button><button id="c-town">Return to camp</button>'
         :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
         :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}</p><button id="c-town">Return to town</button>`
-        :`<h2>Defeated</h2><p>The wardens found you. Tip: read the enemy warning each turn. Defend when it says Heavy strike, and use your abilities instead of only Attack.</p><button id="c-recover">Recover in town</button>`;
+        :`<h2>Defeated</h2><p>You fell. Tip: Defend when it warns of a Heavy strike, and use abilities.</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
       this.hero.setPosition(game.mode==='OBJECTIVE'?xs[room]+110:xs[room]-60,ROAD0*S+S*1.5+30);
@@ -1016,7 +1017,7 @@ class TrailScene extends Phaser.Scene{
     const text=game.mode==='OBJECTIVE'&&mo?mo.title+': '+mo.help+'  (Work '+mo.progress+'/2'+(mo.escort?', supply integrity '+mo.integrity+'/100':'')+')'
       :game.mode==='SHRINE'?'A mossy spring and an abandoned supply cache. Choose one.'
       :game.mode==='COMPLETE'?(route?.ending||'A trail reclaimed.')
-      :game.mode==='DEFEAT'?'The wardens found you. Tip: read the enemy warning each turn. Defend when it says Heavy strike, and use your abilities instead of only Attack.'
+      :game.mode==='DEFEAT'?'You fell. Tip: Defend when it warns of a Heavy strike, and use abilities.'
       :room===4?(route?.guardian||'Your quarry awaits.')+' Watch for heavy attacks.'
       :room===2?'A sheltered waystation. Running water, and a chance to catch your breath.'
       :room===0?(route?.opening||'The road begins.')
