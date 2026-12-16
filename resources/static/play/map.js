@@ -616,7 +616,9 @@ class MapScene extends Phaser.Scene{
       const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
       if(c){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);put(tx-3,bot-1,16);put(tx-3,bot,16);put(tx+2,bot-1,15);put(tx+2,bot,15);}
       else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
-      else if(n.id==='STONEFANG_CAVES'){[108,109,110].forEach((f,i)=>put(tx-1+i,bot-1,f));[111,112,113].forEach((f,i)=>put(tx-1+i,bot,f));put(tx-2,bot,96);put(tx+2,bot,98);}
+      else if(n.id==='STONEFANG_CAVES'){ // a dark cave mouth set in boulders, with a carved arch above (the old grey slab looked like a wall)
+        [111,112,113].forEach((f,i)=>put(tx-1+i,bot-1,f));[0,1,2].forEach(i=>{put(tx-1+i,bot,25);objs[objs.length-1].setTint(0x1a120c);});
+        put(tx-2,bot-1,43);put(tx+2,bot-1,43);put(tx-2,bot,43);put(tx+2,bot,43);put(tx-3,bot,43);put(tx+3,bot,43);}
       else if(n.id==='FORGOTTEN_RUINS'){[-2,-1,0,1,2].forEach(i=>{put(tx+i,bot,i%2?65:64,'kd');if(i%2===0&&i!==0)put(tx+i,bot-1,64,'kd');});put(tx-1,bot+0,76,'kd');put(tx,bot-1,43);put(tx+1,bot-1,43);put(tx-2,bot+1,43);}
       else if(n.id==='DRAGONS_SPIRE'){[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
       else if(n.kind==='village'){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);house(tx+1,bot-2,[[76,77,77,79],[88,89,88,90]],GREY);put(tx-3,bot,29);put(tx+3,bot,5);}
@@ -1239,12 +1241,19 @@ class TownScene extends Phaser.Scene{
     tile(2,9,83,3).setScale(6);this.add.text(2*S+48,10*S+26,'',{});
     defs.push({id:'board',x:3*S,y:10*S+4,label:'Noticeboard'});
     // castle gate at the bottom of the road
-    [[8,12,111],[9,12,112],[10,12,113],[8,13,108],[9,13,109],[10,13,110]].forEach(([x,y,f])=>tile(x,y,f,2));
+    // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
+    {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
+      [[6,12],[11,12]].forEach(([x0,y0],i)=>{g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
+        this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
+        this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
+      g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
+      for(let x=8;x<=10;x++)for(let y=13;y<=13;y++)tile(x,y,25,1);}
+
     defs.push({id:'gate',x:W/2,y:11*S+4,label:'To the kingdom map'});
     this.places=defs;
     defs.forEach(d=>{const ly=d.id==='gate'?11*S-8:d.id==='board'?10*S+34:d.y+6;this.add.text(d.id==='board'?3*S:d.x,ly,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);});
     // trees (two tiles tall) and a plaza of stones in the middle
-    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[12,12],[6,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);});
+    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[4,12],[14,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);});
     [[7,5,43],[11,5,43],[7,8,43],[11,8,43]].forEach(([x,y,f])=>tile(x,y,f,1));
     [[15,13,29],[3,5,29],[16,5,5],[1,5,5]].forEach(([x,y,f])=>tile(x,y,f,1));
     FX.smoke(this,(0+3.5)*S,1*S+14);FX.smoke(this,(4.8+3.5)*S,1*S+14);
@@ -1734,7 +1743,14 @@ class VillageScene extends TownScene{
     const defs=[];
     [['vinn',V.inn,.0,'red'],['vshop',V.shop,6.7,'redgrey'],['velder',V.elder,13.2,V.roof==='red'?'grey':'red']].forEach(([id,b,tx,st])=>{
       house(tx,1,st,V.roof==='grey'&&id!=='velder'?'grey':'red');defs.push({id,label:b.label,x:(tx+1.5)*S,y:(1+4)*S-6});});
-    tile(8,12,111,2);tile(9,12,112,2);tile(10,12,113,2);tile(8,13,108,2);tile(9,13,109,2);tile(10,13,110,2);
+    // gatehouse: two stone towers with battlements and banners flank an open arched road (replaces the old blocky portcullis slab)
+    {const g=(x,y,f)=>tile(x,y,f,2),wl=[76,77],wl2=[88,89];
+      [[6,12],[11,12]].forEach(([x0,y0],i)=>{g(x0,y0-1,i?62:60);g(x0+1,y0-1,i?63:61);g(x0,y0,76);g(x0+1,y0,77);g(x0,y0+1,88);g(x0+1,y0+1,89);
+        this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+16,10,34,i?0xb5532a:0xb5532a).setDepth(4);this.add.rectangle((x0+(i?.4:1.6))*S,(y0)*S+36,10,8,0xffd878).setDepth(4);
+        this.add.ellipse((x0+1)*S,(y0+2)*S-2,110,14,0x000000,.22).setDepth(1);});
+      g(8,12,111);g(9,12,112);g(10,12,113); // arch lintel only: the road passes under it
+      for(let x=8;x<=10;x++)for(let y=13;y<=13;y++)tile(x,y,25,1);}
+
     defs.push({id:'vgate',x:W/2,y:11*S+4,label:'Back to the road'});
     this.places=defs;
     defs.forEach(d=>this.add.text(d.x,d.id==='vgate'?11*S-8:d.y+6,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6));
