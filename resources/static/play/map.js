@@ -296,11 +296,12 @@ function hub(scene){
     BTN('h-rival','Rival bouts',{desc:'Optional practice fights with Cedric Ashford. No death penalty.'})+
     BTN('h-board','Adventurers',{desc:'See how other heroes on this server are doing.'})+
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
-    BTN('h-classic','Guild (classic)',{desc:'The guild hall, friends and other screens that are not in the game world yet.'});
+    BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'})+
+    BTN('h-classic','Classic view',{desc:'The older page, for anything not yet in the game world.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
-  on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});on('h-classic',()=>location.href='/?classic=1');
+  on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});on('h-classic',()=>location.href='/?classic=1');
 }
 function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
@@ -358,6 +359,48 @@ const SCREENS={
       binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);});
     if(pr&&pr.toolRank<3){h+=BTN('s-tool','Improve '+pr.toolName,{dis:!g.open||g.level<pr.toolLevel||game.player.coins<pr.toolCoins||pr.basicOwned<pr.toolMaterials,desc:'Rank '+pr.toolRank+'/3. Next: level '+pr.toolLevel+', '+pr.toolCoins+' coins, '+pr.toolMaterials+' materials ('+pr.basicOwned+' owned). Each rank adds one material per trip.'});binds.push(['s-tool',()=>sact(scene,'upgrade_tool',g.id,'Tool improved.')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds:[...binds,['s-back',()=>{scene.screenRefresh=null;scene.open=false;$('panel').innerHTML='';scene.registry.set('closable',false);scene.refreshHint&&scene.refreshHint();}]]};
+  },
+
+  guild(scene){
+    const back=BTN('s-back','‹ Back'),bk=[['s-back',()=>{scene.screenRefresh=null;hub(scene);}]];
+    let S=scene._social;
+    if(!S){api('/api/social').then(r=>{scene._social=r;if(scene.screenRefresh)showScreen(scene,'guild');}).catch(e=>flash(e.message));
+      return {html:'<h2>The Guild Hall</h2><p>Opening the hall…</p>'+back,binds:bk};}
+    const act=async(action,value,msg)=>{try{scene._social=await api('/api/social',{version:S.version||0,action,value:value??''});game=await api('/api/game');if(msg)flash(msg);FX.sfx('coin');}catch(e){flash(e.message);FX.sfx('deny');try{scene._social=await api('/api/social');}catch(_){}}showScreen(scene,'guild');};
+    if(!S.joined){
+      return {html:'<h2>The Guild Hall</h2><p>Found a private guild for up to eight members, or join one with an invite code. Build a shared home together.</p>'+
+        '<input id="g-name" data-label="New guild name" maxlength="28" value="">'+BTN('g-create','Start a guild · free',{desc:'Type a name of 3 to 28 letters, then press Enter on this to found your guild.'})+
+        '<input id="g-code" data-label="Invite code" maxlength="8" value="">'+BTN('g-join','Join with invite code',{desc:'Type the 8-character code a friend gave you, then press Enter here.'})+back,
+        binds:[...bk,['g-create',()=>act('create',$('g-name').value,'Guild founded.')],['g-join',()=>act('join',$('g-code').value,'You joined the guild.')]]};
+    }
+    const em={leaf:'❧',moon:'☾',sun:'☀',sword:'⚔'},town=game.mode==='TOWN',cap=S.capacity||8;
+    let h=`<h2>${em[S.emblem]||''} ${esc(S.name)}</h2><p>${S.members.length}/${cap} members: ${esc(S.members.join(', '))}\n${S.coins} guild coins · ${S.materials} supplies · House stage ${S.upgrade}/3</p>`;
+    const binds=[...bk];
+    [10,25,50].forEach(n=>{h+=BTN('d'+n,'Contribute '+n+' coins',{dis:game.player.coins<n||!town,desc:'Give '+n+' of your coins to the guild treasury. You have '+game.player.coins+'.'+(town?'':' Do this in town.')});binds.push(['d'+n,()=>act('donate',String(n),'Contributed '+n+' coins.')]);});
+    if(S.upgrade<3){const c=[50,100,180][S.upgrade],m=[0,2,4][S.upgrade];h+=BTN('g-up','Improve house · '+c+'c + '+m+' supplies',{dis:S.coins<c||S.materials<m,desc:'Raise the shared house to stage '+(S.upgrade+1)+'. Needs '+c+' guild coins and '+m+' supplies.'});binds.push(['g-up',()=>act('upgrade','','House improved.')]);}
+    (S.projects||[]).forEach((pj,i)=>{const done=(S.owned||[]).includes('project:'+pj.id);h+=BTN('pj'+i,(done?'✓ ':'')+pj.name,{dis:done||S.upgrade<1||S.coins<pj.coins||S.materials<pj.supplies,desc:pj.benefit+' Cost: '+pj.coins+' coins, '+pj.supplies+' supplies. Needs house stage 1.'});binds.push(['pj'+i,()=>act('project',pj.id,pj.name+' built.')]);});
+    h+=BTN('g-say','Say something to the guild',{desc:'Leave a cheer in the guestbook.'});binds.push(['g-say',()=>showScreen(scene,'guildsay')]);
+    h+=BTN('g-book','Guestbook & history',{desc:(S.guestbook||[]).slice(-3).join('  ')||'Nothing written yet.'});
+    h+=BTN('g-more','Invite, emblem & leave',{desc:'Share your invite code, change the emblem, or leave the guild.'});binds.push(['g-more',()=>showScreen(scene,'guildmore')]);
+    return {html:h+back,binds};
+  },
+  guildsay(scene){
+    const act=async(v)=>{try{scene._social=await api('/api/social',{version:(scene._social||{}).version||0,action:'react',value:v});flash('Posted.');}catch(e){flash(e.message);}showScreen(scene,'guild');};
+    const opts=[['cheer','Cheers to our next adventure!'],['thanks','Thanks for having my back.'],['ready','Ready when you are!'],['close','That was far too close.']];
+    return {html:'<h2>Guestbook</h2><p>Pick a message.</p>'+opts.map(([k,l])=>BTN('rx-'+k,l)).join('')+BTN('s-back','‹ Back'),binds:[['s-back',()=>showScreen(scene,'guild')],...opts.map(([k])=>['rx-'+k,()=>act(k)])]};
+  },
+  guildmore(scene){
+    const S=scene._social||{},em={leaf:'❧ Leaf',moon:'☾ Moon',sun:'☀ Sun',sword:'⚔ Sword'};
+    const act=async(a,v,m)=>{try{scene._social=await api('/api/social',{version:S.version||0,action:a,value:v??''});game=await api('/api/game');if(m)flash(m);}catch(e){flash(e.message);}showScreen(scene,a==='leave'?'guild':'guildmore');};
+    let h='<h2>Guild settings</h2>'+(S.owner?`<p>Invite code: ${esc(S.invite||'')}\nShare it with up to ${(S.capacity||8)-S.members.length} more adventurers.</p>`+BTN('g-inv','Renew invite code',{desc:'Make a fresh code and retire the old one.'}):'<p>Only the founder sees the invite code.</p>');
+    const b=[['s-back',()=>showScreen(scene,'guild')],['g-inv',()=>act('invite','','New invite code.')]];
+    Object.entries(em).forEach(([k,l])=>{h+=BTN('e-'+k,'Emblem: '+l,{dis:S.emblem===k});b.push(['e-'+k,()=>act('emblem',k,'Emblem changed.')]);});
+    h+=BTN('g-leave','Leave guild',{desc:'Your contributions stay in the house. Founders must transfer leadership first (classic view).'});b.push(['g-leave',()=>{scene._confirmLeave=true;showScreen(scene,'guildleave');}]);
+    return {html:h+BTN('s-back','‹ Back'),binds:b};
+  },
+  guildleave(scene){
+    const S=scene._social||{};
+    return {html:'<h2>Leave the guild?</h2><p>Contributions stay in its house. You can join another guild later.</p>'+BTN('g-yes','Yes, leave the guild')+BTN('g-no','Stay'),binds:[['g-no',()=>showScreen(scene,'guildmore')],['g-yes',async()=>{try{scene._social=await api('/api/social',{version:S.version||0,action:'leave',value:''});game=await api('/api/game');flash('You left the guild.');}catch(e){flash(e.message);}showScreen(scene,'guild');}]]};
   },
   rival(scene){
     const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
