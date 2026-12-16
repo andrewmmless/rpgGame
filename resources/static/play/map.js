@@ -505,7 +505,11 @@ class DungeonScene extends Phaser.Scene{
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
-  mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);this.send(action,value);}
+  mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
+    if(action==='choose'&&this.meSprite&&this.foe&&/ATTACK|ability|OBJECTIVE/.test(value||'')){
+      const s=this.meSprite,x0=s.x;FX.sfx('hit');
+      this.tweens.add({targets:s,x:Math.min(this.foe.x-110,x0+380),duration:170,yoyo:true,hold:60,onYoyo:()=>{this.cameras.main.shake(90,.004);this.foe.setTint(0xff8a8a);this.time.delayedCall(120,()=>this.foe.clearTint&&this.foe.clearTint());},onComplete:()=>this.send(action,value)});
+    }else this.send(action,value);}
   async send(action,value){
     try{party=await api('/api/coop/move',{id:party.id,round:party.round,action,value:value??''});FX.sfx(action==='choose'?'hit':'click');}
     catch(e){flash(e.message);FX.sfx('deny');try{await loadParty();}catch(_){}}
@@ -516,10 +520,11 @@ class DungeonScene extends Phaser.Scene{
     this.registry.set('dsig','');this.scene.restart();
   }
   create(){
+    this.followers=[];this.sv=null;this.meSprite=null;this.foe=null;
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
     this.add.rectangle(W/2,H/2,W,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
-    this.add.rectangle(W/2,H*.74,W,H*.5,0x000000,.25);
+    const sideOn=['BATTLE','HAZARD','CHOICE','RESCUE'].includes(st);if(sideOn)this.sideWorld(st);
     // room track
     if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=170+i*190,cur=i+1===d.room,done=i+1<d.room;
       this.add.circle(x,38,cur?17:13,done?0x4f8f4a:cur?0xe8a35a:0x555555).setStrokeStyle(3,0xf3e6d3);
@@ -527,41 +532,42 @@ class DungeonScene extends Phaser.Scene{
       if(i<3)this.add.rectangle(x+95,38,110,4,done?0x4f8f4a:0x555555);});}
     if(st==='LOBBY')return this.lobby();
     if(['VICTORY','DEFEAT','ABANDONED'].includes(st))return this.finish();
-    // party members on the left
+    // party members stand on the ground (you can walk and jump with the arrow keys / WASD / space)
+    const GY=this.GY,sv=this.registry.get('side')||{x:150,y:GY,vy:0};
     (party.members||[]).forEach((m,i)=>{
-      const x=150+i*120,y=430-i*50;const h=heroImg(this,x,y,110,m.type);
-      this.tweens.add({targets:h,y:y-6,yoyo:true,repeat:-1,duration:600+i*120});
-      this.add.text(x,y+58,m.name+(m.you?' (you)':''),{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
-      const bw=110;this.add.rectangle(x-bw/2,y+84,bw,10,0x000000,.7).setOrigin(0,.5).setStrokeStyle(1,0xf3e6d3);
-      this.add.rectangle(x-bw/2+1,y+84,Math.max(0,(bw-2)*m.health/m.maxHealth),6,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5);
-      this.add.text(x,y+92,m.health+'/'+m.maxHealth+(m.ready?'  ✓':''),{fontFamily:'Georgia',fontSize:'12px',color:'#fff',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+      const x=m.you?sv.x:150+i*90,h=this.add.image(x,m.you?sv.y:GY,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96).setDepth(10);
+      if(m.you){this.meSprite=h;this.sv=sv;}else this.tweens.add({targets:h,scaleY:h.scaleY*1.04,yoyo:true,repeat:-1,duration:600+i*150});
+      const tag=this.add.text(0,0,m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.ready?' ✓':''),{fontFamily:'Georgia',fontSize:'13px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
+      const bar=this.add.rectangle(0,0,74,7,0x000000,.7).setStrokeStyle(1,0xf3e6d3).setDepth(11),fill=this.add.rectangle(0,0,72,5,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5).setDepth(12);
+      fill.scaleX=Math.max(0,m.health/m.maxHealth);
+      const follow=()=>{tag.setPosition(h.x,h.y-104);bar.setPosition(h.x,h.y-96);fill.setPosition(h.x-36,h.y-96);};follow();this.followers.push(follow);
       if(m.health===0)h.setAlpha(.35).setAngle(80);
     });
     const e=party.enemy;
     if(st==='BATTLE'){
-      const big=this.dk==='dragon';const sp=enemyImg(this,680,300,this.dk,big?270:230);
-      this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:1400});
+      const big=this.dk==='dragon';const sp=enemyImg(this,700,this.GY-(big?120:105),this.dk,big?270:210).setDepth(9);this.foe=sp;
+      this.tweens.add({targets:sp,scaleY:sp.scaleY*1.04,yoyo:true,repeat:-1,duration:1100});
       this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
       this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
       this.add.rectangle(W-329,120,Math.max(0,298*e.health/Math.max(1,e.maxHealth)),10,0xc0392b).setOrigin(0,.5);
     }
     if(st==='HAZARD'){
-      for(let i=0;i<6;i++){const bx=420+i*70;const hc=/vent|molten/i.test(d.hazard)?[0xe8742a,0x7a2a10]:/ward|whisper/i.test(d.hazard)?[0xa78bfa,0x3a2a6a]:[0x5fae4f,0x214a1c];const blade=this.add.rectangle(bx,330,12,160,hc[0]).setStrokeStyle(2,hc[1]);this.tweens.add({targets:blade,y:{from:250,to:410},yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
+      for(let i=0;i<6;i++){const bx=420+i*70;const hc=/vent|molten/i.test(d.hazard)?[0xe8742a,0x7a2a10]:/ward|whisper/i.test(d.hazard)?[0xa78bfa,0x3a2a6a]:[0x5fae4f,0x214a1c];const blade=this.add.rectangle(bx,this.GY,14,150,hc[0]).setOrigin(.5,1).setStrokeStyle(2,hc[1]).setDepth(8);blade.scaleY=.2;this.tweens.add({targets:blade,scaleY:1,yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
       this.add.text(W/2+60,170,d.hazard,{fontFamily:'Georgia',fontSize:'28px',color:'#ffd9a0',stroke:'#000',strokeThickness:6}).setOrigin(.5);
       this.add.rectangle(W/2+60,215,300,16,0x000000,.7).setStrokeStyle(2,0xf3e6d3);this.add.rectangle(W/2+60-148,215,296*d.progress/3,12,0x4f8f4a).setOrigin(0,.5);
       this.add.text(W/2+60,238,'Disarmed '+d.progress+'/3 · hits both for '+d.hazardDamage+' each turn',{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
     }
     if(st==='CHOICE'){
       [['vault',560,'Vault','+50% coins, +25% XP\nTrap: -12% health each',0xe8c24a],['shrine',760,'Shrine','Heal 35% health\n+15 resource',0x7fd6ff]].forEach(([k,x,n,txt,col])=>{
-        const door=this.add.rectangle(x,300,150,200,0x14100e).setStrokeStyle(4,col).setInteractive({useHandCursor:party.host});
-        this.add.circle(x,270,28,col,.8);this.add.text(x,330,n,{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
-        this.add.text(x,420,txt,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+        const door=this.add.rectangle(x,this.GY,150,200,0x14100e).setOrigin(.5,1).setDepth(8).setStrokeStyle(4,col).setInteractive({useHandCursor:party.host});
+        this.add.circle(x,this.GY-120,28,col,.8).setDepth(9);this.add.text(x,this.GY-60,n,{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(12);
+        this.add.text(x,this.GY-250,txt,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:3}).setOrigin(.5,0).setDepth(12);
         if(party.host)door.on('pointerdown',()=>this.mv('path',k));});
     }
     // intent / narration
     const lines=(party.lastRoundEvents||[]).slice(-4);
-    this.add.rectangle(W/2,H-96,W-40,82,0x14100e,.8).setStrokeStyle(2,0x6b4f3a);
-    this.add.text(W/2,H-96,(e&&e.intent&&st!=='CHOICE'?'▶ '+e.intent+'\n':'')+lines.join('\n'),{fontFamily:'Georgia',fontSize:'13px',color:'#f3e6d3',wordWrap:{width:W-70},align:'center'}).setOrigin(.5);
+    this.add.rectangle(W/2,H-96,W-40,82,0x14100e,.85).setStrokeStyle(2,0x6b4f3a).setDepth(20);
+    this.add.text(W/2,H-96,(e&&e.intent&&st!=='CHOICE'?'▶ '+e.intent+'\n':'')+lines.join('\n'),{fontFamily:'Georgia',fontSize:'13px',color:'#f3e6d3',wordWrap:{width:W-70},align:'center'}).setOrigin(.5).setDepth(21);
     // panel
     const pan=$('panel'),waiting=me&&me.ready,B=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     let html='';
@@ -579,6 +585,38 @@ class DungeonScene extends Phaser.Scene{
     on('d-vault',()=>this.mv('path','vault'));on('d-shrine',()=>this.mv('path','shrine'));on('d-rescue',()=>this.mv('rescue'));on('d-leave',()=>this.leave());
     pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>this.mv('choose','ability:'+b.dataset.ab));
     this.poll();
+  }
+  sideWorld(st){
+    const S=48,GY=this.GY=480,tile=(x,y,f,d=1)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(d);
+    // cave back wall with a faint brick pattern, deeper shade lower down
+    for(let y=0;y<GY;y+=S)for(let x=0;x<W;x+=S){this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x2a2a3a).setDepth(0);}
+    this.add.rectangle(W/2,GY/2,W,GY,0x07050a,.45).setDepth(0);
+    // wall torches that flicker
+    [150,450,750].forEach((x,i)=>{const y=170;this.add.rectangle(x,y+12,6,22,0x5a3b22).setDepth(1);
+      const glow=this.add.circle(x,y-6,70,0xff9a3c,.13).setDepth(1),fl=this.add.circle(x,y-6,9,0xffd24a).setDepth(2);
+      this.tweens.add({targets:[glow,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:260+i*70});});
+    // ground: grass edge on top, dirt below
+    for(let x=0;x<W;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
+    // floating platforms (jump up!)
+    this.plats=[{x:110,y:392,w:3},{x:330,y:308,w:3}];
+    this.plats.forEach(p=>{for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
+    // a few mushrooms and bushes on the ground for life
+    [[60,29],[400,5],[860,29]].forEach(([x,f])=>this.add.image(x,GY-24,'kt',f).setScale(3).setDepth(4));
+    this.keys=this.input.keyboard.addKeys({left:'LEFT',right:'RIGHT',up:'UP',a:'A',d:'D',w:'W',space:'SPACE'});
+  }
+  update(_,dt){
+    if(this.followers)this.followers.forEach(f=>f());
+    if(!this.sv||!this.meSprite||!this.keys)return;
+    const s=this.sv,k=this.keys,h=Math.min(dt,40)/1000,GY=this.GY;
+    const dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown);
+    s.x=Phaser.Math.Clamp(s.x+dx*260*h,40,W-40);if(dx)this.meSprite.setFlipX(dx<0);
+    const ground=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.y<=p.y+2&&s.y+s.vy*h+0>=p.y-1&&s.vy>=0);
+    const floor=ground?ground.y:GY,onFloor=s.y>=floor-1&&s.vy>=0;
+    if(onFloor&&(k.up.isDown||k.w.isDown||k.space.isDown)){s.vy=-640;FX.sfx('click');}
+    s.vy+=1900*h;s.y+=s.vy*h;
+    const fl=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.vy>=0&&s.y>=p.y&&s.y-s.vy*h<=p.y+4);
+    const top=fl?fl.y:GY;if(s.y>=top){s.y=top;s.vy=0;}
+    this.meSprite.setPosition(s.x,s.y);this.registry.set('side',s);
   }
   async leave(){try{await api('/api/coop/move',{id:party.id,round:party.round,action:'leave',value:''});}catch(e){flash(e.message);}party={joined:false};game=await api('/api/game');this.scene.start('town');}
   lobby(){
