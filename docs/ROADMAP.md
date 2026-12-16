@@ -88,7 +88,7 @@ Goal: no single best button; the correct play changes each fight; hard but fair.
   - Mage: burst and control, fragile, wins by planning cooldowns.
   - Cleric: sustain and support, slower, strongest in co-op, strong solo with attrition.
   - Rogue: damage over time and evasion, wins by chaining effects.
-- [ ] **P0 M** Difficulty options: Story, Standard, Heroic (more damage taken, better drops, titles). Per character, changeable in camps.
+- [x] **P0 M** Difficulty options: Story (70% damage), Standard, Heroic (150% damage, 40% more XP and coins). Per character, changed from the menu in the capital. Titles for Heroic clears still to do.
 - [ ] **P0 M** Balance harness in CI: a bot plays every class on every route (attack-only, average, expert) and fails the build if win rates, turn counts or potion use leave the target bands. Keep `scripts` copy of the current bot.
 - [ ] **P1 M** Boss mechanics per region: phases, adds, arena hazards, enrage timers; every boss teaches one new idea.
 - [ ] **P1 M** Status effects readable and counterable (poison, stun, burn, bleed, weaken, ward).

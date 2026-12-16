@@ -362,10 +362,11 @@ function hub(scene){
     BTN('h-forge','The Forge',{dis:!town,desc:town?'Craft gear and potions from gathered materials.':'Open the forge when you are in the capital.'})+
     BTN('h-rival','Rival bouts',{desc:'Optional practice fights with Cedric Ashford. No death penalty.'})+
     BTN('h-board','Adventurers',{desc:'See how other heroes on this server are doing.'})+
+    BTN('h-diff','Difficulty: '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town,desc:town?'Story: gentler fights. Standard: the intended game. Heroic: enemies hit 50% harder, but pay 40% more XP and coins. Changes apply to the next fight.':'Change difficulty in the capital.'})+
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
-  on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }

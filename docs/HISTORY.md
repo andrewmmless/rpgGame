@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 76
+- commits: 77
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4440
+- linesOfCode: 4454
 - testLines: 787
 - regions: 4
 - routes: 12
@@ -33,6 +33,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
 - **2026-12-16**: Walkable expedition roads. Routes are now a scrolling road you walk along: enemies stand on the road, walking into one starts the fight with a charge-in, a campfire waystation, a boss gate, objectives as props, and a return-to-camp sign. Combat actions animate (lunge, block, potion sparkle). Replaces the Continue-button slideshow.
+- **2026-12-16**: Difficulty modes. Story, Standard and Heroic. Heroic enemies hit 50% harder and pay 40% more XP and coins; Story enemies hit 30% softer.
 
 ## Up next
 
@@ -47,6 +48,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `ce2f9b7` 2026-12-16 Walkable expedition roads replace the slideshow trail: visible encounters, waystation, boss gate, in-world objectives; combat action animations
 - `3ea942e` 2026-12-16 World bible: identity, history, cast, regions, factions, magic, tone
 - `20e6d7b` 2026-12-15 Baseline roadmap (11 milestones), realm expansion moved post-launch
 - `6bd26a4` 2026-12-15 Plan: realm and side expansion beyond Cindergard

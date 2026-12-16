@@ -22,6 +22,9 @@ public final class GameSession {
     private void say(String text) { log.add(text); while(log.size()>40)log.remove(0); }
     private void require(boolean condition,String message) { if(!condition)throw new IllegalArgumentException(message); }
     private void inTown() { require(mode==Mode.TOWN,"Return to town first."); }
+    /** Story takes less damage for slower play; Heroic hits harder but pays more XP and coins. */
+    public String difficulty(){return claimed.contains("difficulty:story")?"story":claimed.contains("difficulty:heroic")?"heroic":"standard";}
+    private void applyDifficulty(Enemy e){switch(difficulty()){case "story"->e.tune(.7,.9);case "heroic"->e.tune(1.5,1.4);default->{}}}
     private int activeRoute() {return claimed.stream().filter(f->f.startsWith("route:active:")).mapToInt(f->Integer.parseInt(f.substring(13))).findFirst().orElse(-1);}
     private SubArea route() {int index=activeRoute();return index<0||towerFloor>0?null:SubArea.get(index);}
     public boolean unlocked(Area target) {return SubArea.get(target.ordinal()*3).unlocked(claimed,cleared);}
@@ -85,6 +88,7 @@ public final class GameSession {
                 if(room==2) { mode=Mode.SHRINE; say("A spring bubbles beside an abandoned supply cache. Choose one before moving on."); }
                 else {
                     enemy=route()==null?Campaign.encounter(area,player.getLevel(),room==4,random,towerFloor):route().encounter(room,player.getLevel(),random);
+                    applyDifficulty(enemy);
                     combat=new CombatEngine(player,enemy,random);if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
                     say("Encountered "+enemy.getName()+" (level "+enemy.getLevel()+").");
                 }
@@ -132,6 +136,11 @@ public final class GameSession {
             case "buy_potion" -> {
                 inTown();require(player.getPotions()<99,"Your potion pouch is full.");
                 require(player.spendCoins(8),"You need 8 coins.");player.addPotion();say("Bought a health potion for 8 coins.");
+            }
+            case "difficulty" -> {
+                inTown();require(java.util.Set.of("story","standard","heroic").contains(value),"Choose Story, Standard or Heroic.");
+                claimed.removeIf(c->c.startsWith("difficulty:"));if(!value.equals("standard"))claimed.add("difficulty:"+value);
+                say("Difficulty set to "+value+". It applies to your next fights.");
             }
             case "train" -> {
                 inTown();require(!claimed.contains("training"),"You have completed the introductory training.");
@@ -297,6 +306,7 @@ public final class GameSession {
     public Map<String,Object> view() {
         Map<String,Object> view=new LinkedHashMap<>();
         view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
+        view.put("difficulty",difficulty());
         view.put("deathPenalty",Map.of("xpPercent",15+5*highestRoute().area().ordinal(),"coinPercent",10+5*highestRoute().area().ordinal(),"materialPercent",5+5*highestRoute().area().ordinal()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());
