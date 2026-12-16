@@ -16,7 +16,7 @@ public final class Campaign {
         int hp=(int)((28+6*(level-1))*(boss?1.9:1));
         int attack=(int)((9+2*(level-1))*(boss?1.15:1));
         int xp=Balance.enemyXp(level)*(boss?2:1);
-        Enemy enemy=new Enemy(name,level,hp,attack,4+level,4+level,8+level*2,xp,xp);
+        Enemy enemy=new Enemy(name,level,hp,attack,4+level,4+level,8+level*2,xp,xp);Weakness.apply(enemy);
         return boss?enemy.asBoss():enemy;
     }
 }

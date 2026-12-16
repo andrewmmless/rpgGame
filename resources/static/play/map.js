@@ -36,6 +36,14 @@ game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id
 // ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
 const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
 const FOLK_FRAMES=[85,88,98,100,86,87];
+const ROAD_EVENTS=[
+  {id:'merchant',npc:85,title:'A stranded merchant',text:'His cart wheel is cracked and the road is empty. "Please, friend. A hand, or at least a fair price?"',choices:[['help','Help fix the cart'],['haggle','Haggle for his goods'],['ignore','Walk on']]},
+  {id:'knight',npc:97,title:'A wounded knight',text:'A knight of the old Watch leans against a tree, her armour dented. "Not dead yet. Spare a drink, or take what you will."',choices:[['aid','Tend her wounds'],['loot','Take her purse'],['leave','Leave her be']]},
+  {id:'pup',npc:100,title:'A lost pup',text:'A hunting pup circles your boots and whines, then trots a few steps away and looks back at you.',choices:[['follow','Follow the pup'],['ignore','Ignore it']]},
+  {id:'shrine',npc:98,title:'A roadside shrine',text:'A small hearth-shrine, its candle still burning. Someone has been here recently.',choices:[['pray','Say a prayer'],['offer','Leave 10 coins'],['leave','Walk on']]},
+  {id:'fork',npc:88,title:'A fork in the path',text:'A scout waves you down. "The safe path is long. The ridge is fast, but the ground there is poor."',choices:[['safe','Take the safe path'],['risky','Take the ridge']]},
+  {id:'trap',npc:86,title:'A hunter\'s trap',text:'Half-hidden in the leaves, a snare trap with a broken trigger. You could disarm it, or just spring it.',choices:[['disarm','Disarm it'],['spring','Spring it'],['leave','Step around it']]}
+];
 const ENEMY_FRAME={rat:120,wolf:123,boar:124,spider:122,orc:112,knight:97,skeleton:121,caster:84,golem:109,elemental:108,winged:120,bandit:110};
 function kload(scene){
   if(!scene.textures.exists('kt'))scene.load.spritesheet('kt','/play/art/kenney/town.png',{frameWidth:16,frameHeight:16});
@@ -539,7 +547,7 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<190;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
       if(road.has(x+','+y)||road.has(x+','+(y+1)))continue;
       if(wn.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
-      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);else tile(x,y+1,k===2?27:28,2);}
+      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2){tile(x,y+1,k===0?15:16,2);(this.blocks=this.blocks||[]).push({x:x*S+S/2,y:(y+1)*S+S/2+6});}else tile(x,y+1,k===2?27:28,2);}
     // landmarks
     const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));};
     const RED=[[52,53,54,55],[64,65,66,67]],GREY=[[48,49,50,51],[60,61,62,63]];
@@ -607,7 +615,7 @@ class MapScene extends Phaser.Scene{
     this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
     this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
     this.add.text(CW-this.mmW-10,14+this.mmH,'Click or press M for the world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
-    this.tracker();
+    this.evt=null;this.nextEvt=22000;this.tracker();
     this.wpG=this.add.graphics().setScrollFactor(0).setDepth(62);this.wpT=this.add.text(0,0,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(62).setOrigin(.5);
     const evm=()=>{if(this.open||!this.scene.isActive())return;this.openWorldMap();},evc=()=>this.closeWorldMap();
     this.game.events.on('uiMap',evm);this.game.events.on('uiClose',evc);
@@ -621,6 +629,20 @@ class MapScene extends Phaser.Scene{
     this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(node&&!this.waypoint&&Math.hypot(this.hero.x-node.x,this.hero.y-node.y)>260)this.waypoint={x:node.x,y:node.y+50,label:node.label};
   }
+  spawnEvent(time){
+    const e=Phaser.Utils.Array.GetRandom(ROAD_EVENTS);
+    for(let i=0;i<30;i++){
+      const a=Math.random()*6.283,r=170+Math.random()*120,x=Phaser.Math.Clamp(this.hero.x+Math.cos(a)*r,100,this.WW-100),y=Phaser.Math.Clamp(this.hero.y+Math.sin(a)*r,100,this.WH-100);
+      if((this.blocks||[]).some(b=>Math.hypot(b.x-x,b.y-y)<50)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<150))continue;
+      const sp=this.add.image(x,y,'kd',e.npc).setDisplaySize(50,50).setDepth(9),glow=this.add.circle(x,y+12,34,0xffe08a,.28).setDepth(8),q=this.add.text(x,y-44,'?',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(9);
+      this.tweens.add({targets:glow,scale:1.45,alpha:.08,yoyo:true,repeat:-1,duration:800});this.tweens.add({targets:q,y:q.y-8,yoyo:true,repeat:-1,duration:500});
+      this.evt={id:'evt',kind:'event',x,y:y-30,def:e,label:'Talk: '+e.title,objs:[sp,glow,q]};
+      if(!this.waypoint)this.waypoint={x,y:y+30,label:'Something on the road'};
+      flash('Someone is on the road nearby…');FX.sfx('coin');return;
+    }
+    this.nextEvt=time+30000;
+  }
+  endEvent(){if(!this.evt)return;this.evt.objs.forEach(o=>o.destroy());this.evt=null;this.nextEvt=this.time.now+120000+Math.random()*120000;this.near=undefined;this.nearNode=null;this.refreshHint&&this.refreshHint();}
   openWorldMap(){
     if(this.mapUI)return;this.openNow();FX.sfx('click');
     const sc=Math.min((CW-80)/this.WW,(H-110)/this.WH),mw=this.WW*sc,mh=this.WH*sc,ox=(CW-mw)/2,oy=70,c=this.mapUI=this.add.container(0,0).setScrollFactor(0).setDepth(80),g=this.add.graphics();c.add(g);
@@ -690,13 +712,17 @@ class MapScene extends Phaser.Scene{
     const WW=this.WW,WH=this.WH,k=this.keys,sp=275*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
     else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
-    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,WW-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,WH-20);if(dx)this.hero.setFlipX(dx<0);
+    if(dx||dy){const hit=(x,y)=>{for(const b of this.blocks||[]){if(Math.abs(b.x-x)<22&&Math.abs(b.y-y-26)<16)return true;}return false;};
+      const nx=Phaser.Math.Clamp(this.hero.x+dx,20,WW-20),ny=Phaser.Math.Clamp(this.hero.y+dy,40,WH-20);
+      const ox=this.hero.x,oy=this.hero.y;if(!hit(nx,this.hero.y))this.hero.x=nx;if(!hit(this.hero.x,ny))this.hero.y=ny;if(this.target&&Math.abs(this.hero.x-ox)+Math.abs(this.hero.y-oy)<.2)this.target=null;if(dx)this.hero.setFlipX(dx<0);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
       this.reveal();}
     this.dusk.setAlpha(.17+.17*Math.sin(time/19000));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
-    if(best&&best.kind!=='poi'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
+    if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
     for(const m of this.mobs){
@@ -709,7 +735,17 @@ class MapScene extends Phaser.Scene{
   }
   showPanel(n){
     const scene=this,p=$('panel');
-    if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    const inTown=game.mode==='TOWN';
+    if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='event'){
+      const e=n.def;this.registry.set('closable',true);
+      p.innerHTML=`<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>`+e.choices.map(([c,l])=>`<button id="ev-${c}">${esc(l)}</button>`).join('');
+      e.choices.forEach(([c])=>{$('ev-'+c).onclick=async()=>{
+        p.querySelectorAll('button').forEach(x=>x.disabled=true);
+        try{game=await api('/api/command',{version:game.version,action:'event',value:e.id+':'+c});const msg=game.log[game.log.length-1];scene.endEvent();FX.sfx('coin');
+          p.innerHTML=`<h2>${esc(e.title)}</h2><p>${esc(msg)}</p><button id="ev-ok">Continue</button>`;$('ev-ok').onclick=()=>scene.game.events.emit('uiClose');}
+        catch(err){flash(err.message);scene.endEvent();scene.game.events.emit('uiClose');}};});
+      return;
+    }
+    const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
@@ -974,6 +1010,9 @@ class CombatScene extends Phaser.Scene{
     // HUD
     this.add.text(W-30,22,(e.boss?'☠ ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
     this.bar(W-330,88,300,'ENEMY',e.health,e.maxHealth,0xc0392b,prev?.eh);
+    {const wk=(e.weak||[]).length?'Weak: '+e.weak.join(', '):'',rs=(e.resists||[]).length?'Resists: '+e.resists.join(', '):'';
+     if(wk)this.add.text(W-30,112,wk,{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(1,0);
+     if(rs)this.add.text(W-30,wk?132:112,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
     const heavy=/Heavy/i.test(e.intent||'');

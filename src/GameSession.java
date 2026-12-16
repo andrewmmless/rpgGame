@@ -137,6 +137,13 @@ public final class GameSession {
                 inTown();require(player.getPotions()<99,"Your potion pouch is full.");
                 require(player.spendCoins(8),"You need 8 coins.");player.addPotion();say("Bought a health potion for 8 coins.");
             }
+            case "event" -> {
+                inTown();String[] parts=value.split(":");require(parts.length==2&&RoadEvents.valid(parts[0],parts[1]),"That event is not available.");
+                String day=java.time.LocalDate.now().toString();claimed.removeIf(c->c.startsWith("evt:")&&!c.startsWith("evt:"+day+":"));
+                int used=(int)claimed.stream().filter(c->c.startsWith("evt:"+day+":")).count();
+                require(used<RoadEvents.DAILY_CAP,"The roads are quiet for today. Come back tomorrow.");
+                claimed.add("evt:"+day+":"+used);say(RoadEvents.resolve(parts[0],parts[1],player,random));
+            }
             case "difficulty" -> {
                 inTown();require(java.util.Set.of("story","standard","heroic").contains(value),"Choose Story, Standard or Heroic.");
                 claimed.removeIf(c->c.startsWith("difficulty:"));if(!value.equals("standard"))claimed.add("difficulty:"+value);
@@ -325,7 +332,7 @@ public final class GameSession {
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
-        if(mode==Mode.COMBAT)view.put("enemy",Map.of("name",enemy.getName(),"level",enemy.getLevel(),"health",enemy.getHealth(),"maxHealth",enemy.getMaxHealth(),"boss",enemy.isBoss(),"intent",enemy.intent(combat.getRound()),"advice",enemy.advice(combat.getRound()),"statuses",enemy.getStatuses(),"phase",enemy.phase()));
+        if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("name",enemy.getName()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
         return view;
     }
 }

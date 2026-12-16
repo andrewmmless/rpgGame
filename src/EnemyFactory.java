@@ -7,7 +7,7 @@ public final class EnemyFactory {
             int health=(int)((28+6*(level-1))*(boss?1.6:1));
             int attack=(int)((9+2*(level-1))*(boss?1.2:1));
             int xp=Balance.enemyXp(level)*(boss?2:1);
-            return new Enemy(name,level,health,attack,4+level,coinMin,coinMax,xp,xp);
+            Enemy e=new Enemy(name,level,health,attack,4+level,coinMin,coinMax,xp,xp);Weakness.apply(e);return e;
         }
     }
     private static final Map<Area,List<Definition>> ENEMIES=Map.of(

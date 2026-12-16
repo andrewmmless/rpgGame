@@ -22,6 +22,7 @@ public abstract class Character {
         if (hasStatus(StatusEffect.Kind.GUARD)) damage=(int)Math.ceil(damage * 0.5);
         int dealt=Math.min(health, damage); health-=dealt; return dealt;
     }
+    public Map<DamageType,Double> resistances(){return java.util.Collections.unmodifiableMap(resistances);}
     public void setResistance(DamageType type, double resistance) {
         if (!Double.isFinite(resistance) || resistance < -1 || resistance > 0.8 || type == DamageType.TRUE)
             throw new IllegalArgumentException("Resistance must be -1..0.8 and not TRUE");
