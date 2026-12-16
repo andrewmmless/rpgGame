@@ -449,6 +449,37 @@ const SCREENS={
   }
 };
 
+// ---------- Shared world: guild mates walk beside you in the overworld and the town ----------
+function installPresence(scene,key){
+  const ghosts=new Map(),world=key==='map',
+    note=scene.add.text(12,world?32:40,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
+  if(world)note.setScrollFactor(0);
+  let busy=false,stopped=false;
+  const tick=async()=>{
+    if(busy||stopped||!scene.scene.isActive()||!scene.hero)return;busy=true;
+    try{
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX});
+      if(stopped||!scene.scene.isActive()){busy=false;return;}
+      const now=new Set();
+      r.others.filter(o=>o.scene===key).forEach(o=>{
+        now.add(o.name);let g=ghosts.get(o.name);
+        if(!g){
+          const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls).setDepth(world?32:11),
+            lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
+          g={sp,lb,tx:o.x,ty:o.y};ghosts.set(o.name,g);flash(o.name+' joined you on the road.');FX.sfx('coin');
+        }
+        g.tx=o.x;g.ty=o.y;g.sp.setFlipX(!!o.flip);
+      });
+      for(const [n,g] of ghosts)if(!now.has(n)){g.sp.destroy();g.lb.destroy();ghosts.delete(n);}
+      note.setText(ghosts.size?'With you: '+[...ghosts.keys()].join(', '):r.friends>0?'Your guildmates are elsewhere right now':'Join a guild (Menu > Guild hall) to travel with friends');
+    }catch(e){}
+    busy=false;
+  };
+  const ev=scene.time.addEvent({delay:400,loop:true,callback:tick});tick();
+  scene.events.on('update',(_,dt)=>{for(const g of ghosts.values()){const k=Math.min(1,dt/120);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
+  scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
+}
+
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -501,7 +532,7 @@ class MapScene extends Phaser.Scene{
     this.explore(WW,WH,S);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
-    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();
+    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');
   }
   explore(WW,WH,S){
     const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
@@ -806,7 +837,7 @@ class TownScene extends Phaser.Scene{
     this.hud=this.add.text(14,10,'',{fontFamily:'Georgia',fontSize:'18px',color:'#fff',stroke:'#000',strokeThickness:5}).setDepth(30);
     this.refreshHud();
     setupInteract(this,()=>{if(this.near==null)return;this.openNow();this.showPanel(this.near);},()=>{this.openNow();this.showPanel(null);});
-    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);const f=this.folk.find(x=>x.id===this.near),sp=this.tpois.find(x=>x.id===this.near);this.registry.set('hint',pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'');};this.refreshHint();
+    this.refreshHint=()=>{const pl=this.places.find(d=>d.id===this.near);const f=this.folk.find(x=>x.id===this.near),sp=this.tpois.find(x=>x.id===this.near);this.registry.set('hint',pl?pl.label:f?'Talk to '+f.nm:sp?sp.label:'');};this.refreshHint();installPresence(this,'town');
   }
   townExtras(){
     const S=48,key=n=>'wf-'+n+'-'+(game.player.name||'x');
