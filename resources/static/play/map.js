@@ -3,7 +3,7 @@
 (async function(){
 const W=900,H=680;
 // The canvas matches the window shape: 900-wide designs are centred, side areas are filled with scenery.
-const CW=Math.max(W,Math.min(1700,Math.round(850*innerWidth/Math.max(400,innerHeight-60)/2)*2)),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
+const calcCW=()=>Math.max(W,Math.min(1700,Math.round(850*innerWidth/Math.max(400,innerHeight-(document.fullscreenElement?0:60))/2)*2));let CW=calcCW(),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let csrf,game;
@@ -11,7 +11,8 @@ async function api(path,body){
   const headers={};if(body!==undefined){headers[csrf.headerName]=csrf.token;headers['Content-Type']='application/json';}
   const res=await fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
   const text=res.status===204?'':await res.text();let data=null;try{data=JSON.parse(text);}catch{}
-  if(!res.ok){const e=new Error(data?.error||'Request failed');e.status=res.status;throw e;}
+  if(res.status===403&&body!==undefined&&!api.retry&&path!=='/api/csrf'){api.retry=true;try{csrf=await api('/api/csrf');return await api(path,body);}finally{api.retry=false;}}
+  if(!res.ok){const e=new Error(data?.error||(res.status===401?'You were signed out. Reload the page to sign in again.':res.status===403?'The session expired. Try that again.':res.status===429?'Too many requests. Wait a moment.':'The server hit a problem ('+res.status+'). Try again in a moment.'));e.status=res.status;throw e;}
   return data;
 }
 function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.display='none',4000);}
@@ -135,12 +136,12 @@ class UIScene extends Phaser.Scene{
         g.fillStyle(0x6b3f22,1).fillRoundedRect(30,y0+84,W-60,28,8);g.lineStyle(2,GOLD,1).strokeRoundedRect(30,y0+84,W-60,28,8);
         text(44,y0+88,'▶  Enter  ·  '+hint,16,GOLDS,true);
       }else text(34,y0+88,'Nothing nearby. Walk up to a building, a person or a ✦ glint.',15,MUTED,false);
-      let kx=34;[['WASD','move'],['Enter','use'],['Esc','menu'],['F','fullscreen'],['H','help']].forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
+      let kx=34;[['WASD','move'],['Enter','use'],['M','map'],['Esc','menu'],['F','full'],['H','help']].forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
       if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
       return;
     }
     panel(10,y0,W-20,h);
-    const hasMenu=this.entries.length>0,tw=hasMenu?430:W-80;
+    const hasMenu=this.entries.length>0,tw=hasMenu?this.layout().x0-64:W-80;
     if(this.title)text(36,y0+16,this.title,22,GOLDS,true,{wordWrap:{width:tw}});
     const ce=this.entries[this.cursor],cd=ce&&(ce.desc||(ce.type==='field'?'Just start typing. Enter or Tab moves on. You can paste too.':''));
     const bt=text(36,y0+(this.title?50:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),16,CREAM,false,{wordWrap:{width:tw},lineSpacing:4});
@@ -148,7 +149,7 @@ class UIScene extends Phaser.Scene{
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
     }
     if(!hasMenu)return;
-    const long=Math.max(...this.entries.map(e=>e.label.length))>22||this.entries.some(e=>e.type==='field'),cols=long?1:2,rows=4,x0=494,cw=long?(W-x0-26):Math.floor((W-x0-26)/2),ch=Math.floor((h-26)/rows);
+    const LY=this.layout(),cols=LY.cols,rows=4,x0=LY.x0,cw=Math.floor((W-x0-26)/cols),ch=Math.floor((h-26)/rows);
     const total=Math.ceil(this.entries.length/cols),cur=Math.floor(this.cursor/cols),start=Phaser.Math.Clamp(cur-rows+1,0,Math.max(0,total-rows));
     g.fillStyle(0x120d16,1).fillRoundedRect(x0-8,y0+12,W-x0-14,h-24,10);g.lineStyle(1,0x4a3a52,1).strokeRoundedRect(x0-8,y0+12,W-x0-14,h-24,10);
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
@@ -166,6 +167,14 @@ class UIScene extends Phaser.Scene{
     if(total>rows&&start+rows<total)text(W-36,y0+h-34,'▼',16,GOLDS,true);
     if(total>rows&&start>0)text(W-36,y0+16,'▲',16,GOLDS,true);
   }
+  layout(){
+    const n=this.entries.length,ml=n?Math.max(...this.entries.map(e=>e.label.length)):0;
+    if(this.entries.some(e=>e.type==='field'))return{cols:1,x0:494};
+    if(ml<=22&&n<=8)return{cols:2,x0:494};
+    if(ml<=17)return{cols:3,x0:330};
+    if(ml<=32)return{cols:2,x0:330};
+    return{cols:1,x0:330};
+  }
   choose(i){
     const e=this.entries[i];if(!e)return;
     if(e.disabled){FX.sfx('deny');return;}
@@ -178,7 +187,7 @@ class UIScene extends Phaser.Scene{
     if(this.help){this.help.destroy();this.help=null;return;}
     const c=this.help=this.add.container(OFFX,0).setDepth(2000),g=this.add.graphics();
     g.fillStyle(0x000000,.72).fillRect(-OFFX,0,CW,H+DOCK).fillStyle(0x3b2a1e,1).fillRoundedRect(70,40,W-140,H+DOCK-80,14).fillStyle(0xf6efdc,1).fillRoundedRect(76,46,W-152,H+DOCK-92,11);
-    const rows=[['HOW TO PLAY',''],['Move','Arrow keys or WASD, or click on the ground to walk there'],['Talk / use','Press Enter (or E) when the prompt at the bottom shows something nearby, or click the prompt'],['Menu','Esc or M, or click the ☰ Menu button. Pack, journal, build, forge, guild and more'],['Inside a menu','Arrows or WASD move the ▶ cursor. Enter or Z picks. Esc or X goes back. Number keys 1-9 pick quickly'],['Typing','On a text box press Enter, type, then Enter again'],['Fullscreen','F key, or the ⛶ button'],['This help','H key, or the ? button'],['In dungeons','Arrow keys walk and jump (Up). Number keys choose actions. Red ▼ shows who the boss targets'],['Goal','Explore the kingdom, glint spots (✦) hold secrets. Region monsters chase you. Gather, craft, clear regions, face Ashwing'],['','Press any key or click to close']];
+    const rows=[['HOW TO PLAY',''],['Move','Arrow keys or WASD, or click on the ground to walk there'],['World map','Press M or click the minimap. Set a waypoint and walk there, or fast travel to places you have already visited'],['Talk / use','Press Enter (or E) when the prompt at the bottom shows something nearby, or click the prompt'],['Menu','Esc or M, or click the ☰ Menu button. Pack, journal, build, forge, guild and more'],['Inside a menu','Arrows or WASD move the ▶ cursor. Enter or Z picks. Esc or X goes back. Number keys 1-9 pick quickly'],['Typing','On a text box press Enter, type, then Enter again'],['Fullscreen','F key, or the ⛶ button'],['This help','H key, or the ? button'],['In dungeons','Arrow keys walk and jump (Up). Number keys choose actions. Red ▼ shows who the boss targets'],['Goal','Explore the kingdom, glint spots (✦) hold secrets. Region monsters chase you. Gather, craft, clear regions, face Ashwing'],['','Press any key or click to close']];
     let y=72;rows.forEach(([a,b],i)=>{
       c.add(this.add.text(110,y,a,{fontFamily:UFONT,fontSize:i===0?'26px':'17px',fontStyle:'bold',color:i===0?'#a8421e':'#a8421e'}));
       if(b)c.add(this.add.text(290,y+1,b,{fontFamily:UFONT,fontSize:'15px',color:'#3b2a1e',wordWrap:{width:W-370},lineSpacing:3}));
@@ -205,7 +214,7 @@ class UIScene extends Phaser.Scene{
     if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
     const noNav=this.registry.get('noNav'),has=this.entries.length>0;
     if(has){
-      const cols=(Math.max(...this.entries.map(e=>e.label.length))>22||this.entries.some(e=>e.type==='field'))?1:2,n=this.entries.length;
+      const cols=this.layout().cols,n=this.entries.length;
       if(!noNav){
         if(k==='ArrowDown'||k==='s'||k==='S'){this.cursor=Math.min(n-1,this.cursor+cols);this.draw();return;}
         if(k==='ArrowUp'||k==='w'||k==='W'){this.cursor=Math.max(0,this.cursor-cols);this.draw();return;}
@@ -217,7 +226,8 @@ class UIScene extends Phaser.Scene{
       if(k==='Escape'||k==='x'||k==='X'){const ci=this.entries.findIndex(e=>e.type==='close');if(ci>=0)this.choose(ci);return;}
     }else{
       if(k==='Enter'||k==='z'||k==='Z'||k==='e'||k==='E')this.game.events.emit('uiInteract');
-      if(k==='Escape'||k==='m'||k==='M')this.game.events.emit('uiMenu');
+      if(k==='Escape')this.game.events.emit('uiMenu');
+      else if(k==='m'||k==='M')this.game.events.emit('uiMap');
     }
   }
 }
@@ -269,13 +279,16 @@ class TitleScene extends Phaser.Scene{
     const reg=this.mode==='register';
     $('panel').innerHTML=`<h2>${reg?'Create your account':'Welcome, traveller'}</h2><p>${err?esc(err):reg?'Pick an account name and a password (10+ characters). You will make your hero next.':'Sign in to continue your adventure.'}</p>`+
       `<input id="a-user" data-label="Account name" maxlength="40" value="${esc(this.u||'')}"><input id="a-pass" type="password" data-label="Password" maxlength="100" value="">`+
-      `<button id="a-go">${reg?'Create account':'Sign in'}</button><button id="a-switch">${reg?'I already have an account':'New here? Create an account'}</button>`;
+      `<button id="a-go">${reg?'Create account':'Sign in'}</button><button id="a-rem" data-desc="Keep you signed in on this device for 30 days, even after closing the tab. Do not use on shared computers.">Stay signed in: ${this.remember?'yes':'no'}</button><button id="a-switch">${reg?'I already have an account':'New here? Create an account'}</button>`;
     $('a-user').oninput=e=>this.u=e.target.value;
+    if(this.remember===undefined)this.remember=localStorage.getItem('wf-remember')!=='0';
+    $('a-rem').textContent='Stay signed in: '+(this.remember?'yes':'no');
+    $('a-rem').onclick=()=>{this.remember=!this.remember;try{localStorage.setItem('wf-remember',this.remember?'1':'0');}catch(e){}$('a-rem').textContent='Stay signed in: '+(this.remember?'yes':'no');FX.sfx('click');};
     $('a-switch').onclick=()=>{this.u=$('a-user').value;this.mode=reg?'login':'register';this.panelFor();};
     $('a-go').onclick=async()=>{
       const u=$('a-user').value.trim(),pw=$('a-pass').value;if(!u||!pw){flash('Enter an account name and a password.');FX.sfx('deny');return;}
       $('a-go').disabled=true;
-      try{if(reg)await rawPost('/api/register',{username:u,password:pw});await rawPost('/api/login',{username:u,password:pw},true);FX.sfx('level');location.reload();}
+      try{if(reg)await rawPost('/api/register',{username:u,password:pw});await rawPost('/api/login',this.remember?{username:u,password:pw,remember:'on'}:{username:u,password:pw},true);FX.sfx('level');location.reload();}
       catch(e){let m=e.message||'That did not work.';if(reg&&/already taken/i.test(m))m='That account name already has an account. Choose "I already have an account" below and sign in.';else if(!reg&&/incorrect/i.test(m))m='Account name or password is incorrect. Passwords are case-sensitive. No account yet? Choose "New here?" below.';flash(m);FX.sfx('deny');this.u=u;this.panelFor(m);}};
   }
 }
@@ -341,6 +354,7 @@ function hub(scene){
   scene.openNow&&scene.openNow();scene.screenRefresh=null;
   const pl=game.player,town=game.mode==='TOWN',claimable=journalQuests().filter(q=>q.complete&&!game.claimed.includes(q.id)).length;
   $('panel').innerHTML=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
+    (scene.openWorldMap?BTN('h-map','World map',{desc:'See where you have been. Set a waypoint to walk to, or fast travel to places you have visited.'}):'')+
     BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
     BTN('h-journal','Journal'+(claimable?' ★'+claimable:''),{desc:'Quests, milestones and requests from the townsfolk. Claim finished rewards.'})+
     BTN('h-build','Build & skills',{desc:'Spend attribute points and choose a specialisation. Changes are made in the capital.'})+
@@ -351,7 +365,7 @@ function hub(scene){
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'})+
     BTN('h-classic','Classic view',{desc:'The older page, for anything not yet in the game world.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
-  on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});on('h-classic',()=>location.href='/?classic=1');
 }
@@ -475,24 +489,26 @@ function installPresence(scene,key){
   const ghosts=new Map(),world=key==='map',
     note=scene.add.text(12,world?32:40,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
   if(world)note.setScrollFactor(0);
+  scene.ghosts=ghosts;
   let busy=false,stopped=false;
   const tick=async()=>{
     if(busy||stopped||!scene.scene.isActive()||!scene.hero)return;busy=true;
     try{
-      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX});
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name});
       if(stopped||!scene.scene.isActive()){busy=false;return;}
       const now=new Set();
       r.others.filter(o=>o.scene===key).forEach(o=>{
-        now.add(o.name);let g=ghosts.get(o.name);
+        now.add(o.id);let g=ghosts.get(o.id);
         if(!g){
           const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls).setDepth(world?32:11),
-            lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
-          g={sp,lb,tx:o.x,ty:o.y};ghosts.set(o.name,g);flash(o.name+' joined you on the road.');FX.sfx('coin');
+            lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
+          g={sp,lb,tx:o.x,ty:o.y,name:o.name,friend:o.friend};ghosts.set(o.id,g);if(o.friend){flash(o.name+' joined you on the road.');FX.sfx('coin');}
         }
         g.tx=o.x;g.ty=o.y;g.sp.setFlipX(!!o.flip);
       });
       for(const [n,g] of ghosts)if(!now.has(n)){g.sp.destroy();g.lb.destroy();ghosts.delete(n);}
-      note.setText(ghosts.size?'With you: '+[...ghosts.keys()].join(', '):r.friends>0?'Your guildmates are elsewhere right now':'Join a guild (Menu > Guild hall) to travel with friends');
+      const n=ghosts.size,online=r.online||1;
+      note.setText(online<=1?'You are the only adventurer online right now':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
     }catch(e){}
     busy=false;
   };
@@ -545,10 +561,10 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
-    this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);this.at=null;this.near=undefined;this.target=null;
+    this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}this.at=null;this.near=undefined;this.target=null;
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
-    this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};});
+    this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;});
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S);
     this.near=cap.id;
@@ -586,11 +602,68 @@ class MapScene extends Phaser.Scene{
     this.lastEnc=0;this.puff=0;
     // minimap
     this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=Math.round(130*WH/WW);
-    this.events.once('shutdown',()=>this.saveExplore());
+    this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');this.visKey=key('visited');this.waypoint=null;this.mapUI=null;
+    this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
+    this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
+    this.add.text(CW-this.mmW-10,14+this.mmH,'Click or press M for the world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
+    this.wpG=this.add.graphics().setScrollFactor(0).setDepth(62);this.wpT=this.add.text(0,0,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(62).setOrigin(.5);
+    const evm=()=>{if(this.open||!this.scene.isActive())return;this.openWorldMap();},evc=()=>this.closeWorldMap();
+    this.game.events.on('uiMap',evm);this.game.events.on('uiClose',evc);
+    this.events.once('shutdown',()=>{this.saveExplore();this.game.events.off('uiMap',evm);this.game.events.off('uiClose',evc);});
     this.reveal(true);
   }
+  openWorldMap(){
+    if(this.mapUI)return;this.openNow();FX.sfx('click');
+    const sc=Math.min((CW-80)/this.WW,(H-110)/this.WH),mw=this.WW*sc,mh=this.WH*sc,ox=(CW-mw)/2,oy=70,c=this.mapUI=this.add.container(0,0).setScrollFactor(0).setDepth(80),g=this.add.graphics();c.add(g);
+    g.fillStyle(0x07060b,.93).fillRect(0,0,CW,H);
+    g.fillStyle(0x1b1f2a,1).fillRect(ox,oy,mw,mh);
+    g.fillStyle(0x6aa05a,1);this.seen.forEach(kk=>{const [a,b]=kk.split(',').map(Number);g.fillRect(ox+a*64*sc-2,oy+b*64*sc-2,64*sc+4,64*sc+4);});
+    g.lineStyle(3,0xffd24a,.9).strokeRect(ox,oy,mw,mh);
+    const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
+    T(CW/2,30,'World map of Cindergard',{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
+    T(CW/2,54,'Click a place to travel. Press M or Esc to close.',{fontSize:'14px',color:'#cdbfa3'});
+    const col=n=>n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a;
+    this.wn.forEach(n=>{
+      const known=n.kind==='capital'||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known)return;
+      const vis=this.visited.has(n.id),x=ox+n.x*sc,y=oy+n.y*sc;
+      g.fillStyle(0x000000,.6).fillCircle(x,y,12);g.fillStyle(vis?col(n):0x777777,1).fillCircle(x,y,9);g.lineStyle(2,0xf3e6d3,1).strokeCircle(x,y,9);
+      T(x,y+22,n.label+(vis?'':' (not visited)'),{fontSize:'13px'});
+      const z=this.add.circle(x,y,16,0xffffff,.001).setInteractive({useHandCursor:true});c.add(z);z.on('pointerdown',()=>this.mapPick(n));
+    });
+    this.pois.forEach(o=>{if(this.found.has(o.id)){g.fillStyle(0xffe08a,1).fillCircle(ox+o.x*sc,oy+(o.y+30)*sc,3);}});
+    if(this.ghosts)for(const gh of this.ghosts.values()){g.fillStyle(gh.friend?0xffe08a:0x7fd8ff,1).fillCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);g.lineStyle(1,0x000000,1).strokeCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);}
+    if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(ox+this.waypoint.x*sc,oy+this.waypoint.y*sc,8);}
+    const hx=ox+this.hero.x*sc,hy=oy+this.hero.y*sc,ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
+    g.fillStyle(0xffffff,1).fillCircle(hx,hy,5);g.lineStyle(2,0x000000,1).strokeCircle(hx,hy,5);T(hx,hy-16,'You',{fontSize:'13px',color:'#ffffff'});
+    $('panel').innerHTML='<h2>World map</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p><button id="m-close">Close map</button>';
+    $('m-close').onclick=()=>this.closeWorldMap(true);
+  }
+  closeWorldMap(full){
+    if(!this.mapUI)return;this.mapUI.destroy(true);this.mapUI=null;
+    if(full){this.open=false;this.registry.set('closable',false);$('panel').innerHTML='';this.refreshHint&&this.refreshHint();}
+  }
+  mapPick(n){
+    const vis=this.visited.has(n.id),d=Math.round(Math.hypot(this.hero.x-n.x,this.hero.y-n.y)/10);
+    $('panel').innerHTML=`<h2>${esc(n.label)}</h2><p>${d} paces away. ${vis?'You have been here before.':'You have not been here yet. Walk there first to unlock fast travel.'}</p>`+
+      '<button id="m-walk" data-desc="Marks it on your compass and walks you there. Press any move key to take over.">Walk there</button>'+
+      `<button id="m-fast" ${vis?'':'disabled'} data-desc="${vis?'Instantly appear at this place.':'Locked until you have walked there once.'}">Fast travel${vis?'':' (locked)'}</button>`+
+      '<button id="m-back">Back to map</button>';
+    $('m-walk').onclick=()=>{this.waypoint={x:n.x,y:n.y+50,label:n.label};this.target={x:n.x,y:n.y+50};this.closeWorldMap(true);flash('Waypoint set: '+n.label+'. Move keys take over.');};
+    $('m-fast').onclick=()=>{if(!vis)return;this.hero.setPosition(n.x,n.y+50);this.target=null;this.waypoint=null;this.closeWorldMap(true);this.cameras.main.flash(300,255,255,255);FX.sfx('level');this.reveal(true);flash('You arrive at '+n.label+'.');};
+    $('m-back').onclick=()=>{this.closeWorldMap();this.openWorldMap();};
+  }
+  drawWaypoint(time){
+    const g=this.wpG;g.clear();if(!this.waypoint){this.wpT.setText('');return;}
+    const w=this.waypoint,cam=this.cameras.main,d=Math.hypot(this.hero.x-w.x,this.hero.y-w.y);
+    if(d<70){this.waypoint=null;this.wpT.setText('');flash('You arrived at '+w.label+'.');FX.sfx('coin');return;}
+    const sx=w.x-cam.scrollX,sy=w.y-cam.scrollY,inside=sx>30&&sx<CW-30&&sy>60&&sy<H-30,bob=Math.sin(time/220)*5;
+    g.fillStyle(0xffe08a,1).lineStyle(2,0x000000,1);
+    if(inside){g.fillTriangle(sx-10,sy-40+bob,sx+10,sy-40+bob,sx,sy-24+bob);this.wpT.setPosition(sx,sy-54+bob).setText(w.label+' · '+Math.round(d/10)+' paces');}
+    else{const cx=CW/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),ex=Phaser.Math.Clamp(cx+Math.cos(a)*2000,50,CW-50),ey=Phaser.Math.Clamp(cy+Math.sin(a)*2000,80,H-60),ca=Math.cos(a),sa=Math.sin(a);
+      g.fillTriangle(ex+ca*18,ey+sa*18,ex-ca*8-sa*11,ey-sa*8+ca*11,ex-ca*8+sa*11,ey-sa*8-ca*11);this.wpT.setPosition(ex-ca*10,ey-sa*10+(sa>0?-26:26)).setText(w.label+' · '+Math.round(d/10)+' paces');}
+  }
   markFound(o){o.tw&&o.tw.stop();o.g.setVisible(false);o.s.setText('◇').setScale(1).setAlpha(.8).setColor('#9a8f7c');}
-  saveExplore(){try{localStorage.setItem(this.fogKey,JSON.stringify([...this.seen]));localStorage.setItem(this.poiKey,JSON.stringify([...this.found]));}catch(e){}}
+  saveExplore(){try{localStorage.setItem(this.fogKey,JSON.stringify([...this.seen]));localStorage.setItem(this.poiKey,JSON.stringify([...this.found]));localStorage.setItem(this.visKey,JSON.stringify([...this.visited]));}catch(e){}}
   reveal(force){
     const cx=Math.floor(this.hero.x/64),cy=Math.floor(this.hero.y/64),k=cx+','+cy;
     if(!force&&k===this.cell)return;this.cell=k;
@@ -614,6 +687,8 @@ class MapScene extends Phaser.Scene{
     this.dusk.setAlpha(.17+.17*Math.sin(time/19000));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
+    if(best&&best.kind!=='poi'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    this.drawWaypoint(time);
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
     for(const m of this.mobs){
       const dh=Math.hypot(this.hero.x-m.sp.x,this.hero.y-m.sp.y);
@@ -850,7 +925,7 @@ class TownScene extends Phaser.Scene{
       this.add.ellipse(0,0,30,10,0x000000,.25).setDepth(8);s.sh=this.children.list[this.children.list.length-1];
       this.wander(s);return s;});
     this.townExtras();
-    this.hshadow=this.add.ellipse(W/2,444,38,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,W/2,420,54).setDepth(10);
+    this.hshadow=this.add.ellipse(W/2,444,38,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,W/2,420,54).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='town'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.target=null;this.near=undefined;
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
@@ -1256,5 +1331,9 @@ class DungeonScene extends Phaser.Scene{
 if(game.coopActive){try{await loadParty();}catch(e){}}
 const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
 if(!startScene){location.href='/?classic=1';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
+      const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
+        const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
+        CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
+      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

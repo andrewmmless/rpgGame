@@ -20,7 +20,15 @@ public class WebSecurity {
         return username -> jdbc.query("SELECT username,password_hash FROM hearthglen.rpg_users WHERE username=?",(rs,n)->User.withUsername(rs.getString(1)).password(rs.getString(2)).roles("PLAYER").build(),username.toLowerCase(Locale.ROOT))
             .stream().findFirst().orElseThrow(()->new UsernameNotFoundException("Account not found"));
     }
-    @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
+    /** Stable across restarts (Render sleeps and wakes) so "stay signed in" survives; derived from a server secret. */
+    private static String rememberKey(org.springframework.core.env.Environment env) {
+        String secret=env.getProperty("REMEMBER_ME_KEY");
+        if(secret==null||secret.isBlank())secret=env.getProperty("spring.datasource.password");
+        if(secret==null||secret.isBlank())secret=java.util.UUID.randomUUID().toString();
+        try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(("wayfarer-remember|"+secret).getBytes(java.nio.charset.StandardCharsets.UTF_8)));}
+        catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+    }
+    @Bean SecurityFilterChain security(HttpSecurity http,UserDetailsService users,org.springframework.core.env.Environment env) throws Exception {
         http.authorizeHttpRequests(auth -> auth
             .requestMatchers("/","/index.html","/app.js","/style.css","/favicon.svg","/landscape.svg","/town.svg","/api/csrf","/api/register","/api/me","/health","/play/**").permitAll()
             .anyRequest().authenticated());
@@ -28,6 +36,7 @@ public class WebSecurity {
         http.formLogin(form -> form.loginProcessingUrl("/api/login")
             .successHandler((req,res,auth)->res.setStatus(204))
             .failureHandler((req,res,error)->{res.setStatus(401);res.setContentType("application/json");res.getWriter().write("{\"error\":\"Account name or password is incorrect.\"}");}).permitAll());
+        http.rememberMe(r -> r.key(rememberKey(env)).userDetailsService(users).rememberMeParameter("remember").rememberMeCookieName("wf-remember").tokenValiditySeconds(30*24*3600));
         http.logout(logout -> logout.logoutUrl("/api/logout").logoutSuccessHandler((req,res,auth)->res.setStatus(204)));
         http.exceptionHandling(errors -> errors.authenticationEntryPoint((req,res,error)->res.setStatus(401)));
         http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")));
