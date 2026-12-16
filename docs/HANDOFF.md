@@ -47,3 +47,8 @@ The user's original idea was to rise through ranks and become a figure of power,
 - Good first tasks: bake static tiles in town, village and overworld into a RenderTexture (biggest fps win); per-village layouts and quests; ability hotbar; two-enemy fights; remove the unused classic UI (`app.js`) and `TrailScene`; make skilled play harder (careful bots win 94 to 100%).
 - Testing tip: `window.__wf` exposes the Phaser game in the browser console. Switch scenes with `__wf.registry.set('village','saltreach'); __wf.scene.getScenes(true).filter(s=>s.sys.settings.key!=='ui').forEach(s=>s.scene.start('village'))`.
 - Do not add enemy warning bars back (the user removed them to make fights harder), and keep dialogue short and in character.
+
+## Latest changes (end of session, after the status above)
+- **Multiple characters are back in the 2D client.** The server always supported four slots (`/api/characters`, `CharacterSlots.java`); the rework had dropped the UI. Now: Esc menu has "Characters" (town only), and the top-bar Settings menu has "Switch hero" (works anywhere, including the character-creation screen). Picking an empty slot opens character creation; picking a used slot reloads into that hero. You cannot switch while in a co-op party or on an expedition (server rule).
+- **Critical gotcha: the server's Content-Security-Policy is `script-src 'self'`, so inline `<script>` blocks never run.** The top bar (Settings, Sound toggle, Sign out) was inline and silently dead for real browsers; it now lives in `resources/static/play/topbar.js`. Never add inline scripts to HTML. Also rebuild the jar after HTML edits when testing without the static-locations override.
+- Top-bar player name is now truly centred (CSS grid 1fr / auto / 1fr).
