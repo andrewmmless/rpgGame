@@ -243,6 +243,16 @@
         "fixes"
       ],
       "text": "The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message."
+    },
+    {
+      "title": "Harder, fairer fights and a balance harness",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "combat",
+        "balance"
+      ],
+      "text": "Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective."
     }
   ],
   "next": [

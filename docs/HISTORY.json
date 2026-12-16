@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 92,
+    "commits": 95,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4797,
-    "testLines": 902,
+    "linesOfCode": 4815,
+    "testLines": 967,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -266,6 +266,16 @@
         "fixes"
       ],
       "text": "The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message."
+    },
+    {
+      "title": "Harder, fairer fights and a balance harness",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "combat",
+        "balance"
+      ],
+      "text": "Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective."
     }
   ],
   "next": [
@@ -738,6 +748,21 @@
       "hash": "1d2529b",
       "date": "2026-12-16",
       "subject": "New top bar: brand, signed-in chip and Settings menu (sound, full screen, help, sign out); sticky overworld targets"
+    },
+    {
+      "hash": "51f36fc",
+      "date": "2026-12-16",
+      "subject": "Remove enemy telegraph bar and the ward objective step, retry network blips"
+    },
+    {
+      "hash": "737ba37",
+      "date": "2026-12-16",
+      "subject": "Q quick-drink potion outside fights, with test"
+    },
+    {
+      "hash": "3350205",
+      "date": "2026-12-16",
+      "subject": "Welcome-back recap with next objective on load"
     }
   ]
 }
