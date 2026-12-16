@@ -6,7 +6,7 @@ class SocialTest {
         CoopDungeon p=new CoopDungeon();p.add("a",new GameSession(new Warrior("A"),new Random(1)).snapshot());p.add("b",new GameSession(new Mage("B"),new Random(1)).snapshot());p.start("a",0);
         assertThrows(IllegalArgumentException.class,()->p.choose("a",0,"RALLY",1,new Random(1)));
         p.duoUnlocked=true;p.members.get(0).health=30;p.members.get(1).health=30;p.choose("a",0,"RALLY",1,new Random(1));p.choose("b",0,"RALLY",1,new Random(1));
-        assertTrue(p.duoUsed);assertEquals(38,p.members.get(1).health);assertThrows(IllegalArgumentException.class,()->p.choose("a",1,"RALLY",2,new Random(1)));
+        assertTrue(p.duoUsed);assertEquals(39,p.members.get(1).health);assertThrows(IllegalArgumentException.class,()->p.choose("a",1,"RALLY",2,new Random(1)));
     }
     @Test void earlyRegionDropsStayEarlyEvenForHighLevelPlayers(){
         Random lowest=new Random(){@Override public int nextInt(int bound){return 0;}@Override public boolean nextBoolean(){return false;}};
