@@ -755,6 +755,8 @@ class MapScene extends Phaser.Scene{
     this.counter.setText('✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
   update(time,dt){
+    if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.5-.04+(warm*.08)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
+
     if(this.open)return;
     const WW=this.WW,WH=this.WH,k=this.keys,sp=275*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
@@ -764,7 +766,7 @@ class MapScene extends Phaser.Scene{
       const ox=this.hero.x,oy=this.hero.y;if(!hit(nx,this.hero.y))this.hero.x=nx;if(!hit(this.hero.x,ny))this.hero.y=ny;if(this.target&&Math.abs(this.hero.x-ox)+Math.abs(this.hero.y-oy)<.2)this.target=null;if(dx)this.hero.setFlipX(dx<0);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
       this.reveal();}
-    this.dusk.setAlpha(.17+.17*Math.sin(time/19000));this.hshadow.setPosition(this.hero.x,this.hero.y+24);
+    this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}

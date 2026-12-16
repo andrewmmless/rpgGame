@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 81,
+    "commits": 82,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4645,
+    "linesOfCode": 4647,
     "testLines": 820,
     "regions": 4,
     "routes": 12,
@@ -198,6 +198,16 @@
         "gameplay"
       ],
       "text": "Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards."
+    },
+    {
+      "title": "Day and night on the overworld",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "world",
+        "visuals"
+      ],
+      "text": "The overworld now cycles through day, evening, night and dawn on an eight-minute loop, with warm dusk tones and a deep blue night."
     }
   ],
   "next": [
@@ -615,6 +625,11 @@
       "hash": "f8160ae",
       "date": "2026-12-16",
       "subject": "First-run story intro and one-time teaching tips"
+    },
+    {
+      "hash": "1a757e0",
+      "date": "2026-12-16",
+      "subject": "Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix"
     }
   ]
 }

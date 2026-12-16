@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 81
+- commits: 82
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4645
+- linesOfCode: 4647
 - testLines: 820
 - regions: 4
 - routes: 12
@@ -37,6 +37,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Weaknesses, road events, creature journal. Enemies have damage weaknesses and resistances shown in combat. Six roaming road events with choices appear in the overworld, with a daily cap. A creature journal records every enemy met. Trees block movement. Fixed restored fights losing weaknesses and difficulty scaling.
 - **2026-12-16**: First-run intro and one-time tips. New heroes get a three-page story intro. Short one-time tips teach movement, the map, attacking, heavy strikes, weaknesses and low health, then never repeat.
 - **2026-12-16**: Elite enemies. Roughly one in seven road fights is now an Elite: tougher, gold-named, and worth more than double the rewards.
+- **2026-12-16**: Day and night on the overworld. The overworld now cycles through day, evening, night and dawn on an eight-minute loop, with warm dusk tones and a deep blue night.
 
 ## Up next
 
@@ -51,6 +52,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `1a757e0` 2026-12-16 Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix
 - `f8160ae` 2026-12-16 First-run story intro and one-time teaching tips
 - `28c220a` 2026-12-16 Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates
 - `297dd7d` 2026-12-16 Enemy weaknesses and resistances (shown in combat), roaming road events with choices (daily cap), tree collision
