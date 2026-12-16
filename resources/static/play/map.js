@@ -355,6 +355,7 @@ function hub(scene){
   const pl=game.player,town=game.mode==='TOWN',claimable=journalQuests().filter(q=>q.complete&&!game.claimed.includes(q.id)).length;
   $('panel').innerHTML=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
     (scene.openWorldMap?BTN('h-map','World map',{desc:'See where you have been. Set a waypoint to walk to, or fast travel to places you have visited.'}):'')+
+    (scene.sys.settings.key==='route'?BTN('h-town','Return to town',{desc:'Leave the expedition and go home. You keep what you have earned.'}):'')+
     BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
     BTN('h-journal','Journal'+(claimable?' ★'+claimable:''),{desc:'Quests, milestones and requests from the townsfolk. Claim finished rewards.'})+
     BTN('h-build','Build & skills',{desc:'Spend attribute points and choose a specialisation. Changes are made in the capital.'})+
@@ -364,7 +365,7 @@ function hub(scene){
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
-  on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;scene.scene.start('pack');});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
@@ -735,12 +736,19 @@ function go(scene){
   lastLevel=game.player.level;
   if(game.mode==='TOWN')scene.scene.start('map');
   else if(game.mode==='COMBAT')scene.scene.start('combat');
-  else if(TRAIL_MODES.includes(game.mode))scene.scene.start('trail');
+  else if(TRAIL_MODES.includes(game.mode))scene.scene.start('route');
   else location.href='/?classic=1';
 }
 async function run(scene,action,value){
   const wasCombat=game.mode==='COMBAT'&&game.enemy;
   if(wasCombat)scene.registry.set('prevCombat',{name:game.enemy.name,eh:game.enemy.health,ph:game.player.health,pr:game.player.resource,act:String(value||'')});
+  if(action==='combat'&&scene.heroSprite&&scene.enemySprite){
+    const h=scene.heroSprite,e=scene.enemySprite,v=String(value||'');let wait=0;
+    if(v==='DEFEND'){const r=scene.add.circle(h.x,h.y,64,0x66aaff,.25).setStrokeStyle(5,0x9ad0ff).setDepth(15);scene.tweens.add({targets:r,scale:1.6,alpha:0,duration:520});FX.sfx('click');wait=320;}
+    else if(v==='POTION'){FX.burst(scene,h.x,h.y-20,0x7bff9a,26,200);wait=320;}
+    else if(v!=='FLEE'){scene.tweens.add({targets:h,x:e.x-160,duration:150,yoyo:true,hold:70,ease:'Quad.easeOut'});if(v.startsWith('ability:'))FX.burst(scene,e.x,e.y,FX.spellColor?FX.spellColor(v):0xffd24a,24,300);wait=340;}
+    if(wait)await new Promise(r=>setTimeout(r,wait));
+  }
   try{
     game=await api('/api/command',{version:game.version,action,value:value??''});
     if(wasCombat&&game.mode!=='COMBAT'&&scene.enemySprite&&action==='combat'&&value!=='FLEE'){
@@ -751,6 +759,130 @@ async function run(scene,action,value){
     go(scene);
   }
   catch(e){flash(e.message);if(e.status===409){game=await api('/api/game');go(scene);}}
+}
+
+// Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
+class RouteScene extends Phaser.Scene{
+  constructor(){super('route');}
+  preload(){kload(this);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  create(){
+    const route=game.route||{},room=Math.min(game.room||0,4),area=game.area||'WHISPERING_WOODS',shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
+    const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
+    this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
+    FX.enter(this,'route',null);
+    const rnd=new Phaser.Math.RandomDataGenerator(['road'+(route.name||area)]);
+    const BIOME={WHISPERING_WOODS:{tint:0xffffff,ov:0x0c1a0c,oa:.08,spark:0xcfe88a,kind:'wolf'},STONEFANG_CAVES:{tint:0x9a98b4,ov:0x120c1c,oa:.3,spark:0xffb870,kind:'spider'},FORGOTTEN_RUINS:{tint:0xb4b8a4,ov:0x0c1620,oa:.28,spark:0x9ad8ff,kind:'skeleton'},DRAGONS_SPIRE:{tint:0xc29a9a,ov:0x240c10,oa:.34,spark:0xff9a4a,kind:'winged'}}[area]||{tint:0xffffff,ov:0,oa:0,spark:0xffffff,kind:'wolf'};
+    this.biome=BIOME;
+    const tile=(tx,ty,f,d=0,sheet='kt',tint=BIOME.tint)=>{const t=this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);if(tint!==0xffffff)t.setTint(tint);return t;};
+    const rows=Math.ceil(WH/S);
+    for(let y=0;y<rows;y++)for(let x=0;x<COLS;x++){
+      const road=y>=ROAD0&&y<=ROAD1,edge=road&&(y===ROAD0||y===ROAD1);
+      if(road)tile(x,y,edge?(y===ROAD0?13:37):(rnd.frac()<.18?39+rnd.between(0,3):25),0);
+      else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
+    }
+    for(let i=0;i<260;i++){
+      const x=rnd.between(0,COLS-1),y=rnd.between(0,rows-2);
+      if(y>=ROAD0-1&&y<=ROAD1)continue;
+      if(xs.some(sx=>Math.abs(sx-x*S)<110&&y>=ROAD0-3&&y<=ROAD1+3))continue;
+      const k=rnd.between(0,3);
+      if(area==='WHISPERING_WOODS'){tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);}
+      else if(area==='STONEFANG_CAVES'){tile(x,y,43,2);if(k===0)tile(x+1,y,43,2);}
+      else if(area==='FORGOTTEN_RUINS'){tile(x,y,k%2?64:65,2,'kd',0xb8c4b0);if(k===0)tile(x,y-1,64,2,'kd',0xb8c4b0);}
+      else{tile(x,y,43,2);if(k<2)tile(x+1,y,k?27:28,2,'kt',0x9a6a6a);}
+    }
+    this.add.rectangle(WW/2,WH/2,WW,WH,BIOME.ov,BIOME.oa).setDepth(30);
+    // start sign: walk here and press Enter to return to town
+    this.signX=150;this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
+    this.add.text(this.signX,ROAD0*S-22,'Back to camp',{fontFamily:UFONT,fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(5);
+    // stops
+    const names=['Departure','Front line','Waystation','Final approach','Guardian'];
+    xs.forEach((sx,i)=>{
+      const y=ROAD0*S+S*1.5;
+      if(i<room){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
+      if(i===2){ // waystation: campfire and spring
+        this.add.rectangle(sx,y+12,70,18,0x3a2a1e).setDepth(4);
+        const fire=this.add.text(sx,y-6,'🔥',{fontSize:'42px'}).setOrigin(.5).setDepth(6);this.tweens.add({targets:fire,scale:1.15,yoyo:true,repeat:-1,duration:420});
+        this.add.text(sx-80,y+4,'⛺',{fontSize:'44px'}).setOrigin(.5).setDepth(5);this.add.text(sx+78,y+10,'💧',{fontSize:'34px'}).setOrigin(.5).setDepth(5);
+        this.add.text(sx,y-52,i===room?'Waystation':'Waystation ahead',{fontFamily:UFONT,fontSize:'15px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
+        if(i===room&&!shrine)this.stopObj=null;
+        return;
+      }
+      const boss=i===4,kind=boss?enemyKind(route.guardian||''):BIOME.kind;
+      if(boss){ // gate
+        const g=this.add.graphics().setDepth(4);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
+        this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
+      }
+      if(i===room&&game.mode==='OBJECTIVE'){
+        const esc2=mo&&mo.escort;const prop=this.add.text(sx,y,esc2?'🛒':'✦',{fontSize:esc2?'54px':'60px',color:'#9ad8ff',stroke:'#1a4a7a',strokeThickness:5}).setOrigin(.5).setDepth(8);
+        this.tweens.add({targets:prop,scale:1.18,yoyo:true,repeat:-1,duration:700});this.add.text(sx,y-62,esc2?'Supply wagon':'Hostile ward',{fontFamily:UFONT,fontSize:'16px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(9);
+      }else if(i===room&&(game.mode==='COMPLETE'||game.mode==='DEFEAT')){}
+      else if(i===room){
+        const sp=enemyImg(this,sx,y,kind,boss?150:92).setDepth(8);sp.setFlipX(true);this.foe=sp;
+        this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
+        this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:900,ease:'Sine.easeInOut'});
+        const ex=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});
+      }else this.add.text(sx,y,'?',{fontFamily:'Georgia',fontSize:'30px',color:'#cdbfa3',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5).setAlpha(.7);
+    });
+    // clouds and ambience (screen space)
+    const amb=this.add.particles(0,0,'spark',{x:{min:0,max:CW},y:{min:0,max:H},lifespan:5200,speed:{min:5,max:14},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.8,end:0},tint:BIOME.spark,frequency:150,blendMode:'ADD'}).setDepth(800).setScrollFactor(0);
+    // hero
+    const sx0=room===0?220:xs[room-1]+110;
+    this.hshadow=this.add.ellipse(sx0,ROAD0*S+S*1.5+56,40,12,0x000000,.4).setDepth(9);
+    this.hero=heroImg(this,sx0,ROAD0*S+S*1.5+30,54).setDepth(10);
+    const prev=this.registry.get('prevRoom');this.registry.set('prevRoom',room);
+    this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
+    const cam=this.cameras.main;cam.setBackgroundColor('#14100e');cam.setSize(CW,H);cam.setBounds(0,0,WW,WH);cam.startFollow(this.hero,true,.12,.12,-60,0);cam.setRoundPixels(true);
+    this.target=null;
+    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,WW-60),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
+    // HUD
+    const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
+    this.add.text(14,34,room===4?'The guardian waits beyond the gate. Watch for heavy strikes.':room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?(route.opening||'').slice(0,90):room===4?(route.guardian||''):(route.mission||''));
+    if(shrine){
+      const p=$('panel'),m=game.mode;
+      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A mossy spring and an abandoned supply cache. Choose one before moving on.</p><button id="c-spring">Drink at the spring: +45% health</button><button id="c-cache">Take the supplies</button>'
+        :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')} (Work ${esc(mo?.progress)}/2${mo?.escort?', supply integrity '+esc(mo.integrity)+'/100':''})</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button>`
+        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(route.ending||'A trail reclaimed.')}</p><button id="c-town">Return to town</button>`
+        :`<h2>Defeated</h2><p>The wardens found you. Tip: read the enemy warning each turn. Defend when it says Heavy strike, and use your abilities instead of only Attack.</p><button id="c-recover">Recover in town</button>`;
+      const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
+      on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
+      this.hero.setPosition(xs[room]-60,ROAD0*S+S*1.5+30);
+      this.hshadow.setPosition(this.hero.x,this.hero.y+26);
+      if(game.mode==='DEFEAT')this.hero.setAngle(90).setAlpha(.75);
+      if(game.mode==='COMPLETE'){FX.sfx('victory');this.cameras.main.flash(500,255,230,160);FX.burst(this,this.hero.x,this.hero.y-20,0xffd24a,40,320);}
+    }else{
+      setupInteract(this,()=>{if(this.nearSign)this.returnPanel();},()=>hub(this));
+      this.nearSign=false;this.refreshHint=()=>this.registry.set('hint',this.nearSign?'Return to town':'');this.refreshHint();
+    }
+  }
+  returnPanel(){
+    this.openNow();$('panel').innerHTML='<h2>Back to camp?</h2><p>You keep everything you have earned. The expedition ends here.</p><button id="r-yes">Return to town</button><button id="r-no">Keep walking</button>';
+    $('r-yes').onclick=()=>run(this,'town');$('r-no').onclick=()=>{this.game.events.emit('uiClose');};
+  }
+  update(time,dt){
+    if(this.shrine||this.open||this.trig)return;
+    const k=this.keys,sp=275*dt/1000,S=48;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
+    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
+    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
+    const stopX=this.xs[this.room]-70,minY=8*S+30,maxY=11*S+50;
+    if(dx||dy){
+      this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,60,stopX);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,minY,maxY);if(dx)this.hero.setFlipX(dx<0);
+      this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
+    }
+    this.hshadow.setPosition(this.hero.x,this.hero.y+26);
+    const near=Math.abs(this.hero.x-this.signX)<90;if(near!==this.nearSign){this.nearSign=near;this.refreshHint&&this.refreshHint();}
+    if(this.hero.x>=stopX-4&&game.mode==='TRAIL'){this.trig=true;this.engage();}
+  }
+  engage(){
+    const room=this.room;this.target=null;
+    if(room===2){ // waystation: no fight, just arrive
+      FX.sfx('level');this.cameras.main.flash(250,255,230,160);this.time.delayedCall(350,()=>run(this,'continue'));return;
+    }
+    FX.sfx('hurt');this.cameras.main.shake(260,.01);
+    if(this.foe){this.tweens.add({targets:this.foe,x:this.hero.x+70,duration:260,ease:'Quad.easeIn'});this.foe.setTint(0xffb0b0);}
+    this.tweens.add({targets:this.hero,x:this.hero.x-14,duration:120,yoyo:true});
+    this.time.delayedCall(520,()=>{this.cameras.main.flash(220,255,255,255);this.time.delayedCall(220,()=>run(this,'continue'));});
+  }
 }
 
 class TrailScene extends Phaser.Scene{
@@ -1337,11 +1469,11 @@ class DungeonScene extends Phaser.Scene{
 }
 
 if(game.coopActive){try{await loadParty();}catch(e){}}
-const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
+const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

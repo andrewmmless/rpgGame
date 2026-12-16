@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 75,
-    "activeDays": 5,
+    "commits": 76,
+    "activeDays": 6,
     "firstCommit": "2026-08-24",
-    "lastCommit": "2026-12-15",
-    "linesOfCode": 4308,
+    "lastCommit": "2026-12-16",
+    "linesOfCode": 4440,
     "testLines": 787,
     "regions": 4,
     "routes": 12,
@@ -150,6 +150,16 @@
         "story"
       ],
       "text": "docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed."
+    },
+    {
+      "title": "Walkable expedition roads",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "gameplay",
+        "client"
+      ],
+      "text": "Routes are now a scrolling road you walk along: enemies stand on the road, walking into one starts the fight with a charge-in, a campfire waystation, a boss gate, objectives as props, and a return-to-camp sign. Combat actions animate (lunge, block, potion sparkle). Replaces the Continue-button slideshow."
     }
   ],
   "next": [
@@ -537,6 +547,11 @@
       "hash": "20e6d7b",
       "date": "2026-12-15",
       "subject": "Baseline roadmap (11 milestones), realm expansion moved post-launch"
+    },
+    {
+      "hash": "3ea942e",
+      "date": "2026-12-16",
+      "subject": "World bible: identity, history, cast, regions, factions, magic, tone"
     }
   ]
 }

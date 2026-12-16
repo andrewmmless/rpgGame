@@ -127,6 +127,16 @@
         "story"
       ],
       "text": "docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed."
+    },
+    {
+      "title": "Walkable expedition roads",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "gameplay",
+        "client"
+      ],
+      "text": "Routes are now a scrolling road you walk along: enemies stand on the road, walking into one starts the fight with a charge-in, a campfire waystation, a boss gate, objectives as props, and a return-to-camp sign. Combat actions animate (lunge, block, potion sparkle). Replaces the Continue-button slideshow."
     }
   ],
   "next": [

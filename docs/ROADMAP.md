@@ -67,7 +67,7 @@ Goal: walking, fighting and picking things up feel good.
 - [ ] **P0 M** Movement: smooth acceleration, collision with trees, water and buildings (currently open ground), camera follow with a slight lead, click-to-walk with pathing around obstacles.
 - [ ] **P0 M** Hotbar (keys 1 to 4): potion, two abilities, a tool or consumable; usable in the overworld and in fights. No menu needed.
 - [ ] **P0 L** Backpack grid overlay with drag and drop, hover compare, rarity colours, quick sell and quick equip, sort and filter, stack counts, and a clear capacity.
-- [ ] **P0 M** Combat feel: hit flashes, damage numbers, screen shake on heavy hits, status icons, enemy telegraph animations, ability effects, victory and defeat moments.
+- [ ] **P0 M** Combat feel (started: hero lunges, block flash, potion sparkle): hit flashes, damage numbers, screen shake on heavy hits, status icons, enemy telegraph animations, ability effects, victory and defeat moments.
 - [ ] **P0 S** Combat readability: the enemy warning always shown large with an icon (Heavy: defend; Guard: wait; Charge: heal or attack). Done when a new player can state what to do from the screen alone.
 - [ ] **P1 M** Animation: replace static frames with simple walk and attack cycles (use the new art when it arrives, see M10).
 - [ ] **P1 S** Audio feedback for every action (step, pickup, UI, hit, block, level up) and ambient loops per area.
@@ -100,6 +100,7 @@ Goal: no single best button; the correct play changes each fight; hard but fair.
 
 Goal: every area looks, sounds and plays differently, and entering one is an event.
 
+- [x] **P0 M** Expedition roads: each route is a walkable scrolling road with visible encounters (walk into one to fight), a campfire waystation, a boss gate, objectives as props on the road, and a return-to-camp sign. Replaces the Continue slideshow.
 - [ ] **P0 M** Region gates: a real gate structure per region; walking in triggers an arrival moment (banner, music change, camera pan), and shows level range and danger.
 - [ ] **P0 M** Camps: one safe camp per region with rest, a small shop, a quest board, a fast-travel point that unlocks when you reach it; shared by players.
 - [ ] **P0 L** Whispering Woods full pass: woodcutters' camp, wolf dens, glades, hunters' trail, the lost patrol, fog and fireflies, 3 secrets, 1 elite zone, boss lair entrance.
