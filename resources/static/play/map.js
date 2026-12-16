@@ -21,77 +21,92 @@ game=await api('/api/game');
 if(!game||!game.player){location.href='/';return;}
 
 // Node layout matches the classic atlas percentages.
-const regionPos=[[15,20],[40,15],[74,20],[88,41]];
-const gatherPos=[[17,84],[50,84],[83,84]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
+const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
+const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
 const px=([x,y])=>({x:x/100*W,y:y/100*H});
 const regionArt={WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruins',DRAGONS_SPIRE:'spire'},gatherArt=['grove','mine','island'];
-const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,48]),open:true}];
+const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,50]),open:true}];
 game.regions.forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id]||'woods',label:r.name,region:r,...px(regionPos[i]),open:r.unlocked}));
 (game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
 
+
+// ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
+const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
+const FOLK_FRAMES=[85,88,98,100,86,87];
+const ENEMY_FRAME={rat:120,wolf:123,boar:124,spider:122,orc:112,knight:97,skeleton:121,caster:84,golem:109,elemental:108,winged:120,bandit:110};
+function kload(scene){
+  if(!scene.textures.exists('kt'))scene.load.spritesheet('kt','/play/art/kenney/town.png',{frameWidth:16,frameHeight:16});
+  if(!scene.textures.exists('kd'))scene.load.spritesheet('kd','/play/art/kenney/dungeon.png',{frameWidth:16,frameHeight:16});
+}
+function kfix(scene){for(const k of ['kt','kd'])if(scene.textures.exists(k))scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);}
+const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};
+const heroFrame=type=>HERO_FRAME[type]||96;
+function heroImg(scene,x,y,size,type){return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
+function enemyImg(scene,x,y,kind,size){
+  if(kind==='dragon')return scene.add.image(x,y,'enemy-dragon').setDisplaySize(size*1.5,size*.85);
+  return scene.add.image(x,y,'kd',ENEMY_FRAME[kind]??110).setDisplaySize(size,size);
+}
+
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){
-    this.load.svg('atlas','/kingdom-map.svg',{width:W,height:H});
-    ['capital','woods','caves','ruins','spire','grove','mine','island'].forEach(k=>this.load.svg(k,'/play/art/'+k+'.svg',{width:192,height:192}));
-    this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
-    this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});
-  }
+  preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
-    this.add.image(W/2,H/2,'atlas').setDisplaySize(W,H);
     FX.enter(this,'map','fireflies');
-    const g=this.add.graphics();g.lineStyle(3,0x8a6a4a,.7);
-    const cap=nodes[0];
-    nodes.slice(1).forEach(n=>{g.lineBetween(cap.x,cap.y,n.x,n.y);});
-    this.nodeObjs=nodes.map(n=>{
-      const big=n.kind==='capital',size=big?84:62;
-      const plate=this.add.circle(n.x,n.y,size*.58,n.open?0xf3e6d3:0x6b6b6b,.9).setStrokeStyle(3,n.open?0x8a5a2a:0x3a3a3a);
-      const c=this.add.image(n.x,n.y-2,n.art).setDisplaySize(size,size).setInteractive({useHandCursor:true});
-      if(!n.open){c.setTint(0x777777);}
-      const t=this.add.text(n.x,n.y+size*.58+2,n.label+(n.open?'':' 🔒'),{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
-      c.on('pointerdown',()=>this.walkTo(n));
-      c.on('pointerover',()=>this.tweens.add({targets:[c,plate],scale:1.1,duration:120}));
-      c.on('pointerout',()=>this.tweens.add({targets:[c,plate],scale:1,duration:120}));
-      return {n,c:plate,t};});
-    this.hero=this.add.container(cap.x,cap.y+6);
-    this.heroSprite=this.add.image(0,-14,'hero').setDisplaySize(44,44);
-    this.hero.add(this.heroSprite);
-    this.hero.setDepth(10);
-    this.bob=this.tweens.add({targets:this.heroSprite,y:-18,yoyo:true,repeat:-1,duration:500,ease:'Sine.easeInOut'});
+    const S=48,COLS=19,ROWS=15,tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
+    const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
+    this.add.rectangle(W/2,H/2,W,H,0x6aa05a);
+    const cap=nodes[0],cx=Math.round(cap.x/S),cy=Math.round(cap.y/S);
+    // dirt roads from the capital to every landmark (2 tiles wide, L-shaped)
+    const road=new Set(),add=(x,y)=>{road.add(x+','+y);};
+    nodes.slice(1).forEach(n=>{const nx=Math.round(n.x/S),ny=Math.round(n.y/S);
+      for(let x=Math.min(cx,nx);x<=Math.max(cx,nx);x++){add(x,cy);add(x,cy+1);}
+      for(let y=Math.min(cy,ny);y<=Math.max(cy,ny);y++){add(nx,y);add(nx+1,y);}});
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=rnd.frac();
+      if(road.has(x+','+y))tile(x,y,rnd.frac()<.2?39+rnd.between(0,3):25,0);
+      else tile(x,y,r<.05?1:r<.09?2:0,0);}
+    // scenery
+    for(let i=0;i<46;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
+      if(road.has(x+','+y)||road.has(x+','+(y+1)))continue;
+      if(nodes.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
+      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);else tile(x,y+1,k===2?27:28,2);}
+    // landmarks
+    const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));};
+    const RED=[[52,53,54,55],[64,65,66,67]],GREY=[[48,49,50,51],[60,61,62,63]];
+    this.nodeObjs=[];
+    nodes.forEach(n=>{
+      const c=n.kind==='capital',tx=Math.round(n.x/S),bot=Math.floor(n.y/S)-1,objs=[];
+      const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
+      if(c){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);put(tx-3,bot-1,16);put(tx-3,bot,16);put(tx+2,bot-1,15);put(tx+2,bot,15);}
+      else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
+      else if(n.id==='STONEFANG_CAVES'){[108,109,110].forEach((f,i)=>put(tx-1+i,bot-1,f));[111,112,113].forEach((f,i)=>put(tx-1+i,bot,f));put(tx-2,bot,96);put(tx+2,bot,98);}
+      else if(n.id==='FORGOTTEN_RUINS'){[57,58,59].forEach((f,i)=>put(tx-1+i,bot,f,'kd'));put(tx-2,bot-1,28,'kd');put(tx-2,bot,28,'kd');put(tx+2,bot-1,28,'kd');put(tx+2,bot,28,'kd');put(tx,bot-1,43);}
+      else if(n.id==='DRAGONS_SPIRE'){for(let i=0;i<4;i++)put(tx,bot-3+i,i===0?29:28,'kd');put(tx-1,bot,28,'kd');put(tx+1,bot,28,'kd');}
+      else if(n.kind==='gather'){const art={grove:[5,29,5],mine:[43,115,106],island:[93,94,106]}[n.art]||[5,5,5];art.forEach((f,i)=>put(tx-1+i,bot,f));}
+      const locked=!n.open;
+      if(locked)objs.forEach(o=>o.setTint(0x666677));
+      const lab=this.add.text(n.x,(bot+1)*S+4,n.label+(locked?' 🔒':''),{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);
+      this.nodeObjs.push({n,c:objs[0]||lab,t:lab});
+    });
+    // drifting clouds
     const cloudMask=this.make.graphics().fillStyle(0xffffff).fillRoundedRect(0,0,W,H,25).createGeometryMask();
-    for(let i=0;i<3;i++){const c=this.add.image(Phaser.Math.Between(0,W),70+i*190,'cloud').setDisplaySize(160,60).setDepth(5).setAlpha(.8);
-      c.setMask(cloudMask);this.tweens.add({targets:c,x:W+120,duration:60000+i*15000,repeat:-1,onRepeat:()=>{c.x=-120;}});}this.at=cap;this.moving=false;
-    this.tweens.add({targets:this.nodeObjs.filter(o=>o.n.open).map(o=>o.c),scale:1.12,yoyo:true,repeat:-1,duration:900});
-    this.keys=this.input.keyboard.createCursorKeys();
-    this.input.keyboard.on('keydown-ENTER',()=>this.arrive(this.at));
+    for(let i=0;i<3;i++){const c=this.add.image(Phaser.Math.Between(0,W),70+i*190,'cloud').setDisplaySize(160,60).setDepth(40).setAlpha(.55);c.setMask(cloudMask);
+      this.tweens.add({targets:c,x:W+120,duration:60000+i*15000,repeat:-1,onRepeat:()=>{c.x=-120;}});}
+    // hero
+    this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);this.at=null;this.near=undefined;this.target=null;
+    this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
+    this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
+    this.input.on('pointerdown',p=>{this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.cameras.main.setBackgroundColor('#14100e');
-    this.showPanel(cap);
+    this.showPanel(cap);this.near=cap.id;
   }
-  update(){
-    if(this.moving)return;
-    const k=this.keys;let dx=0,dy=0;
-    if(Phaser.Input.Keyboard.JustDown(k.left))dx=-1;else if(Phaser.Input.Keyboard.JustDown(k.right))dx=1;
-    else if(Phaser.Input.Keyboard.JustDown(k.up))dy=-1;else if(Phaser.Input.Keyboard.JustDown(k.down))dy=1;
-    if(!dx&&!dy)return;
-    let best=null,bs=1e9;
-    for(const n of nodes){if(n===this.at)continue;const vx=n.x-this.at.x,vy=n.y-this.at.y;
-      const along=dx?vx*dx:vy*dy;if(along<=10)continue;const side=dx?Math.abs(vy):Math.abs(vx);
-      const s=Math.hypot(vx,vy)+side*1.5;if(s<bs){bs=s;best=n;}}
-    if(best)this.walkTo(best);
+  update(_,dt){
+    const k=this.keys,sp=240*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
+    if(dx||dy){this.target=null;const l=Math.hypot(dx,dy);dx=dx/l*sp;dy=dy/l*sp;}
+    else if(this.target){const vx=this.target.x-this.hero.x,vy=this.target.y-this.hero.y,d=Math.hypot(vx,vy);if(d<4)this.target=null;else{dx=vx/d*Math.min(sp,d);dy=vy/d*Math.min(sp,d);}}
+    if(dx||dy){this.hero.x=Phaser.Math.Clamp(this.hero.x+dx,20,W-20);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy,40,H-20);if(dx)this.hero.setFlipX(dx<0);}
+    let best=null,bd=80;for(const n of nodes){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
+    const id=best?best.id:null;if(id!==this.near){this.near=id;if(best)this.showPanel(best);else{$('panel').innerHTML='<h2>The Kingdom of Cindergard</h2><p>Walk with the arrow keys or WASD, or click where to go. Step up to a landmark to travel there.</p>';}}
   }
-  walkTo(n){
-    if(this.moving||n===this.at)return;
-    if(!n.open){this.showPanel(n);flash('That road is sealed until the preceding region falls.');return;}
-    // Walk via the capital hub so the hero follows the drawn roads.
-    const path=[];if(this.at!==nodes[0]&&n!==nodes[0])path.push(nodes[0]);path.push(n);
-    this.moving=true;$('panel').innerHTML='<p>Travelling…</p>';
-    const step=()=>{const next=path.shift();
-      if(!next){this.moving=false;this.at=n;this.arrive(n);return;}
-      this.heroSprite.setFlipX(next.x<this.hero.x);const d=Phaser.Math.Distance.Between(this.hero.x,this.hero.y,next.x,next.y);
-      this.tweens.add({targets:this.hero,x:next.x,y:next.y+6,duration:d*3.2,ease:'Sine.easeInOut',onComplete:step});};
-    step();
-  }
-  arrive(n){this.showPanel(n);}
   showPanel(n){
     const scene=this,p=$('panel');    const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
@@ -141,7 +156,7 @@ async function run(scene,action,value){
 
 class TrailScene extends Phaser.Scene{
   constructor(){super('trail');}
-  preload(){if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});}
+  preload(){if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});kload(this);}
   create(){
     const route=game.route,room=game.room||0,prev=this.registry.get('prevRoom');
     FX.enter(this,'trail',game.area==='DRAGONS_SPIRE'?'embers':'fireflies');
@@ -156,7 +171,7 @@ class TrailScene extends Phaser.Scene{
       this.add.text(x,y+30,(i+1)+' · '+names[i],{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
       if(boss)this.add.text(x,y-8,'☠',{fontSize:'22px',color:'#fff'}).setOrigin(.5);
     });
-    const hero=this.add.image(xs[Math.min(prev??room,4)],y-34,'hero').setDisplaySize(52,52).setDepth(5);
+    const hero=heroImg(this,xs[Math.min(prev??room,4)],y-34,56).setDepth(5);
     if(prev!==undefined&&prev!==room)this.tweens.add({targets:hero,x:xs[Math.min(room,4)],duration:1200,ease:'Sine.easeInOut'});
     this.tweens.add({targets:hero,y:y-40,yoyo:true,repeat:-1,duration:500});
     this.registry.set('prevRoom',room);
@@ -192,9 +207,9 @@ class CombatScene extends Phaser.Scene{
   constructor(){super('combat');}
   preload(){
     this.kind=enemyKind(game.enemy.name);
-    const k='enemy-'+this.kind;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',this.kind==='dragon'?{width:600,height:340}:{width:320,height:320});
+    if(this.kind==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
     if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});
-    if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
+    kload(this);
   }
   float(x,y,text,color){
     const t=this.add.text(x,y,text,{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(20);
@@ -219,10 +234,10 @@ class CombatScene extends Phaser.Scene{
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
-    const enemy=this.enemySprite=this.add.image(660,big?330:310,'enemy-'+kind).setDisplaySize(big?400:270,big?226:270);
+    const enemy=this.enemySprite=enemyImg(this,660,big?330:300,kind,big?270:230);
     this.tweens.add({targets:enemy,y:enemy.y-8,yoyo:true,repeat:-1,duration:1400,ease:'Sine.easeInOut'});
     // hero
-    const hero=this.heroSprite=this.add.image(220,420,'hero').setDisplaySize(150,150);
+    const hero=this.heroSprite=heroImg(this,220,420,150);
     this.tweens.add({targets:hero,y:hero.y-6,yoyo:true,repeat:-1,duration:600,ease:'Sine.easeInOut'});
     // HUD
     this.add.text(W-30,22,(e.boss?'☠ ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
@@ -264,41 +279,58 @@ class CombatScene extends Phaser.Scene{
 class TownScene extends Phaser.Scene{
   constructor(){super('town');}
   preload(){
-    ['inn','forge','market','board','barracks','gate','fountain','lodge'].forEach(k=>{if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:240,height:240});});
-    if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
+    kload(this);
   }
   create(){
     FX.enter(this,'town','leaves');
-    // ground and paths
-    this.add.rectangle(W/2,H/2,W,H,0x6f9a5a);
-    this.add.rectangle(W/2,H/2,W,H,0x000000,.08);
-    const path=0xd9c299;
-    this.add.rectangle(W/2,330,W-80,70,path).setStrokeStyle(3,0xb09a70);
-    this.add.rectangle(W/2,480,90,380,path).setStrokeStyle(3,0xb09a70);
-    this.add.rectangle(180,420,70,200,path,.0);
-    this.add.image(W/2,330,'fountain').setDisplaySize(150,150).setDepth(1);
-    // buildings: door point is where the hero must stand
+    // ---- pixel-art town built from Kenney tiles (16px scaled x3) ----
+    const S=48,COLS=19,ROWS=15,tile=(tx,ty,f,d=1,sheet='kt')=>this.add.image(tx*S,ty*S,sheet,f).setOrigin(0).setScale(3).setDepth(d);
+    const rnd=new Phaser.Math.RandomDataGenerator(['cindergard']);
+    // path cells: a horizontal avenue, a vertical road to the gate, and spurs to the left and right plazas
+    const path=new Set();const addRect=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)path.add(x+','+y);};
+    addRect(1,6,17,7);addRect(8,6,10,13);addRect(2,10,5,11);addRect(14,10,17,11);
+    const has=(x,y)=>path.has(x+','+y);
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+      if(!has(x,y)){const r=rnd.frac();tile(x,y,r<.06?1:r<.1?2:0,0);continue;}
+      const T=!has(x,y-1),B=!has(x,y+1),L=!has(x-1,y),R=!has(x+1,y);
+      const f=T&&L?12:T&&R?14:B&&L?36:B&&R?38:T?13:B?37:L?24:R?26:25;tile(x,y,f,0);
+    }
+    // little houses: roof (2 rows) + wall (2 rows); door in the bottom row
+    const STY={
+      red:{roof:[[52,53,54,55],[64,65,66,67]],wall:[[72,73,73,75],[84,85,84,86]]},
+      redgrey:{roof:[[52,53,54,55],[64,65,66,67]],wall:[[76,77,77,79],[88,89,88,90]]},
+      grey:{roof:[[48,49,50,51],[60,61,62,63]],wall:[[76,77,77,79],[88,89,88,91]]},
+      greydoor:{roof:[[48,49,50,51],[60,61,62,63]],wall:[[76,77,77,79],[88,90,91,88]]}
+    };
+    const house=(tx,ty,style)=>{const s=STY[style];
+      [...s.roof,...s.wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,2)));
+      this.add.ellipse((tx+2)*S,(ty+4)*S-4,190,18,0x000000,.18).setDepth(1);};
     const defs=[
-      {id:'inn',x:150,y:210,label:'The Lantern Inn'},
-      {id:'forge',x:340,y:210,label:'Hearthforge'},
-      {id:'market',x:560,y:210,label:'Apothecary'},
-      {id:'barracks',x:750,y:210,label:'Captain Elin'},
-      {id:'board',x:150,y:470,label:'Noticeboard'},
-      {id:'lodge',x:750,y:470,label:'Dungeon Lodge'},
-      {id:'gate',x:W/2,y:H-90,label:'To the kingdom map'}];
+      {id:'inn',tx:0,ty:1,style:'red',label:'The Lantern Inn',door:1},
+      {id:'forge',tx:4.8,ty:1,style:'grey',label:'Hearthforge',door:1},
+      {id:'market',tx:9.7,ty:1,style:'redgrey',label:'Apothecary',door:1},
+      {id:'barracks',tx:14.6,ty:1,style:'greydoor',label:'Captain Elin',door:1}];
+    defs.forEach(d=>house(d.tx,d.ty,d.style));
+    // doors: the hero must stand just below the door tile
+    defs.forEach(d=>{d.x=(d.tx+d.door+.5)*S;d.y=(d.ty+4)*S-6;});
+    // lodge (lower right) and noticeboard (lower left)
+    house(14.6,8,'greydoor');defs.push({id:'lodge',tx:14.6,ty:8,label:'Dungeon Lodge',x:(14.6+1+.5)*S,y:(8+4)*S-6});
+    tile(2,9,83,3).setScale(6);this.add.text(2*S+48,10*S+26,'',{});
+    defs.push({id:'board',x:3*S,y:10*S+4,label:'Noticeboard'});
+    // castle gate at the bottom of the road
+    [[8,12,111],[9,12,112],[10,12,113],[8,13,108],[9,13,109],[10,13,110]].forEach(([x,y,f])=>tile(x,y,f,2));
+    defs.push({id:'gate',x:W/2,y:11*S+4,label:'To the kingdom map'});
     this.places=defs;
-    defs.forEach(d=>{
-      this.add.ellipse(d.x,d.y+58,130,24,0x000000,.2).setDepth(2);
-      this.add.image(d.x,d.y,d.id).setDisplaySize(170,170).setDepth(2);
-      this.add.text(d.x,d.y+78,d.label,{fontFamily:'Georgia',fontSize:'16px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);
-    });
-    // trees for colour
-    [[40,90],[860,90],[860,420],[60,610],[840,610],[330,520],[560,520]].forEach(([x,y])=>{this.add.circle(x,y,26,0x3f8a49).setStrokeStyle(3,0x2a5a26).setDepth(1);this.add.rectangle(x,y+30,8,14,0x5a3b22).setDepth(0);});
-    FX.smoke(this,197,172);FX.smoke(this,384,150);
+    defs.forEach(d=>{const ly=d.id==='gate'?11*S-8:d.id==='board'?10*S+34:d.y+6;this.add.text(d.id==='board'?3*S:d.x,ly,d.label,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);});
+    // trees (two tiles tall) and a plaza of stones in the middle
+    [[0,6],[18,6],[0,12],[18,12],[6,10],[12,10],[2,12],[16,12],[12,12],[6,12]].forEach(([x,y],i)=>{const g=i%2;tile(x,y,g?3:4,3);tile(x,y+1,g?15:16,3);});
+    [[7,5,43],[11,5,43],[7,8,43],[11,8,43]].forEach(([x,y,f])=>tile(x,y,f,1));
+    [[15,13,29],[3,5,29],[16,5,5],[1,5,5]].forEach(([x,y,f])=>tile(x,y,f,1));
+    FX.smoke(this,(0+3.5)*S,1*S+14);FX.smoke(this,(4.8+3.5)*S,1*S+14);
     // wandering villagers add life
-    this.folk=[[0xe8a35a,300,380],[0x9be0ff,620,400],[0xff9ab0,480,560]].map(([tint,x,y])=>{
-      const s=this.add.image(x,y,'hero').setDisplaySize(44,44).setTint(tint).setDepth(9);s.home={x,y};this.wander(s);return s;});
-    this.hero=this.add.image(W/2,420,'hero').setDisplaySize(54,54).setDepth(10);
+    this.folk=[[300,380],[620,400],[480,560]].map(([x,y],i)=>{
+      const s=this.add.image(x,y,'kd',FOLK_FRAMES[i]).setDisplaySize(44,44).setDepth(9);s.home={x,y};this.wander(s);return s;});
+    this.hero=heroImg(this,W/2,420,54).setDepth(10);
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.target=null;this.near=undefined;
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D'});
@@ -467,10 +499,9 @@ const classTint={WARRIOR:0xe0a060,MAGE:0x9ab8ff,CLERIC:0xfff0a0,ROGUE:0xb0e0a0};
 class DungeonScene extends Phaser.Scene{
   constructor(){super('dungeon');}
   preload(){
-    if(!this.textures.exists('hero'))this.load.svg('hero','/play/art/hero.svg',{width:96,height:96});
-    ['woods','caves','ruins'].forEach(k=>{});
+    kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
-    const k='enemy-'+this.dk;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:320,height:320});
+    if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);this.send(action,value);}
   async send(action,value){
@@ -496,7 +527,7 @@ class DungeonScene extends Phaser.Scene{
     if(['VICTORY','DEFEAT','ABANDONED'].includes(st))return this.finish();
     // party members on the left
     (party.members||[]).forEach((m,i)=>{
-      const x=150+i*120,y=430-i*50;const h=this.add.image(x,y,'hero').setDisplaySize(110,110).setTint(classTint[m.type]||0xffffff);
+      const x=150+i*120,y=430-i*50;const h=heroImg(this,x,y,110,m.type);
       this.tweens.add({targets:h,y:y-6,yoyo:true,repeat:-1,duration:600+i*120});
       this.add.text(x,y+58,m.name+(m.you?' (you)':''),{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
       const bw=110;this.add.rectangle(x-bw/2,y+84,bw,10,0x000000,.7).setOrigin(0,.5).setStrokeStyle(1,0xf3e6d3);
@@ -506,7 +537,7 @@ class DungeonScene extends Phaser.Scene{
     });
     const e=party.enemy;
     if(st==='BATTLE'){
-      const big=this.dk==='dragon';const sp=this.add.image(680,310,'enemy-'+this.dk).setDisplaySize(big?400:260,big?226:260);
+      const big=this.dk==='dragon';const sp=enemyImg(this,680,300,this.dk,big?270:230);
       this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:1400});
       this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
       this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
@@ -553,7 +584,7 @@ class DungeonScene extends Phaser.Scene{
     this.add.text(W/2,210,'Party code',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85'}).setOrigin(.5);
     this.add.text(W/2,252,String(party.id).toUpperCase(),{fontFamily:'monospace',fontSize:'54px',color:'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5);
     this.add.text(W/2,310,party.missionName||'',{fontFamily:'Georgia',fontSize:'22px',color:'#f3e6d3'}).setOrigin(.5);
-    (party.members||[]).forEach((m,i)=>{this.add.image(W/2-70+i*140,430,'hero').setDisplaySize(100,100).setTint(classTint[m.type]||0xffffff);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
+    (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
     const pan=$('panel'),ready=(party.members||[]).length===2;
     pan.innerHTML='<div><p>Share the code with a friend. Both players need to unlock this contract.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-leave" style="background:#4a3320">Leave party</button></div>';
