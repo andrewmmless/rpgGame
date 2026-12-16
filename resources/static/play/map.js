@@ -402,12 +402,49 @@ function showScreen(scene,name,arg){
   (R.binds||[]).forEach(([id,fn])=>{const el=$(id);if(el)el.onclick=fn;});
   const back=$('s-back');if(back)back.onclick=()=>{scene.screenRefresh=null;hub(scene);};
 }
+function openCoopMenu(scene){
+  scene.openNow();
+  const panel=$('panel'),contracts=game.dungeonContracts||[];
+  if(game.coopActive){
+    panel.innerHTML='<h2>Play together</h2>'+BTN('co-resume','Resume your party')+BTN('co-back','Back');
+  }else{
+    panel.innerHTML='<h2>Play together</h2><p>Pick a contract to create a party, then share its code. To join your partner, enter their code below.</p>'+
+      contracts.map((c,i)=>BTN('co-host-'+i,c.name+' (Lv '+c.minLevel+'–'+c.maxLevel+')',{dis:!c.unlocked})).join('')+
+      '<input id="t-code" maxlength="16" data-label="Party code" placeholder="Party code">'+BTN('co-join','Join party')+BTN('co-back','Back');
+  }
+  const enter=async (path,body)=>{
+    panel.querySelectorAll('button').forEach(button=>button.disabled=true);
+    try{
+      if(body)party=await api(path,body);
+      else await loadParty();
+      if(!party.joined)throw new Error('No active party.');
+      game=await api('/api/game');
+      scene.scene.start('dungeon');
+    }catch(e){
+      flash(e.message);
+      try{game=await api('/api/game');}catch{}
+      if(scene.scene.isActive()&&scene.open)openCoopMenu(scene);
+    }
+  };
+  $('co-back').onclick=()=>hub(scene);
+  if(game.coopActive)$('co-resume').onclick=()=>enter();
+  else{
+    $('co-join').onclick=()=>{
+      const code=$('t-code').value.trim();
+      if(!code){flash('Enter your partner’s party code.');return;}
+      enter('/api/coop/join',{code});
+    };
+    contracts.forEach((c,i)=>{$('co-host-'+i).onclick=()=>enter('/api/coop/create',{dungeon:c.id});});
+  }
+}
+
 function hub(scene){
   scene.openNow&&scene.openNow();scene.screenRefresh=null;
   const pl=game.player,town=game.mode==='TOWN',claimable=journalQuests().filter(q=>q.complete&&!game.claimed.includes(q.id)).length;
   $('panel').innerHTML=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
     (scene.openWorldMap?BTN('h-map','World map',{desc:'See where you have been. Set a waypoint to walk to, or fast travel to places you have visited.'}):'')+
     (scene.sys.settings.key==='route'?BTN('h-town','Return to town',{desc:'Leave the expedition and go home. You keep what you have earned.'}):'')+
+    (town?BTN('h-coop','Play together',{desc:'Host a dungeon, enter your partner’s code, or resume your party.'}):'')+
     BTN('h-chars','Characters',{dis:!town,desc:town?'Switch heroes or start a new one. You have four slots; each keeps its own progress.':'Switch characters from town.'})+
     BTN('h-pack','Equipment',{desc:'Equip, improve, protect and sell your gear. Open chests.'})+
     BTN('h-beast','Bestiary',{desc:'The creatures you have met and what each one is weak to.'})+
@@ -420,6 +457,7 @@ function hub(scene){
     BTN('h-snd',FX.muted?'Sound: off':'Sound: on',{desc:'Turn music and effects on or off.'})+
     BTN('h-guild','Guild hall',{desc:'Your private guild: shared treasury, house projects and your fellow adventurers.'});
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+  on('h-coop',()=>openCoopMenu(scene));
   on('h-chars',async()=>{
     try{const v=await api('/api/characters');const p=$('panel');
       p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+'<button id="ch-x" style="background:#4a3320">Back</button>';
@@ -579,7 +617,7 @@ function installPresence(scene,key){
       const inv=(r.invites||[]).find(i=>!(scene.seenInv||(scene.seenInv=new Set())).has(i.code));
       if(inv&&world&&!scene.open&&game.mode==='TOWN'){scene.seenInv.add(inv.code);scene.openNow();FX.sfx('coin');
         $('panel').innerHTML=`<h2>${esc(inv.from)} invites you</h2><p>${esc(inv.from)} wants you for ${esc(inv.label)}, a two-player dungeon. Your party is formed the moment you accept.</p><button id="iv-yes">Accept</button><button id="iv-no">Decline</button>`;
-        $('iv-yes').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});party=await api('/api/coop/join',{code:inv.code});game=await api('/api/game');scene.scene.start('dungeon');}catch(e){flash(e.message);scene.game.events.emit('uiClose');}};
+        $('iv-yes').onclick=async()=>{try{party=await api('/api/coop/join',{code:inv.code});api('/api/presence/decline',{code:inv.code}).catch(()=>{});game=await api('/api/game');scene.scene.start('dungeon');}catch(e){scene.seenInv.delete(inv.code);flash(e.message);scene.game.events.emit('uiClose');}};
         $('iv-no').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});}catch(e){}scene.game.events.emit('uiClose');};}
       const n=ghosts.size,online=r.online||1;
       note.setText(online<=1?'':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
@@ -1662,9 +1700,6 @@ class TownScene extends Phaser.Scene{
     if(['rest','train'].includes(action)){this.game.events.emit('uiClose');return;}
     this.showPanel(this.near);
   }
-  async openParty(){try{await loadParty();if(!party.joined){flash('No active party.');return;}this.scene.start('dungeon');}catch(e){flash(e.message);}}
-  async createParty(id){try{party=await api('/api/coop/create',{dungeon:id});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
-  async joinParty(code){try{party=await api('/api/coop/join',{code:String(code||'').trim()});game=await api('/api/game');this.scene.start('dungeon');}catch(e){flash(e.message);FX.sfx('deny');}}
   showPanel(id){
     if(id==='waystone'){this.waystone();return;}
     if(id?.startsWith('coach')){this.directory(true,true);return;}
@@ -1717,12 +1752,8 @@ class TownScene extends Phaser.Scene{
         }]);
       }
     }else if(id==='lodge'){
-      const cs=(game.dungeonContracts||[]);
-      html=head('The Dungeon Lodge','two-player contracts','Four rooms: a guard, a vault-or-shrine choice, a trap and a boss. Bring a friend.')+
-        (game.coopActive?b('t-resume','Return to your dungeon party →',false):cs.map((c,i)=>b('t-c'+i,'Take: '+esc(c.name)+' (Lv '+c.minLevel+'–'+c.maxLevel+')',!town||!c.unlocked,i===0)).join('')+
-        '<div style="margin-top:6px">Have a code? <input id="t-code" maxlength="16" style="width:110px;padding:6px;border-radius:6px;border:1px solid #6b4f3a;background:#14100e;color:#fff;text-transform:uppercase" placeholder="CODE">'+b('t-join','Join',!town,false)+'</div>');
-      binds=[['t-resume',()=>this.openParty()],['t-join',()=>this.joinParty($('t-code').value)]];
-      cs.forEach((c,i)=>binds.push(['t-c'+i,()=>this.createParty(c.id)]));
+      openCoopMenu(this);
+      return;
     }else if(id==='stable'){
       const owns=game.claimed?.includes('mount:horse');
       html=head('Royal Stable','stablemaster','Hold Shift on the kingdom roads to travel faster. A riding horse lets you gallop.');
