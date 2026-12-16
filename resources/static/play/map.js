@@ -79,8 +79,8 @@ class MapScene extends Phaser.Scene{
       if(c){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);put(tx-3,bot-1,16);put(tx-3,bot,16);put(tx+2,bot-1,15);put(tx+2,bot,15);}
       else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
       else if(n.id==='STONEFANG_CAVES'){[108,109,110].forEach((f,i)=>put(tx-1+i,bot-1,f));[111,112,113].forEach((f,i)=>put(tx-1+i,bot,f));put(tx-2,bot,96);put(tx+2,bot,98);}
-      else if(n.id==='FORGOTTEN_RUINS'){[57,58,59].forEach((f,i)=>put(tx-1+i,bot,f,'kd'));put(tx-2,bot-1,28,'kd');put(tx-2,bot,28,'kd');put(tx+2,bot-1,28,'kd');put(tx+2,bot,28,'kd');put(tx,bot-1,43);}
-      else if(n.id==='DRAGONS_SPIRE'){for(let i=0;i<4;i++)put(tx,bot-3+i,i===0?29:28,'kd');put(tx-1,bot,28,'kd');put(tx+1,bot,28,'kd');}
+      else if(n.id==='FORGOTTEN_RUINS'){[-2,-1,0,1,2].forEach(i=>{put(tx+i,bot,i%2?65:64,'kd');if(i%2===0&&i!==0)put(tx+i,bot-1,64,'kd');});put(tx-1,bot+0,76,'kd');put(tx,bot-1,43);put(tx+1,bot-1,43);put(tx-2,bot+1,43);}
+      else if(n.id==='DRAGONS_SPIRE'){[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
       else if(n.kind==='gather'){const art={grove:[5,29,5],mine:[43,115,106],island:[93,94,106]}[n.art]||[5,5,5];art.forEach((f,i)=>put(tx-1+i,bot,f));}
       const locked=!n.open;
       if(locked)objs.forEach(o=>o.setTint(0x666677));
@@ -412,13 +412,15 @@ function gearShape(item){
   if(slot==='ARMOUR')return ['EPIC','LEGENDARY'].includes(item.rarity)?'plate':/mail|plate/i.test(name)?'mail':'coat';
   return /dagger|whisperfang/i.test(name)?'daggers':/staff/i.test(name)?'staff':/mace|sceptre/i.test(name)?'mace':/sword|edge|dawnbringer/i.test(name)?'sword':({MAGE:'staff',CLERIC:'mace',ROGUE:'daggers',WARRIOR:'sword'}[game.player.type]||'sword');
 }
-const gearKey=item=>'gear-'+gearShape(item)+'-'+(['COMMON','RARE','EPIC','LEGENDARY'].includes(item.rarity)?item.rarity:'COMMON');
+const GEAR_FRAME={sword:104,daggers:103,staff:130,mace:117,coat:101,mail:102,plate:102};
+function gearImg(scene,x,y,size,item){return scene.add.image(x,y,'kd',GEAR_FRAME[gearShape(item)]||104).setDisplaySize(size,size);}
+const rarityNum=r=>Phaser.Display.Color.HexStringToColor(RARITY_COL[r]||RARITY_COL.COMMON).color;
 const prettyName=v=>String(v||'').toLowerCase().replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 
 class PackScene extends Phaser.Scene{
   constructor(){super('pack');}
   preload(){
-    for(const sh of ['sword','staff','mace','daggers','coat','mail','plate'])for(const r of Object.keys(RARITY_COL)){const k='gear-'+sh+'-'+r;if(!this.textures.exists(k))this.load.svg(k,'/play/art/'+k+'.svg',{width:160,height:160});}
+    kload(this);
   }
   create(){
     FX.enter(this,'pack');
@@ -434,7 +436,7 @@ class PackScene extends Phaser.Scene{
       const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=24+i*292,y=62;
       this.add.rectangle(x,y,280,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
       this.add.text(x+100,y+10,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
-      if(row){this.add.image(x+48,y+46,gearKey(row.item)).setDisplaySize(72,72);
+      if(row){this.add.rectangle(x+48,y+46,70,70,0x14100e).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+48,y+46,60,row.item);
         this.add.text(x+96,y+30,row.item.name,{fontFamily:'Georgia',fontSize:'17px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:176}});
         this.add.text(x+96,y+66,'+'+row.item.power+' '+(slot==='WEAPON'?'attack':'armour'),{fontFamily:'Georgia',fontSize:'14px',color:'#f3e6d3'});}
       else this.add.text(x+96,y+40,'Nothing equipped',{fontFamily:'Georgia',fontSize:'16px',color:'#776a5a'});
@@ -443,8 +445,8 @@ class PackScene extends Phaser.Scene{
     const cols=6,step=92,gx=24,gy=176;this.tiles=[];
     inv.forEach((r,i)=>{
       const x=gx+(i%cols)*step,y=gy+Math.floor(i/cols)*step,isSel=sel&&r.item.id===sel.item.id;
-      const box=this.add.rectangle(x,y,84,84,isSel?0x4a3320:0x2a211c).setOrigin(0).setStrokeStyle(isSel?3:2,isSel?0xe8a35a:0x5a4630).setInteractive({useHandCursor:true});
-      this.add.image(x+42,y+40,gearKey(r.item)).setDisplaySize(62,62);
+      const box=this.add.rectangle(x,y,84,84,isSel?0x4a3320:0x2a211c).setOrigin(0).setStrokeStyle(isSel?4:3,isSel?0xffffff:rarityNum(r.item.rarity)).setInteractive({useHandCursor:true});
+      gearImg(this,x+42,y+40,60,r.item);
       this.add.text(x+4,y+68,'+'+r.item.power,{fontFamily:'Georgia',fontSize:'12px',color:'#fff',stroke:'#000',strokeThickness:3});
       if(r.equipped)this.add.text(x+80,y+4,'E',{fontFamily:'Georgia',fontSize:'13px',color:'#7bff9a',stroke:'#000',strokeThickness:3}).setOrigin(1,0);
       if(r.protected)this.add.text(x+80,y+68,'★',{fontSize:'13px',color:'#ffd24a'}).setOrigin(1,0);
@@ -455,7 +457,7 @@ class PackScene extends Phaser.Scene{
     const dx=610;this.add.rectangle(dx,62,266,H-86,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
     if(sel){
       const i=sel.item,cur=game.inventory.find(r=>r.equipped&&r.item.slot===i.slot),stat=i.slot==='WEAPON'?'attack':'armour',delta=i.power-(cur?.item.power||0);
-      this.add.image(dx+133,130,gearKey(i)).setDisplaySize(110,110);
+      this.add.rectangle(dx+133,130,120,120,0x14100e).setStrokeStyle(4,rarityNum(i.rarity));gearImg(this,dx+133,130,100,i);
       this.add.text(dx+133,200,prettyName(i.rarity)+' · '+prettyName(i.slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'}).setOrigin(.5,0);
       this.add.text(dx+133,222,i.name,{fontFamily:'Georgia',fontSize:'21px',color:RARITY_COL[i.rarity]||'#fff',align:'center',wordWrap:{width:240}}).setOrigin(.5,0);
       this.add.text(dx+16,290,`+${i.power} ${stat}\nFound at level ${i.level} · Upgrade ${i.upgrades}/5`,{fontFamily:'Georgia',fontSize:'16px',color:'#f3e6d3'});
@@ -544,7 +546,7 @@ class DungeonScene extends Phaser.Scene{
       this.add.rectangle(W-329,120,Math.max(0,298*e.health/Math.max(1,e.maxHealth)),10,0xc0392b).setOrigin(0,.5);
     }
     if(st==='HAZARD'){
-      for(let i=0;i<6;i++){const bx=420+i*70;const blade=this.add.rectangle(bx,330,10,160,0xbfc4d0).setStrokeStyle(2,0x555);this.tweens.add({targets:blade,y:{from:250,to:410},yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
+      for(let i=0;i<6;i++){const bx=420+i*70;const hc=/vent|molten/i.test(d.hazard)?[0xe8742a,0x7a2a10]:/ward|whisper/i.test(d.hazard)?[0xa78bfa,0x3a2a6a]:[0x5fae4f,0x214a1c];const blade=this.add.rectangle(bx,330,12,160,hc[0]).setStrokeStyle(2,hc[1]);this.tweens.add({targets:blade,y:{from:250,to:410},yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
       this.add.text(W/2+60,170,d.hazard,{fontFamily:'Georgia',fontSize:'28px',color:'#ffd9a0',stroke:'#000',strokeThickness:6}).setOrigin(.5);
       this.add.rectangle(W/2+60,215,300,16,0x000000,.7).setStrokeStyle(2,0xf3e6d3);this.add.rectangle(W/2+60-148,215,296*d.progress/3,12,0x4f8f4a).setOrigin(0,.5);
       this.add.text(W/2+60,238,'Disarmed '+d.progress+'/3 · hits both for '+d.hazardDamage+' each turn',{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
