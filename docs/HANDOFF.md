@@ -1,0 +1,41 @@
+# Handoff: Wayfarer, Chronicles of Cindergard
+
+Written 2026-12-16 so another engineer (or ChatGPT) can continue without the earlier conversation.
+
+## What this is
+A browser RPG. Java 17 + Spring Boot backend (game rules, saves, co-op), Phaser 3.90 2D client, Supabase for saves, deployed on Render. Owner: Andrew. Branch: `rework` (not yet merged to `main`). Goal: a fun, non-brainless RPG, solo and co-op, class-balanced, with a long-term arc of rising in rank toward figures of power (see "Open design question").
+
+## Run it
+```
+./mvnw -q -o package -DskipTests
+java -jar target/rpg-game-4.1.0.jar --server.port=18080 --spring.web.resources.static-locations=file:resources/static/
+```
+Open http://localhost:18080/play/index.html. JS/HTML edits are live; Java changes need a rebuild and restart (a restart signs the browser out). Tests: `./mvnw -o test` (about 102 JUnit tests, in `web-tests/`). Login throttle is 30 attempts per 10 minutes per IP, in memory.
+
+## Layout
+- `src/` Java rules: `GameSession` (modes TOWN, TRAIL, COMBAT, SHRINE, OBJECTIVE, COMPLETE, DEFEAT), `CombatEngine`, `Enemy`, `SubArea` (12 story routes), `CoopDungeon`, `PresenceController` (map presence and invites), `RoadEvents`, `Weakness`, `Balance`.
+- `src/web/` controllers; register new ones in `@Import` in `RpgApplication.java`.
+- `resources/static/play/map.js` the whole 2D client in one file (about 1,700 very long lines). Scenes: title, create, map (4x scrolling overworld), town (Cindergard), route (walkable expedition road), combat, pack, dungeon (co-op side-on), ui (dock UI mirroring a hidden `#panel` DOM). `fx.js` effects and audio. `index.html` top bar and Settings menu.
+- `docs/ROADMAP.md` the plan, `docs/WORLD.md` lore, `docs/GAME_PLAN.md`, `docs/history-highlights.json` (+ `scripts/update_history.py`) the player-facing change history; add an entry for each change.
+- API: `/api/login` (form POST; fetch `/api/csrf` first), `/api/game`, `/api/command {version,action,value,generation}`, `/api/coop/*`, `/api/presence`. Commands include `combat`, `adventure`, `continue`, `spring`, `cache`, `town`, `recover`, `difficulty`, `event`, `drink` (new), `rest`, `buy_potion`, `buy_gear`.
+
+## What changed recently (all pushed)
+- Enemy warning bar removed on purpose (harder game); the separate "Disrupt the ward / Escort" objective was removed (felling the guardian completes the site).
+- Standard difficulty ramps enemy damage from about level 8; bosses enrage at half health; Mage and Rogue got more health and armour.
+- `web-tests/SoloBalanceTest.java`: every class plays every route (mash vs careful). Asserts careful >= 85% and mash <= 50%.
+- Q drinks a potion outside fights; welcome-back recap; new top bar with Settings menu; sticky town and map interaction targets (Tab switches); Safari full-screen via the page element; gradients cached to canvas textures (lag fix); co-op invites from the map; day/night; elites; creature journal; road events; larger dock text and characterful townsfolk lines.
+
+## Unfinished, in priority order
+1. **Walkable villages.** Five village nodes (Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach) appear on the overworld, and `VillageScene` plus a `VILLAGES` data table exist near the bottom of `map.js`. Entry is disabled behind `window.wfVillages` because the scene has never been run. To finish: enable the flag, walk into each village, fix breakage, and move the nodes farther from the capital. Services reuse server commands (`rest`, `buy_potion`, `buy_gear`).
+2. Fights against two enemies with target choice; ability hotbar; character customisation; leftover classic features (character slots, promotions, guild leadership transfer).
+3. Real full-screen and Safari lag are only partly verified; the user reported both before the fixes.
+4. Unreproduced: "Request failed" on Hunt (the client now retries once and gives clearer messages).
+5. Render keep-alive and deploy checks; replace placeholder art and sound (Kenney CC0 sprites in use).
+
+## Open design question
+The user's original idea was to rise through ranks and become a figure of power, which sounds single-player. Ranks currently only change a label (`WorldNames.rank`). Making it real: ranks that grant powers, running a town or guild, endings that depend on towns rebuilt. Co-op fits as "fellow company members".
+
+## Working agreements with the user
+- Push only when asked (or when they said to wrap up and push at the usage limit). No personal data or real credentials in tests; use throwaway local accounts.
+- They want bugs fixed first, short readable text in dialogue, no enemy telegraphs, and little back-and-forth.
+- Prefer a cheaper model where it can do the job.

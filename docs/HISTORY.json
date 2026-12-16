@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 95,
+    "commits": 100,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4815,
+    "linesOfCode": 4936,
     "testLines": 967,
     "regions": 4,
     "routes": 12,
@@ -276,6 +276,16 @@
         "balance"
       ],
       "text": "Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective."
+    },
+    {
+      "title": "Easier to read, more character",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "ui",
+        "story"
+      ],
+      "text": "Dialogue text is larger and Cindergard's townsfolk now have distinct voices. Five village markers appear on the overworld; walking into them is coming soon."
     }
   ],
   "next": [
@@ -763,6 +773,31 @@
       "hash": "3350205",
       "date": "2026-12-16",
       "subject": "Welcome-back recap with next objective on load"
+    },
+    {
+      "hash": "9981e01",
+      "date": "2026-12-16",
+      "subject": "Solo balance harness, harder standard difficulty ramp, boss enrage at half health"
+    },
+    {
+      "hash": "11d4508",
+      "date": "2026-12-16",
+      "subject": "Tune Mage and Rogue vitals, guardian level scales with the player"
+    },
+    {
+      "hash": "a636c72",
+      "date": "2026-12-16",
+      "subject": "Mage and Rogue vitals, keep guardian levels, update rally test"
+    },
+    {
+      "hash": "6ddfddd",
+      "date": "2026-12-16",
+      "subject": "Village nodes on the overworld and a data-driven village scene (entry disabled until tested), pack back button"
+    },
+    {
+      "hash": "f85398e",
+      "date": "2026-12-16",
+      "subject": "Larger dock text and more characterful townsfolk lines"
     }
   ]
 }

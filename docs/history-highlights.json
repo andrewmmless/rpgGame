@@ -253,6 +253,16 @@
         "balance"
       ],
       "text": "Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective."
+    },
+    {
+      "title": "Easier to read, more character",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "ui",
+        "story"
+      ],
+      "text": "Dialogue text is larger and Cindergard's townsfolk now have distinct voices. Five village markers appear on the overworld; walking into them is coming soon."
     }
   ],
   "next": [

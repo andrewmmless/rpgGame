@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 95
+- commits: 100
 - activeDays: 6
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-16
-- linesOfCode: 4815
+- linesOfCode: 4936
 - testLines: 967
 - regions: 4
 - routes: 12
@@ -45,6 +45,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Steadier town prompts and Safari fixes. Town prompts are sticky: doors beat wandering villagers, Tab switches between what is in reach, villagers avoid doorways, and the prompt no longer flickers. Full screen now works through the page itself (including Safari), and gradient overlays are drawn once instead of every frame to cut lag.
 - **2026-12-16**: No more enemy warnings, no more ward step. The enemy warning bar is gone: learn each enemy's pattern instead. The separate Disrupt the ward / Escort objective step is removed; felling the guardian now secures the site automatically. Network hiccups retry once with a clearer message.
 - **2026-12-16**: Harder, fairer fights and a balance harness. Standard difficulty now ramps up enemy damage from mid levels, bosses enrage at half health, and a new solo balance test has every class play every route (mashing Attack loses, skilled play wins). Q drinks a potion anywhere and a welcome-back line shows your next objective.
+- **2026-12-16**: Easier to read, more character. Dialogue text is larger and Cindergard's townsfolk now have distinct voices. Five village markers appear on the overworld; walking into them is coming soon.
 
 ## Up next
 
@@ -59,6 +60,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `f85398e` 2026-12-16 Larger dock text and more characterful townsfolk lines
+- `6ddfddd` 2026-12-16 Village nodes on the overworld and a data-driven village scene (entry disabled until tested), pack back button
+- `a636c72` 2026-12-16 Mage and Rogue vitals, keep guardian levels, update rally test
+- `11d4508` 2026-12-16 Tune Mage and Rogue vitals, guardian level scales with the player
+- `9981e01` 2026-12-16 Solo balance harness, harder standard difficulty ramp, boss enrage at half health
 - `3350205` 2026-12-16 Welcome-back recap with next objective on load
 - `737ba37` 2026-12-16 Q quick-drink potion outside fights, with test
 - `51f36fc` 2026-12-16 Remove enemy telegraph bar and the ward objective step, retry network blips
