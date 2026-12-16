@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#702e35"><meta name="description" content="Serve Cindergard, defend its roads and confront Ashwing in a story RPG with two-player dungeon adventures.">
 <title>Wayfarer</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
-<script src="/app.js" defer></script>
+<script>if(!/classic/.test(location.search)&&!/^\/(api|play)/.test(location.pathname))location.replace("/play/index.html");</script><script src="/app.js" defer></script>
 </head>
 <body><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button><div id="app"><div class="loading">Loading Wayfarer…</div></div><div id="notice" role="status" aria-live="polite"></div></body>
 </html>

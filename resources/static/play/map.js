@@ -15,10 +15,10 @@ async function api(path,body){
 function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.display='none',4000);}
 csrf=await api('/api/csrf');
 const me=await api('/api/me');
-if(!me.signedIn){location.href='/';return;}
-$('who').textContent=me.username;
-game=await api('/api/game');
-if(!game||!game.player){location.href='/';return;}
+let bootScene=null;
+if(!me.signedIn)bootScene='title';
+else{$('who').textContent=me.username;try{game=await api('/api/game');}catch(e){game=null;}if(!game||!game.player)bootScene='create';}
+if(bootScene)game={player:{name:'',type:'WARRIOR',level:1,health:1,maxHealth:1,resource:0,maxResource:0,coins:0,potions:0},regions:[],routes:[],gathering:[],mode:'TOWN',generation:0};
 
 // Node layout matches the classic atlas percentages.
 const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
@@ -57,10 +57,11 @@ class UIScene extends Phaser.Scene{
     this.layer=this.add.container(0,0).setDepth(1000);
     this.mo=new MutationObserver(()=>{clearTimeout(this.q);this.q=setTimeout(()=>this.rebuild(),0);});
     this.mo.observe($('panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled'],characterData:true});
-    this.registry.events.on('changedata',(p,k)=>{if(k==='hint'||k==='closable'||k==='noNav'){this.sig='';this.rebuild();}});
+    this.registry.events.on('changedata',(p,k)=>{if(k==='menuOK')this.mb.setVisible(!!this.registry.get('menuOK'));if(k==='hint'||k==='closable'||k==='noNav'){this.sig='';this.rebuild();}});
     const mb=this.add.container(W-98,H-42).setDepth(1001),mg=this.add.graphics();mg.fillStyle(0x3b2a1e,1).fillRoundedRect(0,0,88,34,8).fillStyle(0xf6efdc,1).fillRoundedRect(3,3,82,28,6);
     mb.add([mg,this.add.text(44,17,'☰ Menu',{fontFamily:UFONT,fontSize:'16px',fontStyle:'bold',color:'#3b2a1e'}).setOrigin(.5)]);
     mb.setSize(88,34).setInteractive(new Phaser.Geom.Rectangle(0,0,88,34),Phaser.Geom.Rectangle.Contains).on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMenu');}).on('pointerover',()=>mb.setScale(1.05)).on('pointerout',()=>mb.setScale(1));
+    mb.setVisible(false);this.mb=mb;
     this.input.keyboard.on('keydown',e=>this.onKey(e));
     this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
     this.time.addEvent({delay:1000,loop:true,callback:()=>{if(!this.entries.length&&!this.body)this.rebuild(true);}});
@@ -70,7 +71,7 @@ class UIScene extends Phaser.Scene{
     const p=$('panel'),clone=p.cloneNode(true),entries=[];
     p.querySelectorAll('button,input').forEach(el=>{
       if(el.tagName==='BUTTON')entries.push({type:'btn',el,label:el.textContent.replace(/\s+/g,' ').trim(),disabled:el.disabled});
-      else entries.push({type:'field',el,label:'Code'});});
+      else entries.push({type:'field',el,label:el.getAttribute('data-label')||'Code'});});
     clone.querySelectorAll('button,input').forEach(e=>e.remove());
     const h=clone.querySelector('h2,h3');let title='';if(h){title=h.textContent.replace(/\s+/g,' ').trim();h.remove();}
     clone.querySelectorAll('br,p,div,li').forEach(e=>e.insertAdjacentText('beforebegin','\n'));
@@ -117,13 +118,13 @@ class UIScene extends Phaser.Scene{
     }
     if(!hasMenu)return;
     // menu: grid, 2 columns unless labels are long
-    const long=Math.max(...this.entries.map(e=>e.label.length))>22,cols=long?1:2,rows=4,cw=long?380:190,x0=500,ch=Math.floor((h-24)/rows);
+    const long=Math.max(...this.entries.map(e=>e.label.length))>22||this.entries.some(e=>e.type==='field'),cols=long?1:2,rows=4,cw=long?380:190,x0=500,ch=Math.floor((h-24)/rows);
     const total=Math.ceil(this.entries.length/cols),cur=Math.floor(this.cursor/cols),start=Phaser.Math.Clamp(cur-rows+1,0,Math.max(0,total-rows));
     g.lineStyle(3,0x3b2a1e,1).strokeRect(x0-14,y0+12,W-x0-14,h-24);
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
       const idx=(start+r)*cols+c,e=this.entries[idx];if(!e)continue;
       const x=x0+c*cw,yy=y0+18+r*ch,sel=idx===this.cursor;
-      let label=e.type==='field'?'Code: '+(e.el.value||'')+(this.typing&&sel?'_':''):e.label;
+      let label=e.type==='field'?e.label+': '+(e.el.type==='password'?'*'.repeat(e.el.value.length):(e.el.value||''))+(this.typing&&sel?'_':''):e.label;
       const mx=long?36:cols===2?(Math.floor(cw/9.2)):30;if(label.length>mx)label=label.slice(0,mx-1)+'…';
       add(this.add.text(x+(sel?18:6),yy,label,{fontFamily:UFONT,fontSize:'15px',fontStyle:sel?'bold':'normal',color:e.disabled?'#9a8a78':'#3b2a1e'}));
       if(sel)add(this.add.text(x,yy-1,'▶',{fontFamily:UFONT,fontSize:'16px',color:'#a8421e'}));
@@ -146,12 +147,12 @@ class UIScene extends Phaser.Scene{
       const f=this.entries[this.cursor];
       if(k==='Enter'||k==='Escape'){this.typing=false;this.sig='';this.rebuild();return;}
       if(k==='Backspace'){f.el.value=f.el.value.slice(0,-1);this.draw();return;}
-      if(k.length===1&&/[A-Za-z0-9]/.test(k)&&f.el.value.length<(+f.el.maxLength>0?+f.el.maxLength:16)){f.el.value+=k.toLowerCase();this.draw();}
+      if(k.length===1&&/^[\x20-\x7e]$/.test(k)&&f.el.value.length<(+f.el.maxLength>0?+f.el.maxLength:40)){f.el.value+=(f.el.id==='t-code'?k.toLowerCase():k);this.draw();}
       return;
     }
     const noNav=this.registry.get('noNav'),has=this.entries.length>0;
     if(has){
-      const cols=Math.max(...this.entries.map(e=>e.label.length))>22?1:2,n=this.entries.length;
+      const cols=(Math.max(...this.entries.map(e=>e.label.length))>22||this.entries.some(e=>e.type==='field'))?1:2,n=this.entries.length;
       if(!noNav){
         if(k==='ArrowDown'||k==='s'||k==='S'){this.cursor=Math.min(n-1,this.cursor+cols);this.draw();return;}
         if(k==='ArrowUp'||k==='w'||k==='W'){this.cursor=Math.max(0,this.cursor-cols);this.draw();return;}
@@ -170,14 +171,101 @@ class UIScene extends Phaser.Scene{
 
 // Shared by the walkable scenes: a panel opens only when the player presses Enter near something, and freezes walking.
 function setupInteract(scene,onOpen,onMenu){
-  scene.open=false;scene.registry.set('noNav',false);scene.registry.set('closable',false);scene.registry.set('hint','');
+  scene.open=false;scene.registry.set('menuOK',true);scene.registry.set('noNav',false);scene.registry.set('closable',false);scene.registry.set('hint','');
   const ev=scene.game.events;
   const interact=()=>{if(scene.open||!scene.scene.isActive())return;onOpen();};
   const menu=()=>{if(scene.open||!scene.scene.isActive())return;scene.open=true;scene.registry.set('closable',true);onMenu();};
   const close=()=>{if(!scene.scene.isActive())return;scene.open=false;scene.registry.set('closable',false);$('panel').innerHTML='';scene.refreshHint&&scene.refreshHint();};
   ev.on('uiInteract',interact);ev.on('uiMenu',menu);ev.on('uiClose',close);
-  scene.events.once('shutdown',()=>{ev.off('uiInteract',interact);ev.off('uiMenu',menu);ev.off('uiClose',close);scene.registry.set('hint','');scene.registry.set('closable',false);scene.registry.set('noNav',false);$('panel').innerHTML='';});
+  scene.events.once('shutdown',()=>{ev.off('uiInteract',interact);ev.off('uiMenu',menu);ev.off('uiClose',close);scene.registry.set('hint','');scene.registry.set('closable',false);scene.registry.set('noNav',false);scene.registry.set('menuOK',false);$('panel').innerHTML='';});
   scene.openNow=()=>{scene.open=true;scene.registry.set('closable',true);};
+}
+
+
+async function rawPost(path,obj,form){
+  const c=await (await fetch('/api/csrf',{credentials:'same-origin'})).json();
+  const res=await fetch(path,{method:'POST',credentials:'same-origin',headers:{[c.headerName]:c.token,'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(obj):JSON.stringify(obj)});
+  const text=await res.text();let data=null;try{data=JSON.parse(text);}catch{}
+  if(!res.ok)throw new Error((data&&data.error)||'That did not work. Check your name and password.');
+  return data;
+}
+// Title screen: sign in or create an account, right inside the game.
+class TitleScene extends Phaser.Scene{
+  constructor(){super('title');}
+  preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  create(){
+    FX.enter(this,'map','fireflies');
+    const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
+    this.add.rectangle(W/2,H/2,W,H,0x1b2a45);this.add.rectangle(W/2,H*.55,W,H*.5,0x2a3c5e,.8);
+    for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(0,W),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
+    const moon=this.add.circle(740,110,46,0xfff2c0,.95);this.tweens.add({targets:moon,scale:{from:1,to:1.05},yoyo:true,repeat:-1,duration:2500});
+    for(let x=0;x<19;x++){tile(x,10,0,0);tile(x,11,0,0);tile(x,12,0,0);tile(x,13,0,0);tile(x,14,0,0);}
+    [[1,6,'red'],[6,7,'grey'],[11,6,'red'],[15,7,'grey']].forEach(([x,y,c])=>{const roof=c==='red'?[[52,53,54,55],[64,65,66,67]]:[[48,49,50,51],[60,61,62,63]],wall=c==='red'?[[72,73,73,75],[84,85,84,86]]:[[76,77,77,79],[88,89,88,91]];
+      [...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(x+rx,y+ry,f,2).setTint(0x8f9cc8)));});
+    [[0,9],[5,9],[10,9],[14,9],[18,9]].forEach(([x,y],i)=>{tile(x,y,i%2?3:4,3).setTint(0x7a88b4);tile(x,y+1,i%2?15:16,3).setTint(0x7a88b4);});
+    this.add.rectangle(W/2,H*.62,W,170,0x0a1020,.0);
+    this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#2a1408'}).setOrigin(.5);
+    const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#ffd98a',stroke:'#7a3a12',strokeThickness:8}).setOrigin(.5);
+    this.tweens.add({targets:ti,y:136,yoyo:true,repeat:-1,duration:1800,ease:'Sine.easeInOut'});
+    this.add.text(W/2,200,'Chronicles of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    this.add.text(W/2,236,'By oath. By steel. Together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
+    this.mode='login';this.panelFor();
+  }
+  panelFor(){
+    const reg=this.mode==='register';
+    $('panel').innerHTML=`<h2>${reg?'Create your account':'Welcome, traveller'}</h2><p>${reg?'Pick an account name and a password. You will make your hero next.':'Sign in to continue your adventure.'}</p>`+
+      `<input id="a-user" data-label="Account name" maxlength="40" value="${esc(this.u||'')}"><input id="a-pass" type="password" data-label="Password" maxlength="100" value="">`+
+      `<button id="a-go">${reg?'Create account':'Sign in'}</button><button id="a-switch">${reg?'I already have an account':'New here? Create an account'}</button>`;
+    $('a-user').oninput=e=>this.u=e.target.value;
+    $('a-switch').onclick=()=>{this.u=$('a-user').value;this.mode=reg?'login':'register';this.panelFor();};
+    $('a-go').onclick=async()=>{
+      const u=$('a-user').value.trim(),pw=$('a-pass').value;if(!u||!pw){flash('Enter an account name and a password.');FX.sfx('deny');return;}
+      $('a-go').disabled=true;
+      try{if(reg)await rawPost('/api/register',{username:u,password:pw});await rawPost('/api/login',{username:u,password:pw},true);FX.sfx('level');location.reload();}
+      catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
+  }
+}
+// Character creation: pick a name and a class with the four heroes on stage.
+class CreateScene extends Phaser.Scene{
+  constructor(){super('create');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town','leaves');
+    this.add.rectangle(W/2,H/2,W,H,0x2a2030);
+    for(let x=0;x<W;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
+    this.add.rectangle(W/2,H/2,W,H,0x120a1a,.45);
+    this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
+    this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
+    this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];
+    this.classes.forEach(([k,n],i)=>{
+      const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
+      const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
+      const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
+      this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    });
+    this.glow=this.add.text(W/2,200,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
+    this.pick('WARRIOR');
+  }
+  pick(k){
+    const ne=$('c-name');if(ne)this.nameVal=ne.value;
+    this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;s.setScale(on?(110/16)*1.2:110/16).setAlpha(on?1:.55);
+      this.plates[i].setFillStyle(on?0xe8a35a:0x6b4f3a);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
+    this.glow.setText(this.classes.find(c=>c[0]===k)[2]);this.panelFor();FX.sfx('click');
+  }
+  panelFor(){
+    $('panel').innerHTML=`<h2>Create your hero</h2><p>Type a name, choose a class (Warrior, Mage, Cleric or Rogue), then begin. Kingdom promotions follow story victories.</p>`+
+      `<input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+
+      this.classes.map(([k,n,d])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+
+      `<button id="c-go">Enter crown service →</button>`;
+    $('c-name').oninput=e=>this.nameVal=e.target.value;
+    this.classes.forEach(([k])=>$('c-'+k).onclick=()=>{this.nameVal=$('c-name').value;this.pick(k);});
+    $('c-go').onclick=async()=>{
+      const name=$('c-name').value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
+      $('c-go').disabled=true;
+      try{await rawPost('/api/character',{name,playerClass:this.cls,generation:0});FX.sfx('level');location.reload();}
+      catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
+  }
 }
 
 class MapScene extends Phaser.Scene{
@@ -231,7 +319,7 @@ class MapScene extends Phaser.Scene{
     this.input.on('pointerdown',p=>{if(this.open||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,20,W-20),y:Phaser.Math.Clamp(p.worldY,40,H-20)};});
     this.cameras.main.setBackgroundColor('#14100e');
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>{this.openNow();$('panel').innerHTML='<h2>Menu</h2><p>The kingdom of Cindergard.</p><button id="mm-pack">Equipment &amp; pack</button><button id="mm-classic">Journal, guild &amp; more (classic)</button>';$('mm-pack').onclick=()=>{this.open=false;this.scene.start('pack');};$('mm-classic').onclick=()=>location.href='/';});
+    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>{this.openNow();$('panel').innerHTML='<h2>Menu</h2><p>The kingdom of Cindergard.</p><button id="mm-pack">Equipment &amp; pack</button><button id="mm-classic">Journal, guild &amp; more (classic)</button>';$('mm-pack').onclick=()=>{this.open=false;this.scene.start('pack');};$('mm-classic').onclick=()=>location.href='/?classic=1';});
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();
   }
   update(_,dt){
@@ -251,7 +339,7 @@ class MapScene extends Phaser.Scene{
       $('go-town').onclick=()=>{if(inTown)scene.scene.start('town');else go(scene);};
     }else if(n.kind==='gather'){
       p.innerHTML=`<h2>${esc(n.label)}</h2><p>${n.open?'Profession level '+esc(n.g.level)+'. Gathering still runs in the classic view for now.':'Story locked.'}</p><button id="go-classic" ${n.open?'':'disabled'}>Open in classic view</button>`;
-      $('go-classic').onclick=()=>location.href='/';
+      $('go-classic').onclick=()=>location.href='/?classic=1';
     }else{
       const r=n.region,routes=(game.routes||[]).filter(x=>x.area===r.id);
       const cur=routes.find(x=>x.unlocked&&!x.complete)||routes.filter(x=>x.unlocked).at(-1);
@@ -273,7 +361,7 @@ function go(scene){
   if(game.mode==='TOWN')scene.scene.start('map');
   else if(game.mode==='COMBAT')scene.scene.start('combat');
   else if(TRAIL_MODES.includes(game.mode))scene.scene.start('trail');
-  else location.href='/';
+  else location.href='/?classic=1';
 }
 async function run(scene,action,value){
   const wasCombat=game.mode==='COMBAT'&&game.enemy;
@@ -509,7 +597,7 @@ class TownScene extends Phaser.Scene{
     if(!id){
       html=`<h2>Menu</h2><p>${esc(pl.name)} · ${esc(String(pl.type).toLowerCase())} · Lv ${pl.level}\nHP ${pl.health}/${pl.maxHealth} · ${pl.coins} coins · ${pl.potions} potions</p>`+
         b('t-pack','Equipment &amp; pack',false,true)+b('t-snd',FX.muted?'Sound: off':'Sound: on',false,false)+b('t-classic','Journal, guild &amp; more (classic)',false,false);
-      binds=[['t-pack',()=>{this.open=false;this.scene.start('pack');}],['t-snd',()=>{FX.toggleMute&&FX.toggleMute();this.showPanel(null);}],['t-classic',()=>location.href='/']];
+      binds=[['t-pack',()=>{this.open=false;this.scene.start('pack');}],['t-snd',()=>{FX.toggleMute&&FX.toggleMute();this.showPanel(null);}],['t-classic',()=>location.href='/?classic=1']];
     }else if(id==='inn'){
       const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town);
@@ -518,14 +606,14 @@ class TownScene extends Phaser.Scene{
       const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
         b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Crafting (classic)',false,false)+(full?'<p>Backpack full.</p>':'');
-      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>location.href='/']];
+      binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.scene.start('pack')],['t-c',()=>location.href='/?classic=1']];
     }else if(id==='market'){
       html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
     }else if(id==='board'){
       const lesson=!(game.claimed||[]).includes('training');
       html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; local tasks (classic)',false,false);
-      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>location.href='/']];
+      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>location.href='/?classic=1']];
     }else if(id==='barracks'){
       const st=game.story,conv=st&&['brief','accept','report'].includes(st.action);
       html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');
@@ -823,7 +911,7 @@ class DungeonScene extends Phaser.Scene{
 }
 
 if(game.coopActive){try{await loadParty();}catch(e){}}
-const startScene=(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
-if(!startScene){location.href='/';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H+DOCK,callbacks:{postBoot:g=>g.scene.start('ui')},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'trail':null;
+if(!startScene){location.href='/?classic=1';return;}
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H+DOCK,callbacks:{postBoot:g=>g.scene.start('ui')},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();
