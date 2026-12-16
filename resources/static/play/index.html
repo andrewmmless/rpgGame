@@ -4,8 +4,13 @@
 <style>
 html,body{margin:0;height:100%;background:#14100e;color:#f3e6d3;font-family:Georgia,serif}
 #wrap{display:flex;flex-direction:column;height:100%}
-header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#1d1714;border-bottom:1px solid #4a3a2e}
-header a{color:#e8a35a;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 18px;background:linear-gradient(#241b16,#1a1310);border-bottom:1px solid #5a4333;box-shadow:0 2px 10px rgba(0,0,0,.45);position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}.bt{display:flex;flex-direction:column;line-height:1.05}.bt b{font-size:20px;letter-spacing:.06em;color:#ffd878;text-shadow:0 1px 0 #5a2a10}.bt small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a8947a}
+#who{padding:4px 14px;border:1px solid #4a3a2e;border-radius:999px;background:#14100e;color:#e9dcc4;font-size:14px}#who:empty{display:none}
+.right{position:relative}#cog{display:flex;align-items:center;gap:7px;background:#2b211b;border:1px solid #6b4f3a;color:#f3e6d3;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}#cog:hover,#cog[aria-expanded=true]{background:#3a2c23;border-color:#e8a35a}
+#settings{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:#1d1613;border:1px solid #6b4f3a;border-radius:10px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.6)}#settings[hidden]{display:none}
+#settings button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;background:none;border:0;color:#f3e6d3;font:inherit;font-size:14px;padding:9px 10px;border-radius:7px;cursor:pointer;text-align:left}#settings button:hover{background:#3a2c23}
+#settings kbd{font:12px ui-monospace,monospace;color:#a8947a;border:1px solid #4a3a2e;border-radius:4px;padding:0 6px}.sw{width:34px;height:18px;border-radius:999px;background:#4a3a2e;position:relative;transition:background .15s}.sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#f3e6d3;transition:left .15s}.sw.on{background:#b5532a}.sw.on:after{left:18px}
 #game{flex:1;min-height:0;overflow:hidden}
 :fullscreen header,:-webkit-full-screen header{display:none}
 :fullscreen body,:-webkit-full-screen body{background:#000}
@@ -17,7 +22,28 @@ header a{color:#e8a35a;text-decoration:none}
 #panel button{background:linear-gradient(#c8622f,#9a4220);box-shadow:0 2px 0 #5a2812;transition:transform .08s,filter .12s}#panel button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}#panel button:active:not(:disabled){transform:translateY(1px)}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#7a2a1e;padding:8px 14px;border-radius:6px;display:none}
 </style></head>
-<body><div id="wrap"><header><strong>Cindergard · Walk the kingdom</strong><span id="who"></span><span><button id="mute" style="background:none;border:1px solid #6b4f3a;color:#f3e6d3;border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:12px">♪ Sound</button></span></header>
+<body><div id="wrap"><header>
+<div class="brand"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3 0 0-2 0-4 0-6z" fill="#e8a35a"/><path d="M11 12c.6 3 3 4 3 7a3 3 0 0 1-6 0c0-2 2-3 3-7z" fill="#ffd878"/></svg><span class="bt"><b>Wayfarer</b><small>Chronicles of Cindergard</small></span></div>
+<span id="who" title="Signed in as"></span>
+<div class="right"><button id="cog" aria-haspopup="true" aria-expanded="false" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+<div id="settings" role="menu" hidden>
+<button role="menuitemcheckbox" id="s-sound"><span>Sound</span><i id="s-sound-sw" class="sw"></i></button>
+<button role="menuitem" id="s-full"><span>Full screen</span><kbd>F</kbd></button>
+<button role="menuitem" id="s-help"><span>How to play</span><kbd>H</kbd></button>
+<button role="menuitem" id="s-out"><span>Sign out</span></button>
+</div></div></header>
 <div id="game"></div><div id="panel" role="dialog" aria-live="polite"></div></div>
 <div id="msg" role="alert"></div>
-<script src="/play/phaser.min.js"></script><script src="/play/fx.js"></script><script src="/play/map.js"></script><script>const mb=document.getElementById('mute');const sync=()=>{mb.textContent=FX.muted?'🔇 Muted':'♪ Sound';};mb.onclick=()=>{FX.toggleMute();sync();};sync();</script></body></html>
+<script src="/play/phaser.min.js"></script><script src="/play/fx.js"></script><script src="/play/map.js"></script><script>
+const cog=document.getElementById('cog'),menu=document.getElementById('settings'),sw=document.getElementById('s-sound-sw');
+const syncSound=()=>{sw.classList.toggle('on',!FX.muted);document.getElementById('s-sound').setAttribute('aria-checked',String(!FX.muted));};
+const setMenu=o=>{menu.hidden=!o;cog.setAttribute('aria-expanded',String(o));};
+cog.onclick=e=>{e.stopPropagation();setMenu(menu.hidden);};
+document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);e.stopPropagation();}},true);
+document.getElementById('s-sound').onclick=e=>{e.stopPropagation();FX.toggleMute();syncSound();};
+document.getElementById('s-full').onclick=()=>{setMenu(false);const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(err){}};
+document.getElementById('s-help').onclick=()=>{setMenu(false);window.dispatchEvent(new KeyboardEvent('keydown',{key:'h',bubbles:true}));};
+document.getElementById('s-out').onclick=async()=>{try{const c=await (await fetch('/api/csrf')).json();await fetch('/api/logout',{method:'POST',headers:{[c.headerName]:c.token}});}catch(err){}location.href='/play/index.html';};
+syncSound();
+</script></body></html>

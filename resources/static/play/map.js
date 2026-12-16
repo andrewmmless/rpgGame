@@ -785,6 +785,13 @@ class MapScene extends Phaser.Scene{
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
     if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
+    // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
+    {const cur=this.nearNode;if(cur&&best&&cur.id!==best.id){
+      let d=1e9,lim=100;
+      if(cur.kind==='player'){const g=this.ghosts&&this.ghosts.get(cur.gid);if(g&&game.mode==='TOWN'){d=Math.hypot(this.hero.x-g.sp.x,this.hero.y-g.sp.y);lim=150;}}
+      else if(cur.kind==='poi'||cur.kind==='event'){d=Math.hypot(this.hero.x-cur.x,this.hero.y-cur.y-30);lim=105;}
+      else if(this.wn.includes(cur)){d=Math.hypot(this.hero.x-cur.x,this.hero.y-(cur.y+30));lim=112;}
+      if(d<lim&&(cur.kind!=='player'||this.ghosts.get(cur.gid)))best=cur.kind==='player'?{...cur,x:this.ghosts.get(cur.gid).sp.x,y:this.ghosts.get(cur.gid).sp.y}:cur;}}
     const id=best?best.id:null;if(id!==this.near){this.near=id;this.nearNode=best;this.refreshHint();}
     for(const m of this.mobs){
       const dh=Math.hypot(this.hero.x-m.sp.x,this.hero.y-m.sp.y);
