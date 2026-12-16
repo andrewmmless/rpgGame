@@ -204,6 +204,16 @@
         "multiplayer"
       ],
       "text": "Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud."
+    },
+    {
+      "title": "Partner shown in dungeons, fixes and speed-ups",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "multiplayer",
+        "fixes"
+      ],
+      "text": "Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag."
     }
   ],
   "next": [

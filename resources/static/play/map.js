@@ -3,7 +3,7 @@
 (async function(){
 const W=900,H=680;
 // The canvas matches the window shape: 900-wide designs are centred, side areas are filled with scenery.
-const calcCW=()=>Math.max(W,Math.min(1700,Math.round(850*innerWidth/Math.max(400,innerHeight-(document.fullscreenElement?0:60))/2)*2));let CW=calcCW(),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
+const calcCW=()=>{const el=document.getElementById('game'),w=el?el.clientWidth:0,h=el?el.clientHeight:0,r=(w>300&&h>200)?w/h:innerWidth/Math.max(400,innerHeight-(document.fullscreenElement?0:60));return Math.max(W,Math.min(2200,Math.round(850*r/2)*2));};let CW=calcCW(),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let csrf,game;
@@ -118,7 +118,7 @@ class UIScene extends Phaser.Scene{
   }
   rebuild(force){
     const m=this.read();
-    if(this.registry.get('closable')&&m.entries.length)m.entries.push({type:'close',label:'Close',disabled:false});
+    if(this.registry.get('closable')&&(m.entries.length||m.title||m.body))m.entries.push({type:'close',label:'Close',disabled:false});
     const sig=m.title+'|'+m.body+'|'+m.entries.map(e=>e.label+e.disabled).join(',')+'|'+(this.registry.get('hint')||'')+'|'+(this.typing?'T':'');
     if(!force&&sig===this.sig)return;this.sig=sig;
     const sameBody=m.body===this.body;this.entries=m.entries;this.title=m.title;
@@ -168,9 +168,9 @@ class UIScene extends Phaser.Scene{
     }
     panel(10,y0,W-20,h);
     const hasMenu=this.entries.length>0,tw=hasMenu?this.layout().x0-64:W-80;
-    if(this.title)text(36,y0+16,this.title,22,GOLDS,true,{wordWrap:{width:tw}});
+    let tt=null;if(this.title){tt=text(36,y0+16,this.title,22,GOLDS,true,{wordWrap:{width:tw}});if(tt.height>34){tt.setFontSize(18);}}
     const ce=this.entries[this.cursor],cd=ce&&(ce.desc||(ce.type==='field'?'Just start typing. Enter or Tab moves on. You can paste too.':''));
-    const bt=text(36,y0+(this.title?50:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),16,CREAM,false,{wordWrap:{width:tw},lineSpacing:4});
+    const bt=text(36,y0+(tt?16+tt.height+8:22),cd?cd.slice(0,330):this.body.slice(0,this.shown),16,CREAM,false,{wordWrap:{width:tw},lineSpacing:4});
     if(!cd&&this.shown<this.body.length){
       this.tw=this.time.addEvent({delay:16,loop:true,callback:()=>{this.shown=Math.min(this.body.length,this.shown+4);bt.setText(this.body.slice(0,this.shown));if(this.shown>=this.body.length)this.tw.remove();}});
     }
@@ -527,7 +527,7 @@ function installPresence(scene,key){
   scene.ghosts=ghosts;
   let busy=false,stopped=false;
   const tick=async()=>{
-    if(busy||stopped||!scene.scene.isActive()||!scene.hero)return;busy=true;
+    if(busy||stopped||document.hidden||!scene.scene.isActive()||!scene.hero)return;busy=true;
     try{
       const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name});
       if(stopped||!scene.scene.isActive()){busy=false;return;}
@@ -552,8 +552,8 @@ function installPresence(scene,key){
     }catch(e){}
     busy=false;
   };
-  const ev=scene.time.addEvent({delay:400,loop:true,callback:tick});tick();
-  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/120);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
+  const ev=scene.time.addEvent({delay:1000,loop:true,callback:tick});tick();
+  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/650);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
   scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
 }
 
@@ -1433,8 +1433,9 @@ class DungeonScene extends Phaser.Scene{
     if(['VICTORY','DEFEAT','ABANDONED'].includes(st))return this.finish();
     // party members stand on the ground (you can walk and jump with the arrow keys / WASD / space)
     const GY=this.GY,sv=this.registry.get('side')||{x:150,y:GY,vy:0};
+    const px=Math.abs(sv.x-280)<80?100:280;
     (party.members||[]).forEach((m,i)=>{
-      const x=m.you?sv.x:150+i*90,h=this.add.image(x,m.you?sv.y:GY,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96).setDepth(10);
+      const x=m.you?sv.x:px,h=this.add.image(x,m.you?sv.y:GY,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96).setDepth(10);
       if(m.you){this.meSprite=h;this.sv=sv;}else this.tweens.add({targets:h,scaleY:h.scaleY*1.04,yoyo:true,repeat:-1,duration:600+i*150});
       const tag=this.add.text(0,0,m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.ready?' ✓':''),{fontFamily:'Georgia',fontSize:'13px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
       const bar=this.add.rectangle(0,0,74,7,0x000000,.7).setStrokeStyle(1,0xf3e6d3).setDepth(11),fill=this.add.rectangle(0,0,72,5,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5).setDepth(12);
@@ -1449,7 +1450,7 @@ class DungeonScene extends Phaser.Scene{
       if(st==='BATTLE'||st==='HAZARD'){
         if(sweep||/sweep|shockwave/i.test(it)){const bar=this.add.rectangle(W/2,GY+4,W,14,0xff3b2f,.35).setDepth(5);this.tweens.add({targets:bar,alpha:{from:.1,to:.55},yoyo:true,repeat:-1,duration:420});}
         if(tgt>=0&&st==='BATTLE'){const m=party.members[tgt],arrow=this.add.text(0,0,'▼',{fontFamily:'Georgia',fontSize:'26px',color:'#ff4a3d',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(30);
-          const mk=()=>{const sp=m.you?this.meSprite:null;arrow.setPosition(m.you&&sp?sp.x:150+tgt*90,(m.you&&sp?sp.y:GY)-124);};mk();this.followers.push(mk);this.tweens.add({targets:arrow,scale:{from:.9,to:1.3},yoyo:true,repeat:-1,duration:380});}
+          const mk=()=>{const sp=m.you?this.meSprite:null;arrow.setPosition(m.you&&sp?sp.x:px,(m.you&&sp?sp.y:GY)-124);};mk();this.followers.push(mk);this.tweens.add({targets:arrow,scale:{from:.9,to:1.3},yoyo:true,repeat:-1,duration:380});}
       }}
     const e=party.enemy;
     if(st==='BATTLE'){
@@ -1582,9 +1583,9 @@ class DungeonScene extends Phaser.Scene{
 if(game.coopActive){try{await loadParty();}catch(e){}}
 const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
+new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(k!=='map'&&k!=='route'&&k!=='ui')s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

@@ -72,7 +72,7 @@ const FX={
     sparkTex(scene);const same=scene.registry.get('lastKey')===key;scene.registry.set('lastKey',key);
     if(!same)scene.cameras.main.fadeIn(450,10,6,12);
     {const cw=typeof CW!=='undefined'?CW:W;const fixed=['map','route'].includes(scene.sys.settings.key),vg=scene.add.graphics().setDepth(900).setScrollFactor(fixed?0:1),ox=fixed?0:-(cw-W)/2;vg.setPosition(ox,0);const col=0x0a050f,a=.55,sw=Math.min(220,cw*.12),sh=130;vg.fillGradientStyle(col,col,col,col,a,0,a,0).fillRect(0,0,sw,H);vg.fillGradientStyle(col,col,col,col,0,a,0,a).fillRect(cw-sw,0,sw,H);vg.fillGradientStyle(col,col,col,col,a,a,0,0).fillRect(0,0,cw,sh);vg.fillGradientStyle(col,col,col,col,0,0,a,a).fillRect(0,H-sh,cw,sh);}
-    try{const pf=scene.cameras.main.postFX;if(pf&&!scene.cameras.main._fxDone){scene.cameras.main._fxDone=true;const cm=pf.addColorMatrix();cm.saturate(.18,true);cm.contrast(.08,true);}}catch(e){}
+    /* full-screen colour-matrix post effect removed: it forced an extra render pass every frame and made weaker GPUs lag */
     music(key);if(ambient)FX.ambient(scene,ambient);
   },
   ambient(scene,kind){

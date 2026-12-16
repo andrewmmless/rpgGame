@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-16",
   "stats": {
-    "commits": 84,
+    "commits": 85,
     "activeDays": 6,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-16",
-    "linesOfCode": 4693,
+    "linesOfCode": 4694,
     "testLines": 906,
     "regions": 4,
     "routes": 12,
@@ -227,6 +227,16 @@
         "multiplayer"
       ],
       "text": "Walk up to another adventurer on the shared map, press Enter and pick a dungeon. They get an Accept or Decline prompt and join your party instantly. No more reading codes aloud."
+    },
+    {
+      "title": "Partner shown in dungeons, fixes and speed-ups",
+      "commit": null,
+      "date": "2026-12-16",
+      "tags": [
+        "multiplayer",
+        "fixes"
+      ],
+      "text": "Dungeon partners are now drawn beside you instead of on top of you. Fixed a stuck state where plain-text conversations had no Close option, overlapping panel titles, and full-screen sizing now follows the real window area. Removed a full-screen post effect and slowed presence polling to reduce lag."
     }
   ],
   "next": [
@@ -659,6 +669,11 @@
       "hash": "477828b",
       "date": "2026-12-16",
       "subject": "Co-op balance: early-route threat curve and regression tests for careful and mashing pairs"
+    },
+    {
+      "hash": "872d721",
+      "date": "2026-12-16",
+      "subject": "Invite nearby players to a dungeon party from the shared map"
     }
   ]
 }
