@@ -290,6 +290,30 @@
       "date": "2026-12-16",
       "tags": ["world"],
       "text": "Explore a larger kingdom, find roadside landmarks, ride a horse from the Royal Stable, and link town waystones. Follow the grain wagons to Hearthglen and see the market reopen after Old Timberline."
+    },
+    {
+      "title": "A home for the Warden antlers",
+      "date": "2026-12-16",
+      "tags": ["co-op", "world"],
+      "text": "See your partner’s locked move during a shared fight. Visit your guild’s shared house to see placed rugs, furnishings, banners and trophies."
+    },
+    {
+      "title": "Co-op combat shortcuts",
+      "date": "2026-12-16",
+      "tags": ["co-op", "art"],
+      "text": "Use fixed number keys for co-op moves, see partner choices, and finish a stalled round after the timer. Dark Cultists have a bone mask, ragged robes and a ritual lantern."
+    },
+    {
+      "title": "Rootbound Warden",
+      "date": "2026-12-16",
+      "tags": ["co-op", "art"],
+      "text": "Fight a newly drawn Warden and track how many roots your party has severed. After victory, guildmates with the trophy can mount their antlers and visit the shared house."
+    },
+    {
+      "title": "Co-op rewards you can use right away",
+      "date": "2026-12-16",
+      "tags": ["co-op", "equipment"],
+      "text": "Compare a dungeon drop with your equipped gear and equip it from the victory screen. Reloading returns you to unread party results."
     }
   ],
   "next": [

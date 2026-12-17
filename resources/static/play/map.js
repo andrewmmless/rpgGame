@@ -85,6 +85,8 @@ const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};
 const heroFrame=type=>HERO_FRAME[type]||96;
 function heroImg(scene,x,y,size,type){return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
 function enemyImg(scene,x,y,kind,size){
+  if(kind==='warden')return scene.add.image(x,y,wardenArt(scene)).setDisplaySize(size,size);
+  if(kind==='cultist')return scene.add.image(x,y,cultistArt(scene)).setDisplaySize(size,size);
   if(kind==='dragon')return scene.add.image(x,y,'enemy-dragon').setDisplaySize(size*1.5,size*.85);
   return scene.add.image(x,y,'kd',ENEMY_FRAME[kind]??110).setDisplaySize(size,size);
 }
@@ -203,7 +205,9 @@ class UIScene extends Phaser.Scene{
       const x=x0+c*cw,yy=y0+16+r*ch,sel=idx===this.cursor,bw=cw-6,bh=ch-4;
       g.fillStyle(e.disabled?0x19141e:sel?0x6b3f22:0x2a2032,1).fillRoundedRect(x,yy,bw,bh,7);
       g.lineStyle(sel?2:1,sel?GOLD:0x4a3a52,1).strokeRoundedRect(x,yy,bw,bh,7);
-      if(idx<9){g.fillStyle(sel?GOLD:0x4a3a52,1).fillCircle(x+14,yy+bh/2,8);text(x+14,yy+bh/2,String(idx+1),11,sel?'#2a1608':'#c9bba6',true).setOrigin(.5);}
+      const keyed=this.registry.get('coHotbar');
+      const shortcut=keyed?e.el?.dataset.coKey:idx<9?String(idx+1):null;
+      if(shortcut){g.fillStyle(sel?GOLD:0x4a3a52,1).fillCircle(x+14,yy+bh/2,8);text(x+14,yy+bh/2,shortcut,11,sel?'#2a1608':'#c9bba6',true).setOrigin(.5);}
       let label=e.type==='field'?e.label+': '+(e.el.type==='password'?'•'.repeat(e.el.value.length):(e.el.value||''))+(sel&&Math.floor(Date.now()/500)%2===0?'|':' '):e.label;
       const mx=Math.floor((bw-34)/8.2);if(label.length>mx)label=label.slice(0,mx-1)+'…';
       text(x+28,yy+bh/2-9,label,15,e.disabled?'#6f6477':sel?GOLDS:CREAM,sel);
@@ -262,6 +266,11 @@ class UIScene extends Phaser.Scene{
     }
     if(k==='f'||k==='F'){this.toggleFull();return;}
     if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
+    if(/^[1-9]$/.test(k) && this.registry.get('coHotbar')){
+      const button=$('panel').querySelector('[data-co-key="'+k+'"]');
+      if(button && !button.disabled){FX.sfx('click');button.click();}
+      return;
+    }
     const noNav=this.registry.get('noNav'),has=this.entries.length>0;
     if(has){
       const cols=this.layout().cols,n=this.entries.length;
@@ -571,6 +580,15 @@ const SCREENS={
         }
       }
       return {html:h+back,binds};
+    }
+    if(town){
+      h+=BTN('g-room','Visit shared house');
+      binds.push(['g-room',()=>{
+        const from=scene.sys.settings.key;
+        if(scene.hero)scene.registry.set('resume',{k:from,x:scene.hero.x,y:scene.hero.y});
+        scene.registry.set('guildRoom',{guild:S,from});
+        scene.scene.start('guild-room');
+      }]);
     }
     h+=BTN('g-buildings','Guild buildings')+BTN('g-decor','Decorate shared house');
     binds.push(['g-buildings',()=>{scene.guildTab='buildings';showScreen(scene,'guild');}]);
@@ -1327,7 +1345,7 @@ class TrailScene extends Phaser.Scene{
   }
 }
 
-const enemyKind=n=>/Ashwing|Victoria|Wyvern/i.test(n)?'dragon':/Rat/i.test(n)?'rat':/Boar/i.test(n)?'boar':/Spider/i.test(n)?'spider':/Wolf/i.test(n)?'wolf':/Skeleton/i.test(n)?'skeleton':/Knight|Cedric Ashford/i.test(n)?'knight':/Cultist|Lich|Wraith/i.test(n)?'caster':/Golem|Guardian|Warden/i.test(n)?'golem':/Elemental/i.test(n)?'elemental':/Harpy|Gargoyle/i.test(n)?'winged':/Goblin|Orc|Troll/i.test(n)?'orc':'bandit';
+const enemyKind=n=>/Rootbound Warden/i.test(n)?'warden':/Ashwing|Victoria|Wyvern/i.test(n)?'dragon':/Rat/i.test(n)?'rat':/Boar/i.test(n)?'boar':/Spider/i.test(n)?'spider':/Wolf/i.test(n)?'wolf':/Skeleton/i.test(n)?'skeleton':/Knight|Cedric Ashford/i.test(n)?'knight':/Cultist/i.test(n)?'cultist':/Lich|Wraith/i.test(n)?'caster':/Golem|Guardian|Warden/i.test(n)?'golem':/Elemental/i.test(n)?'elemental':/Harpy|Gargoyle/i.test(n)?'winged':/Goblin|Orc|Troll/i.test(n)?'orc':'bandit';
 // Layered fight backdrop: sky, distant silhouettes, mid-ground scenery, a tiled floor and a little light so the arena is a place, not a flat colour.
 function fightBackdrop(sc,arena){
   const HZ=352,S=48,X0=-Math.ceil(OFFX/S)*S-S,X1=W+Math.ceil(OFFX/S)*S+S,rnd=new Phaser.Math.RandomDataGenerator(['arena'+arena]);
@@ -1816,6 +1834,121 @@ function gearImg(scene,x,y,size,item){return scene.add.image(x,y,'kd',GEAR_FRAME
 const rarityNum=r=>Phaser.Display.Color.HexStringToColor(RARITY_COL[r]||RARITY_COL.COMMON).color;
 const prettyName=v=>String(v||'').toLowerCase().replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 
+class GuildRoomScene extends Phaser.Scene{
+  constructor(){super('guild-room');}
+  preload(){kload(this);}
+  create(){
+    const {guild,from}=this.registry.get('guildRoom');
+    const leave=()=>this.scene.start(from);
+    const decor=guild.placed||{};
+    FX.enter(this,'pack',null);
+    this.add.rectangle(W/2,H/2,CW,H,0x181421);
+    const g=this.add.graphics();
+    const box=(x,y,w,h,color)=>g.fillStyle(color,1).fillRect(x,y,w,h);
+    box(106,74,688,500,0x2d2030);
+    box(118,85,664,115,0x82706e);
+    for(let y=87;y<192;y+=18){
+      for(let x=122+(y%36===15?24:0);x<778;x+=48){
+        box(x,y,Math.min(45,780-x),15,0xada092);
+        box(x,y,Math.min(45,780-x),2,0xc8b6a2);
+      }
+    }
+    box(118,198,664,369,0x49313a);
+    for(let y=202;y<562;y+=18){
+      for(let x=122+(y%36===4?25:0);x<778;x+=50){
+        box(x,y,Math.min(47,780-x),15,0x86604a);
+        box(x,y,Math.min(47,780-x),2,0xa88057);
+      }
+    }
+    box(118,192,664,9,0x4f353e);
+    box(413,549,74,18,0x2e202d);
+    box(417,552,66,13,0xa17b53);
+    this.walk=new WalkSpace(145,205,755,550);
+    if(decor.floor){
+      const blue=decor.floor==='blue_rug';
+      box(307,283,286,169,0x3b2839);
+      box(312,288,276,159,blue?0x386b82:0x85394a);
+      g.lineStyle(3,0xe8b975).strokeRect(319,295,262,145);
+      for(const x of [345,450,555]){
+        g.fillStyle(blue?0x85c0b7:0xd17a65).fillPoints([
+          {x,y:344},{x:x+24,y:367},{x,y:390},{x:x-24,y:367}
+        ],true);
+      }
+    }
+    if(decor.wall==='warden_trophy'){
+      box(407,103,86,63,0x533847);
+      box(412,108,76,53,0x9e6848);
+      box(440,131,20,19,0xe1c89e);
+      box(446,146,8,8,0xbb9e80);
+      for(const side of [-1,1]){
+        g.lineStyle(5,0xe3c994).beginPath();
+        g.moveTo(450+side*8,137);g.lineTo(450+side*25,128);g.lineTo(450+side*31,112);
+        g.moveTo(450+side*22,130);g.lineTo(450+side*19,115);g.strokePath();
+        box(450+side*5-2,138,4,4,0x4d3542);
+      }
+    }else if(decor.wall){
+      box(418,100,64,62,0x882f4a);
+      box(416,100,68,4,0xf1be6b);
+      box(448,115,4,22,0xf1be6b);
+      box(440,123,20,4,0xf1be6b);
+    }
+    if(decor.hearth==='fireplace'){
+      box(181,152,116,61,0xb5a294);
+      box(176,148,126,10,0xd2bda2);
+      box(199,173,80,41,0x382631);
+      box(218,195,42,14,0xc6533b);
+      box(226,185,22,20,0xf5ab59);
+      this.walk.add(181,193,116,23);
+    }else if(decor.hearth){
+      box(201,181,62,25,0x694631);
+      for(const x of decor.hearth==='bond_lantern'?[216,248]:[232]){
+        box(x-9,164,18,25,0x4d3341);
+        box(x-5,168,10,16,0xffc679);
+        this.add.circle(x,175,28,0xffbb56,.15);
+      }
+      this.walk.add(201,187,62,19);
+    }
+    if(decor.shelf){
+      box(608,138,99,78,0x593c3b);
+      for(let y=143;y<=189;y+=23){
+        for(let x=614;x<702;x+=9)box(x,y,6,17,[0xaa554b,0x618278,0xcb9b58][(x+y)%3]);
+        box(608,y+17,99,4,0x987050);
+      }
+      this.walk.add(608,196,99,20);
+    }
+    if(decor.garden){
+      box(684,340,64,33,0x8b5850);
+      box(689,342,54,13,0x4d674b);
+      for(let x=691;x<741;x+=10){box(x,330,4,17,0x6b8a57);box(x-3,328,10,5,0xe69b88);}
+      this.walk.add(684,345,64,27);
+    }
+    this.hero=heroImg(this,450,508,54);
+    this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
+    this.input.on('pointerdown',pointer=>{
+      if(!this.open && pointer.y<H){
+        const point=this.cameras.main.getWorldPoint(pointer.x,pointer.y);
+        this.target={x:point.x,y:point.y};
+      }
+    });
+    const title=this.add.text(W/2,39,guild.name,{fontFamily:UFONT,fontSize:'24px',color:'#ffdd9a'}).setOrigin(.5);
+    this.add.text(W/2,589,'Exit',{fontFamily:UFONT,fontSize:'15px',color:'#ffdd9a'}).setOrigin(.5);
+    setupInteract(this,()=>{if(this.atDoor)leave();},()=>{
+      $('panel').innerHTML='<h2>'+esc(title.text)+'</h2>'+BTN('leave-room','Return outside');
+      $('leave-room').onclick=leave;
+    });
+    this.atDoor=false;
+  }
+  update(_,dt){
+    if(this.open)return;
+    const k=this.keys;
+    this.walk.advance(this,(k.D.isDown||k.RIGHT.isDown)-(k.A.isDown||k.LEFT.isDown),
+      (k.S.isDown||k.DOWN.isDown)-(k.W.isDown||k.UP.isDown),235*dt/1000);
+    this.atDoor=Math.abs(this.hero.x-450)<55&&this.hero.y>493;
+    this.registry.set('hint',this.atDoor?'Return outside':'');
+  }
+}
+
+
 class PackScene extends Phaser.Scene{
   constructor(){super('pack');}
   preload(){
@@ -1904,7 +2037,10 @@ class DungeonScene extends Phaser.Scene{
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
-  mv(action,value){const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
+  mv(action,value){
+    if(this.sending)return;
+    this.sending=true;
+    const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
     const up=action==='choose'&&this.sv&&this.sv.y<this.GY-20&&this.sv.vy===0,orig=value;if(up)value=(value||'')+'@high';
     const dd=party.dungeon,intent=(party.enemy&&party.enemy.intent)||'';
     if(action==='choose'&&party.state==='BATTLE'&&dd&&dd.room===4&&this.sv&&this.foe&&/Heavy|sweep/i.test(intent)&&!this.wave){
@@ -1916,13 +2052,17 @@ class DungeonScene extends Phaser.Scene{
   async send(action,value){
     try{party=await api('/api/coop/move',{id:party.id,round:party.round,action,value:value??''});FX.sfx(action==='choose'?'hit':'click');}
     catch(e){flash(e.message);FX.sfx('deny');try{await loadParty();}catch(_){}}
-    this.refresh();
+    this.sending=false;
+    if(this.scene.isActive())this.refresh();
   }
   refresh(){
     if(!party.joined){this.scene.start('town');return;}
     this.registry.set('dsig','');this.scene.restart();
   }
   create(){
+    this.sending=false;
+    this.registry.set('coHotbar',false);
+    this.events.once('shutdown',()=>this.registry.set('coHotbar',false));
     this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
@@ -1934,6 +2074,17 @@ class DungeonScene extends Phaser.Scene{
       this.add.text(x,62,n,{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
       if(i<3)this.add.rectangle(x+95,38,110,4,done?0x4f8f4a:0x555555);});}
     if(st==='LOBBY')return this.lobby();
+    if(st==='BATTLE'||st==='HAZARD'){
+      const partner=party.members.find(member=>!member.you);
+      const actionNames={RALLY:'Rally',ATTACK:'Attack',DEFEND:'Defend',PROTECT:'Protect',MEND:'Mend',POTION:'Potion',OBJECTIVE:st==='HAZARD'?'Disarm':'Objective'};
+      const move=actionNames[partner?.action]||partner?.abilities.find(a=>'ability:'+a.id===partner.action)?.name;
+      const cue=me.ready?'Move locked · waiting for partner':partner?.ready?
+        partner.name+' locked '+(move||'a move'):'Choose your move';
+      this.add.text(W/2,94,'Round '+party.round+' · '+cue,{
+        fontFamily:UFONT,fontSize:'17px',color:partner?.ready?'#b8e1a2':'#f9d39a',
+        backgroundColor:'#281e2be6',padding:{x:12,y:5}
+      }).setOrigin(.5).setDepth(45);
+    }
     if(['VICTORY','DEFEAT','ABANDONED'].includes(st))return this.finish();
     // party members stand on the ground (you can walk and jump with the arrow keys / WASD / space)
     const GY=this.GY,sv=this.registry.get('side')||{x:150,y:GY,vy:0};
@@ -1963,6 +2114,18 @@ class DungeonScene extends Phaser.Scene{
       this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
       this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
       this.add.rectangle(W-329,120,Math.max(0,298*e.health/Math.max(1,e.maxHealth)),10,0xc0392b).setOrigin(0,.5);
+      if(d?.room===4){
+        this.add.text(W-30,140,d.task+' · '+d.progress+'/3',{
+          fontFamily:UFONT,fontSize:'17px',color:'#ffe08d',stroke:'#231a2b',strokeThickness:4
+        }).setOrigin(1,0).setDepth(30);
+        for(let i=0;i<3;i++){
+          this.add.rectangle(W-29-(2-i)*34,178,29,9,i<d.progress?0xe6ad58:0x4e3b4b)
+            .setOrigin(1,.5).setStrokeStyle(1,0xcdab82).setDepth(30);
+        }
+        if(d.taskCycles>0)this.add.text(W-30,188,'Completed '+d.taskCycles+'×',{
+          fontFamily:UFONT,fontSize:'13px',color:'#f2cc97'
+        }).setOrigin(1,0).setDepth(30);
+      }
     }
     if(st==='HAZARD'){
       for(let i=0;i<6;i++){const bx=420+i*70;const hc=/vent|molten/i.test(d.hazard)?[0xe8742a,0x7a2a10]:/ward|whisper/i.test(d.hazard)?[0xa78bfa,0x3a2a6a]:[0x5fae4f,0x214a1c];const blade=this.add.rectangle(bx,this.GY,14,150,hc[0]).setOrigin(.5,1).setStrokeStyle(2,hc[1]).setDepth(8);blade.scaleY=.2;this.tweens.add({targets:blade,scaleY:1,yoyo:true,repeat:-1,duration:700+i*110,ease:'Sine.easeInOut'});}
@@ -1985,18 +2148,53 @@ class DungeonScene extends Phaser.Scene{
     const pan=$('panel'),waiting=me&&me.ready,B=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     let html='';
     if(st==='BATTLE'||st==='HAZARD'){
-      const hz=st==='HAZARD',task=hz?'Disarm':(d&&d.room===4?d.task:null);
-      html+=(task?B('d-obj',esc(task),waiting,true):'')+(hz?'':B('d-atk','⚔ Attack',waiting,true))+B('d-def','◇ Defend',waiting)+B('d-pro','Protect partner',waiting)+B('d-mend','Mend · 12r',waiting||me.resource<12)+B('d-pot','♜ Potion ('+me.potions+')',waiting||!me.potions||me.health===me.maxHealth);
-      if(!hz)html+='<div style="margin-top:4px">'+(me.abilities||[]).map(a=>`<button data-ab="${esc(a.id)}" ${waiting||a.cooldown>0||me.resource<a.cost?'disabled':''} style="background:#2f4a6b">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+'</div>';
-      html+=waiting?'<p>Move locked. Waiting for your partner…</p>':'';
+      const hz=st==='HAZARD';
+      const task=hz?'Disarm':d?.room===4?d.task:
+        party.objective&&(party.objective.escort||party.objective.progress<party.objective.target)?party.objective.action:null;
+      const actionButton=(id,label,key,disabled,desc)=>'<button id="'+id+'"'+
+        (key?' data-co-key="'+key+'"':'')+(waiting||disabled?' disabled':'')+
+        ' data-desc="'+esc(desc)+'">'+esc(label)+'</button>';
+      this.registry.set('coHotbar',true);
+      html+=actionButton('d-atk','Attack',1,hz,'Strike the enemy. Attack is unavailable in a trap room.');
+      html+=actionButton('d-def','Defend',2,false,'Guard yourself and recover resource.');
+      html+=actionButton('d-pro','Protect',3,false,'Shield your partner from incoming damage.');
+      html+=actionButton('d-mend','Mend · 12 resource',4,me.resource<12,'Spend 12 resource to heal your partner.');
+      html+=actionButton('d-pot','Potion ('+me.potions+')',5,!me.potions||me.health===me.maxHealth,'Drink a potion to heal yourself.');
+      if(task)html+=actionButton('d-obj',task,6,false,party.objective?.help||d?.taskHelp||'Work together to disarm the trap.');
+      if(!hz && party.duoUnlocked)html+=actionButton('d-rally','Rally',null,party.duoUsed,'Heal both partners and restore resource. Once per run.');
+      if(!hz)for(const [i,a] of (me.abilities||[]).entries()){
+        html+=actionButton('d-ability-'+i,a.name+(a.cooldown?' · '+a.cooldown+' turns':a.cost?' · '+a.cost+'r':''),
+          i<3?7+i:null,a.cooldown>0||me.resource<a.cost,a.cooldown?'Available in '+a.cooldown+' turns.':'Costs '+a.cost+' resource.');
+      }
+      if(waiting){
+        html+='<p>Move locked. If your partner disconnects, you can finish the round after the timer.</p>'+
+          '<button id="d-cover" disabled>Finish round</button>';
+      }
     }else if(st==='CHOICE')html=party.host?'<p>Choose a door: Vault (bonus, trap) or Shrine (heal).</p>'+B('d-vault','Open the vault',false,true)+B('d-shrine','Rest at the shrine',false):'<p>Waiting for the host to choose.</p>';
-    else if(st==='RESCUE'){html=me.health>0?'<p>Your partner is down! Rescue them within the minute.</p>'+B('d-rescue','Rescue partner',false,true):'<p>You are down. Waiting for your partner to rescue you…</p>';}
+    else if(st==='RESCUE'){html=me.health>0?'<p>Your partner is down! Rescue them within the minute.</p>'+B('d-rescue','Rescue partner',false,true):'<p>You are down. Waiting for your partner to rescue you…</p>';
+    if(st==='RESCUE')html+='<button id="d-expire" disabled>Finish rescue window</button>';}
     html+=B('d-leave','Leave party',false);
     pan.innerHTML='<div>'+html+'</div>';
     const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
     on('d-obj',()=>this.mv('choose','OBJECTIVE'));on('d-atk',()=>this.mv('choose','ATTACK'));on('d-def',()=>this.mv('choose','DEFEND'));on('d-pro',()=>this.mv('choose','PROTECT'));on('d-mend',()=>this.mv('choose','MEND'));on('d-pot',()=>this.mv('choose','POTION'));
     on('d-vault',()=>this.mv('path','vault'));on('d-shrine',()=>this.mv('path','shrine'));on('d-rescue',()=>this.mv('rescue'));on('d-leave',()=>this.leave());
-    pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>this.mv('choose','ability:'+b.dataset.ab));
+    on('d-rally',()=>this.mv('choose','RALLY'));
+    const timedAction=$('d-cover')||$('d-expire');
+    if(timedAction){
+      const cover=timedAction.id==='d-cover';
+      const deadline=this.time.now+Math.max(0,party.deadline-party.serverTime);
+      const update=()=>{
+        const seconds=Math.max(0,Math.ceil((deadline-this.time.now)/1000));
+        if(timedAction.disabled!==(this.sending||seconds>0))timedAction.disabled=this.sending||seconds>0;
+        const label=cover?'Finish round':'Finish rescue window';
+        const text=seconds?label+' · '+seconds+'s':label;
+        if(timedAction.textContent!==text)timedAction.textContent=text;
+      };
+      update();
+      this.time.addEvent({delay:250,loop:true,callback:update});
+      timedAction.onclick=()=>this.mv(cover?'cover':'end_rescue','');
+    }
+    (me?.abilities||[]).forEach((ability,i)=>on('d-ability-'+i,()=>this.mv('choose','ability:'+ability.id)));
     this.poll();
   }
   dodgeGame(done){
@@ -2051,7 +2249,97 @@ class DungeonScene extends Phaser.Scene{
     const up=s.y<GY-20&&s.vy===0,txt=up?'On the ledge: you dodge single hits (if your partner stays down),\nbut hit weaker and cannot disarm.':'Jump onto a ledge to dodge single hits — but your partner must stay on the ground.';
     if(this.hint&&this.hint.text!==txt)this.hint.setText(txt);
   }
-  async leave(){try{await api('/api/coop/move',{id:party.id,round:party.round,action:'leave',value:''});}catch(e){flash(e.message);}party={joined:false};game=await api('/api/game');this.scene.start('town');}
+  async leave(destination='town',rewardId){
+    if(this.leaving)return;
+    this.leaving=true;
+    const buttons=[...$('panel').querySelectorAll('button:not(:disabled)')];
+    buttons.forEach(button=>button.disabled=true);
+    try{
+      if(party.joined){
+        try{
+          party=await api('/api/coop/move',{id:party.id,round:party.round,action:'leave',value:''});
+        }catch(e){
+          // The server may have released the party even if the reply was lost.
+          await loadParty();
+          if(party.joined)throw e;
+        }
+      }
+      game=await api('/api/game');
+      if(rewardId){
+        try{
+          game=await api('/api/command',{version:game.version,action:'equip',value:rewardId});
+          flash('Dungeon reward equipped.');
+        }catch(e){
+          flash(e.message+' Review the reward in your pack.');
+          this.registry.set('packSel',rewardId);
+          this.registry.set('packFrom','town');
+          destination='pack';
+        }
+      }
+      this.scene.start(destination);
+      return true;
+    }catch(e){
+      flash(e.message);
+      if(!party.joined || !['BATTLE','HAZARD','RESCUE','CHOICE'].includes(party.state)){
+        buttons.forEach(button=>button.disabled=false);
+      }else{
+        this.refresh();
+      }
+      return false;
+    }finally{
+      this.leaving=false;
+    }
+  }
+  async showRewardComparison(victory){
+    try{
+      const saved=await api('/api/game');
+      if(!this.scene.isActive() || party!==victory || this.leaving)return;
+      const lootIds=new Set(victory.rewards.filter(reward=>!reward.convertedCoins).map(reward=>reward.item?.id));
+      const row=saved.inventory.find(entry=>lootIds.has(entry.item.id));
+      if(!row)return;
+      const item=row.item;
+      const worn=saved.inventory.find(entry=>entry.equipped && entry.item.slot===item.slot)?.item;
+      const stat=item.slot==='WEAPON'?'attack':'armour';
+      const delta=item.power-(worn?.power||0);
+      const comparison=row.equipped?'Already equipped':
+        (delta>0?'+':'')+delta+' '+stat+' '+(worn?'vs '+worn.name:'if equipped');
+      this.add.text(W/2,476,comparison+(row.attributeDescription?'\n'+row.attributeDescription:''),{
+        fontFamily:UFONT,fontSize:'17px',color:delta>0?'#b5e69a':delta<0?'#ffa68b':'#f0dbb6',
+        wordWrap:{width:W-90},align:'center'
+      }).setOrigin(.5,0);
+      if(row.equipped)return;
+      $('panel').insertAdjacentHTML('afterbegin',BTN('d-equip','Equip reward & return',{desc:comparison}));
+      $('d-equip').onclick=()=>this.leave('town',item.id);
+    }catch(e){}
+  }
+  async offerWardenTrophy(){
+    const victory=party;
+    try{
+      let guild=await api('/api/social');
+      if(!this.scene.isActive() || party!==victory || !$('d-leave') || !guild.owned?.includes('warden_trophy'))return;
+      $('panel').insertAdjacentHTML('beforeend',BTN('d-trophy',guild.placed?.wall==='warden_trophy'?
+        'Visit your trophy':'Display Warden antlers',{desc:'Place the Warden antlers on the shared house wall and visit it.'}));
+      $('d-trophy').onclick=async()=>{
+        const button=$('d-trophy');
+        const buttons=[...$('panel').querySelectorAll('button:not(:disabled)')];
+        buttons.forEach(control=>control.disabled=true);
+        try{
+          if(guild.placed?.wall!=='warden_trophy'){
+            guild=await api('/api/social',{version:guild.version,action:'place',value:'warden_trophy'});
+          }
+          this.registry.set('guildRoom',{guild,from:'town'});
+          await this.leave('guild-room');
+        }catch(e){
+          flash(e.message);
+          try{guild=await api('/api/social');}catch{}
+        }finally{
+          if(this.scene.isActive()&&button.isConnected){
+            buttons.forEach(control=>control.disabled=false);
+          }
+        }
+      };
+    }catch(e){}
+  }
   lobby(){
     this.add.text(W/2,150,'Dungeon party',{fontFamily:'Georgia',fontSize:'34px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(.5);
     this.add.text(W/2,210,'Party code',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85'}).setOrigin(.5);
@@ -2074,23 +2362,31 @@ class DungeonScene extends Phaser.Scene{
     const win=party.state==='VICTORY';
     this.add.text(W/2,150,win?'Victory!':party.state==='ABANDONED'?'The party disbanded':'Defeated',{fontFamily:'Georgia',fontSize:'48px',color:win?'#ffd24a':'#ff8a7a',stroke:'#000',strokeThickness:8}).setOrigin(.5);
     if(win){FX.sfx('victory');FX.burst(this,W/2,170,0xffd24a,50,420);
-      (party.rewards||[]).forEach((r,i)=>this.add.text(W/2,250+i*70,`${r.name}: +${r.xp} XP, +${r.coins} coins${r.item?'\nFound '+r.item.name:''}`,{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:4}).setOrigin(.5,0));
+      (party.rewards||[]).forEach((r,i)=>this.add.text(W/2,250+i*70,`${r.name}: +${r.xp} XP, +${r.coins} coins${r.convertedCoins?'\nBag full · sold loot for '+r.convertedCoins+' coins':r.item?'\nFound '+r.item.name:''}`,{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:4}).setOrigin(.5,0));
       if(party.dungeon&&party.dungeon.vault)this.add.text(W/2,420,'Vault bonus applied',{fontFamily:'Georgia',fontSize:'18px',color:'#e8c24a'}).setOrigin(.5);
     }else{FX.sfx('defeat');this.add.text(W/2,250,'No clear rewards. Rest and try again.',{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3'}).setOrigin(.5);}
     $('panel').innerHTML='<div><button id="d-leave">Return to town →</button></div>';$('d-leave').onclick=()=>this.leave();
+    if(win){
+      this.showRewardComparison(party);
+      if(party.enemy?.name==='Rootbound Warden')this.offerWardenTrophy();
+    }
   }
   poll(){
     // Refresh while waiting on the other player; restart the scene only when something changed.
     const sig=()=>[party.state,party.round,(party.members||[]).map(m=>m.ready+':'+m.health).join(','),(party.members||[]).length].join('|');
     const start=sig();
     this.pollTimer=this.time.addEvent({delay:2000,loop:true,callback:async()=>{
-      try{const p=await api('/api/coop');if(!p.joined){party={joined:false};game=await api('/api/game');this.scene.start('town');return;}
+      if(this.sending||this.leaving)return;
+      try{const p=await api('/api/coop');if(this.sending||this.leaving||!this.scene.isActive())return;if(!p.joined){party={joined:false};game=await api('/api/game');this.scene.start('town');return;}
         const before=start;party=p;if(sig()!==before){this.scene.restart();}}catch(e){}}});
   }
 }
 
-if(game.coopActive){try{await loadParty();}catch(e){}}
-const startScene=bootScene?bootScene:(game.coopActive&&party.joined)?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
+// Finished parties keep a membership until their rewards screen is dismissed.
+if(!bootScene && (game.coopActive||game.mode==='TOWN')){
+  try{await loadParty();}catch(e){}
+}
+const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
 // ---------- Villages: smaller walkable towns out on the roads ----------
 const VILLAGES={
@@ -2166,5 +2462,5 @@ window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPrefere
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town','village'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene,'guild-room':GuildRoomScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();
