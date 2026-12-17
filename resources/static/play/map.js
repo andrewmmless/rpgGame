@@ -24,10 +24,20 @@ const me=await api('/api/me');
 let bootScene=null;
 if(!me.signedIn)bootScene='title';
 else{$('who').textContent=me.username;try{game=await api('/api/game');}catch(e){game=null;}if(!game||!game.player)bootScene='create';}
-if(bootScene)game={player:{name:'',type:'WARRIOR',level:1,health:1,maxHealth:1,resource:0,maxResource:0,coins:0,potions:0},regions:[],routes:[],gathering:[],mode:'TOWN',generation:0};
+if(bootScene)game={player:{name:'',type:'WARRIOR',level:1,health:1,maxHealth:1,resource:0,maxResource:0,coins:0,potions:0},regions:[],routes:[],gathering:[],mode:'TOWN',generation:game?.generation??0};
 
 const timberline = () => game.routes?.find(route => route.index === 0);
 const timberlineRestored = () => !!timberline()?.complete;
+
+function nextQuest(){
+  const story=game.story;
+  if(story && ['brief','accept','report'].includes(story.action))
+    return {label:story.action==='report'?'Report to Captain Elin':'Speak to Captain Elin',town:'capital',place:'barracks',node:'CAPITAL',detail:story.text};
+  const route=game.routes?.find(r=>r.unlocked&&!r.complete);
+  if(!route)return null;
+  if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
+  return {label:route.name,node:route.area,detail:route.mission};
+}
 
 // Node layout matches the classic atlas percentages.
 const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
@@ -264,6 +274,10 @@ class UIScene extends Phaser.Scene{
       if(k.length===1&&!ev.ctrlKey&&!ev.metaKey&&/^[\x20-\x7e]$/.test(k)&&fe.el.value.length<(+fe.el.maxLength>0?+fe.el.maxLength:40)){fe.el.value+=(fe.el.id==='t-code'?k.toLowerCase():k);this.draw();}
       return;
     }
+    if((k==='j'||k==='J')&&!ev.ctrlKey&&!ev.metaKey){
+      this.game.events.emit('uiJournal');
+      return;
+    }
     if(k==='f'||k==='F'){this.toggleFull();return;}
     if(k==='h'||k==='H'||k==='?'){this.showHelp();return;}
     if(/^[1-9]$/.test(k) && this.registry.get('coHotbar')){
@@ -300,6 +314,9 @@ function setupInteract(scene,onOpen,onMenu){
   const menu=()=>{if(scene.open||!scene.scene.isActive())return;scene.open=true;scene.registry.set('closable',true);onMenu();};
   const close=()=>{if(!scene.scene.isActive())return;scene.open=false;scene.registry.set('closable',false);$('panel').innerHTML='';scene.refreshHint&&scene.refreshHint();};
   ev.on('uiInteract',interact);ev.on('uiMenu',menu);ev.on('uiClose',close);
+  const journal=()=>{if(scene.scene.isActive()&&!scene.open){scene.openNow();showScreen(scene,'journal');}};
+  ev.on('uiJournal',journal);
+  scene.events.once('shutdown',()=>ev.off('uiJournal',journal));
   scene.events.once('shutdown',()=>{ev.off('uiInteract',interact);ev.off('uiMenu',menu);ev.off('uiClose',close);scene.registry.set('hint','');scene.registry.set('closable',false);scene.registry.set('noNav',false);scene.registry.set('menuOK',false);$('panel').innerHTML='';});
   scene.openNow=()=>{scene.open=true;scene.registry.set('closable',true);};
 }
@@ -390,7 +407,7 @@ class CreateScene extends Phaser.Scene{
     $('c-go').onclick=async()=>{
       const name=$('c-name').value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
       $('c-go').disabled=true;
-      try{await rawPost('/api/character',{name,playerClass:this.cls,generation:0});FX.sfx('level');location.reload();}
+      try{await rawPost('/api/character',{name,playerClass:this.cls,generation:game.generation});FX.sfx('level');location.reload();}
       catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
   }
 }
@@ -485,6 +502,21 @@ function journalQuests(){
 const SCREENS={
   journal(scene){
     const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
+    const quest=nextQuest();
+    if(quest && (scene.city||scene.wn)){
+      h='<h2>Journal · Next quest</h2><p>'+esc(quest.label)+(quest.detail?'\n'+esc(quest.detail):'')+'</p>'+BTN('j-track','Guide me',{desc:quest.label});
+      binds.push(['j-track',()=>{
+        scene.game.events.emit('uiClose');
+        if(scene.city)scene.guideQuest(quest);
+        else{
+          const node=scene.wn.find(n=>n.id===quest.node);
+          if(node){
+            scene.waypoint={x:node.x,y:node.y+45,label:node.label};
+            scene.target={x:node.x,y:node.kind==='capital'?scene.capitalGate.y-24:node.y+45};
+          }
+        }
+      }]);
+    }
     qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
       h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});
       binds.push(['j'+i,()=>sact(scene,'claim',q.id,'Reward claimed.')]);});
@@ -827,7 +859,9 @@ class MapScene extends Phaser.Scene{
     this.registry.remove('roadDestination');
     this.waypoint=null;
     const stop=wn.find(node=>node.id===destination);
-    if(stop)this.waypoint={x:stop.x,y:stop.y+50,label:stop.label};
+    if(stop){
+      this.waypoint={x:stop.x,y:stop.y+50,label:stop.label};
+    }
 
     this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
@@ -913,13 +947,9 @@ class MapScene extends Phaser.Scene{
     this.reveal(true);
   }
   tracker(){
-    const st=game.story||{},rs=game.routes||[],find=id=>this.wn.find(n=>n.id===id);let txt,node=null;
-    if(!st.accepted){txt='Speak to Captain Elin in Cindergard';node=find('CAPITAL');}
-    else if(timberline()?.unlocked&&!timberlineRestored()){
-      txt='Find Elder Marl in Hearthglen';
-      node=find('V_hearthglen');
-    }
-    else{const r=rs.find(x=>x.unlocked&&!x.complete);if(r){txt=r.name+': '+r.mission;node=find(r.area);}else txt='The roads are open. Explore, hunt and uncover secrets.';}
+    const quest=nextQuest();
+    const txt=quest?.label||'The roads are open. Explore, hunt and uncover secrets.';
+    const node=this.wn.find(n=>n.id===quest?.node);
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
     this.trackT=this.add.text(12,58,'◆ '+txt,{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(node&&!this.waypoint&&Math.hypot(this.hero.x-node.x,this.hero.y-node.y)>260)this.waypoint={x:node.x,y:node.y+50,label:node.label};
@@ -1535,6 +1565,10 @@ class TownScene extends Phaser.Scene{
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',sprint:'SHIFT'});
     this.input.on('pointerdown',p=>{
       if(this.open || p.y>H)return;
+      if(this.questHud?.getBounds().contains(p.x,p.y)){
+        this.game.events.emit('uiJournal');
+        return;
+      }
       if(p.x>CW-192 && p.y<151){this.directory();return;}
       const point=camera.getWorldPoint(p.x,p.y);
       const b=this.walk.bounds;
@@ -1543,6 +1577,9 @@ class TownScene extends Phaser.Scene{
     const style={fontFamily:'Georgia',fontSize:'17px',color:'#fff',stroke:'#171221',strokeThickness:4};
 
     this.wardText=this.add.text(CW/2,12,'',{...style,fontSize:'20px',color:'#ffe4a1',backgroundColor:'#231e2adb',padding:{x:12,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(960);
+    this.questHud=this.add.text(14,46,'',{...style,fontSize:'15px',color:'#ffe0a0',
+      backgroundColor:'#251e2ce8',padding:{x:8,y:5},align:'left'}).setScrollFactor(0).setDepth(967);
+    this.questMarker=this.add.image(0,0,'atlas-secret').setScale(2.5).setDepth(46).setVisible(false);
     const mapX=CW-100, mapY=71;
     this.add.rectangle(mapX,mapY,178,126,0x1d1a24,.93).setStrokeStyle(2,0xe0be76).setScrollFactor(0).setDepth(960);
     this.mapScale=Math.min(170/cols,118/rows);
@@ -1622,6 +1659,17 @@ class TownScene extends Phaser.Scene{
         this.scene.start(target==='capital'?'town':'village');
       };
     });
+  }
+  questStop(quest){
+    if(!quest)return null;
+    const local=(this.vid||'capital')===quest.town;
+    return this.places.find(place=>place.id===(local?quest.place:this.vid?'vgate':'gate'));
+  }
+  guideQuest(quest){
+    const stop=this.questStop(quest);
+    if(!stop)return;
+    if((this.vid||'capital')!==quest.town)this.registry.set('roadDestination',quest.node);
+    this.target={x:stop.x,y:stop.y+(stop.id==='gate'?84:70)};
   }
   directory(districts=false,coach=false){
     this.openNow();
@@ -1719,6 +1767,15 @@ class TownScene extends Phaser.Scene{
     const ward=plan.wards.reduce((a,b)=>distance(a)<distance(b)?a:b);
     const caption=plan.name+'  ·  '+ward[0];
     if(this.wardText.text!==caption)this.wardText.setText(caption);
+    const quest=nextQuest(),stop=this.questStop(quest);
+    this.questMarker.setVisible(!!stop);
+    let captionQuest='J · Journal';
+    if(stop){
+      const distance=Math.hypot(this.hero.x-stop.x,this.hero.y-stop.y-70);
+      captionQuest+='   ◆ '+quest.label+'\n'+stop.label+' · '+(distance<95?'nearby':Math.round(distance/10)+' paces');
+      this.questMarker.setPosition(stop.x,stop.y-14+4*Math.sin(time/220));
+    }
+    if(captionQuest!==this.questHud.text)this.questHud.setText(captionQuest);
     const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});
     if(this.open)return;
     // Everything in reach. Doors come first (the usual goal), then people, then secrets; Tab switches.
