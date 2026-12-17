@@ -467,7 +467,7 @@ function hub(scene){
   });
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene);});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
-  on('h-guild',()=>{scene._social=null;showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
+  on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene);});
 }
 function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
@@ -549,9 +549,34 @@ const SCREENS={
     const em={leaf:'❧',moon:'☾',sun:'☀',sword:'⚔'},town=game.mode==='TOWN',cap=S.capacity||8;
     let h=`<h2>${em[S.emblem]||''} ${esc(S.name)}</h2><p>${S.members.length}/${cap} members: ${esc(S.members.join(', '))}\n${S.coins} guild coins · ${S.materials} supplies · House stage ${S.upgrade}/3</p>`;
     const binds=[...bk];
+    const tab=scene.guildTab||'main';
+    if(tab!=='main'){
+      const buildings=tab==='buildings';
+      h+=BTN('g-home','‹ Guild overview');
+      binds.push(['g-home',()=>{scene.guildTab='main';showScreen(scene,'guild');}]);
+      if(buildings){
+        for(const [i,project] of (S.projects||[]).entries()){
+          const owned=(S.owned||[]).includes('project:'+project.id);
+          const label=owned?project.name+' · Built':project.name+' · '+project.coins+'c + '+project.supplies+' supplies';
+          h+=BTN('project-'+i,label,{dis:owned||S.upgrade<1||S.coins<project.coins||S.materials<project.supplies,desc:project.benefit+' Requires house stage 1.'});
+          binds.push(['project-'+i,()=>act('project',project.id,project.name+' built.')]);
+        }
+      }else{
+        for(const [i,item] of (S.catalog||[]).entries()){
+          const owned=(S.owned||[]).includes(item.id);
+          const placed=S.placed?.[item.slot]===item.id;
+          const label=placed?item.name+' · Placed':owned?'Place '+item.name:item.name+(item.requirement?' · Reward':' · '+item.price+'c');
+          h+=BTN('decor-'+i,label,{dis:placed||(!owned&&(!!item.requirement||S.coins<item.price)),desc:'Slot: '+item.slot+'. '+(owned?'Place in the shared house.':item.requirement?'Earned through guild progress.':'Buy with guild coins.')});
+          binds.push(['decor-'+i,()=>act(owned?'place':'buy',item.id,owned?'Decoration placed.':'Decoration bought.')]);
+        }
+      }
+      return {html:h+back,binds};
+    }
+    h+=BTN('g-buildings','Guild buildings')+BTN('g-decor','Decorate shared house');
+    binds.push(['g-buildings',()=>{scene.guildTab='buildings';showScreen(scene,'guild');}]);
+    binds.push(['g-decor',()=>{scene.guildTab='decor';showScreen(scene,'guild');}]);
     [10,25,50].forEach(n=>{h+=BTN('d'+n,'Contribute '+n+' coins',{dis:game.player.coins<n||!town,desc:'Give '+n+' of your coins to the guild treasury. You have '+game.player.coins+'.'+(town?'':' Do this in town.')});binds.push(['d'+n,()=>act('donate',String(n),'Contributed '+n+' coins.')]);});
     if(S.upgrade<3){const c=[50,100,180][S.upgrade],m=[0,2,4][S.upgrade];h+=BTN('g-up','Improve house · '+c+'c + '+m+' supplies',{dis:S.coins<c||S.materials<m,desc:'Raise the shared house to stage '+(S.upgrade+1)+'. Needs '+c+' guild coins and '+m+' supplies.'});binds.push(['g-up',()=>act('upgrade','','House improved.')]);}
-    (S.projects||[]).forEach((pj,i)=>{const done=(S.owned||[]).includes('project:'+pj.id);h+=BTN('pj'+i,(done?'✓ ':'')+pj.name,{dis:done||S.upgrade<1||S.coins<pj.coins||S.materials<pj.supplies,desc:pj.benefit+' Cost: '+pj.coins+' coins, '+pj.supplies+' supplies. Needs house stage 1.'});binds.push(['pj'+i,()=>act('project',pj.id,pj.name+' built.')]);});
     h+=BTN('g-say','Say something to the guild',{desc:'Leave a cheer in the guestbook.'});binds.push(['g-say',()=>showScreen(scene,'guildsay')]);
     h+=BTN('g-book','Guestbook & history',{desc:(S.guestbook||[]).slice(-3).join('  ')||'Nothing written yet.'});
     h+=BTN('g-more','Invite, emblem & leave',{desc:'Share your invite code, change the emblem, or leave the guild.'});binds.push(['g-more',()=>showScreen(scene,'guildmore')]);
@@ -685,7 +710,7 @@ class MapScene extends Phaser.Scene{
       }
     }
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=rnd.frac();
-      if(Math.abs(cx-x)<=5 && y>=cy-2 && y<=cy+7){
+      if(Math.abs(cx-x)<=6 && y>=cy-2 && y<=cy+8){
         ctx.fillStyle='#78767c';ctx.fillRect(x*16,y*16,16,16);
         for(let row=0;row<4;row++){
           ctx.fillStyle=(x+y+row)%2?'#b4aa99':'#c9c0ad';
@@ -735,32 +760,7 @@ class MapScene extends Phaser.Scene{
       const c=n.kind==='capital',tx=Math.round(n.x/S),bot=Math.floor(n.y/S)-1,objs=[];
       const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
       if(c){
-        const base=(bot+1)*S;
-        const keep=this.add.graphics().setDepth(4);
-        keep.fillStyle(0xa39b91).fillRect(n.x-240,base-126,480,120);
-        for(let dy=0;dy<120;dy+=12){
-          keep.fillStyle(0x777986).fillRect(n.x-240,base-126+dy,480,2);
-          for(let dx=dy%24?12:0;dx<480;dx+=30)keep.fillRect(n.x-240+dx,base-125+dy,2,11);
-        }
-        for(const side of [-1,1]){
-          const x=n.x+side*130;
-          keep.fillStyle(0xd8cdb3).fillRect(x-35,base-164,70,165);
-          keep.fillStyle(0x394b68).fillTriangle(x-44,base-158,x+44,base-158,x,base-222);
-          keep.fillStyle(0x923749).fillRect(x-11,base-114,22,57);
-          keep.fillStyle(0xffd67d).fillRect(x-3,base-104,6,29);
-          this.walk.add(x-35,base-40,70,43);
-        }
-        keep.fillStyle(0x211e2c).fillCircle(n.x,base-68,44).fillRect(n.x-44,base-68,88,67);
-        keep.fillStyle(0xae8965).fillTriangle(n.x-44,base-1,n.x+44,base-1,n.x,base-49);
-        this.walk.add(n.x-240,base-36,196,29);
-        this.walk.add(n.x+44,base-36,196,29);
-        for(const side of [-1,1])for(const distance of [68,176,282]){
-          const x=n.x+side*145,y=base+distance;
-          keep.fillStyle(0x59525a).fillRect(x-6,y-36,12,36);
-          keep.fillStyle(0xf5be64).fillRect(x-9,y-49,18,15);
-          keep.fillStyle(0x3b3540).fillTriangle(x-12,y-49,x+12,y-49,x,y-57);
-          this.walk.add(x-6,y-6,12,8);
-        }
+        this.capitalGate=royalGate(this,n.x,(bot+1)*S);
       }
       else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
       else if(n.id==='STONEFANG_CAVES'){ // a rock mound with a dark arched cave mouth, drawn as shapes (no tile slab)
@@ -1020,6 +1020,12 @@ class MapScene extends Phaser.Scene{
       this.walk.advance(this, dx, dy, sp);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
       this.reveal();}
+    const gate=this.capitalGate;
+    if(game.mode==='TOWN' && Math.abs(this.hero.x-gate.x)<gate.halfWidth &&
+        this.hero.y+24<=gate.y+6 && this.hero.y+24>=gate.y-48){
+      this.enterCapital();
+      return;
+    }
     this.horse.setVisible(!!mounted).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
@@ -1044,6 +1050,10 @@ class MapScene extends Phaser.Scene{
         const vx=m.tx-m.sp.x,vy=m.ty-m.sp.y,d=Math.hypot(vx,vy);if(d>3){const scale=Math.min(1,30*dt/1000/d);this.walk.move(m.sp,vx*scale,vy*scale);m.sp.setFlipX(vx<0);}}
       if(dh<50&&this.walk.clear(m.sp,this.hero)&&time>this.lastEnc+9000){this.lastEnc=time;this.cameras.main.shake(220,.008);FX.sfx('hurt');this.nearNode=m.n;this.openNow();flash('A creature blocks your path!');this.showPanel(m.n);return;}
     }
+  }
+  enterCapital(){
+    this.registry.set('enterKingsGate',true);
+    this.scene.start('town');
   }
   showPanel(n){
     const scene=this,p=$('panel');
@@ -1070,7 +1080,7 @@ class MapScene extends Phaser.Scene{
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
       p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
-      $('go-town').onclick=()=>{if(inTown)scene.scene.start('town');else go(scene);};
+      $('go-town').onclick=()=>{if(inTown)scene.enterCapital();else go(scene);};
     }else if(n.kind==='village'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
       else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><button id="go-vil" ${inTown?'':'disabled'}>Enter ${esc(n.label)}</button>${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
@@ -1484,6 +1494,11 @@ class TownScene extends Phaser.Scene{
       const stone=this.places.find(place=>place.id==='waystone');
       this.hero.setPosition(stone.x,stone.y+70);
     }
+    if(id==='capital' && this.registry.get('enterKingsGate')){
+      this.registry.remove('enterKingsGate');
+      const gate=this.places.find(place=>place.id==='gate');
+      this.hero.setPosition(gate.x,gate.y-105);
+    }
     const resume=this.registry.get('resume');
     if(resume?.k===this.sys.settings.key){
       this.hero.setPosition(resume.x,resume.y);
@@ -1550,6 +1565,13 @@ class TownScene extends Phaser.Scene{
     });
     if(this.vid)this.markVisited();
   }
+  leaveCapital(){
+    const capital=nodes.find(node=>node.kind==='capital');
+    const x=capital.x*WORLD_SCALE;
+    const y=Math.floor(capital.y*WORLD_SCALE/48)*48;
+    this.registry.set('resume',{k:'map',x,y:y+94});
+    this.scene.start('map');
+  }
   openPack(){
     this.registry.set('resume',{k:this.sys.settings.key,x:this.hero.x,y:this.hero.y});
     this.registry.set('packFrom',this.sys.settings.key);
@@ -1589,7 +1611,7 @@ class TownScene extends Phaser.Scene{
     const plan=this.city.plan;
     const stops=plan.wards.map(([label,x,y])=>({label,x:(x+2.5)*48,y:(y+2)*48}));
     const doors=this.places.filter(d=>!d.id.startsWith('coach')).map(d=>({...d,y:d.y+70}));
-    const order=['inn','market','forge','board','barracks','lodge','stable','waystone','gate','keep','vinn','vshop','velder','vgate'];
+    const order=['inn','market','forge','board','barracks','lodge','guild-estate','stable','waystone','gate','keep','vinn','vshop','velder','vgate'];
     const priority=d=>order.includes(d.id)?order.indexOf(d.id):order.length;
     const goals=districts?stops:doors.sort((a,b)=>priority(a)-priority(b));
     const panel=$('panel');
@@ -1660,6 +1682,13 @@ class TownScene extends Phaser.Scene{
     if(!this.open && (dx || dy || this.target)){
       this.walk.advance(this, dx, dy, sp);
       this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
+    if(!this.open && !this.vid){
+      const gate=this.places.find(place=>place.id==='gate');
+      if(Math.abs(this.hero.x-gate.x)<42 && this.hero.y>=gate.y+82){
+        this.leaveCapital();
+        return;
+      }
+    }
     this.folk.forEach(f=>{
       f.sh.setPosition(f.x,f.y+20);
       f.tag?.setPosition(f.x,f.y-28);
@@ -1751,6 +1780,11 @@ class TownScene extends Phaser.Scene{
           flash('Follow the avenue to King’s Gate.');
         }]);
       }
+    }else if(id==='guild-estate'){
+      this._social=null;
+      this.guildTab='buildings';
+      showScreen(this,'guild');
+      return;
     }else if(id==='lodge'){
       openCoopMenu(this);
       return;
@@ -1759,12 +1793,13 @@ class TownScene extends Phaser.Scene{
       html=head('Royal Stable','stablemaster','Hold Shift on the kingdom roads to travel faster. A riding horse lets you gallop.');
       if(owns)html+='<p>Your riding horse is ready whenever you leave the city.</p>';
       else {
-        html+=b('t-horse','Buy a riding horse · 60 coins',!town||pl.coins<60);
+        const price=game.ridingHorsePrice;
+        html+=b('t-horse','Buy a riding horse · '+price+' coins',!town||!price||pl.coins<price);
         binds=[['t-horse',()=>this.act('buy_mount','horse','You bought a riding horse. Hold Shift on the kingdom roads.')]];
       }
     }else if(id==='gate'){
       html=head('The city gate','road to the kingdom','Out the gate: Whispering Woods, Stonefang Caves and beyond.')+b('t-g','Leave for the kingdom map →',false);
-      binds=[['t-g',()=>this.scene.start('map')]];
+      binds=[['t-g',()=>this.leaveCapital()]];
     }
     p.innerHTML=html;binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});
   }
@@ -2025,7 +2060,12 @@ class DungeonScene extends Phaser.Scene{
     (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
     const pan=$('panel'),ready=(party.members||[]).length===2;
-    pan.innerHTML='<div><p>Share the code with a friend. Both players need to unlock this contract.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-leave" style="background:#4a3320">Leave party</button></div>';
+    pan.innerHTML='<div><p>One move each per round. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#4a3320">Leave party</button></div>';
+    $('d-copy').onclick=async()=>{
+      const code=String(party.id).toUpperCase();
+      try{await navigator.clipboard.writeText(code);flash('Party code copied.');}
+      catch(e){flash('Party code: '+code);}
+    };
     const s=$('d-start');if(s)s.onclick=()=>{s.disabled=true;this.send('start','');};
     $('d-leave').onclick=()=>this.leave();
     this.poll();

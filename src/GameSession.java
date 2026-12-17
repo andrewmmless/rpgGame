@@ -2,6 +2,7 @@ import java.util.*;
 
 /** UI-independent campaign state machine, shared by the browser and future adapters. */
 public final class GameSession {
+    static final int RIDING_HORSE_PRICE = 650;
     public enum Mode { TOWN, TRAIL, COMBAT, SHRINE, OBJECTIVE, COMPLETE, DEFEAT }
     private final Player player;
     private final Random random;
@@ -129,7 +130,7 @@ public final class GameSession {
                 inTown();
                 require(value.equals("horse"),"Choose a riding horse.");
                 require(!claimed.contains("mount:horse"),"You already own a riding horse.");
-                require(player.spendCoins(60),"A riding horse costs 60 coins.");
+                require(player.spendCoins(RIDING_HORSE_PRICE),"A riding horse costs "+RIDING_HORSE_PRICE+" coins.");
                 claimed.add("mount:horse");
                 say("The Royal Stable saddles your riding horse.");
             }
@@ -339,6 +340,7 @@ public final class GameSession {
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()&&Set.of(Mode.COMBAT,Mode.OBJECTIVE).contains(mode)){MissionObjective objective=StoryConsequences.objective(route().index(),claimed);view.put("missionObjective",Map.of("title",objective.title,"action",objective.action,"progress",missionValue("work",0),"integrity",missionValue("integrity",100),"escort",objective==MissionObjective.ESCORT,"help",objective==MissionObjective.ESCORT?"Escort twice per encounter. Each escort restores 15 integrity; other turns cost 5. Work takes your combat turn.":objective==MissionObjective.SEAL?"Disrupt twice per encounter. Disrupting halves incoming damage that turn, but deals no damage.":"Search twice per encounter. Searching takes your turn while the enemy can attack. Finish searching after battle if needed."));}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null)view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian()));
         view.put("storyArchive",SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());

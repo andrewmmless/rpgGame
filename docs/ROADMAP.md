@@ -200,6 +200,11 @@ Goal: it looks and sounds like a real game.
 - [ ] **P1 S** Settings screen (sound, music, controls, difficulty, accessibility, hide others).
 - [ ] **P2 M** Localisation structure (strings in one place).
 
+### Art and interiors queue
+
+- Give the Dark Cultist a ragged hood, mask, and ritual focus. Give each enemy family its own silhouette and palette, including separate art for player classes and humanoid enemies.
+- Give each guild building a walkable room with a distinct layout. Use the shared decoration slots already stored by the guild to place rugs, wall hangings, trophies, and furniture in the room.
+
 ## M11. Operations and release
 
 Goal: we can ship safely and learn from players.

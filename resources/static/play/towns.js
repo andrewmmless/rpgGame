@@ -308,6 +308,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   if(royal) {
     building(16,49,6,['barracks','Captain Elin']);
     building(25,49,6,['lodge','Dungeon Lodge']);
+    building(8,49,6,['guild-estate','Guild Estate'],true);
     tile(cx-5,cy+1,83);
     solid((cx-5)*16,(cy+1)*16+8,16,8);
     place('board','Noticeboard',cx-4.5,cy+3);
