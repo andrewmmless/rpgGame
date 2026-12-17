@@ -47,6 +47,19 @@ const WORLD_TILE_PIXELS=8, FOG_SCALE=8, FOG_RADIUS=35;
 let questsVisible=true;
 try{questsVisible=localStorage.getItem('wf-quest-tracker')!=='off';}catch(e){}
 
+// Survey sites are fixed landmarks, with paths from the nearest kingdom road.
+const SURVEY_SITES=[
+  ['northwatch',.34,.13,'Northwatch Signal Tower','watch','Three braziers once passed warnings from Stonefang to the capital. The middle brazier still holds fresh pine pitch.'],
+  ['limekilns',.71,.15,'Whitechalk Limekilns','kiln','The masons fed limestone into these kilns to make mortar for Cindergard. A tally scratched into the wall counts forty cartloads.'],
+  ['widow-wood',.12,.40,'Woodcutters’ Winter Camp','camp','The cutters stacked wood here before the first frost. Their shelter faces away from the wind, toward Hearthglen.'],
+  ['royal-orchard',.37,.47,'Crown Orchard','orchard','Old grafting tags mark the pear trees. The finest fruit went to the palace and the windfalls went into cider at Hearthglen.'],
+  ['reed-station',.64,.57,'South Road Courier Station','camp','Couriers changed horses here before riding east. A worn peg still holds the board for messages that could wait until morning.'],
+  ['silt-chapel',.24,.75,'Chapel of the High Water','shrine','The chapel steps stand above the spring floods. Reed cutters still leave a lamp here to guide boats home at dusk.'],
+  ['fallen-aqueduct',.46,.73,'Broken Aqueduct','ruin','Water once ran from the foothills to the royal gardens. The broken arches now shelter swallows and shepherds.'],
+  ['eel-weir',.72,.83,'Eel Weir','weir','The willow traps funnel eels into baskets. The catch helped feed the capital through the last winter siege.'],
+  ['ember-yard',.93,.73,'Emberbreak Watch Yard','watch','Ashwatch keeps a second watch here when the wind comes from the Spire. The braziers stand in stone trays so a stray ember cannot reach the grass.']
+];
+
 const px=([x,y])=>({x:x/100*W,y:y/100*H});
 const regionArt={WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruin',DRAGONS_SPIRE:'spire'},gatherArt=['grove','mine','island'];
 const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,50]),open:true}];
@@ -855,6 +868,21 @@ class MapScene extends Phaser.Scene{
       const route=[[cx,cy+2],junction,bend,[nx,ny+1]];
       for(let i=1;i<route.length;i++)segment(route[i-1],route[i]);
     });
+    const mainRoad=[...road];
+    const roadTiles=mainRoad.map(cell=>cell.split(',').map(Number));
+    const trailheads=[];
+    const sites=SURVEY_SITES.map(([id,fx,fy,title,style,story])=>{
+      const tx=Math.round(fx*COLS),ty=Math.round(fy*ROWS);
+      let nearest=null,distance=Infinity;
+      for(const pt of roadTiles){
+        const d=(pt[0]-tx)**2+(pt[1]-ty-1)**2;
+        if(d<distance){nearest=pt;distance=d;}
+      }
+      segment(nearest,[tx,ty+1]);
+      trailheads.push(nearest);
+      return {id:'survey-'+id,kind:'poi',x:(tx+.5)*S,y:ty*S,title,style,text:story,tx,ty};
+    });
+    const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
     const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
     const ctx=ground.getContext(),sheet=this.textures.get('kt').getSourceImage();
     ctx.imageSmoothingEnabled=false;
@@ -867,7 +895,7 @@ class MapScene extends Phaser.Scene{
     const water=new Set();
     for(const [mx,my,rx,ry] of pools){
       for(let y=my-ry;y<=my+ry;y++)for(let x=mx-rx;x<=mx+rx;x++){
-        if(((x-mx)/rx)**2+((y-my)/ry)**2>1)continue;
+        if(((x-mx)/rx)**2+((y-my)/ry)**2>1||inSite(x,y))continue;
         if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180))continue;
         if([-1,0,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d))))continue;
         water.add(x+','+y);
@@ -910,6 +938,7 @@ class MapScene extends Phaser.Scene{
         }
       }
     }
+    for(const [x,y] of trailheads)roadFurniture(ctx,x,y,'sign');
     ground.refresh();
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
@@ -917,7 +946,7 @@ class MapScene extends Phaser.Scene{
     // scenery
     const occupiedScenery=new Set();
     for(let i=0;i<4200;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
-      if(Math.abs(cx-x)<=6 && y>=cy-4 && y<=cy+8)continue;
+      if((Math.abs(cx-x)<=6 && y>=cy-4 && y<=cy+8)||inSite(x,y)||inSite(x,y+1))continue;
       if(road.has(x+','+y)||road.has(x+','+(y+1))||water.has(x+','+y)||water.has(x+','+(y+1))||occupiedScenery.has(x+','+y)||occupiedScenery.has(x+','+(y+1)))continue;
       if(wn.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
       occupiedScenery.add(x+','+y);occupiedScenery.add(x+','+(y+1));
@@ -989,12 +1018,12 @@ class MapScene extends Phaser.Scene{
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
       this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;});
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
-    this.explore(WW,WH,S,road);
+    this.explore(WW,WH,S,mainRoad,sites,inSite);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
-  explore(WW,WH,S,road){
+  explore(WW,WH,S,road,sites,inSite){
     const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
     const rnd=new Phaser.Math.RandomDataGenerator(['wander']);
     this.WW=WW;this.WH=WH;
@@ -1054,7 +1083,7 @@ class MapScene extends Phaser.Scene{
       const [rx,ry]=rnd.pick(roads).split(',').map(Number);
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
-      if(this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
@@ -1077,6 +1106,14 @@ class MapScene extends Phaser.Scene{
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:2,to:2.65},alpha:.6,yoyo:true,repeat:-1,duration:900+i*60});
       if(found.has(o.id))this.markFound(o);
       return o;});
+    for(const site of sites){
+      drawSurveySite(this,site);
+      site.label=(found.has(site.id)?'Revisit: ':'Explore: ')+site.title;
+      site.g=this.add.circle(site.x,site.y+4,17,0xffe08a,.32).setDepth(4);
+      site.s=this.add.image(site.x,site.y+4,'atlas-secret').setScale(1.8).setDepth(5);
+      if(found.has(site.id))this.markFound(site);
+      this.pois.push(site);
+    }
     this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
     this.counter=this.add.text(12,10,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     // roaming monsters
@@ -1177,7 +1214,22 @@ class MapScene extends Phaser.Scene{
       T(x,y+22,n.label+(vis?'':' (not visited)'),{fontSize:'13px'});
       const z=this.add.circle(x,y,16,0xffffff,.001).setInteractive({useHandCursor:true});c.add(z);z.on('pointerdown',()=>this.mapPick(n));
     });
-    this.pois.forEach(o=>{if(this.found.has(o.id)){g.fillStyle(0xffe08a,1).fillCircle(ox+o.x*sc,oy+(o.y+30)*sc,3);}});
+    this.pois.forEach(o=>{
+      if(!this.found.has(o.id))return;
+      const x=ox+o.x*sc,y=oy+(o.y+30)*sc;
+      g.fillStyle(0xffe08a,1).fillCircle(x,y,o.style?6:3);
+      if(!o.style)return;
+      const pin=this.add.circle(x,y,9,0xffffff,.001).setInteractive({useHandCursor:true});
+      c.add(pin);
+      pin.on('pointerdown',()=>{
+        $('panel').innerHTML=`<h2>${esc(o.title)}</h2><p>${esc(o.text)}</p><button id="survey-walk">Walk there</button>`;
+        $('survey-walk').onclick=()=>{
+          this.target={x:o.x,y:o.y+30};
+          this.waypoint={...this.target,label:o.title};
+          this.closeWorldMap(true);
+        };
+      });
+    });
     if(this.ghosts)for(const gh of this.ghosts.values()){g.fillStyle(gh.friend?0xffe08a:0x7fd8ff,1).fillCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);g.lineStyle(1,0x000000,1).strokeCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);}
     if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(ox+this.waypoint.x*sc,oy+this.waypoint.y*sc,8);}
     const hx=ox+this.hero.x*sc,hy=oy+this.hero.y*sc,ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
