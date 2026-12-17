@@ -43,7 +43,7 @@ function nextQuest(){
 const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
 const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
 const WORLD_SCALE=19,WORLD_COLS=360,WORLD_ROWS=285;
-const WORLD_TILE_PIXELS=8, FOG_SCALE=8, FOG_RADIUS=35;
+const WORLD_TILE_PIXELS=8, FOG_SCALE=8, FOG_RADIUS=56;
 let questsVisible=true;
 try{questsVisible=localStorage.getItem('wf-quest-tracker')!=='off';}catch(e){}
 
@@ -845,7 +845,6 @@ class MapScene extends Phaser.Scene{
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
-    const tile = sceneryTiles(this);
     this.walk = new WalkSpace(20, 40, WW-20, WH-20);
     this.nearGhost = null;
     const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
@@ -856,7 +855,10 @@ class MapScene extends Phaser.Scene{
     const segment=([ax,ay],[bx,by])=>{
       const length=Math.max(1,Math.abs(bx-ax),Math.abs(by-ay));
       for(let i=0;i<=length;i++){
-        const x=Math.round(ax+(bx-ax)*i/length),y=Math.round(ay+(by-ay)*i/length);
+        const t=i/length;
+        const bend=Math.min(7,length/8)*Math.sin(Math.PI*t)*Math.sin(ax+by);
+        const x=Math.round(ax+(bx-ax)*t-(by-ay)/length*bend);
+        const y=Math.round(ay+(by-ay)*t+(bx-ax)/length*bend);
         for(const dx of [0,1])for(const dy of [0,1])road.add((x+dx)+','+(y+dy));
       }
     };
@@ -868,7 +870,8 @@ class MapScene extends Phaser.Scene{
       const route=[[cx,cy+2],junction,bend,[nx,ny+1]];
       for(let i=1;i<route.length;i++)segment(route[i-1],route[i]);
     });
-    const mainRoad=[...road];
+    const mainRoadSet=new Set(road);
+    const mainRoad=[...mainRoadSet];
     const roadTiles=mainRoad.map(cell=>cell.split(',').map(Number));
     const trailheads=[];
     const sites=SURVEY_SITES.map(([id,fx,fy,title,style,story])=>{
@@ -881,6 +884,12 @@ class MapScene extends Phaser.Scene{
       segment(nearest,[tx,ty+1]);
       trailheads.push(nearest);
       return {id:'survey-'+id,kind:'poi',x:(tx+.5)*S,y:ty*S,title,style,text:story,tx,ty};
+    });
+    const estates=wn.filter(n=>n.kind==='capital'||n.kind==='village');
+    const inEstate=(x,y)=>estates.some(n=>{
+      const width=n.kind==='capital'?680:367,depth=n.kind==='capital'?980:475;
+      const base=Math.floor(n.y/S)*S;
+      return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
     });
     const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
     const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
@@ -895,7 +904,9 @@ class MapScene extends Phaser.Scene{
     const water=new Set();
     for(const [mx,my,rx,ry] of pools){
       for(let y=my-ry;y<=my+ry;y++)for(let x=mx-rx;x<=mx+rx;x++){
-        if(((x-mx)/rx)**2+((y-my)/ry)**2>1||inSite(x,y))continue;
+        const u=(x-mx)/rx,v=(y-my)/ry;
+        const shoreline=1+.16*Math.sin(u*8+my)+.10*Math.cos(v*6+mx);
+        if(u*u+v*v>shoreline||inSite(x,y)||inEstate(x,y))continue;
         if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180))continue;
         if([-1,0,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d))))continue;
         water.add(x+','+y);
@@ -919,20 +930,14 @@ class MapScene extends Phaser.Scene{
         if(!water.has(x+','+(y+1)))ctx.fillRect(u,v+14,16,2);
         if(!water.has((x-1)+','+y))ctx.fillRect(u,v,2,16);
         if(!water.has((x+1)+','+y))ctx.fillRect(u+14,v,2,16);
-      }else if(road.has(x+','+y))paint(x,y,rnd.frac()<.2?39+rnd.between(0,3):25);
-      else {
-        paint(x,y,r<.12?1:r<.22?2:0);
-        const west=x<COLS*.34+Math.sin(y/22)*8;
-        const ash=x>COLS*.72+Math.cos(y/30)*12;
-        const marsh=y>ROWS*.65+Math.sin(x/25)*9;
-        const tone=west?'#195529':ash?'#746081':marsh?'#bc9e55':'#8eaf55';
-        ctx.globalAlpha=.19;
-        ctx.fillStyle=tone;
-        ctx.fillRect(x*16,y*16,16,16);
-        ctx.globalAlpha=1;
-        const biome=west?'wood':ash?'ash':marsh?'moor':'meadow';
+      }else if(road.has(x+','+y)){
+        paint(x,y,rnd.frac()<.2?39+rnd.between(0,3):25);
+        if(mainRoadSet.has(x+','+y)&&kingdomBiome(x,y,COLS,ROWS)===KINGDOM_BIOMES[2])
+          paintCrownRoad(ctx,x,y);
+      }else {
+        const biome=kingdomBiome(x,y,COLS,ROWS);
+        paintKingdomGround(ctx,x,y,r,biome);
         const roadside=[-1,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d)));
-        paintWorldDetail(ctx,x,y,r,biome,roadside);
         if(roadside && (x*11+y*7)%63===0 && !wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<155)){
           roadFurniture(ctx,x,y,(x+y)%2?'marker':'sign');
         }
@@ -943,54 +948,28 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
-    // scenery
-    const occupiedScenery=new Set();
-    for(let i=0;i<4200;i++){const x=rnd.between(0,COLS-1),y=rnd.between(0,ROWS-2);
-      if((Math.abs(cx-x)<=6 && y>=cy-4 && y<=cy+8)||inSite(x,y)||inSite(x,y+1))continue;
-      if(road.has(x+','+y)||road.has(x+','+(y+1))||water.has(x+','+y)||water.has(x+','+(y+1))||occupiedScenery.has(x+','+y)||occupiedScenery.has(x+','+(y+1)))continue;
-      if(wn.some(n=>Math.hypot(n.x-(x+.5)*S,n.y-(y+1)*S)<110))continue;
-      occupiedScenery.add(x+','+y);occupiedScenery.add(x+','+(y+1));
-      const k=rnd.between(0,3);tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);else tile(x,y+1,k===2?27:28,2);}
+    // Cluster backdrops near wooded ridges and keep the royal roads open.
+    for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
+      const col=x+rnd.between(0,1),row=y+rnd.between(0,1);
+      const biome=kingdomBiome(col,row,COLS,ROWS);
+      const grove=Math.sin(col/8+Math.sin(row/9))+Math.cos(row/7);
+      if(rnd.frac()>biome.density*(grove>.4?2.7:.45))continue;
+      const onRoad=[-1,0,1].some(d=>road.has((col+d)+','+row));
+      if(onRoad||water.has(col+','+row)||inSite(col,row)||inEstate(col,row))continue;
+      if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180))continue;
+      const px=(col+.5)*S,py=(row+.85)*S;
+      const sprite=kingdomProp(this,biome,(col+row)%2);
+      this.add.image(px,py,sprite).setOrigin(.5,1).setScale(2.4).setDepth(2);
+      if(biome.prop!=='reed')this.walk.add(px-12,py-17,24,16);
+    }
     // landmarks
-    const house=(tx,ty,wall,roof)=>{[...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(tx+rx,ty+ry,f,3)));this.walk.house(tx*S,ty*S);};
-    const RED=[[52,53,54,55],[64,65,66,67]],GREY=[[48,49,50,51],[60,61,62,63]];
-    this.nodeObjs=[];
     wn.forEach(n=>{
-      const c=n.kind==='capital',tx=Math.round(n.x/S),bot=Math.floor(n.y/S)-1,objs=[];
-      const put=(x,y,f,sheet)=>objs.push(tile(x,y,f,3,sheet));
-      if(c){
-        this.capitalGate=royalGate(this,n.x,(bot+1)*S);
-      }
-      else if(n.id==='WHISPERING_WOODS'){for(let i=0;i<5;i++){const x=tx-2+i,o=i%2;put(x,bot-1-o,o?4:3);put(x,bot-o,o?16:15);}}
-      else if(n.id==='STONEFANG_CAVES'){ // a rock mound with a dark arched cave mouth, drawn as shapes (no tile slab)
-        const gx=this.add.graphics().setDepth(3),base=(bot+1)*S,cx=n.x;
-        const dome=(width,height,color,offset=0)=>{
-          const outline=Array.from({length:25},(_,i)=>{
-            const angle=Math.PI+i*Math.PI/24;
-            return {x:cx+Math.cos(angle)*width/2,y:base+offset+Math.sin(angle)*height};
-          });
-          gx.fillStyle(color,1).fillPoints(outline,true);
-        };
-        gx.fillStyle(0x000000,.22).fillEllipse(cx,base+4,250,26);
-        this.walk.add(cx-98,base-52,60,52);
-        this.walk.add(cx+38,base-52,60,52);
-        dome(230,104,0x4f535d);
-        dome(206,92,0x6d727d,-2);
-        dome(150,66,0x878c97,-14);
-        dome(96,68,0x9a9fa9);
-        dome(78,58,0x211b2b);
-        dome(61,49,0x120f1a);
-        gx.fillStyle(0x766958,1).fillTriangle(cx-38,base,cx+38,base,cx,base-24);
-        gx.fillStyle(0xffc860,.9).fillCircle(cx-64,base-18,5);gx.fillStyle(0xffc860,.18).fillCircle(cx-64,base-18,26); // torch glow
-        put(tx-3,bot,43);put(tx+3,bot,43);put(tx-2,bot-1,43);put(tx+2,bot-1,43);}
-      else if(n.id==='FORGOTTEN_RUINS'){[-2,-1,0,1,2].forEach(i=>{put(tx+i,bot,i%2?65:64,'kd');if(i%2===0&&i!==0)put(tx+i,bot-1,64,'kd');});put(tx-1,bot+0,76,'kd');put(tx,bot-1,43);put(tx+1,bot-1,43);put(tx-2,bot+1,43);}
-      else if(n.id==='DRAGONS_SPIRE'){this.walk.add((tx-1)*S,(bot-1)*S,2*S,2*S);[[48,51],[60,63]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-4+ry,f)));[[76,79],[88,91],[76,79]].forEach((row,ry)=>row.forEach((f,rx)=>put(tx-1+rx,bot-2+ry,f)));}
-      else if(n.kind==='village'){house(tx-2,bot-3,[[72,73,73,75],[84,85,84,86]],RED);house(tx+1,bot-2,[[76,77,77,79],[88,89,88,90]],GREY);put(tx-3,bot,29);put(tx+3,bot,5);}
-      else if(n.kind==='gather'){const art={grove:[5,29,5],mine:[43,115,106],island:[93,94,106]}[n.art]||[5,5,5];art.forEach((f,i)=>put(tx-1+i,bot,f));}
-      const locked=!n.open;
-      if(locked)objs.forEach(o=>o.setTint(0x666677));
-      const lab=this.add.text(n.x,(bot+1)*S+4,n.label+(locked?' 🔒':''),{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(6);
-      this.nodeObjs.push({n,c:objs[0]||lab,t:lab});
+      const base=Math.floor(n.y/S)*S;
+      drawKingdomEntrance(this,n,base);
+      if(n.kind==='capital')this.capitalGate=royalGate(this,n.x,base);
+      this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
+        fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4
+      }).setOrigin(.5,0).setDepth(6);
     });
     // drifting clouds
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
@@ -1018,12 +997,12 @@ class MapScene extends Phaser.Scene{
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
       this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;});
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
-    this.explore(WW,WH,S,mainRoad,sites,inSite);
+    this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
-  explore(WW,WH,S,road,sites,inSite){
+  explore(WW,WH,S,road,sites,inSite,inEstate){
     const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
     const rnd=new Phaser.Math.RandomDataGenerator(['wander']);
     this.WW=WW;this.WH=WH;
@@ -1043,7 +1022,7 @@ class MapScene extends Phaser.Scene{
     }
     this.fog=this.add.renderTexture(0,0,WW/FOG_SCALE,WH/FOG_SCALE)
       .setOrigin(0).setScale(FOG_SCALE).setDepth(30);
-    this.fog.fill(0x0a0912,.8);
+    this.fog.fill(0x0a0912,.54);
     this.seen=new Set(ls('fog-v3',[]));this.cell=null;
     this.eraseFog=(x,y)=>this.fog.erase(brush,x/FOG_SCALE-FOG_RADIUS,y/FOG_SCALE-FOG_RADIUS);
     const capital=this.wn[0];
@@ -1083,7 +1062,7 @@ class MapScene extends Phaser.Scene{
       const [rx,ry]=rnd.pick(roads).split(',').map(Number);
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
-      if(inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
@@ -1272,10 +1251,11 @@ class MapScene extends Phaser.Scene{
     this.wn.forEach(n=>{if(n.kind==='capital'||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64))){g.fillStyle(n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a,1).fillCircle(ox+n.x*sc,10+n.y*sc,3.5);}});
     g.fillStyle(0xffffff,1).fillCircle(ox+this.hero.x*sc,10+this.hero.y*sc,3);
     const total=Math.ceil(this.WW/64)*Math.ceil(this.WH/64);
-    this.counter.setText('✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
+    const biome=kingdomBiome(this.hero.x/48,this.hero.y/48,WORLD_COLS,WORLD_ROWS);
+    this.counter.setText(biome.name+'   ·   ✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
   update(time,dt){
-    if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.5-.04+(warm*.08)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
+    if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.28-.04+(warm*.06)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
     const k=this.keys,mounted=k.ride.isDown && game.claimed?.includes('mount:horse');

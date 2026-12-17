@@ -78,28 +78,123 @@ function worldIcons(scene) {
   }
 }
 
-// Ground details are drawn into the same low-resolution terrain texture.
-function paintWorldDetail(ctx, x, y, roll, biome, roadside) {
+// Regional centres follow the kingdom's settlements and its watershed.
+const KINGDOM_BIOMES = [
+  {name:'The King’s Forest', x:.14,y:.32, ground:['#405037','#4d5940','#596047'], ink:'#2e4535', light:'#818651', prop:'oak', density:.15},
+  {name:'Stonefang Highlands', x:.48,y:.13, ground:['#78746e','#8b837a','#9e9585'], ink:'#5e5b59', light:'#c0b4a1', prop:'crag', density:.12},
+  {name:'The Crown Estates', x:.46,y:.48, ground:['#829455','#8d9b5b','#9ba262'], ink:'#657640', light:'#bdac64', prop:'oak', density:.045},
+  {name:'Lanternfall Heath', x:.73,y:.33, ground:['#6b6476','#797084','#87788a'], ink:'#544e61', light:'#b69aad', prop:'pine', density:.095},
+  {name:'Ashwatch Barrens', x:.92,y:.58, ground:['#51464d','#615259','#745b5b'], ink:'#3b343b', light:'#b97a60', prop:'crag', density:.13},
+  {name:'Saltreach Coast', x:.26,y:.88, ground:['#bba075','#c7ae83','#cfb98e'], ink:'#9e835e', light:'#e5d1a5', prop:'reed', density:.10},
+  {name:'The Reedwater Fens', x:.73,y:.88, ground:['#5a6749','#677653','#78805b'], ink:'#3d5e52', light:'#a1a66b', prop:'reed', density:.15}
+];
+
+function kingdomBiome(x,y,cols,rows){
+  const u=x/cols+.042*Math.sin(y/15)+.018*Math.sin((x+y)/7);
+  const v=y/rows+.038*Math.sin(x/19)+.016*Math.cos((x-y)/8);
+  let best=KINGDOM_BIOMES[0],distance=Infinity;
+  for(const biome of KINGDOM_BIOMES){
+    const d=(u-biome.x)**2+(v-biome.y)**2;
+    if(d<distance){best=biome;distance=d;}
+  }
+  return best;
+}
+
+// Paint contiguous contours, furrows and sediment directly into the ground canvas.
+function paintKingdomGround(ctx,x,y,roll,biome){
   const u=x*16,v=y*16;
   const box=(dx,dy,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(u+dx,v+dy,w,h);};
-  if(roadside && roll<.12){
-    const color=biome==='ash'?'#b9a7aa':biome==='wood'?'#edd1a4':'#efb960';
-    for(const [dx,dy] of [[3,10],[6,6],[11,12]]){
-      box(dx,dy,1,4,'#40583c');
-      box(dx-1,dy,3,2,color);
-      box(dx,dy-1,1,1,'#ffdf91');
+  const contour=Math.sin(x/6+Math.cos(y/8)*2)+Math.sin(y/9)+roll*.45;
+  const band=contour<-.45?0:contour>.7?2:1;
+  box(0,0,16,16,biome.ground[band]);
+  const estate=biome===KINGDOM_BIOMES[2];
+  const fieldX=(x+3)%23,fieldY=(y+8)%20;
+  const boundary=((fieldX-9)/8)**2+((fieldY-9)/6)**2;
+  if(estate&&(Math.floor((x+3)/23)+Math.floor((y+8)/20)*2)%3!==1 &&
+    boundary<1+.22*Math.sin(x*.7+y*.3)){
+    box(0,0,16,16,boundary>.75?'#876248':'#a77c4d');
+    for(let i=1;i<16;i+=4){
+      box(i,0,2,16,'#785640');
+      box(i+2,2+(y+i)%4,1,11,'#d3aa64');
     }
-  } else if(biome==='moor' && roll<.24) {
-    box(1,6,12,7,'#63725a');box(3,7,10,4,'#597e78');
-    box(4,8,6,1,'#9db592');box(1,11,2,3,'#839850');
-  } else if(biome==='ash' && roll<.25) {
-    box(2,11,10,3,'#675461');box(4,9,7,4,'#99818c');
-    box(6,8,4,2,'#c3a5a0');box(11,5,2,1,'#e4c0a2');
-  } else if (roll<.42) {
-    const color=biome==='wood'?'#4a673b':'#7e9552';
-    for(const [dx,dy] of [[3,3],[11,6],[6,12],[14,14]]) {
-      box(dx,dy,1,3,color);box(dx+1,dy+1,1,2,color);
+    return;
+  }
+  if(biome.prop==='crag'){
+    for(let i=0;i<3;i++){
+      const dx=(x*7+y*3+i*5)%12,dy=(x*3+y*7+i*4)%14;
+      box(dx,dy,4,2,biome.ink);
+      box(dx,dy-1,3,1,biome.light);
     }
+  }else if(biome.prop==='reed'){
+    const dx=(x*3+y*5)%10;
+    box(dx,4,6,1,biome.ink);
+    box(dx+2,11,4,1,biome.light);
+    if(roll<.16){
+      box(3,7,11,6,biome.ink);
+      box(5,8,8,3,biome.light);
+    }
+  }else{
+    for(const [dx,dy] of [[3,4],[8,10],[13,6]]){
+      box(dx,dy,2,2,roll<.56?biome.ink:biome.light);
+      box(dx+1,dy-1,1,2,biome.ink);
+    }
+  }
+}
+
+// Small original silhouettes share a cached pixel texture per region and variation.
+function kingdomProp(scene,biome,variant){
+  const key='kingdom-prop-'+KINGDOM_BIOMES.indexOf(biome)+'-'+variant;
+  if(scene.textures.exists(key))return key;
+  const texture=scene.textures.createCanvas(key,32,36),ctx=texture.getContext();
+  const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+  const shape=(color,points)=>{
+    ctx.fillStyle=color;ctx.beginPath();
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.closePath();ctx.fill();
+  };
+  if(biome.prop==='oak'||biome.prop==='pine'){
+    rect('#322c32',14,21,7,14);
+    rect('#8a694a',16,19,3,14);
+    if(biome.prop==='oak'){
+      shape(biome.ink,[[2,23],[2,15],[7,11],[8,6],[16,3],[24,6],[29,13],[31,23],[25,29],[8,28]]);
+      shape(variant?'#6e7844':'#536e43',[[4,19],[6,12],[12,11],[12,7],[20,6],[26,10],[27,19],[21,25],[9,24]]);
+      rect(variant?'#a09b55':'#81955a',10,11,8,4);
+      rect(biome.ink,18,19,6,4);
+    }else{
+      for(let i=0;i<3;i++){
+        const h=i*6;
+        shape('#413849',[[16,1+h],[6-i,h+17],[26+i,h+17]]);
+        shape(variant?'#64617b':'#525e66',[[15,4+h],[9-i,h+15],[17,h+15]]);
+      }
+    }
+  }else if(biome.prop==='crag'){
+    const top=variant?12:19;
+    shape(biome.ink,[[2,30],[7,top+5],[16,top],[25,top+3],[30,29],[23,35],[6,34]]);
+    shape(biome.ground[2],[[6,29],[11,top+4],[17,top+1],[24,top+4],[25,27],[15,30]]);
+    shape(biome.light,[[9,top+9],[13,top+3],[21,top+3],[17,top+8]]);
+    rect(biome.ink,17,top+8,3,4);
+  }else{
+    for(let i=0;i<5;i++){
+      const left=4+i*5,top=19+(i*7+variant*3)%10;
+      rect(biome.ink,left,top,2,35-top);
+      rect(biome.light,left-2,top,4,3);
+    }
+  }
+  texture.refresh();
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  return key;
+}
+
+function paintCrownRoad(ctx,x,y) {
+  const u=x*16,v=y*16;
+  ctx.fillStyle='#81756a';
+  ctx.fillRect(u,v,16,16);
+  for(let course=0;course<4;course++){
+    const offset=(course%2)*4;
+    ctx.fillStyle=(x+y+course)%3===0?'#b6a385':'#c1af94';
+    ctx.fillRect(u,v+course*4,offset||7,3);
+    ctx.fillRect(u+(offset||7)+1,v+course*4,offset?7:8,3);
+    if(offset)ctx.fillRect(u+13,v+course*4,3,3);
   }
 }
 
@@ -256,5 +351,174 @@ function drawSurveySite(scene, site) {
   for(const dx of [-67,67]){
     rect(0x53505a,dx-3,12,6,13);
     rect(0xe4b470,dx-5,7,10,8);
+  }
+}
+
+function drawKingdomEntrance(scene,node,base){
+  const g=scene.add.graphics({x:node.x,y:base}).setDepth(3);
+  const box=(color,x,y,w,h)=>g.fillStyle(color).fillRect(x,y,w,h);
+  const poly=(color,points)=>g.fillStyle(color).fillPoints(points.map(([x,y])=>({x,y})),true);
+  const outline=0x302737, shadow=0x514752, stone=0x918b91, light=0xb5a7a2, gold=0xf8bd66;
+  const solid=(x,y,w,h)=>scene.walk.add(node.x+x,base+y,w,h);
+  const arch=(x,y,w,h,color)=>{
+    const left=x-w/2,right=x+w/2,top=y-h;
+    poly(color,[[left,y],[left,top+12],[left+7,top+4],[x-7,top],[x+7,top],[right-7,top+4],[right,top+12],[right,y]]);
+  };
+  const masonry=(x,y,w,h,color=stone)=>{
+    box(outline,x,y,w,h);
+    for(let row=0;row<Math.ceil((h-3)/12);row++){
+      for(let col=2;col<w-2;col+=18){
+        const offset=row%2===0?0:7;
+        const start=Math.max(2,col-offset);
+        const width=Math.min(col+16-offset,w-2)-start;
+        box(row%3===0?light:color,x+start,y+2+row*12,width,Math.min(10,h-row*12-3));
+      }
+    }
+  };
+  const lamp=(x,y)=>{
+    box(outline,x-5,y-5,10,13);
+    box(gold,x-3,y-3,6,8);
+  };
+  const pine=(x,y,h)=>{
+    box(0x594338,x-5,y-h/2,10,h/2);
+    for(let i=0;i<3;i++){
+      const top=y-h+i*h/5,w=24+i*8;
+      poly(0x2b4139,[[x,top],[x-w,top+h/2],[x+w,top+h/2]]);
+      poly(0x526750,[[x-2,top+7],[x-w+9,top+h/2-4],[x-3,top+h/2-4]]);
+    }
+    solid(x-11,y-20,22,19);
+  };
+  const manor=(x,y,w,h,roof,wall)=>{
+    masonry(x,y-h,w,h,wall);
+    poly(outline,[[x-8,y-h+5],[x+w/2,y-h-48],[x+w+8,y-h+5]]);
+    poly(roof,[[x,y-h],[x+w/2,y-h-39],[x+w,y-h]]);
+    box(0x463443,x+w/2-9,y-24,18,24);
+    lamp(x+w/2+19,y-28);
+    solid(x,y-22,w,22);
+  };
+  if(node.kind==='capital'){
+    // Northwest barracks, northeast palace gardens, and the lower guild wards.
+    poly(0x514a50,[[-630,-190],[-630,-800],[-520,-954],[490,-954],[640,-800],[640,-194],[474,-113],[-470,-113]]);
+    poly(0xa49986,[[-600,-220],[-600,-790],[-505,-920],[480,-920],[612,-788],[612,-217],[458,-146],[-460,-146]]);
+    box(0xc0a789,-75,-916,150,771);
+    for(const y of [-740,-520,-319])box(0xc4aa8a,-530,y,1060,55);
+    const crownRoof=0x744452,westRoof=0x6c606c;
+    manor(-230,-715,460,150,crownRoof,light);
+    manor(-500,-737,181,112,westRoof,stone);
+    manor(320,-735,181,103,crownRoof,light);
+    manor(-486,-513,216,109,westRoof,stone);
+    manor(270,-507,216,105,crownRoof,light);
+    manor(-434,-313,195,101,crownRoof,light);
+    manor(244,-317,195,106,westRoof,stone);
+    manor(-519,-237,108,64,westRoof,stone);
+    manor(418,-237,108,64,crownRoof,light);
+    for(const x of [-155,155]){
+      for(const y of [-686,-476,-275]){
+        box(0x60545a,x-45,y,90,60);box(light,x-42,y+2,84,54);
+        box(0x617053,x-36,y+9,72,42);
+        for(let i=0;i<5;i++)box(i%2?0xcba366:0x944f64,x-30+i*13,y+22,8,8);
+      }
+    }
+    for(const x of [-625,598]){
+      masonry(x,-792,32,547);
+      for(let y=-782;y<-249;y+=31)box(light,x-4,y,40,8);
+    }
+    for(const [x,y] of [[-616,-740],[614,-740],[-619,-270],[613,-270]]){
+      masonry(x-37,y-110,74,110,stone);
+      masonry(x-43,y-121,86,18,light);
+      for(let i=-36;i<40;i+=19)box(light,x+i,y-135,12,18);
+      lamp(x,y-79);
+    }
+    masonry(-550,-248,270,65);masonry(280,-248,270,65);
+    // The rear city represents the interior scene. Block its footprint while
+    // leaving the front courtyard and the threshold's north/south lane open.
+    solid(-636,-951,1272,800);
+    solid(-547,-152,217,130);solid(330,-152,217,130);
+    return;
+  }
+  g.fillStyle(outline,.28).fillEllipse(0,4,250,28);
+  if(node.id==='DRAGONS_SPIRE'){
+    // Receding basalt faces and a single visible entrance at the base.
+    poly(outline,[[-118,0],[-93,-51],[-68,-68],[-58,-122],[-31,-155],[-25,-213],[-2,-253],[23,-221],[36,-151],[61,-163],[91,-77],[115,0]]);
+    poly(0x66505a,[[-103,-3],[-80,-51],[-57,-62],[-46,-119],[-24,-153],[-17,-207],[-2,-239],[12,-212],[8,-151],[35,-85],[43,0]]);
+    poly(0x453945,[[7,-201],[20,-210],[37,-143],[58,-151],[82,-75],[104,0],[36,0],[26,-80],[4,-137]]);
+    poly(0xa8726e,[[-43,-110],[-24,-145],[-19,-117],[-35,-70],[-48,-49]]);
+    poly(0xd18157,[[38,-141],[47,-110],[42,-96],[61,-55],[51,-54],[31,-95],[37,-114]]);
+    arch(0,0,96,72,0x89646b);
+    arch(0,0,72,58,0x251d2b);
+    box(0x645055,-34,-5,68,6);
+    lamp(-54,-26);lamp(54,-26);
+    solid(-104,-42,68,42);solid(36,-42,68,42);
+  }else if(node.id==='STONEFANG_CAVES'){
+    poly(shadow,[[-119,0],[-115,-28],[-92,-49],[-82,-76],[-42,-108],[4,-121],[44,-102],[82,-81],[92,-50],[118,-25],[122,0]]);
+    poly(stone,[[-109,0],[-91,-33],[-77,-64],[-40,-91],[3,-106],[41,-91],[68,-72],[76,-43],[104,0]]);
+    poly(light,[[-75,-64],[-37,-91],[3,-106],[43,-86],[7,-84],[-28,-69]]);
+    arch(0,0,109,81,shadow);arch(0,0,79,63,outline);
+    lamp(-64,-23);lamp(64,-23);
+    solid(-107,-46,66,46);solid(41,-46,66,46);
+  }else if(node.id==='FORGOTTEN_RUINS'){
+    masonry(-108,-57,55,57);masonry(56,-67,50,67);
+    masonry(-53,-110,22,110);masonry(31,-101,25,101);
+    poly(stone,[[-54,-104],[-26,-132],[-4,-139],[8,-124],[-17,-115],[-34,-90]]);
+    poly(stone,[[18,-129],[48,-109],[55,-88],[34,-90],[21,-109]]);
+    box(0x5b654f,-105,-9,24,8);box(0x727559,78,-8,25,8);
+    solid(-108,-37,78,37);solid(31,-37,75,37);
+  }else if(node.id==='WHISPERING_WOODS'){
+    pine(-109,-21,87);pine(110,-18,99);pine(-70,0,111);pine(72,0,122);
+    masonry(-33,-36,16,36);masonry(17,-36,16,36);
+    lamp(-25,-40);lamp(25,-40);
+    solid(-33,-20,16,20);solid(17,-20,16,20);
+  }else if(node.kind==='village'){
+    const colors={
+      hearthglen:[0x8b5344,0xb29880],stonefang:[0x585a65,0x9c9190],
+      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b]
+    };
+    const [roof,wall]=colors[node.vid];
+    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171};
+    poly(terrain[node.vid],[[-340,-55],[-325,-301],[-231,-447],[154,-457],[302,-353],[344,-111],[270,-8],[-268,-8]]);
+    poly(0xb59a7d,[[-37,0],[-38,-113],[-72,-237],[-58,-399],[35,-420],[12,-236],[38,-115],[39,0]]);
+    box(0xb59a7d,-232,-259,471,41);
+    manor(-120,-12,88,62,roof,wall);
+    manor(35,0,84,71,roof,wall);
+    manor(-232,-140,111,69,roof,wall);
+    manor(113,-135,111,76,roof,wall);
+    manor(-224,-269,137,82,roof,wall);
+    manor(96,-283,143,94,roof,wall);
+    manor(-75,-358,150,85,roof,wall);
+    if(node.vid==='hearthglen'){
+      for(let row=0;row<6;row++){
+        box(0x785738,-310,-211+row*9,63,5);
+        box(0xe0b970,249,-211+row*9,63,4);
+      }
+    }else if(node.vid==='saltreach'){
+      g.fillStyle(0x537c7e).fillEllipse(253,-47,157,79);
+      for(let i=0;i<5;i++)box(0xa9815c,209+i*16,-66,14,35);
+    }else{
+      masonry(-322,-180,54,47,wall);masonry(268,-180,54,47,wall);
+      lamp(-295,-169);lamp(295,-169);
+      solid(-322,-146,54,13);solid(268,-146,54,13);
+    }
+    box(outline,-32,-42,6,39);box(outline,28,-42,6,39);
+    box(shadow,-37,-45,76,11);
+    lamp(-30,-18);lamp(30,-18);
+    solid(-33,-20,7,20);solid(27,-20,7,20);
+  }else if(node.art==='mine'){
+    masonry(-98,-68,196,68,0x878381);
+    arch(0,0,87,60,outline);
+    box(0x7a563e,-51,-62,102,10);box(0x8e6249,-48,-55,9,55);box(0x8e6249,39,-55,9,55);
+    lamp(-44,-37);lamp(44,-37);
+    solid(-98,-32,59,32);solid(39,-32,59,32);
+  }else if(node.art==='island'){
+    g.fillStyle(0x456f72).fillEllipse(0,-31,219,70);
+    g.fillStyle(0x699a91).fillEllipse(4,-32,179,47);
+    for(let i=-3;i<=3;i++)box(0x9e775a,i*14,-13,12,20);
+    box(outline,-42,-17,5,26);box(outline,42,-17,5,26);
+    lamp(-40,-15);lamp(44,-15);
+  }else{
+    pine(-68,-4,88);pine(64,-5,84);
+    for(const x of [-33,23]){
+      box(0x694936,x,-15,12,15);
+      box(0xc0786e,x-4,-19,20,7);
+    }
   }
 }
