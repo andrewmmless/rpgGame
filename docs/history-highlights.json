@@ -314,6 +314,18 @@
       "date": "2026-12-16",
       "tags": ["co-op", "equipment"],
       "text": "Compare a dungeon drop with your equipped gear and equip it from the victory screen. Reloading returns you to unread party results."
+    },
+    {
+      "title": "Cover your partner at Rootbound Gate",
+      "date": "2026-12-16",
+      "tags": ["co-op"],
+      "text": "Pair Protect with Sever the roots to cut a second root in the same round. The dungeon also shows when mixed-class combos are ready."
+    },
+    {
+      "title": "Bridgewatch in the Mist",
+      "date": "2026-12-16",
+      "tags": ["co-op", "equipment"],
+      "text": "Choose separate targets in a new two-player dungeon. Defeat the Mistbinder to stop its healing, earn a Waybond weapon that supports your partner, and display the Banner of Bridgewatch in your guild house."
     }
   ],
   "next": [

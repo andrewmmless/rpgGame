@@ -81,6 +81,17 @@ class DungeonRoomsTest {
         assertTrue(p.enemyHealth<=p.enemyMaxHealth-p.enemyMaxHealth/5,"payoff blow lands");
         assertTrue(p.log.stream().anyMatch(l->l.contains("task is complete")));
     }
+    @Test void protectingTheCutterSeversAnExtraRootInEitherOrder(){
+        for(boolean firstCuts : new boolean[]{true,false}){
+            CoopDungeon p=atBoss();
+            bothChoose(p,firstCuts?"OBJECTIVE":"PROTECT",firstCuts?"PROTECT":"OBJECTIVE");
+            assertEquals(2,p.objectiveProgress);
+            assertTrue(p.lastRoundEvents.stream().anyMatch(line->line.startsWith("Covered cut:")));
+            bothChoose(p,"PROTECT","OBJECTIVE");
+            assertEquals(1,p.taskCycles);
+            assertEquals(0,p.objectiveProgress);
+        }
+    }
     @Test void victoryComesOnlyFromTheBoss(){
         CoopDungeon p=atBoss();p.enemyHealth=1;bothChoose(p,"ATTACK","ATTACK");
         assertEquals("VICTORY",p.state);

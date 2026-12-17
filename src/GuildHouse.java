@@ -15,6 +15,7 @@ public class GuildHouse {
         new Decoration("blue_rug","River-blue rug","floor",30,""),new Decoration("fireplace","Stone fireplace","hearth",60,""),
         new Decoration("books","Adventurers' bookshelf","shelf",40,""),new Decoration("flowers","Window flowers","garden",25,""),
         new Decoration("banner","Guild banner","wall",35,""),new Decoration("warden_trophy","Warden antlers","wall",0,"warden"),
+        new Decoration("bridgewatch_banner","Banner of Bridgewatch","wall",0,"bridgewatch"),
         new Decoration("bond_lantern","Twin lanterns","hearth",0,"bond"));
     public record Project(String id,String name,int coins,int supplies,String benefit) {}
     public static final List<Project> PROJECTS=List.of(new Project("infirmary","Company infirmary",100,3,"Guildmates finishing co-op together recover 15% health."),new Project("workshop","Shared workshop",150,4,"Credited guild co-op clears deliver two supplies instead of one."),new Project("archive","Campaign archive",200,5,"Unlocks a permanent guild campaign banner."));

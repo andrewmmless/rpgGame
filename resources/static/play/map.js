@@ -418,7 +418,7 @@ function openCoopMenu(scene){
     panel.innerHTML='<h2>Play together</h2>'+BTN('co-resume','Resume your party')+BTN('co-back','Back');
   }else{
     panel.innerHTML='<h2>Play together</h2><p>Pick a contract to create a party, then share its code. To join your partner, enter their code below.</p>'+
-      contracts.map((c,i)=>BTN('co-host-'+i,c.name+' (Lv '+c.minLevel+'–'+c.maxLevel+')',{dis:!c.unlocked})).join('')+
+      contracts.map((c,i)=>BTN('co-host-'+i,c.name+' (Lv '+c.minLevel+'–'+c.maxLevel+')',{dis:!c.unlocked,desc:c.unlocked?c.description:c.requirement})).join('')+
       '<input id="t-code" maxlength="16" data-label="Party code" placeholder="Party code">'+BTN('co-join','Join party')+BTN('co-back','Back');
   }
   const enter=async (path,body)=>{
@@ -1886,6 +1886,12 @@ class GuildRoomScene extends Phaser.Scene{
         g.moveTo(450+side*22,130);g.lineTo(450+side*19,115);g.strokePath();
         box(450+side*5-2,138,4,4,0x4d3542);
       }
+    }else if(decor.wall==='bridgewatch_banner'){
+      box(415,100,70,65,0x316171);
+      box(412,98,76,5,0xf1be6b);
+      box(428,128,44,5,0xefe0af);
+      for(const x of [431,446,461])box(x,118,7,24,0xefe0af);
+      box(428,142,44,3,0x68bcb8);
     }else if(decor.wall){
       box(418,100,64,62,0x882f4a);
       box(416,100,68,4,0xf1be6b);
@@ -2041,13 +2047,18 @@ class DungeonScene extends Phaser.Scene{
     if(this.sending)return;
     this.sending=true;
     const pan=$('panel');pan.querySelectorAll('button').forEach(b=>b.disabled=true);
-    const up=action==='choose'&&this.sv&&this.sv.y<this.GY-20&&this.sv.vy===0,orig=value;if(up)value=(value||'')+'@high';
+    const up=action==='choose'&&this.sv&&this.sv.y<this.GY-20&&this.sv.vy===0,orig=value;
+    const aims=action==='choose'&&(value==='ATTACK'||value.startsWith('ability:'));
+    const atSupport=aims&&party.supportEnemy?.health>0&&(this.targetSlot==='support'||party.enemy.health===0);
+    const foe=atSupport?this.supportFoe:this.foe;
+    if(atSupport)value+='@support';
+    if(up)value=(value||'')+'@high';
     const dd=party.dungeon,intent=(party.enemy&&party.enemy.intent)||'';
     if(action==='choose'&&party.state==='BATTLE'&&dd&&dd.room===4&&this.sv&&this.foe&&/Heavy|sweep/i.test(intent)&&!this.wave){
       this.dodgeGame(ok=>this.send(action,value+(ok?'@dodge':'')));return;}
-    if(action==='choose'&&this.meSprite&&this.foe&&!up&&/ATTACK|ability|OBJECTIVE/.test(orig||'')){
+    if(action==='choose'&&this.meSprite&&foe&&!up&&/ATTACK|ability|OBJECTIVE/.test(orig||'')){
       const s=this.meSprite,x0=s.x;FX.sfx('hit');
-      this.tweens.add({targets:s,x:Math.min(this.foe.x-110,x0+380),duration:170,yoyo:true,hold:60,onYoyo:()=>{this.cameras.main.shake(90,.004);this.foe.setTint(0xff8a8a);this.time.delayedCall(120,()=>this.foe.clearTint&&this.foe.clearTint());},onComplete:()=>this.send(action,value)});
+      this.tweens.add({targets:s,x:Math.min(foe.x-90,x0+420),duration:170,yoyo:true,hold:60,onYoyo:()=>{this.cameras.main.shake(90,.004);foe.setTint(0xff8a8a);this.time.delayedCall(120,()=>{if(foe.scene)foe.clearTint();});},onComplete:()=>this.send(action,value)});
     }else this.send(action,value);}
   async send(action,value){
     try{party=await api('/api/coop/move',{id:party.id,round:party.round,action,value:value??''});FX.sfx(action==='choose'?'hit':'click');}
@@ -2063,7 +2074,7 @@ class DungeonScene extends Phaser.Scene{
     this.sending=false;
     this.registry.set('coHotbar',false);
     this.events.once('shutdown',()=>this.registry.set('coHotbar',false));
-    this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;
+    this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;this.supportFoe=null;
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
     this.add.rectangle(W/2,H/2,CW,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
@@ -2078,8 +2089,10 @@ class DungeonScene extends Phaser.Scene{
       const partner=party.members.find(member=>!member.you);
       const actionNames={RALLY:'Rally',ATTACK:'Attack',DEFEND:'Defend',PROTECT:'Protect',MEND:'Mend',POTION:'Potion',OBJECTIVE:st==='HAZARD'?'Disarm':'Objective'};
       const move=actionNames[partner?.action]||partner?.abilities.find(a=>'ability:'+a.id===partner.action)?.name;
+      const targetName=move&&party.supportEnemy&&(partner.action==='ATTACK'||partner.action.startsWith('ability:'))?
+        ' → '+(partner.supportTarget?party.supportEnemy.name:party.enemy.name):'';
       const cue=me.ready?'Move locked · waiting for partner':partner?.ready?
-        partner.name+' locked '+(move||'a move'):'Choose your move';
+        partner.name+' locked '+(move||'a move')+targetName:'Choose your move';
       this.add.text(W/2,94,'Round '+party.round+' · '+cue,{
         fontFamily:UFONT,fontSize:'17px',color:partner?.ready?'#b8e1a2':'#f9d39a',
         backgroundColor:'#281e2be6',padding:{x:12,y:5}
@@ -2108,12 +2121,18 @@ class DungeonScene extends Phaser.Scene{
           const mk=()=>{const sp=m.you?this.meSprite:null;arrow.setPosition(m.you&&sp?sp.x:px,(m.you&&sp?sp.y:GY)-124);};mk();this.followers.push(mk);this.tweens.add({targets:arrow,scale:{from:.9,to:1.3},yoyo:true,repeat:-1,duration:380});}
       }}
     const e=party.enemy;
-    if(st==='BATTLE'){
+    if(st==='BATTLE'&&party.supportEnemy)this.drawEnemyPair(e,party.supportEnemy);
+    else if(st==='BATTLE'){
       const big=this.dk==='dragon';const sp=enemyImg(this,700,this.GY-(big?120:105),this.dk,big?270:210).setDepth(9);this.foe=sp;
       this.tweens.add({targets:sp,scaleY:sp.scaleY*1.04,yoyo:true,repeat:-1,duration:1100});
       this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
       this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
       this.add.rectangle(W-329,120,Math.max(0,298*e.health/Math.max(1,e.maxHealth)),10,0xc0392b).setOrigin(0,.5);
+      if(d?.room===4 && e.name==='Rootbound Warden'){
+        this.add.text(W-30,212,'Protect + Sever roots = 2 cuts',{
+          fontFamily:UFONT,fontSize:'15px',color:'#f4cd86',stroke:'#231a2b',strokeThickness:3
+        }).setOrigin(1,0).setDepth(30);
+      }
       if(d?.room===4){
         this.add.text(W-30,140,d.task+' · '+d.progress+'/3',{
           fontFamily:UFONT,fontSize:'17px',color:'#ffe08d',stroke:'#231a2b',strokeThickness:4
@@ -2141,7 +2160,21 @@ class DungeonScene extends Phaser.Scene{
         if(party.host)door.on('pointerdown',()=>this.mv('path',k));});
     }
     // intent / narration
-    const lines=(party.lastRoundEvents||[]).slice(-4);
+    const events=party.lastRoundEvents||[];
+    const lines=events.slice(-4);
+    const teamwork=events.find(line=>/^(Covered cut:|Combo strike|Oathkeepers:|Dawnfire:|Hidden Mercy:|Shielded Inferno:|Flanking Guard:|Smoke and Cinders:)/.test(line));
+    if(teamwork && !lines.includes(teamwork)){
+      lines.unshift(teamwork);
+      if(lines.length>4)lines.pop();
+    }
+    if(st==='BATTLE' && party.members[0]?.type!==party.members[1]?.type){
+      const remaining=party.comboCooldown||0;
+      this.add.text(W/2,119,remaining?'Class combo ready in '+remaining+' '+(remaining===1?'round':'rounds'):
+        'Class combo ready · Pair a damaging ability with Protect or another ability',{
+        fontFamily:UFONT,fontSize:'15px',color:remaining?'#cebba5':'#aee2a2',
+        stroke:'#231a2b',strokeThickness:4
+      }).setOrigin(.5).setDepth(45);
+    }
     this.add.rectangle(W/2,H-96,W-40,82,0x14100e,.85).setStrokeStyle(2,0x6b4f3a).setDepth(20);
     this.add.text(W/2,H-96,(e&&e.intent&&st!=='CHOICE'?'▶ '+e.intent+'\n':'')+lines.join('\n'),{fontFamily:'Georgia',fontSize:'13px',color:'#f3e6d3',wordWrap:{width:W-70},align:'center'}).setOrigin(.5).setDepth(21);
     // panel
@@ -2155,6 +2188,9 @@ class DungeonScene extends Phaser.Scene{
         (key?' data-co-key="'+key+'"':'')+(waiting||disabled?' disabled':'')+
         ' data-desc="'+esc(desc)+'">'+esc(label)+'</button>';
       this.registry.set('coHotbar',true);
+      if(!hz && party.supportEnemy && e.health>0 && party.supportEnemy.health>0){
+        html+=actionButton('d-target','Switch target',null,false,'Switch between the fighter and the Mistbinder. Tab also switches targets.');
+      }
       html+=actionButton('d-atk','Attack',1,hz,'Strike the enemy. Attack is unavailable in a trap room.');
       html+=actionButton('d-def','Defend',2,false,'Guard yourself and recover resource.');
       html+=actionButton('d-pro','Protect',3,false,'Shield your partner from incoming damage.');
@@ -2169,6 +2205,10 @@ class DungeonScene extends Phaser.Scene{
       if(waiting){
         html+='<p>Move locked. If your partner disconnects, you can finish the round after the timer.</p>'+
           '<button id="d-cover" disabled>Finish round</button>';
+      }else if(!hz && d?.room===4 && e.name==='Rootbound Warden'){
+        const partner=party.members.find(member=>!member.you);
+        if(partner?.action==='PROTECT')html+='<p>Your partner is covering you. Press 6 to cut a second root.</p>';
+        if(partner?.action==='OBJECTIVE')html+='<p>Your partner is cutting roots. Press 3 to cover them.</p>';
       }
     }else if(st==='CHOICE')html=party.host?'<p>Choose a door: Vault (bonus, trap) or Shrine (heal).</p>'+B('d-vault','Open the vault',false,true)+B('d-shrine','Rest at the shrine',false):'<p>Waiting for the host to choose.</p>';
     else if(st==='RESCUE'){html=me.health>0?'<p>Your partner is down! Rescue them within the minute.</p>'+B('d-rescue','Rescue partner',false,true):'<p>You are down. Waiting for your partner to rescue you…</p>';
@@ -2179,6 +2219,7 @@ class DungeonScene extends Phaser.Scene{
     on('d-obj',()=>this.mv('choose','OBJECTIVE'));on('d-atk',()=>this.mv('choose','ATTACK'));on('d-def',()=>this.mv('choose','DEFEND'));on('d-pro',()=>this.mv('choose','PROTECT'));on('d-mend',()=>this.mv('choose','MEND'));on('d-pot',()=>this.mv('choose','POTION'));
     on('d-vault',()=>this.mv('path','vault'));on('d-shrine',()=>this.mv('path','shrine'));on('d-rescue',()=>this.mv('rescue'));on('d-leave',()=>this.leave());
     on('d-rally',()=>this.mv('choose','RALLY'));
+    on('d-target',()=>this.swapEnemyTarget());
     const timedAction=$('d-cover')||$('d-expire');
     if(timedAction){
       const cover=timedAction.id==='d-cover';
@@ -2196,6 +2237,58 @@ class DungeonScene extends Phaser.Scene{
     }
     (me?.abilities||[]).forEach((ability,i)=>on('d-ability-'+i,()=>this.mv('choose','ability:'+ability.id)));
     this.poll();
+  }
+  drawEnemyPair(primary,support){
+    const roundKey=party.id+':'+party.dungeon.room;
+    if(this.targetRoom!==roundKey){
+      this.targetRoom=roundKey;
+      this.targetSlot='primary';
+    }
+    if(primary.health===0)this.targetSlot='support';
+    if(support.health===0)this.targetSlot='primary';
+    this.enemyLabels={};
+    for(const [slot,enemy,x,kind,size] of [
+      ['primary',primary,578,enemyKind(primary.name),155],['support',support,758,'cultist',125]
+    ]){
+      const name=this.add.text(x,194,enemy.name,{fontFamily:UFONT,fontSize:'17px',color:'#f4d9b5',
+        stroke:'#231a2b',strokeThickness:3}).setOrigin(.5).setDepth(30);
+      const frame=this.add.rectangle(x,223,152,15,0x35272c).setStrokeStyle(2,0x8a6a53).setDepth(26);
+      this.add.rectangle(x-74,223,148*enemy.health/enemy.maxHealth,10,0xb74651).setOrigin(0,.5).setDepth(27);
+      this.add.text(x,223,enemy.health>0?enemy.health+' / '+enemy.maxHealth:'Defeated',{
+        fontFamily:UFONT,fontSize:'12px',color:'#fff1ce',stroke:'#201923',strokeThickness:3
+      }).setOrigin(.5).setDepth(28);
+      this.enemyLabels[slot]={name,frame,enemy};
+      if(enemy.health<=0)continue;
+      const foe=enemyImg(this,x,this.GY-size*.52,kind,size).setDepth(9);
+      if(slot==='primary')this.foe=foe;else this.supportFoe=foe;
+      foe.setInteractive({useHandCursor:true}).on('pointerdown',()=>this.selectEnemyTarget(slot));
+      if(slot==='support')this.add.text(x,253,support.intent,{fontFamily:UFONT,fontSize:'13px',color:'#edcf9e'}).setOrigin(.5).setDepth(30);
+    }
+    this.targetCaption=this.add.text(668,166,'',{fontFamily:UFONT,fontSize:'15px',color:'#ffd87c',
+      stroke:'#231a2b',strokeThickness:3}).setOrigin(.5).setDepth(30);
+    if(party.dungeon.room===4)this.add.text(578,250,party.dungeon.task+' · '+party.dungeon.progress+'/3',{
+      fontFamily:UFONT,fontSize:'13px',color:'#ffe08d',stroke:'#231a2b',strokeThickness:3
+    }).setOrigin(.5).setDepth(30);
+    const toggle=event=>{event.preventDefault();this.swapEnemyTarget();};
+    this.input.keyboard.on('keydown-TAB',toggle);
+    this.events.once('shutdown',()=>this.input.keyboard.off('keydown-TAB',toggle));
+    this.paintEnemyTarget();
+  }
+  swapEnemyTarget(){
+    this.selectEnemyTarget(this.targetSlot==='support'?'primary':'support');
+  }
+  selectEnemyTarget(slot){
+    if(this.sending || party.members.find(member=>member.you)?.ready || !this.enemyLabels?.[slot]?.enemy.health)return;
+    this.targetSlot=slot;
+    this.paintEnemyTarget();
+  }
+  paintEnemyTarget(){
+    const selection=this.enemyLabels[this.targetSlot];
+    this.targetCaption.setText('Target · '+selection.enemy.name);
+    for(const [slot,label] of Object.entries(this.enemyLabels)){
+      label.frame.setStrokeStyle(2,slot===this.targetSlot?0xffd778:0x8a6a53);
+      label.name.setColor(slot===this.targetSlot?'#ffd778':'#f4d9b5');
+    }
   }
   dodgeGame(done){
     const GY=this.GY,x0=this.foe.x-90,w=this.add.rectangle(x0,GY,46,260,0xff3b2f,.75).setOrigin(.5,1).setDepth(15).setStrokeStyle(3,0xffd0c0);
@@ -2312,20 +2405,20 @@ class DungeonScene extends Phaser.Scene{
       $('d-equip').onclick=()=>this.leave('town',item.id);
     }catch(e){}
   }
-  async offerWardenTrophy(){
+  async offerGuildTrophy(id,label){
     const victory=party;
     try{
       let guild=await api('/api/social');
-      if(!this.scene.isActive() || party!==victory || !$('d-leave') || !guild.owned?.includes('warden_trophy'))return;
-      $('panel').insertAdjacentHTML('beforeend',BTN('d-trophy',guild.placed?.wall==='warden_trophy'?
-        'Visit your trophy':'Display Warden antlers',{desc:'Place the Warden antlers on the shared house wall and visit it.'}));
+      if(!this.scene.isActive() || party!==victory || !$('d-leave') || !guild.owned?.includes(id))return;
+      $('panel').insertAdjacentHTML('beforeend',BTN('d-trophy',guild.placed?.wall===id?
+        'Visit your trophy':'Display '+label,{desc:'Hang '+label+' on the shared house wall and visit it.'}));
       $('d-trophy').onclick=async()=>{
         const button=$('d-trophy');
         const buttons=[...$('panel').querySelectorAll('button:not(:disabled)')];
         buttons.forEach(control=>control.disabled=true);
         try{
-          if(guild.placed?.wall!=='warden_trophy'){
-            guild=await api('/api/social',{version:guild.version,action:'place',value:'warden_trophy'});
+          if(guild.placed?.wall!==id){
+            guild=await api('/api/social',{version:guild.version,action:'place',value:id});
           }
           this.registry.set('guildRoom',{guild,from:'town'});
           await this.leave('guild-room');
@@ -2368,7 +2461,8 @@ class DungeonScene extends Phaser.Scene{
     $('panel').innerHTML='<div><button id="d-leave">Return to town →</button></div>';$('d-leave').onclick=()=>this.leave();
     if(win){
       this.showRewardComparison(party);
-      if(party.enemy?.name==='Rootbound Warden')this.offerWardenTrophy();
+      if(party.enemy?.name==='Rootbound Warden')this.offerGuildTrophy('warden_trophy','Warden antlers');
+      if(party.enemy?.name==='Bridgewatch Captain')this.offerGuildTrophy('bridgewatch_banner','Banner of Bridgewatch');
     }
   }
   poll(){

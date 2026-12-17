@@ -8,12 +8,14 @@ public enum WeaponAttribute {
     FOCUS("Defending restores 4 additional resource, up to your resource maximum."),
     CONDUIT("Damaging abilities restore 3 resource after their cost is paid."),
     VAMPIRIC("Basic attacks that deal damage restore 3 health."),
-    CROWNWARD("Defending restores 6 resource and 4% maximum health; damaging abilities sacrifice up to 2 health (never fatal) for a 4 true-damage follow-up against surviving enemies.");
+    CROWNWARD("Defending restores 6 resource and 4% maximum health; damaging abilities sacrifice up to 2 health (never fatal) for a 4 true-damage follow-up against surviving enemies."),
+    WAYBOND("Defending restores 2 resource. In co-op, Protect also restores 5 resource to your partner.");
     private final String description;
     WeaponAttribute(String description){this.description=description;}
     public String description(){return description;}
     public void apply(CombatAction action,int dealt,Player player,Enemy enemy,List<String> events) {
         switch(this) {
+            case WAYBOND -> {if(action==CombatAction.DEFEND)player.restoreResource(2);}
             case CROWNWARD -> {if(action==CombatAction.DEFEND){player.restoreResource(6);player.heal(Math.max(1,player.getMaxHealth()/25));events.add("Crownward restores your strength.");}else if(action==CombatAction.ABILITY&&dealt>0){player.setHealth(Math.max(1,player.getHealth()-2));if(!enemy.isDead())enemy.receiveDamage(4,DamageType.TRUE);events.add("Crownfire trades 2 health for a 4-damage follow-up.");}}
             case CONDUIT -> {if(action==CombatAction.ABILITY&&dealt>0){player.restoreResource(3);events.add("Conduit restored resource.");}}
             case VAMPIRIC -> {if(action==CombatAction.ATTACK&&dealt>0){player.heal(3);events.add("Bloodsteel restored health.");}}
