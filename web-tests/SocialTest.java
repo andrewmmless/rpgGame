@@ -2,6 +2,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 class SocialTest {
+    @Test void guildGardenAndWeeklyGoalsPersistWithoutRepeatRewards(){
+        GuildHouse guild=new GuildHouse();
+        guild.water("a",100);
+        guild.plant("bluebells","b");
+        assertThrows(IllegalArgumentException.class,()->guild.water("b",100));
+        assertFalse(guild.recordContract("ROOTBOUND",14));
+        assertFalse(guild.recordContract("ROOTBOUND",14));
+        assertTrue(guild.recordContract("BRIDGEWATCH",14));
+        assertFalse(guild.recordContract("FORGE",14));
+        assertEquals(4,guild.materials);
+        var mapper=tools.jackson.databind.json.JsonMapper.builder().build();
+        GuildHouse restored=mapper.readValue(mapper.writeValueAsString(guild),GuildHouse.class);
+        assertEquals("bluebells",restored.gardenFlowers);
+        assertEquals("a",restored.lastWateredBy);
+        assertEquals(3,restored.weeklyContracts.size());
+        assertFalse(restored.recordContract("BRIDGEWATCH",15));
+        assertTrue(restored.recordContract("ROOTBOUND",15));
+    }
     @Test void rallyRequiresBondAndCannotStackWhenBothPlayersChooseIt(){
         CoopDungeon p=new CoopDungeon();p.add("a",new GameSession(new Warrior("A"),new Random(1)).snapshot());p.add("b",new GameSession(new Mage("B"),new Random(1)).snapshot());p.start("a",0);
         assertThrows(IllegalArgumentException.class,()->p.choose("a",0,"RALLY",1,new Random(1)));

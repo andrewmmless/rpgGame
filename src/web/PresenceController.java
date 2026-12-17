@@ -44,7 +44,7 @@ public class PresenceController {
         String user=principal.getName();long now=System.currentTimeMillis();
         String scene=p.scene();
         if(scene!=null&&SCENES.contains(scene)&&Double.isFinite(p.x())&&Double.isFinite(p.y()))
-            seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min(6720,p.x())),Math.max(0,Math.min(4800,p.y())),
+            seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min("map".equals(scene)?17280:6720,p.x())),Math.max(0,Math.min("map".equals(scene)?13680:4800,p.y())),
                 CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),now));
         else seen.remove(user);
         seen.values().removeIf(s->now-s.at()>30000);

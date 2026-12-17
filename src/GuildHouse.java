@@ -5,6 +5,38 @@ public class GuildHouse {
     public String name,owner,emblem="leaf",invite;
     public long version;
     public int coins,materials,upgrade;
+    public String gardenFlowers="marigolds",lastWateredBy="";
+    public long lastWateredDay=-1;
+    public long contractWeek=-1;
+    public Set<String> weeklyContracts=new HashSet<>();
+    public static final int WEEKLY_CONTRACT_GOAL=2;
+    static long currentWeek(){
+        return Math.floorDiv(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()+3,7);
+    }
+    public boolean recordContract(String id,long week){
+        if(contractWeek!=week){
+            contractWeek=week;
+            weeklyContracts.clear();
+        }
+        if(!weeklyContracts.add(id)||weeklyContracts.size()!=WEEKLY_CONTRACT_GOAL)return false;
+        materials=Math.min(999,materials+3);
+        record("Weekly guild goal complete. The quartermaster delivered 3 supplies.");
+        return true;
+    }
+    public static final Set<String> GARDEN_FLOWERS=Set.of("marigolds","bluebells","roses");
+    public void plant(String flowers,String actor){
+        CoopDungeon.require(GARDEN_FLOWERS.contains(flowers),"Choose marigolds, bluebells, or roses.");
+        CoopDungeon.require(!flowers.equals(gardenFlowers),"These flowers are already growing.");
+        gardenFlowers=flowers;
+        record(actor+" planted "+flowers+" in the window garden.");
+    }
+    public void water(String actor,long day){
+        CoopDungeon.require(lastWateredDay<day,"Your guild already watered the garden today.");
+        lastWateredDay=day;
+        lastWateredBy=actor;
+        materials=Math.min(999,materials+1);
+        record(actor+" watered the window garden.");
+    }
     public Set<String> owned=new HashSet<>(Set.of("plain_rug","camp_lantern"));
     public Map<String,String> placed=new HashMap<>(Map.of("floor","plain_rug","hearth","camp_lantern"));
     public List<String> history=new ArrayList<>(),guestbook=new ArrayList<>();
