@@ -17,8 +17,11 @@ class CampaignTest {
                     case "TRAIL" -> game.command("continue","");
                     case "OBJECTIVE" -> game.command("objective","");
                     case "SHRINE" -> game.command("spring","");
-                    case "COMBAT" -> game.command("combat","ATTACK");
-                    default -> fail("Unexpected mode "+game.snapshot().mode());
+                    case "COMBAT" -> {Object mo=game.view().get("missionObjective");
+                        boolean escort=mo instanceof Map<?,?> m&&Boolean.TRUE.equals(m.get("escort"))&&((Integer)m.get("integrity"))<50;
+                        List<String> log=game.snapshot().log();boolean windup=!log.isEmpty()&&log.get(log.size()-1).contains("gathers strength");
+                        game.command(escort?"objective":"combat",escort?"":windup?"DEFEND":"ATTACK");}
+                    default -> fail("Unexpected mode "+game.snapshot().mode()+" "+route.name()+" "+game.snapshot().log().subList(Math.max(0,game.snapshot().log().size()-8),game.snapshot().log().size()));
                 }
                 String saved=json.writeValueAsString(game.snapshot());
                 game=GameSession.restore(json.readValue(saved,GameSave.class),new Random(limit));

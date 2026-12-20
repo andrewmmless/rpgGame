@@ -27,7 +27,7 @@ public final class GameSession {
     private void inTown() { require(mode==Mode.TOWN,"Return to town first."); }
     /** Story takes less damage for slower play; Heroic hits harder but pays more XP and coins. */
     public String difficulty(){return claimed.contains("difficulty:story")?"story":claimed.contains("difficulty:heroic")?"heroic":"standard";}
-    private void applyDifficulty(Enemy e){switch(difficulty()){case "story"->e.tune(.8,.9);case "heroic"->e.tune(1.9,1.4);default->e.tune(1.0+0.3*Math.max(0,Math.min(1,(e.getLevel()-8)/10.0)),1.0);}}
+    private void applyDifficulty(Enemy e){switch(difficulty()){case "story"->e.tune(.8,.9);case "heroic"->e.tune(1.9,1.4);default->e.tune(1.0+(e.isBoss()?0.4:0.55)*Math.max(0,Math.min(1,(e.getLevel()-8)/14.0)),1.0);}}
     private int activeRoute() {return claimed.stream().filter(f->f.startsWith("route:active:")).mapToInt(f->Integer.parseInt(f.substring(13))).findFirst().orElse(-1);}
     private SubArea route() {int index=activeRoute();return index<0||towerFloor>0?null:SubArea.get(index);}
     public boolean unlocked(Area target) {return SubArea.get(target.ordinal()*3).unlocked(claimed,cleared);}

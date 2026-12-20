@@ -23,7 +23,7 @@ class StoryDepthTest {
  @Test void storyXpClosesTheNextRouteGapWithoutChangingRepeatRewards(){
   Player p=new Mage("A");p.setLevel(3);p.setXp(10);p.gainXp(Balance.storyClearXp(3,10,0));assertTrue(p.getLevel()>=5);
   p.setLevel(56);p.setXp(0);p.gainXp(Balance.storyClearXp(56,0,11));assertTrue(p.getLevel()>=60);assertEquals(100,Balance.storyClearXp(10,0,0));
-  assertEquals(2,SubArea.get(0).encounter(4,1,new Random(1)).getLevel());assertEquals(15,SubArea.get(2).encounter(4,10,new Random(1)).getLevel());
+  assertEquals(2,SubArea.get(0).encounter(4,1,new Random(1)).getLevel());assertEquals(12,SubArea.get(2).encounter(4,10,new Random(1)).getLevel());assertEquals(15,SubArea.get(2).encounter(4,14,new Random(1)).getLevel());assertEquals(12,SubArea.get(2).encounter(4,3,new Random(1)).getLevel());
  }
  @Test void equippedArmourEffectIsReconstructedForCoop(){
   GameSave s=new GameSession(new Warrior("A"),new Random(1)).snapshot();Equipment armour=new Equipment("crown","Crownfire plate",Equipment.Slot.ARMOUR,Equipment.Rarity.LEGENDARY,60,41,0);

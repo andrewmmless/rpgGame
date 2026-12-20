@@ -13,8 +13,8 @@ public final class Campaign {
         Region region=region(area);
         int level = towerFloor>0 ? Math.min(100,playerLevel+Math.min(8,towerFloor/3)) : Math.max(area.getMinLevel(), Math.min(area.getMaxLevel(), playerLevel));
         String name=towerFloor>0 ? (boss?"Tower Sentinel":"Tower Shade") : boss?region.boss():region.enemies()[random.nextInt(region.enemies().length)];
-        int hp=(int)((28+6*(level-1))*(boss?1.9:1));
-        int attack=(int)((9+2*(level-1))*(boss?1.15:1));
+        int hp=(int)((Balance.enemyHealth(level))*(boss?1.4:1));
+        int attack=(int)((9+2*(level-1))*(boss?1.25:1));
         int xp=Balance.enemyXp(level)*(boss?2:1);
         Enemy enemy=new Enemy(name,level,hp,attack,4+level,4+level,8+level*2,xp,xp);Weakness.apply(enemy);
         return boss?enemy.asBoss():enemy;

@@ -47,6 +47,6 @@ class SoloBalanceTest {
         double mash=tot[0]/cnt[0],smart=tot[1]/cnt[1];
         out.append(String.format("overall mash %.0f%%  smart %.0f%%\n",mash*100,smart*100));System.out.println(out);
         assertTrue(smart>=.85,"skilled play should win most routes, got "+smart);
-        assertTrue(mash<=.5,"mashing Attack should not win most routes, got "+mash);
+        assertTrue(mash<=.25,"mashing Attack should rarely win, got "+mash);
     }
 }

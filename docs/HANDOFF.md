@@ -149,3 +149,11 @@ The Woods (levels 1–15) is now a finished chapter, so new areas can be added o
 ## All four chapters complete (2026-12-20)
 Cindergard's campaign is now four finished chapters: I The Eastern Road (Hearthglen), II Under the Mountain (Stonefang Camp), III What the Kingdom Swore (Lanternfall), IV At the End of the Sky (Ashwatch). Each has three village side stories, waystation and guardian scenes on its routes, a report to Elin (`report`, `report_caves`, `report_ruins`, `report_spire` in `StoryPath`) and a one-time reward with an epilogue. A chapter's side stories open only after the previous chapter's report. Cedric's sealed-order choice is now made at Elin's desk in the 2D client and is a required step of Chapter II. Lasting perks: Woods springs heal 60% (lost patrol), Stonefang and Spire caches give an extra potion (night shift, wishing stones), Ruins springs restore 40 resource (lantern names). The Chapter IV closing line points past the sea for the next kingdom.
 Known gap: a careful bot finishes the whole campaign with zero deaths; difficulty needs a pass.
+
+## Difficulty pass (2026-12-20)
+- Route enemy health now grows with player damage (`Balance.enemyHealth`, gentle until about level 6, full from level 22). Normal fights last 4–8 turns instead of 1–3; bosses 8–17 turns.
+- Route guardians sit two levels above you (between the route's minimum+2 and maximum) instead of always at the route maximum. This removed the early spikes such as Rogue at Hollow Reach.
+- Standard difficulty ramps enemy damage up to +55% (bosses +40%) by level 22. Region bosses hit 25% harder and have 1.4x health.
+- Warrior's KO Slash and Execution hit harder (1.9x, 3.0x) to keep pace with fire and holy damage.
+- Result: careful play wins 90–100% of routes but spends 2–3 potions and drops to 20–30% health. Mashing Attack loses from the second route on. A careless player dies at bosses whose mechanics they ignore. Heroic punishes skipping gear upgrades.
+- `web-tests/PacingTest.java` guards these bands.

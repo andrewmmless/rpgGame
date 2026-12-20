@@ -14,10 +14,10 @@ public final class AbilityBook {
         });
     }
     public static final List<Ability> WARRIOR = List.of(
-        Ability.strike("ko_slash", "KO Slash", 12, 2, 1.7, DamageType.PHYSICAL, null),
+        Ability.strike("ko_slash", "KO Slash", 12, 2, 1.9, DamageType.PHYSICAL, null),
         at(2, Ability.strike("shield_bash", "Shield Bash", 14, 3, 0.8, DamageType.PHYSICAL, StatusEffect.Kind.STUN)),
         recover("second_wind", "Second Wind", 18, 4, 5, 25),
-        at(8, Ability.strike("execution", "Execution", 24, 4, 2.6, DamageType.PHYSICAL, null)));
+        at(8, Ability.strike("execution", "Execution", 24, 4, 3.0, DamageType.PHYSICAL, null)));
     public static final List<Ability> MAGE = List.of(
         Ability.strike("fireball", "Fireball", 14, 2, 1.5, DamageType.FIRE, StatusEffect.Kind.DAMAGE_OVER_TIME),
         at(2, Ability.strike("frostbolt", "Frostbolt", 16, 3, 0.8, DamageType.ICE, StatusEffect.Kind.STUN)),
