@@ -5,8 +5,14 @@ class AdventureReleaseTest {
  @Test void bossesHaveDistinctOpeningsAndPredictablePhases(){
   String[] names={"Alpha Wolf","Orc Chieftain","Lich Acolyte","Ashwing, the Red Wyrm"};
   Set<Enemy.Move> openings=new HashSet<>();
-  for(String name:names){Enemy e=new Enemy(name,15,200,20,5,0,0,0,0).asBoss();openings.add(e.move(0));assertEquals(Enemy.Move.ATTACK,e.move(3));e.restoreHealth(100);assertEquals(Enemy.Move.DRAIN,e.move(3));assertEquals(Enemy.Move.CHARGE,e.move(1));assertEquals(Enemy.Move.HEAVY,e.move(2));}
-  assertEquals(4,openings.size());
+  Set<List<Enemy.Move>> cycles=new HashSet<>();
+  for(String name:names){Enemy e=new Enemy(name,15,200,20,5,0,0,0,0).asBoss().signatureFight();openings.add(e.move(0));List<Enemy.Move> c=new ArrayList<>();for(int r=0;r<5;r++){c.add(e.move(r));assertEquals(e.move(r),e.move(r+20),"cycles repeat");}cycles.add(c);assertTrue(c.contains(Enemy.Move.HEAVY)||c.contains(Enemy.Move.DIVE));}
+  assertEquals(4,openings.size());assertEquals(4,cycles.size());
+  Enemy wolf=new Enemy("Alpha Wolf",15,200,20,5,0,0,0,0).asBoss().signatureFight();assertEquals(Enemy.Move.HOWL,wolf.move(1));
+  Enemy wyrm=new Enemy("Ashwing, the Red Wyrm",15,200,20,5,0,0,0,0).asBoss().signatureFight();assertEquals(Enemy.Move.TAKEOFF,wyrm.move(1));assertEquals(Enemy.Move.DIVE,wyrm.move(2));
+  Enemy orc=new Enemy("Orc Chieftain",15,200,20,5,0,0,0,0).asBoss().signatureFight();orc.restoreHealth(100);assertEquals(Enemy.Move.FRENZY,orc.move(0));
+  // co-op keeps the shared cycle
+  Enemy shared=new Enemy("Alpha Wolf",15,200,20,5,0,0,0,0).asBoss();assertEquals(Enemy.Move.CHARGE,shared.move(1));assertEquals(Enemy.Move.HEAVY,shared.move(2));
  }
  @Test void guildProjectsAreAtomicAndCannotBeBoughtTwice(){
   GuildHouse g=new GuildHouse();g.upgrade=1;g.coins=200;g.materials=2;

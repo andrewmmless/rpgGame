@@ -608,6 +608,7 @@ const SCREENS={
     (game.sideStories||[]).filter(q=>!q.complete).forEach((q,i)=>{
       const ready=q.accepted&&q.progress>=q.amount;
       h+=BTN('sq'+i,(ready?'★ ':q.accepted?'':'New: ')+q.title+' · '+(q.accepted?q.progress+'/'+q.amount:q.giver),{dis:true,desc:q.giver+' ('+q.village+'): '+q.text+(q.accepted?' Find them on '+q.where+'.':' Talk to '+q.giver+' in '+q.village+' to accept.')+' Reward: '+q.reward+'.'});});
+    if((game.chapters||[]).some(c=>c.number===4&&c.complete)){h+=BTN('j-ending','Watch the ending again',{desc:'Walk into the court of Cindergard once more, then roll the credits.'});binds.push(['j-ending',()=>{scene.game.events.emit('uiClose');scene.scene.start('ending');}]);}
     const arch=game.storyArchive||[];
     if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds};
@@ -1677,6 +1678,9 @@ class CombatScene extends Phaser.Scene{
     {const wk=(e.weak||[]).length?'Weak: '+e.weak.join(', '):'',rs=(e.resists||[]).length?'Resists: '+e.resists.join(', '):'';
      if(wk)this.add.text(W-30,108,wk,{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(1,0);
      if(rs)this.add.text(W-30,wk?128:108,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
+    {const chips=[e.airborne?'In the air':'',e.pack?'Pack: '+e.pack:'',e.boneShield?'Bone shield: '+e.boneShield:''].filter(Boolean).join('  ·  ');
+     if(chips)this.add.text(W-30,150,chips,{fontFamily:UFONT,fontSize:'16px',fontStyle:'bold',color:'#ffb070',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
+    if(e.airborne)this.tweens.add({targets:enemy,y:enemy.y-60,duration:500,ease:'Sine.easeOut'});
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
     // route hazard: the place itself, not an enemy warning
@@ -1701,6 +1705,7 @@ class CombatScene extends Phaser.Scene{
     // one-time teaching tips
     {const pos={x:W/2,y:250,fixed:false},p0=p;
      tipOnce(this,'fight1','Press 1 to Attack, 2 to Defend. Learn how each enemy fights: big hits follow a wind-up turn.',pos);
+     if(e.lesson)tipOnce(this,'boss-'+e.name,e.lesson,pos);
      if((e.weak||[]).length)tipOnce(this,'weak','Gold Weak shows what hurts it most. Use matching abilities for big damage.',pos);
      if(p0.health<p0.maxHealth*.4&&p0.potions>0)tipOnce(this,'lowhp','Low health. Use a Potion (press 3) before it is too late.',pos);}
     // buttons
@@ -2029,7 +2034,7 @@ class TownScene extends Phaser.Scene{
     if(game.mode!=='TOWN'){go(this);return;}
     // resting or a one-shot lesson ends the visit: close the panel and show the result instead of leaving a lone Close button
     if(['rest','train'].includes(action)){this.game.events.emit('uiClose');return;}
-    if(action==='story'&&String(value).startsWith('report')&&(game.chapters||[]).filter(c=>c.complete).length>chaptersBefore){const done=(game.chapters||[]).filter(c=>c.complete).pop();if(done){FX.sfx('victory');FX.banner&&FX.banner('Chapter '+done.number+' complete',done.title);showScreen(this,'chapter',done.number);return;}}
+    if(action==='story'&&String(value).startsWith('report')&&(game.chapters||[]).filter(c=>c.complete).length>chaptersBefore){const done=(game.chapters||[]).filter(c=>c.complete).pop();if(done){FX.sfx('victory');if(done.number===4){this.scene.start('ending');return;}FX.banner&&FX.banner('Chapter '+done.number+' complete',done.title);showScreen(this,'chapter',done.number);return;}}
     this.showPanel(this.near);
   }
   showPanel(id){
@@ -2830,6 +2835,75 @@ if(!bootScene && (game.coopActive||game.mode==='TOWN')){
 }
 const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
+
+// ---------- Ending: the court scene and credits, after Chapter IV is reported ----------
+class EndingScene extends Phaser.Scene{
+  constructor(){super('ending');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town',null);this.registry.set('closable',false);
+    $('panel').innerHTML='';
+    this.hint=this.add.text(W/2,44,'Enter or click: continue   ·   Esc: skip to credits',{fontFamily:UFONT,fontSize:'14px',color:'#c8b89a',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    this.input.keyboard.on('keydown-ESC',()=>this.done?this.leave():this.credits());
+    const ch=(game.chapters||[]).find(c=>c.number===4)||{},parts=ch.epilogueParts||[],choice=(game.storyDecision||{}).choice||'';
+    const helped=(game.sideStories||[]).filter(q=>q.complete);
+    // the hall
+    const g=this.add.graphics();
+    g.fillGradientStyle(0x1a1016,0x1a1016,0x2c1c18,0x2c1c18,1);g.fillRect(-OFFX,0,W+2*OFFX,H);
+    for(let y=120;y<H;y+=48)for(let x=-OFFX-48;x<W+OFFX+48;x+=48)this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x6a5a5a).setAlpha(.55);
+    g.fillStyle(0x7a1a1a,1).fillRect(W/2-70,110,140,H-110);g.fillStyle(0xd9a441,1).fillRect(W/2-74,110,6,H-110).fillRect(W/2+68,110,6,H-110);
+    for(const x of [W/2-330,W/2-200,W/2+200,W/2+330]){g.fillStyle(0x3a2e2c,1).fillRect(x-18,60,36,H-60);g.fillStyle(0x52423c,1).fillRect(x-18,60,8,H-60);
+      g.fillStyle(0x8a1c22,1).fillRect(x-14,80,28,90);g.fillStyle(0xffd24a,1).fillTriangle(x-14,170,x+14,170,x,186);}
+    g.fillStyle(0x4a3424,1).fillRect(W/2-60,40,120,80);g.fillStyle(0xd9a441,1).fillRect(W/2-52,48,104,10).fillRect(W/2-8,20,16,28);
+    for(let i=0;i<6;i++){const c=this.add.circle(W/2-280+i*112,70,10,0xffc060,.55);this.tweens.add({targets:c,alpha:.25,yoyo:true,repeat:-1,duration:700+i*90});}
+    this.add.text(W/2,12,'The Court of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#ffe08a',stroke:'#000',strokeThickness:6}).setOrigin(.5,0);
+    // people who came: the company first, then everyone you helped
+    const allParts=(game.chapters||[]).flatMap(c=>c.epilogueParts||[]);
+    const line=(t)=>{const p=parts.find(x=>x.title===t)||allParts.slice().reverse().find(x=>x.title===t);return p?p.text:'';};
+    const company=[['Captain Elin',85,line('Captain Elin')||'The roads are open.'],['Tessa Reed',88,'Every survivor you carried down the Spire is here today. So am I.'],
+      ['Cedric Ashford',98,line('Cedric')||'I came to stand where I should have stood from the start.'],['Keeper Rowan',100,'Stonefang sends its lamps and its thanks.']];
+    const folk=helped.slice(0,8).map((q,i)=>[q.giver,FOLK_FRAMES[i%FOLK_FRAMES.length],line(q.giver)||('Thank you for '+q.title+'.')]);
+    const people=[...company,...folk];
+    this.people=people.map((pp,i)=>{const left=i%2===0,row=Math.floor(i/2),y=H-110-row*(people.length>8?52:64),x=W/2+(left?-130:130);
+      const im=this.add.image(x,y,'kd',pp[1]).setDisplaySize(46,46).setFlipX(!left).setAlpha(0);
+      const tag=this.add.text(x+(left?-30:30),y,pp[0],{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(left?1:0,.5).setAlpha(0);
+      this.tweens.add({targets:[im,tag],alpha:1,delay:300+i*120,duration:500});return {y,name:pp[0],text:pp[2]};});
+    this.hero=heroImg(this,W/2,H+30,54);
+    this.box=this.add.rectangle(W/2,H-40,760,64,0x14100e,.9).setStrokeStyle(2,0x8a6a3a).setDepth(20).setAlpha(0);
+    this.say=this.add.text(W/2,H-40,'',{fontFamily:UFONT,fontSize:'18px',color:'#f3e6d3',wordWrap:{width:720},align:'center'}).setOrigin(.5).setDepth(21);
+    // the walk: stop beside each pair of people, then at the throne
+    const stops=[];for(let i=0;i<this.people.length;i++)stops.push({y:this.people[i].y,who:this.people[i]});
+    const title=(game.player.title||'Dragonbane'),name=game.player.name||'Wayfarer';
+    stops.push({y:150,who:{name:'The Queen of Cindergard',text:'For the roads you opened and the oath you kept, rise, '+name+' '+title+'.'}});
+    if(choice)stops.push({y:150,who:{name:'The court',text:choice==='reveal'?'The tribunal reads the stolen requisitions aloud. The guilty houses lose their commands.':'The witness you protected names every house that sold the wards. The court listens.'}});
+    stops.push({y:150,who:{name:'Captain Elin',text:'The roads are open. Past the sea, someone else\'s are not.'}});
+    this.stops=stops;this.at=-1;this.busy=false;
+    const next=()=>this.next();this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
+    this.time.delayedCall(1200,()=>{if(this.at<0&&!this.done)this.next();});
+  }
+  leave(){if(this.time.now-(this.creditsAt||0)>1500)this.scene.start('map');}
+  next(){
+    if(this.done){this.leave();return;}
+    if(this.busy)return;this.at++;
+    if(this.at>=this.stops.length){this.credits();return;}
+    const st=this.stops[this.at];this.busy=true;this.box.setAlpha(0);this.say.setText('');
+    this.tweens.add({targets:this.hero,y:st.y+4,duration:Math.max(300,Math.abs(this.hero.y-st.y)*5),ease:'Sine.easeInOut',onComplete:()=>{
+      this.busy=false;this.box.setAlpha(1).setY(st.y>H/2?110:H-40);this.say.setY(this.box.y).setText(st.who.name+': '+st.who.text);
+      if(st.y<=150){FX.sfx('level');FX.burst(this,this.hero.x,this.hero.y-10,0xffd24a,30,260);}}});
+  }
+  credits(){
+    if(this.done)return;this.done=true;FX.sfx('victory');
+    this.children.removeAll();const g=this.add.graphics();g.fillStyle(0x0d0a0c,1).fillRect(-OFFX,0,W+2*OFFX,H);
+    const p=game.player,arch=(game.storyArchive||[]).length,helped=(game.sideStories||[]).filter(q=>q.complete).length;
+    const lines=['WAYFARER','Chronicles of Cindergard','',p.name+', '+(p.rank||'')+(p.title?' · '+p.title:''),'Level '+p.level+' '+String(p.type||'').toLowerCase(),
+      helped+' side stories finished · '+(game.kills||0)+' foes defeated · '+(game.deaths||0)+' falls','','— The company —','Captain Elin Ward','Tessa Reed','Cedric Ashford','Keeper Rowan Flint','',
+      '— Made with —','Java and Spring Boot','Phaser 3','Pixel art: Tiny Town and Tiny Dungeon by Kenney (CC0)','','Thank you for playing.','','The roads of Cindergard are open.','Past the sea, other kingdoms wait.'];
+    const t=this.add.text(W/2,H+20,lines.join('\n'),{fontFamily:UFONT,fontSize:'22px',color:'#f3e6d3',align:'center',lineSpacing:10}).setOrigin(.5,0);
+    this.tweens.add({targets:t,y:H/2-t.height/2,duration:lines.length*900,ease:'Sine.easeOut'});
+    this.add.text(W/2,44,'Enter or click: return to Cindergard',{fontFamily:UFONT,fontSize:'15px',color:'#c8b89a',stroke:'#000',strokeThickness:4}).setOrigin(.5,1);
+    this.creditsAt=this.time.now;
+  }
+}
 // ---------- Villages: smaller walkable towns out on the roads ----------
 const VILLAGES={
   hearthglen:{name:'Hearthglen',sub:'The farm village the road forgot',region:'WHISPERING_WOODS',pos:[30,40],tint:null,trees:.12,roof:'red',dusk:.2,
@@ -2922,5 +2996,5 @@ window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPrefere
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town','village'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene,'guild-room':GuildRoomScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene,'guild-room':GuildRoomScene,ending:EndingScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();

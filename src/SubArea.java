@@ -25,6 +25,6 @@ public record SubArea(int index,Area area,String name,int minLevel,int maxLevel,
         Enemy enemy=Campaign.encounter(area,level,room==4,random,0);
         if(room!=4)return enemy;
         int xp=Balance.enemyXp(level)*2;
-        return new Enemy(guardian,level,enemy.getMaxHealth(),enemy.getAttackPower(),enemy.getDefence(),4+level,8+level*2,xp,xp).asBoss();
+        return new Enemy(guardian,level,enemy.getMaxHealth(),enemy.getAttackPower(),enemy.getDefence(),4+level,8+level*2,xp,xp).asBoss().signatureFight();
     }
 }

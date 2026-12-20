@@ -371,11 +371,27 @@
     },
     {
       "title": "Every route plays differently",
-      "commit": "HEAD",
+      "commit": "5e77b4d",
       "tags": [
         "gameplay"
       ],
       "text": "Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side."
+    },
+    {
+      "title": "Four bosses, four fights",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach."
+    },
+    {
+      "title": "An ending worth the climb",
+      "commit": "HEAD",
+      "tags": [
+        "story"
+      ],
+      "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal."
     }
   ],
   "next": [

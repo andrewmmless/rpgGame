@@ -12,6 +12,7 @@ class PacingTest {
         List<Ability> ready=new ArrayList<>();for(Ability a:p.getAvailableAbilities())if(a.cost()<=p.getResource()&&cd.getOrDefault(a.id(),0)==0)ready.add(a);
         if(p.getHealth()<p.getMaxHealth()*.6)for(Ability a:ready)if(a.id().equals("prayer")||a.id().equals("second_wind"))return "combat:ability:"+a.id();
         String hz=HazardBot.choice(g,p);if(hz!=null)return hz;
+        if(g.view().get("enemy") instanceof Map<?,?> en&&Boolean.TRUE.equals(en.get("airborne")))return "combat:DEFEND";
         if(windup)return "combat:DEFEND";
         for(String id:List.of("judgement","execution","meteor","deathmark","smite","fireball","ko_slash","backstab"))for(Ability a:ready)if(a.id().equals(id))return "combat:ability:"+a.id();
         return "combat:ATTACK";
@@ -26,6 +27,7 @@ class PacingTest {
         g.command("adventure",sa.area().name()+":"+route);
         int nt=0,nf=0,bt=0,low=100,pots=p.getPotions(),bought=0;boolean windup=false;
         for(int i=0;i<800;i++){String m=g.snapshot().mode();
+            if(System.getenv("PACE_DEBUG")!=null&&route==8&&smart&&seed==0&&m.equals("COMPLETE"))System.out.println("DEBUG "+t+" "+String.join("\n",g.snapshot().log()));
             if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))return new int[]{m.equals("COMPLETE")?1:0,nt,nf,bt,pots+bought-p.getPotions(),low};
             if(m.equals("TRAIL"))g.command("continue","");
             else if(m.equals("SHRINE")){if(p.getHealth()<p.getMaxHealth()*.7)g.command("spring","");else{g.command("cache","");bought++;}}
@@ -37,6 +39,7 @@ class PacingTest {
                 String m2=g.snapshot().mode();List<String> l2=g.snapshot().log();if(!boss&&(!m2.equals("COMBAT")||l2.get(l2.size()-1).contains("climbs the barricade")))nf++;
                 List<String> log=g.snapshot().log();windup=log.stream().skip(Math.max(0,log.size()-4)).anyMatch(x->x.contains("gathers strength"));}
         }
+        if(System.getenv("PACE_DEBUG")!=null)System.out.println("DEBUG "+t+" "+route+" "+g.snapshot().log());
         return new int[]{0,nt,nf,bt,0,low};
     }
     @Test void pacingBands(){

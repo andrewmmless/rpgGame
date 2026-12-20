@@ -10,11 +10,24 @@ public class Enemy extends Character {
     public Enemy asBoss() { boss = true; return this; }
     public boolean isBoss() { return boss; }
     public void restoreHealth(int value) { if(value < 0 || value > maxHealth) throw new IllegalArgumentException(); health=value; }
-    public enum Move { ATTACK, CHARGE, HEAVY, GUARD, POISON, DRAIN, SAP, RECOVER }
+    public enum Move { ATTACK, CHARGE, HEAVY, GUARD, POISON, DRAIN, SAP, RECOVER, HOWL, FRENZY, TAKEOFF, DIVE }
+    private boolean signature;
+    /** Solo story guardians fight with their own pattern; co-op keeps the shared boss cycle. */
+    public Enemy signatureFight(){signature=true;return this;}
+    public boolean signatureFightOn(){return signature;}
+    public boolean desperate(){return boss&&health*2<=maxHealth;}
+    public boolean airborne(){return hasStatus("airborne");}
+    @Override public int receiveDamage(int amount,DamageType type){
+        int shield=statusPotency("bone_shield");
+        if(shield>0&&amount>0){removeStatus("bone_shield");if(shield>1)applyStatus(new StatusEffect("bone_shield",StatusEffect.Kind.MARK,shield-1,99));return 0;}
+        if(airborne())amount=amount/2;
+        if(signature&&desperate()&&BossPattern.signature(name).equals("chieftain"))amount=amount*5/4;
+        return super.receiveDamage(amount,type);
+    }
     public String phase(){return !boss?"":health*2<=maxHealth?"Desperate phase":"Opening phase";}
     public Move move(int round) {
         if(name.startsWith("Cedric Ashford"))return switch(round%4){case 0->Move.ATTACK;case 1->Move.GUARD;case 2->Move.CHARGE;default->Move.HEAVY;};
-        if(boss && BossPattern.regional(name))return BossPattern.move(name,round,health*2<=maxHealth);
+        if(boss && BossPattern.regional(name))return BossPattern.move(signature?name:BossPattern.shared(name),round,health*2<=maxHealth);
         if(boss) return round%3==0?Move.CHARGE:round%3==1?Move.HEAVY:Move.ATTACK;
         if(level<3) return Move.ATTACK;
         return switch(name) {
@@ -37,6 +50,10 @@ public class Enemy extends Character {
             case GUARD -> boss&&name.contains("Chieftain")?"Iron stance — attack now to crack the coming guard":"Guard — your next attack will be weakened";
             case POISON -> boss&&name.contains("Wolf")?"Venomous pounce — guard blocks poison; stun interrupts":"Poison strike — stun to interrupt";
             case DRAIN -> "Life drain — damage also heals the enemy";
+            case HOWL -> "Howling for the pack";
+            case FRENZY -> "Berserk — two swings";
+            case TAKEOFF -> "Taking to the air";
+            case DIVE -> "Diving from the sky — defend!";
         };
     }
     public String advice(int round){return switch(move(round)){
@@ -46,6 +63,10 @@ public class Enemy extends Character {
         case POISON -> boss&&name.contains("Wolf")?"Guard prevents the poison; a stun stops the entire pounce.":"A stun stops the poison strike before it lands.";
         case DRAIN -> "Defending reduces damage and the health this enemy steals.";
         case SAP -> "Defend to block the resource drain. Ward disruption also provides guard.";
+        case HOWL -> "Another packmate is coming. Damaging abilities scatter the pack.";
+        case FRENZY -> "Two hits are coming. Defend halves both; it also takes extra damage now.";
+        case TAKEOFF -> "Hit it hard now. Next round it is in the air, out of reach of plain attacks.";
+        case DIVE -> "It is airborne: plain attacks miss and abilities do half. Defend against the dive.";
         case RECOVER -> boss&&name.contains("Lich")?"Use a damaging ability or stun to cancel the healing ritual. A basic attack alone will not interrupt it.":"Stun to prevent healing, or use the opening for your own recovery.";
         default -> "Balance damage with your health, resource and mission objective.";
     };}
@@ -54,12 +75,19 @@ public class Enemy extends Character {
         performPlannedTurn(move(round),target,random,events);
     }
     public void performPlannedTurn(Move next, Player target, java.util.Random random, java.util.List<String> events) {
+        int pack=statusPotency("pack");
+        if(pack>0&&!target.isDead()){int bite=target.receiveDamage(Math.max(1,target.getMaxHealth()*5*pack/100),DamageType.PHYSICAL);events.add((pack==1?"A packmate bites":"Two packmates bite")+" for "+bite+".");}
+        if(next==Move.HOWL){int n=Math.min(2,pack+1);applyStatus(new StatusEffect("pack",StatusEffect.Kind.MARK,n,99));events.add(name+" howls. "+(n==1?"A packmate":"A second packmate")+" joins the fight.");return;}
+        if(next==Move.TAKEOFF){applyStatus(new StatusEffect("airborne",StatusEffect.Kind.MARK,0,2));events.add(name+" takes to the air. Plain attacks cannot reach it.");return;}
+        if(next==Move.FRENZY){int a=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*0.75),DamageType.PHYSICAL),b=target.isDead()?0:target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*0.75),DamageType.PHYSICAL);events.add(name+" swings twice in a frenzy: "+a+" and "+b+" damage.");return;}
+        if(next==Move.DIVE){removeStatus("airborne");boolean guarded=target.hasStatus(StatusEffect.Kind.GUARD);int dealt=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*2.2),DamageType.PHYSICAL);events.add(name+" dives from the sky for "+dealt+" damage.");
+            if(!guarded&&!target.isDead()){target.applyStatus(new StatusEffect("burn",StatusEffect.Kind.DAMAGE_OVER_TIME,Math.max(3,level/3),2));events.add("Dragonfire burns you for two turns.");}return;}
         if(next==Move.CHARGE) {events.add(name+" gathers strength.");return;}
         if(next==Move.GUARD) {
             applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));
             events.add(name+" guards. Use this opening to recover or prepare.");return;
         }
-        if(next==Move.RECOVER){int before=health;heal(Math.max(4,maxHealth/8));events.add(name+" recovered "+(health-before)+" health.");return;}
+        if(next==Move.RECOVER){int before=health;heal(Math.max(4,maxHealth/(signature?11:8)));events.add(name+" recovered "+(health-before)+" health.");return;}
         if(next==Move.SAP){if(target.hasStatus(StatusEffect.Kind.GUARD))events.add("Your guard blocks the resource siphon.");else{int lost=Math.min(8,target.getResource());target.spendResource(lost);events.add(name+" drained "+lost+" resource.");}}
         boolean enraged=boss&&health*2<=maxHealth;
         if(enraged&&!enragedAnnounced){enragedAnnounced=true;events.add(name+" roars and fights harder!");}
@@ -69,6 +97,7 @@ public class Enemy extends Character {
         if(next==Move.POISON && !target.isDead() && !(boss&&name.contains("Wolf")&&target.hasStatus(StatusEffect.Kind.GUARD))) {
             target.applyStatus(new StatusEffect("poison",StatusEffect.Kind.DAMAGE_OVER_TIME,Math.max(2,level/2),2));events.add("Poison will hurt for two turns.");
         }
+        if(next==Move.HEAVY&&desperate()&&BossPattern.signature(name).equals("ashwing")&&!target.isDead()){target.applyStatus(new StatusEffect("burn",StatusEffect.Kind.DAMAGE_OVER_TIME,Math.max(3,level/3),2));events.add("The fire clings. It burns for two turns.");}
         if(next==Move.DRAIN) {heal(dealt/2);events.add(name+" drained "+dealt/2+" health.");}
     }
     private int level;

@@ -35,14 +35,15 @@ public abstract class Character {
     public boolean hasStatus(StatusEffect.Kind kind) { return statuses.values().stream().anyMatch(s -> s.effect.kind()==kind); }
     /** Tick once at the end of the affected actor's turn. Reapplication refreshes; never stacks. */
     public void endTurn() {
-        for (var it=statuses.values().iterator(); it.hasNext();) {
-            ActiveStatus s=it.next();
+        for (var entry : new ArrayList<>(statuses.entrySet())) {
+            ActiveStatus s=entry.getValue();
+            if (statuses.get(entry.getKey())!=s) continue;
             if (!isDead()) switch(s.effect.kind()) {
                 case DAMAGE_OVER_TIME -> receiveDamage(s.effect.potency(), DamageType.TRUE);
                 case REGENERATION -> heal(s.effect.potency());
                 default -> { }
             }
-            if (--s.remaining == 0) it.remove();
+            if (--s.remaining == 0) statuses.remove(entry.getKey(), s);
         }
     }
     public record StatusState(StatusEffect effect, int remaining) {}
@@ -60,6 +61,9 @@ public abstract class Character {
         }
     }
     public void removeStatus(String id){statuses.remove(id);}
+    public boolean hasStatus(String id){return statuses.containsKey(id);}
+    /** Potency of a status by id, 0 when absent. Used for counters such as a boss's packmates. */
+    public int statusPotency(String id){ActiveStatus s=statuses.get(id);return s==null?0:s.effect.potency();}
     public void clearStatuses() { statuses.clear(); }
     public Map<String,Integer> getStatuses() {
         Map<String,Integer> result=new LinkedHashMap<>(); statuses.forEach((id,s)->result.put(id,s.remaining)); return Map.copyOf(result);
