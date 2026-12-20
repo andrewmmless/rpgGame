@@ -54,11 +54,13 @@ public class GameRepository {
     public Map<String,Object> load(String user) {
         return transactions.execute(status->{SocialStore.lock(jdbc);Row row=row(user);return row==null?Map.of("needsCharacter",true,"generation",CharacterSlots.generation(jdbc,user)):response(user,decode(row.payload()),row.version());});
     }
-    public Map<String,Object> create(String user,String name,String className,long generation) {
+    public Map<String,Object> create(String user,String name,String className,long generation) {return create(user,name,className,generation,null);}
+    public Map<String,Object> create(String user,String name,String className,long generation,String homeland) {
         if(name==null || !name.matches("[\\p{L}\\p{N} _-]{1,40}") || name.isBlank())throw new IllegalArgumentException("Use 1–40 letters, numbers, spaces, underscores or dashes for your character name.");
         PlayerClass type;
         try {type=PlayerClass.valueOf(className);}catch(Exception e){throw new IllegalArgumentException("Choose a class.");}
-        GameSession game=new GameSession(type.create(name.strip()),new Random());return transactions.execute(status->{SocialStore.lock(jdbc);CharacterSlots.validate(jdbc,user,generation);for(String text:jdbc.query("SELECT payload FROM hearthglen.rpg_character_slots WHERE username=? AND slot<>?",(r,n)->r.getString(1),user,CharacterSlots.active(jdbc,user)))if(decode(text).snapshot().player().type()==type)throw new IllegalArgumentException("You already have a character of this class in another slot.");return insert(user,game,true);});
+        GameSession game=new GameSession(type.create(name.strip()),new Random());
+        try{game.chooseHomeland(homeland);}catch(IllegalArgumentException e){throw new IllegalArgumentException("Choose a homeland.");}return transactions.execute(status->{SocialStore.lock(jdbc);CharacterSlots.validate(jdbc,user,generation);for(String text:jdbc.query("SELECT payload FROM hearthglen.rpg_character_slots WHERE username=? AND slot<>?",(r,n)->r.getString(1),user,CharacterSlots.active(jdbc,user)))if(decode(text).snapshot().player().type()==type)throw new IllegalArgumentException("You already have a character of this class in another slot.");return insert(user,game,true);});
     }
     private Map<String,Object> insert(String user,GameSession game,boolean ranked) {
         return transactions.execute(status -> {

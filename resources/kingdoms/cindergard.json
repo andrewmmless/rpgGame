@@ -672,5 +672,8 @@
     "Orc Chieftain",
     "Lich Acolyte",
     "Ashwing, the Red Wyrm"
-  ]
+  ],
+  "joinsRoute": null,
+  "ascension": null,
+  "hub": "the Crown District"
 }

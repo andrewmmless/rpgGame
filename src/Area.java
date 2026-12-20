@@ -14,7 +14,9 @@ public enum Area {
     WHISPERING_WOODS("cindergard", "Whispering Woods", 1, 15),
     STONEFANG_CAVES("cindergard", "Stonefang Caves", 16, 30),
     FORGOTTEN_RUINS("cindergard", "Forgotten Ruins", 31, 45),
-    DRAGONS_SPIRE("cindergard", "Dragon's Spire", 46, 60);
+    DRAGONS_SPIRE("cindergard", "Dragon's Spire", 46, 60),
+    // The Nine Peaks: home region only so far.
+    CLOUDFOOT_VALLEY("ninepeaks", "Cloudfoot Valley", 1, 15);
 
     private final String kingdom;
 

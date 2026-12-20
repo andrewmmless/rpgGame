@@ -1,35 +1,59 @@
 import java.util.*;
 
-/** Which kingdom the hero is in, which ones are open, and sailing between them. State is one kingdom:current:&lt;id&gt; flag. */
+/**
+ * Homeland and travel. Your homeland (origin:&lt;id&gt;) is chosen at character creation and sets your
+ * power system; kingdom:current:&lt;id&gt; is where you are now. Clearing your home region opens the
+ * road to every other kingdom. Characters made before homelands existed are from Cindergard.
+ */
 public final class Kingdoms {
     private Kingdoms(){}
-    static final String PREFIX="kingdom:current:";
+    static final String PREFIX="kingdom:current:",ORIGIN="origin:";
 
-    public static KingdomData.Kingdom current(Set<String> flags){
-        return flags.stream().filter(f->f.startsWith(PREFIX)).map(f->f.substring(PREFIX.length()))
+    private static KingdomData.Kingdom fromFlag(Set<String> flags,String prefix){
+        return flags.stream().filter(f->f.startsWith(prefix)).map(f->f.substring(prefix.length()))
             .filter(id->KingdomData.ALL.stream().anyMatch(k->k.id().equals(id))).findFirst()
-            .map(KingdomData::kingdom).orElse(KingdomData.ALL.get(0));
+            .map(KingdomData::kingdom).orElse(null);
+    }
+    public static KingdomData.Kingdom origin(Set<String> flags){
+        KingdomData.Kingdom k=fromFlag(flags,ORIGIN);return k==null?KingdomData.ALL.get(0):k;
+    }
+    public static KingdomData.Kingdom current(Set<String> flags){
+        KingdomData.Kingdom k=fromFlag(flags,PREFIX);return k==null?origin(flags):k;
+    }
+    public static boolean from(Set<String> flags,String id){return origin(flags).id().equals(id);}
+
+    /** Sets the homeland of a new character and places them there. */
+    public static void chooseHomeland(String id,Set<String> flags){
+        KingdomData.Kingdom k=KingdomData.kingdom(id==null||id.isBlank()?KingdomData.ALL.get(0).id():id);
+        flags.removeIf(f->f.startsWith(ORIGIN)||f.startsWith(PREFIX));
+        flags.add(ORIGIN+k.id());flags.add(PREFIX+k.id());
     }
 
-    /** Sails to another open kingdom. Town only; the caller checks that. */
+    /** Your homeland is always open; the others open when your home region is cleared. */
+    public static boolean unlocked(KingdomData.Kingdom k,Set<String> flags,Set<String> cleared){
+        return k.id().equals(origin(flags).id())||cleared.contains(origin(flags).home().name());
+    }
+
+    /** Travels to another open kingdom. Town only; the caller checks that. */
     public static String travel(String id,Set<String> flags,Set<String> cleared){
         KingdomData.Kingdom target=KingdomData.kingdom(id);
         CoopDungeon.require(!target.id().equals(current(flags).id()),"You are already in "+target.name()+".");
-        CoopDungeon.require(target.unlocked(cleared),lockedText(target));
+        CoopDungeon.require(unlocked(target,flags,cleared),lockedText(flags));
         flags.removeIf(f->f.startsWith(PREFIX));flags.add(PREFIX+target.id());
-        return "You sail for "+target.name()+".";
+        return "You set out for "+target.name()+".";
     }
 
-    static String lockedText(KingdomData.Kingdom k){
-        return k.unlocked(Set.of())?"":"Clear "+Area.valueOf(k.unlockedBy()).getDisplayName()+" to sail for "+k.name()+".";
+    static String lockedText(Set<String> flags){
+        return "Clear "+origin(flags).home().getDisplayName()+", your home region, to travel.";
     }
 
     public static List<Map<String,Object>> view(Set<String> flags,Set<String> cleared){
         String here=current(flags).id();List<Map<String,Object>> out=new ArrayList<>();
         for(KingdomData.Kingdom k:KingdomData.ALL){
+            boolean open=unlocked(k,flags,cleared);
             Map<String,Object> m=new LinkedHashMap<>();
-            m.put("id",k.id());m.put("name",k.name());m.put("current",k.id().equals(here));
-            m.put("unlocked",k.unlocked(cleared));m.put("locked",k.unlocked(cleared)?"":lockedText(k));
+            m.put("id",k.id());m.put("name",k.name());m.put("current",k.id().equals(here));m.put("home",k.id().equals(origin(flags).id()));
+            m.put("unlocked",open);m.put("locked",open?"":lockedText(flags));
             m.put("harbour",k.harbour()==null?"":k.harbour());
             m.put("regions",Area.of(k.id()).stream().map(Area::name).toList());
             out.add(m);

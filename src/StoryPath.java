@@ -12,7 +12,7 @@ public final class StoryPath {
         else if(brief){title="A place in crown service";words="‘A seal does not keep a family fed,’ Captain Elin says. ‘Safe roads do. Help me reopen this one.’ Tessa Reed tightens her courier's satchel. ‘Mara is already stretching the last flour.’ Across the muster yard, Cedric Ashford looks away. ‘Surely the crown has grander work.’";button="Accept the road commission";action="accept";}
         else {title="The Hearthglen muster";words="Relief wagons have stopped arriving from the eastern road. Captain Elin Ward is taking volunteers into Cindergard's frontier company. A courier waits beside her; a young noble watches from the steps.";button="Speak to Captain Elin";action="brief";}
         if(accepted && (!won||reported)) {
-            SubArea next=SubArea.ALL.stream().filter(r->!r.complete(flags,cleared)).findFirst().orElse(null);
+            SubArea next=SubArea.ALL.stream().filter(r->r.area().getKingdom().equals("cindergard")&&!r.complete(flags,cleared)).findFirst().orElse(null);
             if(next==null){title="For Cindergard";words=SubArea.get(11).ending();button="Recall your service";action="recap";}
             else {title=next.mission();words=next.opening()+" Mission: "+next.name()+" (recommended levels "+next.minLevel()+"–"+next.maxLevel()+").";button="Review your orders";action="recap";}
         }

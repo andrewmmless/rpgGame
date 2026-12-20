@@ -8,7 +8,7 @@ class CampaignTest {
     @Test void campaignSaveSurvivesEveryStepAndRewardsCannotRepeat() throws Exception {
         Player p=new Mage("Campaign");p.setLevel(100);p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
         GameSession game=new GameSession(p,new Random(4));ObjectMapper json=JsonMapper.builder().build();
-        for(SubArea route:SubArea.ALL) {
+        for(SubArea route:SubArea.ALL.stream().filter(r->r.area().getKingdom().equals("cindergard")).toList()) {
             Area area=route.area();
             game.command("rest","");game.command("adventure",area.name()+":"+route.index());
             int limit=0;

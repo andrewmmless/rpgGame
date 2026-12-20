@@ -17,14 +17,16 @@ public final class KingdomData {
     private KingdomData(){}
 
     /** Route fields as stored; SubArea builds itself from these so loading never initialises SubArea. */
-    public record Route(int index,Area area,String name,int minLevel,int maxLevel,String captain,String mission,String opening,String ending,String guardian,String hazard){}
+    public record Route(int index,Area area,String name,int minLevel,int maxLevel,String captain,String mission,String opening,String ending,String guardian,String hazard,Map<String,String> hazardText){}
     public record BeatEntry(int route,String waystation,String guardian){}
-    public record Kingdom(String id,String kingdom,String about,String unlockedBy,String harbour,List<Campaign.Region> regions,
+    /** A homeland's power ladder: tier names every 10 levels, the trial that breaks each wall, and its lines. */
+    public record Ascension(String word,List<String> tiers,String trial,String wall,String win,String loss){}
+    public record Kingdom(String id,String kingdom,String about,String hub,String unlockedBy,String harbour,Integer joinsRoute,Ascension ascension,List<Campaign.Region> regions,
                           List<Route> routes,List<Chapters.Chapter> chapters,List<Chapters.SideStory> sideStories,
                           List<BeatEntry> beats,List<PostGame.Bounty> bounties,List<String> bosses){
         public String name(){return kingdom;}
-        /** The first kingdom is always open; later ones open when the named region is cleared. */
-        public boolean unlocked(Set<String> cleared){return unlockedBy==null||unlockedBy.isBlank()||cleared.contains(unlockedBy);}
+        /** The kingdom's home region: its first region. */
+        public Area home(){return regions.get(0).area();}
     }
     private record Index(String about,List<String> kingdoms){}
 
@@ -75,7 +77,8 @@ public final class KingdomData {
             check(areas.contains(r.area()),path+": route "+r.index()+" is in "+r.area()+", which belongs to another kingdom");
             check(r.hazard()!=null&&Arrays.stream(RouteHazard.values()).anyMatch(h->h.name().equals(r.hazard())),path+": route "+r.index()+" needs a hazard from src/RouteHazard.java");
         }
-        if(k.unlockedBy()!=null&&!k.unlockedBy().isBlank())check(Arrays.stream(Area.values()).anyMatch(a->a.name().equals(k.unlockedBy())),path+": unlockedBy names no region");
+        if(k.ascension()!=null)check(k.ascension().tiers()!=null&&k.ascension().tiers().size()>=6&&k.ascension().trial()!=null,path+": ascension needs six tier names and a trial");
+        if(k.joinsRoute()!=null)check(k.joinsRoute()>=0,path+": joinsRoute must be a route index");
         return k;
     }
 

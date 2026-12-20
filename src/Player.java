@@ -10,6 +10,8 @@ public abstract class Player extends Character {
         return super.receiveDamage(amount,type);
     }
     private Set<String> buildFlags=Set.of(),storyClears=Set.of();
+    /** Highest level before the homeland's next breakthrough wall (see Ascension). */
+    private int levelCap=Balance.MAX_LEVEL;
     private WeaponAttribute weaponAttribute=WeaponAttribute.NONE;
     public WeaponAttribute getWeaponAttribute(){return weaponAttribute;}
     public void equipAttribute(WeaponAttribute attribute){weaponAttribute=Objects.requireNonNull(attribute); }
@@ -19,10 +21,10 @@ public abstract class Player extends Character {
     }
     public final PlayerClass getPlayerClass(){return playerClass;}
     public abstract List<Ability> getAbilities();
-    public void configureBuild(Set<String> flags,Set<String> cleared){buildFlags=Set.copyOf(flags);storyClears=Set.copyOf(cleared);recalculateStats();resource=Math.min(resource,getMaxResource());}
+    public void configureBuild(Set<String> flags,Set<String> cleared){buildFlags=Set.copyOf(flags);storyClears=Set.copyOf(cleared);levelCap=Ascension.cap(buildFlags);recalculateStats();resource=Math.min(resource,getMaxResource());}
     public List<Ability> getAllBuildAbilities(){List<Ability> all=new ArrayList<>(getAbilities());all.addAll(BuildAbilities.forClass(playerClass));return all;}
     public boolean abilityUnlocked(Ability a){return a.id().startsWith("signature_")?CharacterBuild.specialisation(buildFlags)!=null:a.id().startsWith("trained_")?storyClears.contains(Area.STONEFANG_CAVES.name()):a.unlockLevel()<=level;}
-    public List<Ability> getAvailableAbilities(){boolean custom=buildFlags.stream().anyMatch(f->f.startsWith("build:slot:"));return getAllBuildAbilities().stream().filter(this::abilityUnlocked).filter(a->custom?buildFlags.contains("build:slot:"+a.id()):!a.id().startsWith("signature_")&&!a.id().startsWith("trained_")).map(this::trainedAbility).toList();}
+    public List<Ability> getAvailableAbilities(){boolean custom=buildFlags.stream().anyMatch(f->f.startsWith("build:slot:"));List<Ability> all=getAllBuildAbilities().stream().filter(this::abilityUnlocked).filter(a->custom?buildFlags.contains("build:slot:"+a.id()):!a.id().startsWith("signature_")&&!a.id().startsWith("trained_")).map(this::trainedAbility).collect(java.util.stream.Collectors.toCollection(ArrayList::new));all.addAll(Cultivation.abilities(buildFlags));return List.copyOf(all);}
     public Ability trainedAbility(Ability base){int rank=CharacterBuild.value(buildFlags,"skill:"+base.id());return new Ability(base.id(),base.name(),base.cost()==0?0:Math.max(1,base.cost()-rank),base.cooldown(),base.unlockLevel(),(u,t,r,e)->{int targetHealth=t.getHealth(),hp=u.getHealth(),resourceBefore=u.getResource();base.effect().apply(u,t,r,e);CharacterBuild.Specialisation spec=CharacterBuild.specialisation(buildFlags);if(u.getResource()>resourceBefore&&rank>0){u.restoreResource(rank*2);e.add("Training improves resource recovery.");}int damage=Math.max(0,targetHealth-t.getHealth()),heal=Math.max(0,u.getHealth()-hp);int damageBonus=rank*8+(spec==null?0:spec.damage);int healBonus=rank*8+(spec==CharacterBuild.Specialisation.LIGHTWARDEN?20:0);if(damage>0&&damageBonus>0&&!t.isDead())e.add("Build bonus: "+t.receiveDamage(damage*damageBonus/100,DamageType.TRUE)+" extra damage.");if(heal>0&&healBonus>0){int before=u.getHealth();u.heal(heal*healBonus/100);e.add("Build bonus: "+(u.getHealth()-before)+" extra healing.");}});}
 
     public double getFleeChance(){return 0.65;}
@@ -33,15 +35,16 @@ public abstract class Player extends Character {
     public void gainXp(int amount) {
         if(amount<0)throw new IllegalArgumentException("Negative XP");
         long total=(long)xp+amount;
-        while(level<Balance.MAX_LEVEL && total>=Balance.xpNeeded(level)) {
+        int top=Math.min(Balance.MAX_LEVEL,levelCap);
+        while(level<top && total>=Balance.xpNeeded(level)) {
             int oldMaxHealth=maxHealth,oldMaxResource=getMaxResource();
             total-=Balance.xpNeeded(level); level++; recalculateStats();
             if(health>0)heal(maxHealth-oldMaxHealth);
             restoreResource(getMaxResource()-oldMaxResource);
         }
-        xp=level==Balance.MAX_LEVEL?0:(int)total;
+        xp=level==Balance.MAX_LEVEL?0:(int)Math.min(total,level>=top?Balance.xpNeeded(level)-1:total); // at a wall, extra experience is lost
     }
-    private void recalculateStats(){CharacterBuild.Specialisation spec=CharacterBuild.specialisation(buildFlags);int ranks=WorldNames.promotions(storyClears);maxHealth=(playerClass.health+10*(level-1)+4*CharacterBuild.value(buildFlags,"VITALITY"))*(100+(spec==null?0:spec.health))/100*(ranks>=1?108:100)/100; attackPower=playerClass.attack+3*(level-1)+CharacterBuild.value(buildFlags,"POWER");if(ranks>=4)attackPower+=attackPower/10; defence=(playerClass.armour+2*(level-1)+CharacterBuild.value(buildFlags,"ARMOUR"))*(100+(spec==null?0:spec.armour))/100; health=Math.min(health,maxHealth);}
+    private void recalculateStats(){CharacterBuild.Specialisation spec=CharacterBuild.specialisation(buildFlags);int ranks=WorldNames.promotions(storyClears);maxHealth=(playerClass.health+10*(level-1)+4*CharacterBuild.value(buildFlags,"VITALITY"))*(100+(spec==null?0:spec.health))/100*(ranks>=1?108:100)/100; attackPower=playerClass.attack+3*(level-1)+CharacterBuild.value(buildFlags,"POWER");if(ranks>=4)attackPower+=attackPower/10; int asc=Ascension.broken(buildFlags)*Ascension.BONUS_PER_TIER; maxHealth=maxHealth*(100+asc)/100; attackPower=attackPower*(100+asc)/100; defence=(playerClass.armour+2*(level-1)+CharacterBuild.value(buildFlags,"ARMOUR"))*(100+(spec==null?0:spec.armour))/100; health=Math.min(health,maxHealth);}
     public int getLevel(){return level;} public int getXp(){return xp;}
     public int getXpToNextLevel(){return level==Balance.MAX_LEVEL?0:Balance.xpNeeded(level);}
     public void setLevel(int value){if(value<1||value>Balance.MAX_LEVEL)throw new IllegalArgumentException(); level=value; recalculateStats(); resource=Math.min(resource,getMaxResource());}

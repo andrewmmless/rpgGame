@@ -1,0 +1,120 @@
+{
+  "id": "ninepeaks",
+  "kingdom": "The Nine Peaks",
+  "about": "Martial cultivation kingdom. Home region Cloudfoot Valley (levels 1-15) with the Cloud Gate village; clearing it opens the road to the shared lands (Stonefang Caves).",
+  "unlockedBy": null,
+  "joinsRoute": 3,
+  "harbour": "Couriers take the mountain road west from Cloud Gate to Cindergard.",
+  "ascension": {
+    "word": "realm",
+    "tiers": [
+      "Third-rate",
+      "Second-rate",
+      "First-rate",
+      "Peak",
+      "Transcendent",
+      "Mystic"
+    ],
+    "trial": "Heart Demon",
+    "wall": "Your qi presses against a wall it cannot pass. Gather Insight, then face your Heart Demon at the Sect Hall.",
+    "win": "The demon shatters. Qi floods your meridians and the wall is gone.",
+    "loss": "The demon drives you out of your own mind. You lose some Insight, but you can try again."
+  },
+  "regions": [
+    {
+      "area": "CLOUDFOOT_VALLEY",
+      "subtitle": "Where the mountain sects take disciples",
+      "story": "Bandits of the Black Wind hold the passes below the Nine Peaks, and the sects only take disciples who can reach their gates. Clear the valley roads and climb.",
+      "boss": "Black Wind Bandit King",
+      "quest": "Break the Black Wind's hold on Cloudfoot Valley.",
+      "enemies": [
+        "Mountain Wolf",
+        "Black Wind Bandit",
+        "Rogue Disciple",
+        "Bamboo Boar",
+        "Cliff Spider"
+      ],
+      "gearPrefix": "Cloudfoot",
+      "gatheringArea": "",
+      "bossMaterial": "Black Wind token"
+    }
+  ],
+  "routes": [
+    {
+      "index": 12,
+      "area": "CLOUDFOOT_VALLEY",
+      "name": "The Misty Stair",
+      "minLevel": 1,
+      "maxLevel": 5,
+      "captain": "Elder Haneul",
+      "mission": "Carry the sect's rice up the mountain",
+      "opening": "‘No talent, they told me. Good. Talent makes people lazy. Carry the rice up the Misty Stair and keep the porters alive.’",
+      "ending": "The porters reach the gate. Haneul watches you set down the last sack and nods once. ‘Again tomorrow. Heavier.’",
+      "guardian": "Mist Wolf Packleader",
+      "hazard": "CONVOY",
+      "hazardText": {
+        "title": "Rice porters",
+        "rule": "Bandits go for the porters. Each round you do not Escort costs 6 porter strength; Escort restores 15. At 0 the porters flee.",
+        "action": "Escort the porters"
+      }
+    },
+    {
+      "index": 13,
+      "area": "CLOUDFOOT_VALLEY",
+      "name": "The Bamboo Sea",
+      "minLevel": 5,
+      "maxLevel": 10,
+      "captain": "Senior Sister Yeon",
+      "mission": "Light the sect's beacons",
+      "opening": "‘The beacons in the Bamboo Sea warn the sects when bandits move. Someone keeps putting them out. Light them, and do not get lost.’",
+      "ending": "The beacons burn across the valley. Yeon raises an eyebrow. ‘You did not get lost. Disappointing. I had a bet.’",
+      "guardian": "Bamboo Sea Bandit Captain",
+      "hazard": "SIGNAL_FIRES",
+      "hazardText": {
+        "title": "Sect beacons",
+        "rule": "Search twice in a fight to light a sect beacon. Once it burns, disciples on the ridge strike the enemy every round.",
+        "action": "Light a beacon"
+      }
+    },
+    {
+      "index": 14,
+      "area": "CLOUDFOOT_VALLEY",
+      "name": "Black Wind Pass",
+      "minLevel": 10,
+      "maxLevel": 15,
+      "captain": "Elder Haneul",
+      "mission": "Break the Black Wind",
+      "opening": "‘The Black Wind takes a toll from every family in this valley. Today it stops. Stay close, and breathe through the drums.’",
+      "ending": "The Bandit King's banner burns. Families come down from the hills with baskets of food for the disciples. Haneul says, ‘The road west is open. So is the rest of the world, if you want it.’",
+      "guardian": "Black Wind Bandit King",
+      "hazard": "WAR_DRUMS",
+      "hazardText": {
+        "title": "Black Wind drums",
+        "rule": "The drums make the bandits 5% stronger every round, up to 30%. Silencing them resets the bonus. The Bandit King fights without them.",
+        "action": "Silence the drums"
+      }
+    }
+  ],
+  "chapters": [],
+  "sideStories": [],
+  "beats": [
+    {
+      "route": 12,
+      "waystation": "Halfway up the stair the porters stop to drink. One of them says the elders only shout at disciples they mean to keep.",
+      "guardian": "A grey wolf as big as a pony blocks the last landing. The porters drop behind you."
+    },
+    {
+      "route": 13,
+      "waystation": "Yeon leaves you a rice ball wrapped in a leaf and a note: ‘Left at the split stalk. Not right. Never right.’",
+      "guardian": "A bandit captain sits on the beacon stones, sharpening a saber, waiting for whoever lit them."
+    },
+    {
+      "route": 14,
+      "waystation": "From the ridge you can see the bandit camp and the valley families' empty fields. Haneul hands you a cup of tea and says nothing.",
+      "guardian": "The Bandit King laughs. ‘The mountain sends a child?’ Then he stops laughing."
+    }
+  ],
+  "bounties": [],
+  "bosses": [],
+  "hub": "Cloud Gate"
+}

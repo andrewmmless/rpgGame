@@ -1,9 +1,15 @@
 # World plan: a big manhwa-style world
 
-Status: proposal, 2026-12-20. Nothing here is built yet except the shared systems listed in section 2.
+Status: agreed direction, 2026-12-20. Built so far: the shared systems in section 2 and the first Nine Peaks slice (section 8, step 3).
 
 ## 1. The idea in one paragraph
-Wayfarer becomes one large world made of several kingdoms. Each kingdom has its own **power system** and its own **reason to play**, inspired by the kinds of worlds popular in manhwa: holy empires, martial cultivation, monster gates, endless towers. You **choose where to start** when you create a character. Later you can travel, keeping your level and gear, and every power system you learn stays with you. That way a holy knight who later learns cultivation plays differently from a pure martial artist. Story stays light: short scenes that set the mood, never a chapter you have to follow.
+Wayfarer is **one connected world**, not several games in one. It is made of kingdoms inspired by the kinds of worlds popular in manhwa: holy empires, martial cultivation, monster gates, endless towers.
+- **Your homeland sets your power system; your class sets how you fight.** A Warrior born in Cindergard is a Holy Knight with Vows and Radiance. A Warrior born in the Nine Peaks is a Saber cultivator with realms and breakthroughs.
+- **One shared level (1–60)**, so gear, co-op and balance work everywhere.
+- **Home regions, then shared lands.** Each kingdom has a home region for about levels 1–15, with its own opening and power system. Then everyone meets in shared frontier lands. Cindergard's Woods is its home region; the Caves, Ruins and Spire become the first shared lands.
+- **Mixing powers is the late game.** Around level 60 you can study another kingdom's system: a holy knight who learns qi, or a cultivator who swears a vow.
+
+Story stays light: short scenes that set the mood, never a chapter you have to follow.
 
 Everything is original: names, characters, art and rules. We borrow broad genre ideas (sects, realms, breakthroughs, holy orders, gates), never a specific series' characters, names or signature systems.
 
@@ -91,13 +97,14 @@ Levels 1–60 stay underneath, so all of the existing balance still applies. Eac
 - **The Northern Wilds:** beast taming and mounted combat. Mounts already exist.
 
 ## 6. Choosing where to start
-- The character creation screen shows one card per kingdom: its pitch, its power system and its difficulty.
-- Every kingdom runs from level 1 to 60 at its own pace and has its own opening and guided first fight.
-- Travel opens once you beat your kingdom's first region boss (around level 15). You keep your level, gear and coins. The power systems you learned stay with you, so mixing them is the late-game build variety.
-- Technical changes needed:
-  - Kingdoms become independent instead of chained. The level ranges in `src/Area.java` go per kingdom, `Area.recommendedFor` takes the kingdom, and `Balance.storyTarget` stops at the end of each kingdom.
-  - The create command takes a starting kingdom. Existing characters start in Cindergard.
-  - `unlockedBy` is replaced by a travel requirement.
+- The character creation screen shows a card per homeland: its pitch and its power system.
+- Each homeland has a home region for about levels 1–15, with its own opening, guided first fight and hub village.
+- Clearing your home region opens the road to the shared lands (today: Stonefang Caves onward) and to the other kingdoms. You keep your level, gear and coins wherever you go.
+- Your homeland's power system grows with you everywhere. Learning a second kingdom's system is a late-game path (not built yet).
+- Technical shape:
+  - The kingdom data files list each kingdom's regions.
+  - `Kingdoms` stores your origin (`origin:<id>`) and where you are now.
+  - Route unlocking works per kingdom. The first shared route opens when any home region is cleared.
 
 ## 7. Tests run on this plan
 `docs/design-sims/HeartDemonSim.java` uses the real game classes: the level curve, the combat engine, all four classes, and equipment at each level.
@@ -111,13 +118,20 @@ Levels 1–60 stay underneath, so all of the existing balance still applies. Eac
   | 1.8× health, 1.2× attack, level 10 only | 100% for all classes | 0% |
   | 2.5–3× health, 1.3–1.6× attack | many 0% results | 0% (too hard) |
 
-- **Chosen tuning:** the first wall is 1.8× your health and 1.2× your attack; later walls are 2× and 1.2×. The duel then tests reading the demon's wind-ups, not luck.
+- **Chosen tuning:** the first wall is 1.8× your health and 1.1× your attack; later walls are 2× and 1.2×. A second pass without any gear showed that 1.2× attack at the first wall beat an ungeared Cleric even with careful play, so the first wall uses 1.1×. With these values, careful play wins for every class with or without gear, and mashing Attack always loses. The duel tests reading the demon's wind-ups, not luck.
 - **Finding:** combat has almost no randomness, so outcomes are all-or-nothing. Breakthroughs should test a skill (reading the pattern) and failure must stay cheap. Pills and Insight should be the preparation that makes a hard wall winnable, rather than a dice roll.
 
 ## 8. Proposed build order
-1. **Start anywhere:** independent kingdoms and a starting choice at character creation. Small; it builds on what is already in place.
-2. **Cindergard holy rework:** names, Vows and Radiance. It improves the game that already exists and proves the "kingdom power system" layer.
-3. **Nine Peaks first slice:** the Third-rate realm only (levels 1–10, 3 routes, 1 village with the sect gate), meditation and Insight, two manuals with mastery, and the first Heart Demon breakthrough. Playtest, then build the rest.
+1. **Nine Peaks first slice** (built first, at the user's request):
+   - Choose a homeland at character creation.
+   - The Cloudfoot home region: 3 routes, levels 1–15, and the Cloud Gate village hub.
+   - Realms and stages, meditation and Insight, the four sects, two manuals with mastery.
+   - The first Heart Demon breakthrough at level 10.
+
+   Playtest, then build the rest.
+2. **Cindergard holy rework:** names, Vows and Radiance.
+3. **Shared lands for everyone:** make the Caves, Ruins and Spire read as neutral frontier, with story steps that do not assume a Cindergard origin.
+4. **Nine Peaks beyond the home region:** realms 2–6, spirit pills, the tournament ladder, hidden caves.
 
 ## 9. Open questions for the user
 - The cultivation kingdom's name ("The Nine Peaks" is a placeholder).
