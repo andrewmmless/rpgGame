@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-20",
   "stats": {
-    "commits": 60,
+    "commits": 61,
     "activeDays": 3,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-20",
-    "linesOfCode": 8365,
+    "linesOfCode": 8323,
     "testLines": 1412,
     "regions": 4,
     "routes": 12,
@@ -121,12 +121,12 @@
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
-      "title": "A real first fifteen minutes",
+      "title": "Cleaner, easier-to-read screens",
       "commit": "HEAD",
       "tags": [
-        "onboarding"
+        "ui"
       ],
-      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing."
+      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -442,6 +442,15 @@
       ],
       "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "A real first fifteen minutes",
+      "commit": "5198cc2",
+      "tags": [
+        "onboarding"
+      ],
+      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.",
+      "date": "2026-12-20"
     }
   ],
   "next": [
@@ -753,6 +762,11 @@
       "hash": "1eec876",
       "date": "2026-12-20",
       "subject": "Give promotions real powers and nudge gear upgrades"
+    },
+    {
+      "hash": "5198cc2",
+      "date": "2026-12-20",
+      "subject": "Add the opening scene at the King's Gate and a guided first fight"
     }
   ]
 }

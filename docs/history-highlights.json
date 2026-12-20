@@ -419,11 +419,19 @@
     },
     {
       "title": "A real first fifteen minutes",
-      "commit": "HEAD",
+      "commit": "5198cc2",
       "tags": [
         "onboarding"
       ],
       "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing."
+    },
+    {
+      "title": "Cleaner, easier-to-read screens",
+      "commit": "HEAD",
+      "tags": [
+        "ui"
+      ],
+      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel."
     }
   ],
   "next": [
