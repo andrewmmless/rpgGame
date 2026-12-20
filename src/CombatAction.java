@@ -1,1 +1,1 @@
-public enum CombatAction { ATTACK, ABILITY, DEFEND, POTION, FLEE, OBJECTIVE }
+public enum CombatAction { ATTACK, ABILITY, DEFEND, POTION, FLEE, OBJECTIVE, LIMIT }

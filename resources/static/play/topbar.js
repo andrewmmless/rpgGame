@@ -1,10 +1,13 @@
 const cog=document.getElementById('cog'),menu=document.getElementById('settings'),sw=document.getElementById('s-sound-sw');
-const syncSound=()=>{sw.classList.toggle('on',!FX.muted);document.getElementById('s-sound').setAttribute('aria-checked',String(!FX.muted));};
+const msw=document.getElementById('s-music-sw');
+const syncSound=()=>{if(msw){msw.classList.toggle('on',!FX.musicOff);document.getElementById('s-music').setAttribute('aria-checked',String(!FX.musicOff));}sw.classList.toggle('on',!FX.muted);document.getElementById('s-sound').setAttribute('aria-checked',String(!FX.muted));};
 const setMenu=o=>{menu.hidden=!o;cog.setAttribute('aria-expanded',String(o));};
 cog.onclick=e=>{e.stopPropagation();setMenu(menu.hidden);};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);e.stopPropagation();}},true);
 document.getElementById('s-sound').onclick=e=>{e.stopPropagation();FX.toggleMute();syncSound();};
+document.getElementById('s-music').onclick=e=>{e.stopPropagation();FX.toggleMusic();syncSound();};
+document.getElementById('s-news').onclick=()=>{setMenu(false);window.wfNews&&window.wfNews(true);};
 document.getElementById('s-full').onclick=()=>{setMenu(false);const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(err){}};
 document.getElementById('s-help').onclick=()=>{setMenu(false);window.dispatchEvent(new KeyboardEvent('keydown',{key:'h',bubbles:true}));};
 document.getElementById('s-heroes').onclick=async()=>{setMenu(false);

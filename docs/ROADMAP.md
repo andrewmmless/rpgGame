@@ -110,7 +110,7 @@ Goal: every area looks, sounds and plays differently, and entering one is an eve
 - [ ] **P1 L** Hearthglen village: rebuildable buildings that return based on your quests (smithy, chapel, orchard), farm and mill, villagers with arcs.
 - [ ] **P1 L** Saltreach port (mid-game): harbour market with rotating stock, fishing contests, a smuggler questline, ships.
 - [ ] **P1 M** Dungeons: entrances placed in the world, each a different mechanic (keys, switches, timed doors, escort), with a unique boss and a first-clear reward.
-- [ ] **P1 M** Weather and time: rain, fog, storms, day and night affecting spawns, shops and secrets.
+- [ ] **P1 M** Weather and time (shipped: shared rain, fog and storms that change every four minutes for everyone, birds; still to do: weather affecting spawns, shops and secrets): rain, fog, storms, day and night affecting spawns, shops and secrets.
 - [ ] **P1 S** Landmarks visible from far away so the world can be navigated by sight.
 - [ ] **P2 M** A rotating event town, the Crossroads Fair (mini-games, cosmetics).
 - [ ] **P2 M** Interior spaces (inn, forge, chapel, guild hall) as walkable rooms.
@@ -124,7 +124,7 @@ Goal: the world acts when you are not looking at it.
 - [ ] **P0 M** World events every ~20 minutes (raid on a village, caravan escort, meteor crater, festival) announced to everyone online, with a shared reward.
 - [ ] **P1 M** Discoveries expanded to about 40 across all regions, with lore that connects to the main story; discovery log and map markers.
 - [ ] **P1 M** Collections (creature journal shipped; fish and herb log, recipe book, lore set still to do): creature journal, fish and herb log, recipe book, lore set; sets give titles and cosmetics.
-- [ ] **P1 M** Jobs and side activities: fishing, mining, foraging with mini-games; cooking; a pit-fighting arena; bounty board with daily and weekly targets; delivery runs; an inn card game.
+- [ ] **P1 M** Jobs and side activities (daily bounty board shipped: three contracts a day in `Bounties.java`; weekly targets still to do): fishing, mining, foraging with mini-games; cooking; a pit-fighting arena; bounty board with daily and weekly targets; delivery runs; an inn card game.
 - [ ] **P1 M** Companions: Elin, Cedric and Tessa join certain routes and talk; a follower pet with small perks.
 - [ ] **P1 S** Rumours: a town gossip system that mentions what other players recently achieved.
 - [ ] **P2 M** Seasonal changes and holidays.
@@ -154,8 +154,8 @@ Goal: always something worth working toward, never a grind.
 - [ ] **P0 S** Loot that is interesting: fewer, better drops; guaranteed first-clear rewards; pity timers for chests.
 - [ ] **P1 M** Crafting redesign: recipes discovered in the world, materials from activities, a crafting station you use in place, filters and quick craft.
 - [ ] **P1 M** Skills and talent tree: a choice per region so two players of one class play differently; respec in camps for a small fee.
-- [ ] **P1 S** Titles and ranks from achievements, visible on name tags.
-- [ ] **P1 M** Achievements list with rewards (cosmetics, not power).
+- [x] **P1 S** Titles and ranks from achievements, visible on name tags (shipped: 20 feats in `Feats.java`, wearable titles shown on the HUD and on other players' name tags with level).
+- [x] **P1 M** Achievements list with rewards (shipped: Feats & titles screen; one-time coin rewards plus titles, no stat power).
 - [ ] **P2 M** Endgame: heroic routes, tower floors, weekly challenges, leaderboards.
 
 ## M8. Customisation
@@ -192,7 +192,7 @@ Goal: playing with others is the best way to play, and solo is fully complete.
 Goal: it looks and sounds like a real game.
 
 - [ ] **P0 L** Replace placeholder art with a consistent set (heroes, monsters, tiles, buildings, UI). Use the ChatGPT-generated sheets from the prompts already shared; slice and wire them in. Keep a style guide in `docs/ART.md`.
-- [ ] **P0 M** Music per region and per mood (town, danger, boss, victory); sound design pass.
+- [ ] **P0 M** Music per region and per mood (shipped: composed procedural themes for map, town, road, combat and bosses with a separate music switch; still to do: per-region variations) (town, danger, boss, victory); sound design pass.
 - [ ] **P0 M** UI polish: consistent dark-gold theme, no text overflow, clear focus states, scrolling avoided where possible.
 - [ ] **P1 M** Mobile and touch: on-screen joystick and buttons, layouts for portrait and landscape, safe areas.
 - [ ] **P1 M** Accessibility: colour-blind safe palettes, text size option, reduced motion, subtitles for sounds, full keyboard navigation.
