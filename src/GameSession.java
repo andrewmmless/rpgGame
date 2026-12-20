@@ -85,6 +85,15 @@ public final class GameSession {
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
             }
+            case "bounty","rematch" -> {
+                inTown();Enemy foe=PostGame.start(action,value,player,claimed,cleared);
+                claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.remove("elite:active");
+                enemy=foe;applyDifficulty(enemy);towerFloor=0;room=0;
+                area=action.equals("bounty")?PostGame.bounty(value).area():Area.values()[Integer.parseInt(value)];
+                combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                say(action.equals("bounty")?"Bounty: "+PostGame.bounty(value).text():"Rematch: "+BossPattern.lesson(enemy.getName()));
+                say("Encountered "+enemy.getName()+" (level "+enemy.getLevel()+").");
+            }
             case "tower" -> {
                 inTown(); require(cleared.size()==4,"Defeat Ashwing to unlock the Endless Tower.");
                 towerFloor=towerBest+1;area=Area.DRAGONS_SPIRE;room=0;mode=Mode.TRAIL;
@@ -247,6 +256,7 @@ public final class GameSession {
         }
         switch(outcome) {
             case VICTORY -> {
+                if(PostGame.active(claimed)!=null){kills++;PostGame.win(player,inventory,claimed,random).forEach(this::say);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
                     int wave=RouteHazard.value(claimed,"wave",1)+1;RouteHazard.set(claimed,"wave",wave);kills++;
                     enemy=siegeFoe(Campaign.encounter(area,Math.max(route().minLevel(),Math.min(route().maxLevel(),player.getLevel())),false,random,0));combat=new CombatEngine(player,enemy,random);
@@ -259,9 +269,9 @@ public final class GameSession {
                 combat=null;
             }
             case DEFEAT -> {
-                applyDeathPenalty();mode=Mode.DEFEAT;combat=null;
+                PostGame.abandon(claimed);applyDeathPenalty();mode=Mode.DEFEAT;combat=null;
             }
-            case FLED -> { mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
+            case FLED -> { PostGame.abandon(claimed);mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
             default -> { }
         }
     }
@@ -346,7 +356,7 @@ public final class GameSession {
         if(game.mode==Mode.COMBAT) {
             GameSave.BattleData b=Objects.requireNonNull(save.battle());int xp=Balance.enemyXp(b.level())*(b.boss()?2:1);
             game.enemy=new Enemy(b.name(),b.level(),b.maxHealth(),b.attack(),b.defence(),game.rivalActive()?0:4+b.level(),game.rivalActive()?0:8+b.level()*2,game.rivalActive()?0:xp,game.rivalActive()?0:xp);
-            if(b.boss())game.enemy.asBoss();if(b.boss()&&game.room==4&&game.route()!=null&&game.towerFloor==0)game.enemy.signatureFight();game.enemy.restoreHealth(b.health());Weakness.apply(game.enemy);if(!game.rivalActive())game.applyDifficulty(game.enemy);if(game.claimed.contains("elite:active"))game.enemy.elite(false);game.combat=new CombatEngine(p,game.enemy,random);
+            if(b.boss())game.enemy.asBoss();if(b.boss()&&(game.room==4&&game.route()!=null&&game.towerFloor==0||String.valueOf(PostGame.active(game.claimed)).startsWith("rematch")))game.enemy.signatureFight();game.enemy.restoreHealth(b.health());Weakness.apply(game.enemy);if(!game.rivalActive())game.applyDifficulty(game.enemy);if(game.claimed.contains("elite:active"))game.enemy.elite(false);game.combat=new CombatEngine(p,game.enemy,random);
             game.combat.restoreProgress(b.round(),b.cooldowns());p.restoreStatuses(b.playerStatuses());game.enemy.restoreStatuses(b.enemyStatuses());
         }
         return game;
@@ -365,7 +375,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hz.title,"action",hz.action,"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hz.rule));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

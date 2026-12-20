@@ -395,11 +395,19 @@
     },
     {
       "title": "The towns remember",
-      "commit": "HEAD",
+      "commit": "cf8e073",
       "tags": [
         "story"
       ],
       "text": "Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square."
+    },
+    {
+      "title": "Bounties and rematches",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day."
     }
   ],
   "next": [

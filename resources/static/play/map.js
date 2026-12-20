@@ -74,7 +74,7 @@ function nextQuest(){
   const ready=(game.sideStories||[]).find(q=>q.accepted&&!q.complete&&q.progress>=q.amount);
   if(ready){const vid=Object.keys(VILLAGES).find(k=>VILLAGES[k].name===ready.village)||'hearthglen';return {label:'Return to '+ready.giver+' in '+ready.village,town:vid,place:'velder',node:'V_'+vid,detail:ready.title};}
   const route=game.routes?.find(r=>r.unlocked&&!r.complete);
-  if(!route)return null;
+  if(!route){const pg=game.postGame;if(pg?.unlocked&&pg.left>0&&[...(pg.bounties||[]),...(pg.rematches||[])].some(b=>!b.done))return {label:'Take a bounty at the Noticeboard',town:'capital',place:'board',node:'CAPITAL',detail:'Bounties and boss rematches for the Dragonbane.'};return null;}
   if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
   return {label:route.name,node:route.area,detail:route.mission};
 }
@@ -647,6 +647,13 @@ const SCREENS={
     if((game.chapters||[]).some(c=>c.number===4&&c.complete)){h+=BTN('j-ending','Watch the ending again',{desc:'Walk into the court of Cindergard once more, then roll the credits.'});binds.push(['j-ending',()=>{scene.game.events.emit('uiClose');scene.scene.start('ending');}]);}
     const arch=game.storyArchive||[];
     if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  bounties(scene){
+    const pg=game.postGame||{},binds=[];
+    let h='<h2>Bounties &amp; rematches</h2><p>Single hard fights at level '+esc(pg.level)+'. First wins pay in full with rare or better gear. '+esc(pg.left)+' of 5 hunts left today.</p>';
+    (pg.bounties||[]).forEach((b,i)=>{h+=BTN('pb'+i,(b.done?'✓ ':'')+b.name+' · '+b.region,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 80 coins.':' First win: 300 coins and gear.')});binds.push(['pb'+i,()=>sact(scene,'bounty',b.id,'The hunt begins.')]);});
+    (pg.rematches||[]).forEach((b,i)=>{h+=BTN('pr'+i,(b.done?'✓ ':'')+'Rematch: '+b.name,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 150 coins, gear and a trophy.':' First win: 600 coins, gear and a trophy.')});binds.push(['pr'+i,()=>sact(scene,'rematch',b.id,'An old foe returns.')]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   bestiary(scene){
@@ -2108,8 +2115,9 @@ class TownScene extends Phaser.Scene{
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
     }else if(id==='board'){
       const lesson=!(game.claimed||[]).includes('training');
-      html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; requests',false,false);
-      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>showScreen(this,'journal')]];
+      const pg=game.postGame||{};
+      html=head('The Noticeboard','news from the road',pg.unlocked?'Bounties for the Dragonbane, and old foes who would like a second chance.':'Small local tasks and introductory training. Bounties are posted here once Ashwing falls.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+(pg.unlocked?b('t-b','Bounties &amp; rematches · '+pg.left+' left today',!town):'')+b('t-j','Journal &amp; requests',false,false);
+      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-b',()=>showScreen(this,'bounties')],['t-j',()=>showScreen(this,'journal')]];
     }else if(id==='barracks'){
       const st=game.story,conv=st&&(['brief','accept'].includes(st.action)||String(st.action).startsWith('report')),dec=game.storyDecision;
       if(dec?.available){
