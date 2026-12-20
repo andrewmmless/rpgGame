@@ -332,6 +332,15 @@
       "date": "2026-12-17",
       "tags": ["world", "co-op", "interface"],
       "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
+    },
+    {
+      "title": "Fury finishers, bounties, feats and living weather",
+      "commit": "1726997",
+      "tags": [
+        "gameplay",
+        "audio"
+      ],
+      "text": "A Fury bar unleashes class finishing moves, a daily bounty board pays for hunts, twenty feats award coins and wearable titles shown on name tags, every area has its own melody, and rain, fog and storms roll across the shared world."
     }
   ],
   "next": [
