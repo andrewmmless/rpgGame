@@ -19,8 +19,9 @@ class CampaignTest {
                     case "SHRINE" -> game.command("spring","");
                     case "COMBAT" -> {Object mo=game.view().get("missionObjective");
                         boolean escort=mo instanceof Map<?,?> m&&Boolean.TRUE.equals(m.get("escort"))&&((Integer)m.get("integrity"))<50;
-                        List<String> log=game.snapshot().log();boolean windup=!log.isEmpty()&&log.get(log.size()-1).contains("gathers strength");
-                        game.command(escort?"objective":"combat",escort?"":windup?"DEFEND":"ATTACK");}
+                        List<String> log=game.snapshot().log();boolean windup=log.stream().skip(Math.max(0,log.size()-4)).anyMatch(x->x.contains("gathers strength"));
+                        String hz=HazardBot.choice(game,game.player());
+                        if(hz!=null&&!escort)game.command("combat",hz.substring(7));else game.command(escort?"objective":"combat",escort?"":windup?"DEFEND":"ATTACK");}
                     default -> fail("Unexpected mode "+game.snapshot().mode()+" "+route.name()+" "+game.snapshot().log().subList(Math.max(0,game.snapshot().log().size()-8),game.snapshot().log().size()));
                 }
                 String saved=json.writeValueAsString(game.snapshot());

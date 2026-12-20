@@ -58,18 +58,27 @@ public final class CombatEngine {
         }
         if(outcome==CombatResult.Outcome.ACTIVE) {
             if(player.isDead())outcome=CombatResult.Outcome.DEFEAT;
-            else if(enemy.isDead()) {
-                outcome=CombatResult.Outcome.VICTORY;
-                int xp=enemy.rollXpReward(random), coins=enemy.rollCoinReward(random), oldLevel=player.getLevel();
-                player.addCoins(coins);player.gainXp(xp);
-                events.add("Victory! +"+xp+" XP, +"+coins+" coins.");
-                if(player.getLevel()>oldLevel)events.add("Level up! Now level "+player.getLevel()+"; maximum health and resource increased.");
-            }
+            else if(enemy.isDead()) win(events);
         }
         round++;
         if(!player.isDead())player.restoreResource(4);
         if(outcome!=CombatResult.Outcome.ACTIVE){player.clearStatuses();enemy.clearStatuses();}
         return result(true,events);
+    }
+    private void win(List<String> events){
+        outcome=CombatResult.Outcome.VICTORY;
+        int xp=enemy.rollXpReward(random), coins=enemy.rollCoinReward(random), oldLevel=player.getLevel();
+        player.addCoins(coins);player.gainXp(xp);
+        events.add("Victory! +"+xp+" XP, +"+coins+" coins.");
+        if(player.getLevel()>oldLevel)events.add("Level up! Now level "+player.getLevel()+"; maximum health and resource increased.");
+    }
+    /** Re-check the encounter after outside effects (route hazards). heldOut ends it as a win with the enemy standing. */
+    public CombatResult.Outcome settle(boolean heldOut,List<String> events){
+        if(outcome!=CombatResult.Outcome.ACTIVE)return outcome;
+        if(player.isDead())outcome=CombatResult.Outcome.DEFEAT;
+        else if(enemy.isDead()||heldOut)win(events);
+        if(outcome!=CombatResult.Outcome.ACTIVE){player.clearStatuses();enemy.clearStatuses();}
+        return outcome;
     }
     private CombatResult result(boolean accepted,List<String> events){return new CombatResult(accepted,outcome,events,player.getHealth(),enemy.getHealth());}
 }

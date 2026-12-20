@@ -1495,6 +1495,7 @@ class RouteScene extends Phaser.Scene{
     // HUD
     const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
     this.add.text(14,34,room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    if(game.routeHazard)this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:Math.max(260,(CW-560)/2)}}).setScrollFactor(0).setDepth(60);
     if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?(route.opening||'').slice(0,90):room===4?(route.guardian||''):(route.mission||''));
     if(shrine){
       this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});
@@ -1502,7 +1503,7 @@ class RouteScene extends Phaser.Scene{
       p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>'+(route.waystation?esc(route.waystation)+'\n\n':'')+'A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+'+(area==='WHISPERING_WOODS'&&(game.claimed||[]).includes('side:done:lost_patrol')?60:45)+'% health)</button><button id="c-cache">Take supplies'+(area==='STONEFANG_CAVES'&&(game.claimed||[]).includes('side:done:night_shift')?' (+2 potions)':'')+'</button><button id="c-town">Return to camp</button>'
         :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
         :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}${String(game.story?.action).startsWith('report')&&(game.routes||[]).some(r=>r.name===route.name&&r.index%3===2)?' Report to Captain Elin in Cindergard to finish the chapter.':''}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Hearthglen':'Return to town'}</button>`
-        :`<h2>Defeated</h2><p>You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.</p><button id="c-recover">Recover in town</button>`;
+        :`<h2>${game.player.health>0?'The convoy is lost':'Defeated'}</h2><p>${game.player.health>0?'Raiders broke the wagons. Next time, Escort when integrity runs low.':'You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.'}</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
       this.hero.setPosition(game.mode==='OBJECTIVE'?xs[room]+110:xs[room]-60,ROAD0*S+S*1.5+30);
@@ -1678,6 +1679,12 @@ class CombatScene extends Phaser.Scene{
      if(rs)this.add.text(W-30,wk?128:108,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
+    // route hazard: the place itself, not an enemy warning
+    if(game.hazard&&game.hazard.active){const hz=game.hazard,bx=this.add.rectangle(30,22,330,58,0x14100e,.8).setOrigin(0).setStrokeStyle(2,0x8a6a3a);
+      this.add.text(42,28,'⚑ '+hz.title,{fontFamily:UFONT,fontSize:'17px',fontStyle:'bold',color:'#ffd24a'});
+      this.add.text(42,52,hz.status||'',{fontFamily:UFONT,fontSize:'15px',color:'#f3e6d3',wordWrap:{width:306}});
+      bx.setInteractive({useHandCursor:true}).on('pointerdown',()=>flash(hz.rule));
+      tipOnce(this,'hazard-'+hz.title,hz.title+': '+hz.rule,{x:W/2,y:250,fixed:false});}
     // no enemy telegraph: you read the fight from its pattern and the combat log, not from a warning bar
     // animate what just happened
     if(prev){
@@ -1701,12 +1708,12 @@ class CombatScene extends Phaser.Scene{
     const mo=game.missionObjective;
     const btn=(id,label,dis,prim,desc)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3a2e"'} ${desc?'data-desc="'+esc(desc)+'"':''}>${label}</button> `;
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">`+
-      btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Good right after an enemy gathers its strength.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+
+      btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Good right after an enemy gathers its strength.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+(mo&&mo.action?btn('a-obj','⚑ '+esc(mo.action),false,false,mo.help):'')+
       ``+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
       ab.map(a=>`<button data-ab="${esc(a.id)}" ${a.cooldown>0||a.cost>p.resource?'disabled':''} style="background:#2f4a6b" title="${a.cost} resource · ${a.baseCooldown} turn cooldown">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+`</div>`;
     const lock=()=>pan.querySelectorAll('button').forEach(x=>x.disabled=true);
     const on=(id,a,v)=>{const el=$(id);if(el)el.onclick=()=>{lock();run(this,a,v);};};
-    on('a-atk','combat','ATTACK');on('a-def','combat','DEFEND');on('a-pot','combat','POTION');on('a-run','combat','FLEE');
+    on('a-atk','combat','ATTACK');on('a-def','combat','DEFEND');on('a-obj','combat','OBJECTIVE');on('a-pot','combat','POTION');on('a-run','combat','FLEE');
     pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{lock();run(this,'combat','ability:'+b.dataset.ab);});
     this.input.keyboard.on('keydown-A',()=>{if(!$('a-atk').disabled){lock();run(this,'combat','ATTACK');}});
   }

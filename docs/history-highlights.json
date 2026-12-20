@@ -368,6 +368,14 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Every route plays differently",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side."
     }
   ],
   "next": [

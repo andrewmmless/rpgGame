@@ -1,6 +1,7 @@
 /** Encounter stats and reward ranges, independent of presentation. */
 public class Enemy extends Character {
-    private double damageScale=1.0,rewardScale=1.0;private boolean enragedAnnounced;
+    private double damageScale=1.0,rewardScale=1.0,hazardScale=1.0;
+    public void hazardScale(double scale){hazardScale=scale;}private boolean enragedAnnounced;
 
     private boolean boss,elite;
     public boolean isElite(){return elite;}
@@ -62,7 +63,7 @@ public class Enemy extends Character {
         if(next==Move.SAP){if(target.hasStatus(StatusEffect.Kind.GUARD))events.add("Your guard blocks the resource siphon.");else{int lost=Math.min(8,target.getResource());target.spendResource(lost);events.add(name+" drained "+lost+" resource.");}}
         boolean enraged=boss&&health*2<=maxHealth;
         if(enraged&&!enragedAnnounced){enragedAnnounced=true;events.add(name+" roars and fights harder!");}
-        int dealt=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*(enraged?1.2:1.0)*(next==Move.HEAVY?2.6:1)),DamageType.PHYSICAL);
+        int dealt=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*(enraged?1.2:1.0)*(next==Move.HEAVY?2.6:1)),DamageType.PHYSICAL);
         if(boss&&BossPattern.regional(name)&&next==Move.HEAVY&&!target.isDead())dealt+=target.receiveDamage(Math.max(1,target.getMaxHealth()/4),DamageType.TRUE);
         events.add(name+" dealt "+dealt+" damage.");
         if(next==Move.POISON && !target.isDead() && !(boss&&name.contains("Wolf")&&target.hasStatus(StatusEffect.Kind.GUARD))) {

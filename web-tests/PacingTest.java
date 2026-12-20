@@ -11,6 +11,7 @@ class PacingTest {
         var cd=g.snapshot().battle()==null?Map.<String,Integer>of():g.snapshot().battle().cooldowns();
         List<Ability> ready=new ArrayList<>();for(Ability a:p.getAvailableAbilities())if(a.cost()<=p.getResource()&&cd.getOrDefault(a.id(),0)==0)ready.add(a);
         if(p.getHealth()<p.getMaxHealth()*.6)for(Ability a:ready)if(a.id().equals("prayer")||a.id().equals("second_wind"))return "combat:ability:"+a.id();
+        String hz=HazardBot.choice(g,p);if(hz!=null)return hz;
         if(windup)return "combat:DEFEND";
         for(String id:List.of("judgement","execution","meteor","deathmark","smite","fireball","ko_slash","backstab"))for(Ability a:ready)if(a.id().equals(id))return "combat:ability:"+a.id();
         return "combat:ATTACK";
@@ -33,7 +34,7 @@ class PacingTest {
                 try{g.command(s[0],s[1]);}catch(RuntimeException e){g.command("combat","ATTACK");}
                 if(boss)bt++;else nt++;
                 low=Math.min(low,100*p.getHealth()/p.getMaxHealth());
-                String m2=g.snapshot().mode();if(!boss&&!m2.equals("COMBAT"))nf++;
+                String m2=g.snapshot().mode();List<String> l2=g.snapshot().log();if(!boss&&(!m2.equals("COMBAT")||l2.get(l2.size()-1).contains("climbs the barricade")))nf++;
                 List<String> log=g.snapshot().log();windup=log.stream().skip(Math.max(0,log.size()-4)).anyMatch(x->x.contains("gathers strength"));}
         }
         return new int[]{0,nt,nf,bt,0,low};

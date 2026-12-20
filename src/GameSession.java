@@ -40,6 +40,8 @@ public final class GameSession {
     private boolean rivalActive(){return claimed.stream().anyMatch(f->f.startsWith("rival:active:"));}
     private int rivalValue(String key){String prefix="rival:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElseThrow();}
     private boolean missionActive(){return !rivalActive()&&route()!=null&&claimed.contains("mission:enabled");}
+    private RouteHazard hazard(){return missionActive()?RouteHazard.of(route().index()):null;}
+    private Enemy siegeFoe(Enemy base){int xp=Math.max(1,Balance.enemyXp(base.getLevel())/2);Enemy foe=new Enemy(base.getName(),base.getLevel(),Math.max(1,base.getMaxHealth()*45/100),base.getAttackPower(),base.getDefence(),2+base.getLevel()/2,4+base.getLevel(),xp,xp);Weakness.apply(foe);applyDifficulty(foe);return foe;}
     private int missionValue(String key,int fallback){String prefix="mission:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElse(fallback);}
     private void setMissionValue(String key,int value){String prefix="mission:"+key+":";claimed.removeIf(f->f.startsWith(prefix));claimed.add(prefix+value);}
     private void workObjective(){
@@ -96,6 +98,7 @@ public final class GameSession {
                     if(room==4&&towerFloor==0&&route()!=null&&Chapters.beat(route().index())!=null)say(Chapters.beat(route().index()).guardian());
                     applyDifficulty(enemy);claimed.remove("elite:active");
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
+                    RouteHazard hz=hazard();if(hz!=null){hz.startFight(claimed);if(hz==RouteHazard.SIEGE&&!enemy.isBoss()){enemy=siegeFoe(enemy);RouteHazard.set(claimed,"wave",1);}if(hz.active(enemy.isBoss()))say(hz.title+": "+hz.rule);}
                     combat=new CombatEngine(player,enemy,random);if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
                     say("Encountered "+(enemy.isElite()?"an ELITE ":"")+enemy.getName()+" (level "+enemy.getLevel()+").");
                 }
@@ -220,6 +223,10 @@ public final class GameSession {
         boolean work=action==CombatAction.OBJECTIVE;
         require(!work||missionActive(),"No mission objective here.");
         boolean able=!player.hasStatus(StatusEffect.Kind.STUN);
+        RouteHazard hz=rivalActive()?null:hazard();
+        require(!work||hz!=null&&hz.hasAction(),"No mission objective here.");
+        Enemy.Move planned=enemy.move(combat.getRound());
+        if(hz!=null){hz.beforeRound(claimed,enemy,work&&able);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
         if(work&&able&&StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
         CombatResult result=combat.performAction(action,id);
         require(result.accepted(),String.join(" ",result.events()));
@@ -230,13 +237,22 @@ public final class GameSession {
                 if(won){claimed.add(RivalEncounters.key(index));player.addCoins(20+index*20);say(RivalEncounters.get(index).victory());say("First duel victory: +"+(20+index*20)+" coins. Your equipment and story progress are unchanged.");}else say("Cedric offers a hand. ‘Again, when you're ready.’ Your health, resource and potions are restored; nothing was lost.");
             }return;
         }
-        if(missionActive()&&result.outcome()!=CombatResult.Outcome.FLED){
-            if(work&&able){setMissionValue("work",Math.min(2,missionValue("work",0)+1));say("Mission work "+missionValue("work",0)+"/2.");}
-            if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.ESCORT){int integrity=missionValue("integrity",100);setMissionValue("integrity",Math.max(0,Math.min(100,integrity)));}
-            if(missionValue("integrity",100)==0){if(player.isDead())applyDeathPenalty();mode=Mode.DEFEAT;combat=null;say("The convoy was lost. Your existing progress and gear are safe; regroup and try again.");return;}
+        CombatResult.Outcome outcome=result.outcome();
+        if(hz!=null&&outcome==CombatResult.Outcome.ACTIVE){
+            if(work&&able)setMissionValue("work",Math.min(2,missionValue("work",0)+1));
+            List<String> events=new ArrayList<>();hz.afterRound(claimed,player,enemy,action,work&&able,planned,combat.getRound(),events);
+            if(hz.heldOut(claimed,enemy))events.add("The last family is through the colonnade. You fall back with them.");
+            outcome=combat.settle(hz.heldOut(claimed,enemy),events);events.forEach(this::say);
+            if(hz.convoyLost(claimed)&&outcome==CombatResult.Outcome.ACTIVE){mode=Mode.DEFEAT;combat=null;say("The convoy was lost. Your progress and gear are safe; regroup and try again.");return;}
         }
-        switch(result.outcome()) {
+        switch(outcome) {
             case VICTORY -> {
+                if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
+                    int wave=RouteHazard.value(claimed,"wave",1)+1;RouteHazard.set(claimed,"wave",wave);kills++;
+                    enemy=siegeFoe(Campaign.encounter(area,Math.max(route().minLevel(),Math.min(route().maxLevel(),player.getLevel())),false,random,0));combat=new CombatEngine(player,enemy,random);
+                    say("Wave "+wave+" of 3: "+enemy.getName()+" climbs the barricade.");return;
+                }
+                if(hz==RouteHazard.LAMPS&&!enemy.isBoss()&&RouteHazard.value(claimed,"lamp",6)>0){int miners=RouteHazard.value(claimed,"miners",0)+1;RouteHazard.set(claimed,"miners",miners);say("A trapped miner follows your lamp out. Miners rescued: "+miners+".");}
                 kills++;drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
                 if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
                 finishRoom();
@@ -262,6 +278,7 @@ public final class GameSession {
                     else if(route()!=null) {
                         SubArea path=route();boolean first=!path.complete(claimed,cleared);
                         claimed.add(path.key());
+                        int miners=RouteHazard.value(claimed,"miners",0);if(path.index()==3&&miners>0){player.addCoins(miners*15);say("Keeper Rowan pays "+(miners*15)+" coins for the "+miners+" miners you led out.");}
                         if(claimed.remove("mission:rescue")){int payment=20+path.minLevel()*2;player.addCoins(payment);claimed.add("story:relief:"+path.index());say("The rescued workers reach the capital: +"+payment+" coins. Your relief service is recorded.");}
                         if(first){int xp=Balance.storyClearXp(player.getLevel(),player.getXp(),path.index());player.gainXp(xp);say(StoryConsequences.ending(path.index(),path.ending(),claimed));say("First route clear: +"+xp+" XP."+(path.index()<11?" The next route is open.":" Your campaign is complete."));}
                         else say("Patrol complete. The road remains safe.");
@@ -344,7 +361,9 @@ public final class GameSession {
         view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
         view.put("recipes",Crafting.view(player,claimed,cleared));
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
-        if(missionActive()&&Set.of(Mode.COMBAT,Mode.OBJECTIVE).contains(mode)){MissionObjective objective=StoryConsequences.objective(route().index(),claimed);view.put("missionObjective",Map.of("title",objective.title,"action",objective.action,"progress",missionValue("work",0),"integrity",missionValue("integrity",100),"escort",objective==MissionObjective.ESCORT,"help",objective==MissionObjective.ESCORT?"Escort twice per encounter. Each escort restores 15 integrity; other turns cost 5. Work takes your combat turn.":objective==MissionObjective.SEAL?"Disrupt twice per encounter. Disrupting halves incoming damage that turn, but deals no damage.":"Search twice per encounter. Searching takes your turn while the enemy can attack. Finish searching after battle if needed."));}
+        if(missionActive()){RouteHazard hz=hazard();view.put("routeHazard",Map.of("title",hz.title,"rule",hz.rule,"action",hz.action));
+            if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
+                if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hz.title,"action",hz.action,"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hz.rule));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("ridingHorsePrice",RIDING_HORSE_PRICE);
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
