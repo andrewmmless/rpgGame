@@ -427,11 +427,19 @@
     },
     {
       "title": "Cleaner, easier-to-read screens",
-      "commit": "HEAD",
+      "commit": "3eab661",
       "tags": [
         "ui"
       ],
       "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel."
+    },
+    {
+      "title": "Kingdom story moved into a data file",
+      "commit": "HEAD",
+      "tags": [
+        "tech"
+      ],
+      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code."
     }
   ],
   "next": [

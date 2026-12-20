@@ -4,16 +4,8 @@ import java.util.*;
 public final class PostGame {
     private PostGame(){}
     public record Bounty(String id,String name,Area area,String text){}
-    public static final List<Bounty> BOUNTIES=List.of(
-        new Bounty("grey_widow","The Grey Widow",Area.WHISPERING_WOODS,"A wolf mother with a coat like ash. She leads what is left of the Alpha's pack."),
-        new Bounty("old_tusk","Old Tusk",Area.WHISPERING_WOODS,"A boar the size of a cart. Hearthglen's fences are matchwood to him."),
-        new Bounty("pale_queen","The Pale Queen",Area.STONEFANG_CAVES,"A white spider nesting in the abandoned lower shafts."),
-        new Bounty("grimjaw","Grimjaw",Area.STONEFANG_CAVES,"A cave troll who learned to use the miners' own picks."),
-        new Bounty("lantern_thief","The Lantern Thief",Area.FORGOTTEN_RUINS,"A wraith that snuffs Lanternfall's lamps and takes the names inside."),
-        new Bounty("hollowmere","Sir Hollowmere",Area.FORGOTTEN_RUINS,"An armoured dead knight still holding a bridge for a king long buried."),
-        new Bounty("cinderwing","Cinderwing",Area.DRAGONS_SPIRE,"Ashwing's last wyvern. It burns supply camps out of spite."),
-        new Bounty("storm_crone","The Storm Crone",Area.DRAGONS_SPIRE,"A harpy matriarch calling lightning down on the Ashwatch road."));
-    public static final String[] BOSSES={"Alpha Wolf","Orc Chieftain","Lich Acolyte","Ashwing, the Red Wyrm"};
+    public static final List<Bounty> BOUNTIES=KingdomData.CINDERGARD.bounties();
+    public static final String[] BOSSES=KingdomData.CINDERGARD.bosses().toArray(String[]::new);
     public static final int DAILY=5;
 
     public static boolean unlocked(Set<String> cleared){return cleared.contains(Area.DRAGONS_SPIRE.name());}

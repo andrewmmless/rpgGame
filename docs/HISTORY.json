@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-20",
   "stats": {
-    "commits": 61,
+    "commits": 62,
     "activeDays": 3,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-20",
-    "linesOfCode": 8323,
-    "testLines": 1412,
+    "linesOfCode": 8245,
+    "testLines": 1442,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -121,12 +121,12 @@
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
-      "title": "Cleaner, easier-to-read screens",
+      "title": "Kingdom story moved into a data file",
       "commit": "HEAD",
       "tags": [
-        "ui"
+        "tech"
       ],
-      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel."
+      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -451,6 +451,15 @@
       ],
       "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Cleaner, easier-to-read screens",
+      "commit": "3eab661",
+      "tags": [
+        "ui"
+      ],
+      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.",
+      "date": "2026-12-20"
     }
   ],
   "next": [
@@ -767,6 +776,11 @@
       "hash": "5198cc2",
       "date": "2026-12-20",
       "subject": "Add the opening scene at the King's Gate and a guided first fight"
+    },
+    {
+      "hash": "3eab661",
+      "date": "2026-12-20",
+      "subject": "Polish interface: readable route HUD card, whole-sentence banners, corner buttons above menus, fight bars clear of dock"
     }
   ]
 }

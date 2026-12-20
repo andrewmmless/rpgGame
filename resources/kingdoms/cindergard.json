@@ -1,0 +1,591 @@
+{
+  "kingdom": "Cindergard",
+  "about": "Story data for the first kingdom: its twelve routes, four chapters, side stories, waystation and guardian scenes, and post-game bounties. Game rules stay in Java; a new kingdom adds a file like this one.",
+  "routes": [
+    {
+      "index": 0,
+      "area": "WHISPERING_WOODS",
+      "name": "Old Timberline",
+      "minLevel": 1,
+      "maxLevel": 5,
+      "captain": "Captain Elin Ward",
+      "mission": "Food for the frontier",
+      "opening": "Elin: ‘Walk beside the wagons. If the road falls, Hearthglen goes hungry.’ Tessa takes the lead rope. Cedric rides ahead without looking back.",
+      "ending": "The wagons reach the settlement. Tessa shares the first loaf with the watch. Elin orders a search for the missing patrol at Hollow Reach.",
+      "guardian": "Timberline Packleader"
+    },
+    {
+      "index": 1,
+      "area": "WHISPERING_WOODS",
+      "name": "Hollow Reach",
+      "minLevel": 5,
+      "maxLevel": 10,
+      "captain": "Tessa Reed",
+      "mission": "The silent watch",
+      "opening": "Tessa: ‘Three signal fires should be visible here. There are none.’ You find claw marks over a watchpost door and fresh tool marks around its ward socket.",
+      "ending": "The surviving watchmen carry a broken crown seal. Cedric calls it theft; Tessa points out that thieves rarely carry royal tools. The tracks lead into Blighted Grove.",
+      "guardian": "Blighted Watchhound"
+    },
+    {
+      "index": 2,
+      "area": "WHISPERING_WOODS",
+      "name": "Blighted Grove",
+      "minLevel": 10,
+      "maxLevel": 15,
+      "captain": "Captain Elin Ward",
+      "mission": "A road reclaimed",
+      "opening": "Elin: ‘Stop the pack, then bring back the seal. The court will need evidence.’ Cedric stays to cover the road this time, without being asked.",
+      "ending": "The Alpha Wolf falls beside a stripped ward. Elin recognizes your company’s service with its first promotion. The seal’s requisition number belongs to Stonefang. The miners may know who took it.",
+      "guardian": "Alpha Wolf"
+    },
+    {
+      "index": 3,
+      "area": "STONEFANG_CAVES",
+      "name": "Entrance Tunnels",
+      "minLevel": 16,
+      "maxLevel": 20,
+      "captain": "Keeper Rowan Flint",
+      "mission": "Lamps below the mountain",
+      "opening": "Rowan: ‘My people are still below. Bring them out before you ask about missing stone.’ You follow abandoned lamps into the tunnels while Tessa organizes the returning families.",
+      "ending": "The last miners emerge. Rowan opens his records: ward-stone was shipped under military authority. He will guide you to the Deep Shaft to recover the original order.",
+      "guardian": "Tunnel Broodmother"
+    },
+    {
+      "index": 4,
+      "area": "STONEFANG_CAVES",
+      "name": "Deep Shaft",
+      "minLevel": 21,
+      "maxLevel": 25,
+      "captain": "Keeper Rowan Flint",
+      "mission": "The sealed order",
+      "opening": "The shaft office lies beyond a monster-held lift. Rowan: ‘That signature purchased silence as well as stone.’ Cedric recognizes his house’s crest on an empty crate.",
+      "ending": "You recover the order intact. Cedric asks for one night before it reaches Elin. You refuse; he follows you anyway. The Chieftain holds the passage through The Fracture.",
+      "guardian": "Shaft Overseer"
+    },
+    {
+      "index": 5,
+      "area": "STONEFANG_CAVES",
+      "name": "The Fracture",
+      "minLevel": 26,
+      "maxLevel": 30,
+      "captain": "Captain Elin Ward",
+      "mission": "Open the mountain road",
+      "opening": "Elin: ‘We investigate houses after we bring our people home. Open that passage.’ Rowan marks the Hollow Vein on your chart for a safer future, once the fighting ends.",
+      "ending": "The Orc Chieftain’s blockade breaks. Your second promotion names the miners you brought home. The requisition refers to an archive beneath the old royal quarter. Cedric insists on seeing it himself.",
+      "guardian": "Orc Chieftain"
+    },
+    {
+      "index": 6,
+      "area": "FORGOTTEN_RUINS",
+      "name": "Outer Colonnade",
+      "minLevel": 31,
+      "maxLevel": 35,
+      "captain": "Tessa Reed",
+      "mission": "A way out for the living",
+      "opening": "Tessa is escorting families through the ruined quarter when the dead cut off the road. ‘Hold the colonnade. They cannot outrun what is following us.’",
+      "ending": "The families escape along the reopened road. A keeper gives Tessa a chapel key: the Sunken Hall holds the testimony the court tried to bury.",
+      "guardian": "Colonnade Sentinel"
+    },
+    {
+      "index": 7,
+      "area": "FORGOTTEN_RUINS",
+      "name": "Sunken Hall",
+      "minLevel": 36,
+      "maxLevel": 40,
+      "captain": "Cedric Ashford",
+      "mission": "The price of a name",
+      "opening": "Cedric reaches the testimony first. ‘If this is true, everything my father promised was bought with stolen wards.’ The dead close in before he can hide the pages.",
+      "ending": "Cedric carries a wounded keeper out instead of taking the evidence. He leaves the pages in your hands. ‘Let the crown hear it.’ The pact itself remains in the Drowned Archive.",
+      "guardian": "Drowned Castellan"
+    },
+    {
+      "index": 8,
+      "area": "FORGOTTEN_RUINS",
+      "name": "The Drowned Archive",
+      "minLevel": 41,
+      "maxLevel": 45,
+      "captain": "Keeper Rowan Flint",
+      "mission": "What the kingdom swore",
+      "opening": "Rowan reads the pact: Cindergard guarded the boundary wards; the dragons left its settlements untouched. A royal faction dismantled those wards to build weapons. Ashwing answered with devastation. The Lich Acolyte feeds on both betrayals.",
+      "ending": "The ritual ends. Your third promotion carries an order to protect the Spire’s foothills. Neither a noble seal nor an old grievance excuses killing civilians. The company will confront Ashwing.",
+      "guardian": "Lich Acolyte"
+    },
+    {
+      "index": 9,
+      "area": "DRAGONS_SPIRE",
+      "name": "Ashen Approach",
+      "minLevel": 46,
+      "maxLevel": 50,
+      "captain": "Captain Elin Ward",
+      "mission": "A foothold in the ash",
+      "opening": "Elin: ‘An army marches on what reaches its camp. Secure the approach before anyone climbs.’ Cedric takes a place among the wagon guards, his house’s crest covered.",
+      "ending": "A defended supply camp replaces the abandoned roadblock. Messages from Hearthglen arrive with fresh provisions. Your next duty is to hold the Scarred Path against the creatures descending from the summit.",
+      "guardian": "Ashen Wyvern"
+    },
+    {
+      "index": 10,
+      "area": "DRAGONS_SPIRE",
+      "name": "The Scarred Path",
+      "minLevel": 51,
+      "maxLevel": 55,
+      "captain": "Cedric Ashford",
+      "mission": "For those below",
+      "opening": "An order bearing Cedric’s family seal commands him to withdraw and surrender the evidence. He tears it in half. ‘My oath was to Cindergard. Stand with me.’",
+      "ending": "The assault breaks against your company. Cedric sends the evidence to court under his own name. Tessa carries the survivors down; you advance toward the Wyrm’s Hollow.",
+      "guardian": "Stormbound Guardian"
+    },
+    {
+      "index": 11,
+      "area": "DRAGONS_SPIRE",
+      "name": "The Wyrm's Hollow",
+      "minLevel": 56,
+      "maxLevel": 60,
+      "captain": "Captain Elin Ward",
+      "mission": "The duty that remains",
+      "opening": "Ashwing waits above the broken pact sanctuary. ‘Your kingdom stole the peace.’ Elin answers: ‘Then its court will answer for it. Its children will not.’ Your company advances together.",
+      "ending": "Ashwing falls. In Cindergard’s court, the requisitions are read aloud and the responsible nobles stripped of command. Cedric testifies. Elin names your final rank and the title Dragonbane. Back in Hearthglen, Mara sets two more places at the table. The roads remain open; the kingdom’s future is work you can share.",
+      "guardian": "Ashwing, the Red Wyrm"
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "area": "WHISPERING_WOODS",
+      "title": "The Eastern Road",
+      "coins": 120,
+      "potions": 3,
+      "closing": "Elin pins the broken seal to the muster board. ‘This is why we keep the roads.’ The Stonefang road is open.",
+      "reportFlag": "story:road_reported"
+    },
+    {
+      "number": 2,
+      "area": "STONEFANG_CAVES",
+      "title": "Under the Mountain",
+      "coins": 220,
+      "potions": 4,
+      "closing": "Rowan hangs a lamp for every miner you brought home. Elin reads the requisition. ‘An archive under the royal quarter. That is where we go.’",
+      "reportFlag": "story:mountain_reported"
+    },
+    {
+      "number": 3,
+      "area": "FORGOTTEN_RUINS",
+      "title": "What the Kingdom Swore",
+      "coins": 320,
+      "potions": 5,
+      "closing": "Rowan sends the pact to court under three seals. Elin turns the company toward the Spire. ‘A stolen ward does not excuse a burned village.’",
+      "reportFlag": "story:archive_reported"
+    },
+    {
+      "number": 4,
+      "area": "DRAGONS_SPIRE",
+      "title": "At the End of the Sky",
+      "coins": 500,
+      "potions": 5,
+      "closing": "The court names you Dragonbane. On the palace steps Elin says, ‘The roads are open. Past the sea, someone else's are not.’",
+      "reportFlag": "story:court_reported"
+    }
+  ],
+  "sideStories": [
+    {
+      "id": "lost_patrol",
+      "area": "WHISPERING_WOODS",
+      "village": "Hearthglen",
+      "giver": "Old Dunmore",
+      "title": "The lost patrol",
+      "request": "‘Three of my old watch went up to Hollow Reach and never came down. Bring me their badges, so I know which way they went.’",
+      "ending": "Dunmore turns the badges over. ‘Edda's is scratched with an arrow. She left us a trail.’ Two days later, Edda Vane and the last watchmen walk into Hearthglen alive.",
+      "epilogue": "Edda Vane and the lost watchmen came home. The Hollow Reach signal fires burn again, and the watch keeps the Woods waystations stocked.",
+      "kind": "TOKEN",
+      "route": 1,
+      "targets": [],
+      "noun": "Watch badge",
+      "amount": 3,
+      "chance": 50,
+      "coins": 60,
+      "xp": 120,
+      "potions": 2,
+      "itemName": "",
+      "perk": "Woods waystation springs restore 60% health",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "wolves_fold",
+      "area": "WHISPERING_WOODS",
+      "village": "Hearthglen",
+      "giver": "Wren the Shepherd",
+      "title": "Wolves at the fold",
+      "request": "‘The pack takes a lamb every night. Thin out the wolves and boars on the Woods roads, and my flock can graze again.’",
+      "ending": "Wren counts her flock twice and laughs. ‘All here.’ She presses a wool-wrapped bundle of potions into your hands.",
+      "epilogue": "Wren's flock grazes the high meadow again, and Hearthglen has wool to trade for the first time this year.",
+      "kind": "HUNT",
+      "route": -1,
+      "targets": [
+        "Wolf",
+        "Boar",
+        "Packleader",
+        "Watchhound"
+      ],
+      "noun": "beast",
+      "amount": 5,
+      "chance": 100,
+      "coins": 45,
+      "xp": 100,
+      "potions": 3,
+      "itemName": "",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "glowing_feather",
+      "area": "WHISPERING_WOODS",
+      "village": "Hearthglen",
+      "giver": "Little Pip",
+      "title": "The glowing feather",
+      "request": "‘My feather glows near the old stones! There are more in the Blighted Grove, I know it. Bring me two? Please? Do not tell the elder.’",
+      "ending": "Pip holds the feathers up to the ward stone. They hum together. ‘They are pieces of the ward!’ Iven sets one into a weapon for you, and Pip keeps the other for luck.",
+      "epilogue": "Little Pip keeps a ward-light feather for luck. It hums whenever the road is safe, and the whole village listens for it.",
+      "kind": "TOKEN",
+      "route": 2,
+      "targets": [],
+      "noun": "Ember feather",
+      "amount": 2,
+      "chance": 40,
+      "coins": 40,
+      "xp": 160,
+      "potions": 0,
+      "itemName": "Wardlight",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "night_shift",
+      "area": "STONEFANG_CAVES",
+      "village": "Stonefang Camp",
+      "giver": "Mother Tolliver",
+      "title": "The night shift",
+      "request": "‘My Jem went down with the night shift. They chalk a tally tag at every turning so the rescuers can follow. Find their tags in the Entrance Tunnels.’",
+      "ending": "The tags lead to a sealed side gallery. Behind the rubble, Jem and four miners are alive, thin and blinking at the light. Mother Tolliver does not let go of him for a long time.",
+      "epilogue": "Jem Tolliver and the lost night shift came home. The camp quartermaster now leaves extra potions in every cache below the mountain.",
+      "kind": "TOKEN",
+      "route": 3,
+      "targets": [],
+      "noun": "Tally tag",
+      "amount": 3,
+      "chance": 50,
+      "coins": 90,
+      "xp": 350,
+      "potions": 2,
+      "itemName": "",
+      "perk": "Stonefang supply caches hold an extra potion",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "seventeen_cracks",
+      "area": "STONEFANG_CAVES",
+      "village": "Stonefang Camp",
+      "giver": "Sapper Orla",
+      "title": "Seventeen cracks",
+      "request": "‘The spiders and trolls are boring through my supports. Every one you drive off is a crack I do not have to count. Clear six of them.’",
+      "ending": "Orla taps the ceiling and listens. ‘Holding.’ She hands you a coat stitched with sapper's plates. ‘It has kept me alive under worse.’",
+      "epilogue": "Sapper Orla shored up the Stonefang galleries. Her count of new cracks fell to zero, and the miners went back to work.",
+      "kind": "HUNT",
+      "route": -1,
+      "targets": [
+        "Spider",
+        "Troll",
+        "Broodmother"
+      ],
+      "noun": "tunnel-borer",
+      "amount": 6,
+      "chance": 100,
+      "coins": 80,
+      "xp": 300,
+      "potions": 1,
+      "itemName": "Sapper's",
+      "perk": "",
+      "itemSlot": "ARMOUR"
+    },
+    {
+      "id": "drums_deep",
+      "area": "STONEFANG_CAVES",
+      "village": "Stonefang Camp",
+      "giver": "Miner Hale",
+      "title": "Drums in the deep",
+      "request": "‘Those drums are signals, I tell you. The orcs carry carved tablets for their beats. Bring me two from The Fracture and I will read them.’",
+      "ending": "Hale works out the beat by lamplight. ‘Payment received. Hold the pass.’ He looks up, pale. ‘Someone paid them, with crown ward-stone.’ He gives you a hammer-forged weapon from the camp's last good steel.",
+      "epilogue": "Miner Hale's reading of the orc drums proved the blockade was paid for. His testimony waits for the court, beside the sealed order.",
+      "kind": "TOKEN",
+      "route": 5,
+      "targets": [],
+      "noun": "Drum tablet",
+      "amount": 2,
+      "chance": 40,
+      "coins": 100,
+      "xp": 400,
+      "potions": 0,
+      "itemName": "Drumbreaker",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "lantern_names",
+      "area": "FORGOTTEN_RUINS",
+      "village": "Lanternfall",
+      "giver": "Lady Orsolya",
+      "title": "Names for the lanterns",
+      "request": "‘Each lamp here burns for someone the kingdom forgot. Their name plates were scattered along the Outer Colonnade. Bring back three, so the lamps know who they are for.’",
+      "ending": "Orsolya fixes the plates beneath three lamps. The flames turn from green to gold. ‘There. Now they can rest, and so can I, a little.’",
+      "epilogue": "Lady Orsolya named the forgotten lamps of Lanternfall. Their gold light now guides travellers through the ruined quarter, and the waystations there feel less cold.",
+      "kind": "TOKEN",
+      "route": 6,
+      "targets": [],
+      "noun": "Name plate",
+      "amount": 3,
+      "chance": 50,
+      "coins": 130,
+      "xp": 700,
+      "potions": 2,
+      "itemName": "",
+      "perk": "Ruins waystation springs restore 40 resource",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "quiet_dead",
+      "area": "FORGOTTEN_RUINS",
+      "village": "Lanternfall",
+      "giver": "Whispering Ned",
+      "title": "Quiet for the dead",
+      "request": "‘Most of the dead here only want to be heard. The ones the Acolyte raised do not. Put six of them back to sleep, wraiths and skeletons and cultists, and the rest will thank you.’",
+      "ending": "Ned listens to the quiet and smiles. ‘They are thanking you. You cannot hear it, but I can.’ He gives you a mail coat that was once a watch captain's, polished by no living hand.",
+      "epilogue": "Whispering Ned says the ruins are quiet now, in the good way. The caretakers of Lanternfall no longer bar their doors at night.",
+      "kind": "HUNT",
+      "route": -1,
+      "targets": [
+        "Wraith",
+        "Skeleton",
+        "Cultist",
+        "Castellan",
+        "Sentinel"
+      ],
+      "noun": "restless dead",
+      "amount": 6,
+      "chance": 100,
+      "coins": 120,
+      "xp": 650,
+      "potions": 1,
+      "itemName": "Lanternlit",
+      "perk": "",
+      "itemSlot": "ARMOUR"
+    },
+    {
+      "id": "faded_oath",
+      "area": "FORGOTTEN_RUINS",
+      "village": "Lanternfall",
+      "giver": "Tamsin the Student",
+      "title": "The faded oath",
+      "request": "‘The pact's original pages were torn out and drowned in the Sunken Hall. My copies are all wrong. Bring me three real pages and I can prove what was changed.’",
+      "ending": "Tamsin lays the wet pages beside her copies. ‘Here. Someone scraped out “and to protect the boundary towns” and wrote “at the crown's discretion”.’ She has a weapon engraved with the true words, and insists you take it.",
+      "epilogue": "Tamsin's restored oath shows exactly where the pact was altered. Her notebook will be read aloud in court.",
+      "kind": "TOKEN",
+      "route": 7,
+      "targets": [],
+      "noun": "Oath page",
+      "amount": 3,
+      "chance": 50,
+      "coins": 140,
+      "xp": 750,
+      "potions": 0,
+      "itemName": "Oathbound",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "wishing_stones",
+      "area": "DRAGONS_SPIRE",
+      "village": "Ashwatch",
+      "giver": "Refugee Tam",
+      "title": "Names on the wishing stones",
+      "request": "‘Everyone who left Ashwatch scratched their name on a stone and piled it by the road. The wyverns scattered them across the Ashen Approach. Bring three back, so we know who is still out there.’",
+      "ending": "Tam reads the names under his breath and stops at the third. ‘My sister. She made it to Hearthglen.’ He laughs, then cannot stop crying. The camp stocks every cache on the Spire road in thanks.",
+      "epilogue": "Refugee Tam found his sister's name, and Ashwatch found its people. The refugee camp keeps every cache on the Spire road full.",
+      "kind": "TOKEN",
+      "route": 9,
+      "targets": [],
+      "noun": "Wishing stone",
+      "amount": 3,
+      "chance": 50,
+      "coins": 180,
+      "xp": 1100,
+      "potions": 2,
+      "itemName": "",
+      "perk": "Spire supply caches hold an extra potion",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "burns",
+      "area": "DRAGONS_SPIRE",
+      "village": "Ashwatch",
+      "giver": "Ash Nurse Dree",
+      "title": "Burns that do not burn",
+      "request": "‘The wounds I treat come from storm-things, not fire. Wyverns, harpies, the cold elementals. Drive off six and give my patients a night without screaming.’",
+      "ending": "Dree's tent is quiet for the first time in weeks. She presses a crate of potions on you. ‘I mixed these for the climb. Do not make me use them on you.’",
+      "epilogue": "Ash Nurse Dree's tent has empty beds now. She trains the refugees to treat storm-burns themselves.",
+      "kind": "HUNT",
+      "route": -1,
+      "targets": [
+        "Wyvern",
+        "Harpy",
+        "Elemental"
+      ],
+      "noun": "storm creature",
+      "amount": 6,
+      "chance": 100,
+      "coins": 200,
+      "xp": 1000,
+      "potions": 4,
+      "itemName": "",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    },
+    {
+      "id": "drawing_luck",
+      "area": "DRAGONS_SPIRE",
+      "village": "Ashwatch",
+      "giver": "Child with a drawing",
+      "title": "A drawing for luck",
+      "request": "‘In my drawing the dragon is smiling. But I need red for its scales and I have no red left. Scales fall on the Scarred Path. Can you bring me two?’",
+      "ending": "She grinds the scales into red chalk and finishes the drawing: you, a dragon, and the whole camp holding hands. Veteran Kol fits one spare scale onto a weapon for you. ‘For luck,’ she says, very seriously.",
+      "epilogue": "The drawing hangs over the gate at Ashwatch: you, a smiling dragon and the whole camp. Nobody has taken it down.",
+      "kind": "TOKEN",
+      "route": 10,
+      "targets": [],
+      "noun": "Dragon scale",
+      "amount": 2,
+      "chance": 40,
+      "coins": 220,
+      "xp": 1300,
+      "potions": 0,
+      "itemName": "Emberheart",
+      "perk": "",
+      "itemSlot": "WEAPON"
+    }
+  ],
+  "beats": [
+    {
+      "route": 0,
+      "waystation": "Tessa hands out bread from the lead wagon. ‘Eat while it's warm.’ Cedric takes a heel of bread without a word, then gives half to the drover.",
+      "guardian": "A scarred packleader blocks the road with the pack fanned out behind it. The drovers hold the oxen still."
+    },
+    {
+      "route": 1,
+      "waystation": "The second watchpost is empty, its brazier cold. Tessa finds the patrol roster; three names are crossed out in a hurry. ‘They left alive,’ she says. ‘Someone made them leave.’",
+      "guardian": "Something huge has made the last watchpost its den. Behind it, the ward socket has been pried open with a crowbar."
+    },
+    {
+      "route": 2,
+      "waystation": "Cedric is waiting at the camp, the road behind him clear. ‘Elin said hold. I held.’ For once he does not sound proud, only tired.",
+      "guardian": "The Alpha Wolf circles a stripped ward stone, eyes burning with the same blight as the trees. It does not flee. It has nowhere left to go."
+    },
+    {
+      "route": 3,
+      "waystation": "At a lamp station halfway down, Tessa counts the miners you have found against Rowan's roster. ‘Twelve,’ she says. ‘He wrote nineteen.’ Rowan relights the lamp and keeps walking.",
+      "guardian": "The tunnel opens into a nest of webbing. Something large shifts above the lamps, and the miners behind you go very quiet."
+    },
+    {
+      "route": 4,
+      "waystation": "In the shaft office, Cedric finds an empty crate stamped with his house's crest. He turns it to the wall. ‘Not yet,’ he says. ‘Not until we have the order.’",
+      "guardian": "The Shaft Overseer guards the lift cage with the order chest chained beside it. It was told to keep this door shut, and it has."
+    },
+    {
+      "route": 5,
+      "waystation": "Elin herself comes down to the last camp. ‘Rowan's people have walked out of every tunnel but this one. We open it today.’ Cedric checks his blade twice.",
+      "guardian": "The Orc Chieftain stands behind a wall of stolen ward-stone, drums pounding at his back. ‘Paid in full,’ he growls. ‘The pass stays shut.’"
+    },
+    {
+      "route": 6,
+      "waystation": "Families huddle by a broken fountain while Tessa counts heads. A grandmother presses a lantern into your hand. ‘Bring it back lit,’ she says. Tessa nods at you: that is an order.",
+      "guardian": "A sentinel of the old guard still walks the colonnade, faithful to a command a hundred years cold. It does not see families. It sees trespassers."
+    },
+    {
+      "route": 7,
+      "waystation": "Cedric sits on a flooded step with the testimony in his lap, dripping. ‘My father signed for every ward they pulled,’ he says. ‘I keep reading it hoping I'm wrong.’",
+      "guardian": "The Drowned Castellan rises from the black water, still wearing the house colours it served. Behind it, a keeper cowers on a ledge."
+    },
+    {
+      "route": 8,
+      "waystation": "Rowan reads by lantern light, lips moving. He stops. ‘The dragons kept their word for two hundred years. We broke ours in ten.’ Nobody answers him.",
+      "guardian": "The Lich Acolyte stands in a ring of stolen ward-light, feeding on the archive's broken oaths. ‘Truth is only another thing to eat,’ it whispers."
+    },
+    {
+      "route": 9,
+      "waystation": "Wagons ring a supply camp in the ash. Cedric has covered his crest with a strip of plain cloth. ‘Today I am a wagon guard,’ he says, and means it.",
+      "guardian": "An ashen wyvern circles the roadblock, screaming at the smoke of your camp. The drovers duck. You do not."
+    },
+    {
+      "route": 10,
+      "waystation": "A rider brings Cedric an order under his family's seal: withdraw and surrender the evidence. He reads it once, tears it in half, and hands you the pieces. ‘For the record.’",
+      "guardian": "A guardian wreathed in storm stands where the path breaks. Lightning answers each step it takes toward the camp below."
+    },
+    {
+      "route": 11,
+      "waystation": "At the last ledge, Elin shares her canteen with you, then with Cedric, then with Tessa. ‘Whatever happens up there, you have already done what the court would not.’",
+      "guardian": "Ashwing waits above the broken sanctuary, vast and red and very tired. ‘Your kingdom stole the peace,’ it says. ‘Prove it was not you.’"
+    }
+  ],
+  "bounties": [
+    {
+      "id": "grey_widow",
+      "name": "The Grey Widow",
+      "area": "WHISPERING_WOODS",
+      "text": "A wolf mother with a coat like ash. She leads what is left of the Alpha's pack."
+    },
+    {
+      "id": "old_tusk",
+      "name": "Old Tusk",
+      "area": "WHISPERING_WOODS",
+      "text": "A boar the size of a cart. Hearthglen's fences are matchwood to him."
+    },
+    {
+      "id": "pale_queen",
+      "name": "The Pale Queen",
+      "area": "STONEFANG_CAVES",
+      "text": "A white spider nesting in the abandoned lower shafts."
+    },
+    {
+      "id": "grimjaw",
+      "name": "Grimjaw",
+      "area": "STONEFANG_CAVES",
+      "text": "A cave troll who learned to use the miners' own picks."
+    },
+    {
+      "id": "lantern_thief",
+      "name": "The Lantern Thief",
+      "area": "FORGOTTEN_RUINS",
+      "text": "A wraith that snuffs Lanternfall's lamps and takes the names inside."
+    },
+    {
+      "id": "hollowmere",
+      "name": "Sir Hollowmere",
+      "area": "FORGOTTEN_RUINS",
+      "text": "An armoured dead knight still holding a bridge for a king long buried."
+    },
+    {
+      "id": "cinderwing",
+      "name": "Cinderwing",
+      "area": "DRAGONS_SPIRE",
+      "text": "Ashwing's last wyvern. It burns supply camps out of spite."
+    },
+    {
+      "id": "storm_crone",
+      "name": "The Storm Crone",
+      "area": "DRAGONS_SPIRE",
+      "text": "A harpy matriarch calling lightning down on the Ashwatch road."
+    }
+  ],
+  "bosses": [
+    "Alpha Wolf",
+    "Orc Chieftain",
+    "Lich Acolyte",
+    "Ashwing, the Red Wyrm"
+  ]
+}

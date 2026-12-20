@@ -157,3 +157,20 @@ Known gap: a careful bot finishes the whole campaign with zero deaths; difficult
 - Warrior's KO Slash and Execution hit harder (1.9x, 3.0x) to keep pace with fire and holy damage.
 - Result: careful play wins 90–100% of routes but spends 2–3 potions and drops to 20–30% health. Mashing Attack loses from the second route on. A careless player dies at bosses whose mechanics they ignore. Heroic punishes skipping gear upgrades.
 - `web-tests/PacingTest.java` guards these bands.
+
+## Cindergard finished (2026-12-20)
+The first kingdom is complete. Everything below is pushed to `claude/amazing-cannon-q0p743`.
+- **Route hazards** (`src/RouteHazard.java`): each of the 12 routes has one rule, shown in the route HUD and as a box in fights. Most give a fourth fight button (⚑, command `combat OBJECTIVE`): escort the convoy, search for signal fires, cleanse blight, relight lamps, open a sluice, douse the ritual, brace for the siege, rally the company. Rockfall, war drums and thin air are passive. State lives in `mission:hz_*` flags. Tests: `RouteHazardTest`, and `HazardBot` used by `PacingTest` and `CampaignTest`.
+- **Boss fights** (`BossPattern.signature`, `BossCounters`, `Enemy`): Alpha Wolf calls its pack (damaging abilities scatter it), the Orc Chieftain frenzies when desperate, the Lich raises a two-hit bone shield, and Ashwing takes to the air (Attack misses; defend against the dive). Co-op keeps the old shared cycle. Each boss tells you its lesson when the fight starts.
+- **Ending**: reporting Chapter IV plays `EndingScene` (court walk, the queen, credits). It can be replayed from the journal.
+- **Choices in the world**: `ECHOES` in `map.js` adds villager lines and extra residents depending on flags (rescued patrol, Jem's night shift, Cedric's choice and others).
+- **Post-game** (`src/PostGame.java`): after Ashwing, the noticeboard offers 8 bounties and 4 boss rematches, at most 5 a day, scaled to level 60 or higher.
+- **Promotions** (`WorldNames.POWERS`): each region boss's first kill gives a rank with a real power (more health, stronger potions, better Defend, more attack). `gearAdvice` puts upgrade hints in the quest tracker.
+- **Opening**: new characters see `OpeningScene` (Elin at the King's Gate) and then a guided fight with a stray wolf (`tutorial` command; losing costs nothing).
+- **Interface**: route instructions sit on a dark card, banners end on a full sentence, corner buttons move above open menus, fight bars are clear of the dock, and the unused `TrailScene` is gone.
+- **Data files**: Cindergard's routes, chapters, side stories, waystation and guardian scenes, bounties and rematch bosses are in `resources/kingdoms/cindergard.json`, loaded by `src/KingdomData.java` (`KingdomDataTest`). The next kingdom adds its own file; the rules stay in Java. Client-side kingdom content (village folk, `ECHOES`, map layouts) is still in `map.js`.
+- **Not done**:
+  - `map.js` (about 3,000 lines) is still one file. Its scenes share one async scope, so splitting it is a larger refactor that is worth doing before the second kingdom's client content goes in.
+  - `app.js` stays because it still holds the Developer Lab and character deletion.
+  - Safari was not tested (only Chromium is available here).
+  - The Caves route background uses tinted grass.
