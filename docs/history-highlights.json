@@ -435,11 +435,19 @@
     },
     {
       "title": "Kingdom story moved into a data file",
-      "commit": "HEAD",
+      "commit": "28f2489",
       "tags": [
         "tech"
       ],
       "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code."
+    },
+    {
+      "title": "Ready for more than one kingdom",
+      "commit": "HEAD",
+      "tags": [
+        "tech"
+      ],
+      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed."
     }
   ],
   "next": [

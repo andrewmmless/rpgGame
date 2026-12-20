@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-20",
   "stats": {
-    "commits": 62,
+    "commits": 64,
     "activeDays": 3,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-20",
-    "linesOfCode": 8245,
-    "testLines": 1442,
+    "linesOfCode": 8390,
+    "testLines": 1465,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -121,12 +121,12 @@
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
-      "title": "Kingdom story moved into a data file",
+      "title": "Ready for more than one kingdom",
       "commit": "HEAD",
       "tags": [
         "tech"
       ],
-      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code."
+      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -460,6 +460,15 @@
       ],
       "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Kingdom story moved into a data file",
+      "commit": "28f2489",
+      "tags": [
+        "tech"
+      ],
+      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.",
+      "date": "2026-12-20"
     }
   ],
   "next": [
@@ -781,6 +790,16 @@
       "hash": "3eab661",
       "date": "2026-12-20",
       "subject": "Polish interface: readable route HUD card, whole-sentence banners, corner buttons above menus, fight bars clear of dock"
+    },
+    {
+      "hash": "28f2489",
+      "date": "2026-12-20",
+      "subject": "Move Cindergard story content into resources/kingdoms/cindergard.json"
+    },
+    {
+      "hash": "0ad7411",
+      "date": "2026-12-20",
+      "subject": "Split the 2D client into scene files and a Cindergard content file"
     }
   ]
 }

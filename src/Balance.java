@@ -4,10 +4,12 @@ public final class Balance {
     public static final int MAX_LEVEL = 100;
     public static int xpNeeded(int level) { return 50 + 20 * (level - 1) + (level - 1) * (level - 1) / 2; }
     public static int storyClearXp(int level,int xp,int route){
-        SubArea path=SubArea.get(route);int target=route==11?60:SubArea.get(route+1).minLevel();int gap=-xp;
+        SubArea path=SubArea.get(route);int target=storyTarget(route);int gap=-xp;
         for(int n=level;n<target;n++)gap+=xpNeeded(n);
         return Math.max(xpNeeded(path.minLevel())*2,Math.max(0,gap));
     }
+    /** The level a story clear should bring you to: the next route's minimum, or this route's maximum after the last route. */
+    public static int storyTarget(int route){return route+1<SubArea.ALL.size()?SubArea.get(route+1).minLevel():SubArea.get(route).maxLevel();}
     /** Route enemy health. Grows with player damage so fights stay 4 to 6 turns at every level; the first levels stay gentle. */
     public static int enemyHealth(int level) { return 28 + 6 * (level - 1) + (int)Math.round(6 * (level - 1) * Math.max(0.0, Math.min(1.0, (level - 6) / 16.0))); }
     public static int enemyXp(int level) { return 10 + 4 * (level - 1); }

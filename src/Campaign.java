@@ -1,14 +1,12 @@
 import java.util.*;
 
-/** Data for the existing world, with one authored encounter path per region. */
+/** Region encounters. Region text and enemy names come from the kingdom data files. */
 public final class Campaign {
-    public record Region(Area area, String subtitle, String story, String boss, String quest, String[] enemies) {}
-    public static final List<Region> REGIONS = List.of(
-        new Region(Area.WHISPERING_WOODS,"Where the road begins","Corruption has driven the woodland packs onto Cindergard’s eastern road. Track the Alpha Wolf to its den to reopen the passage from Hearthglen to Stonefang.","Alpha Wolf","Silence in the Woods",new String[]{"Rat","Goblin","Wild Boar","Bandit Scout","Forest Wolf"}),
-        new Region(Area.STONEFANG_CAVES,"Beneath the mountain","Beyond the woods, Stonefang’s mountain tunnels lead toward the old royal ruins. The miners fled when the drums began. Defeat the Orc Chieftain to secure the passage.","Orc Chieftain","The Drums Below",new String[]{"Cave Spider","Skeleton","Bandit","Orc Grunt","Cave Troll"}),
-        new Region(Area.FORGOTTEN_RUINS,"A kingdom remembered","The tunnels emerge beneath Cindergard’s forgotten royal quarter. A cold light burns in its chapel. Break the Lich Acolyte’s ritual to reach the road climbing Dragon’s Spire.","Lich Acolyte","The Last Bell",new String[]{"Skeleton Knight","Wraith","Stone Golem","Dark Cultist","Gargoyle"}),
-        new Region(Area.DRAGONS_SPIRE,"Beyond the storm","The corruption leads to Ashwing at the summit, where Cindergard’s old pact with the dragons lies broken. Climb the storm-battered stair and confront the dragon.","Ashwing, the Red Wyrm","At the End of the Sky",new String[]{"Wyvern","Frost Elemental","Shadow Knight","Storm Harpy","Ancient Guardian"}));
-    public static Region region(Area area) { return REGIONS.get(area.ordinal()); }
+    /** gearPrefix names loot found in the region, e.g. "Woodland"; gatheringArea is its gathering spot, or empty; bossMaterial is the trophy its boss drops. */
+    public record Region(Area area, String subtitle, String story, String boss, String quest, String[] enemies, String gearPrefix, String gatheringArea, String bossMaterial) {}
+    /** Region text and enemy lists for every kingdom, from resources/kingdoms (see KingdomData). */
+    public static final List<Region> REGIONS = KingdomData.regions();
+    public static Region region(Area area) { return REGIONS.stream().filter(r -> r.area() == area).findFirst().orElseThrow(() -> new IllegalStateException("No region data for " + area)); }
     public static Enemy encounter(Area area, int playerLevel, boolean boss, Random random, int towerFloor) {
         Region region=region(area);
         int level = towerFloor>0 ? Math.min(100,playerLevel+Math.min(8,towerFloor/3)) : Math.max(area.getMinLevel(), Math.min(area.getMaxLevel(), playerLevel));

@@ -1,0 +1,6 @@
+{
+  "about": "Kingdoms in the order the story reaches them. Each id names resources/kingdoms/<id>.json. Region entries in src/Area.java carry the same id.",
+  "kingdoms": [
+    "cindergard"
+  ]
+}

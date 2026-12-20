@@ -24,14 +24,14 @@ public final class Chapters {
         public String flag(){return "chapter:done:"+area.name();}
     }
 
-    public static final List<Chapter> CHAPTERS=KingdomData.CINDERGARD.chapters();
+    public static final List<Chapter> CHAPTERS=KingdomData.chapters();
 
-    public static final List<SideStory> SIDE_STORIES=KingdomData.CINDERGARD.sideStories();
+    public static final List<SideStory> SIDE_STORIES=KingdomData.sideStories();
 
     private static final Map<Integer,Beat> BEATS=beats();
     private static Map<Integer,Beat> beats(){
         Map<Integer,Beat> m=new HashMap<>();m.put(-1,new Beat("",""));
-        for(KingdomData.BeatEntry b:KingdomData.CINDERGARD.beats())m.put(b.route(),new Beat(b.waystation(),b.guardian()));
+        for(KingdomData.BeatEntry b:KingdomData.beats())m.put(b.route(),new Beat(b.waystation(),b.guardian()));
         return Map.copyOf(m);
     }
     public static Beat beat(int routeIndex){return BEATS.get(routeIndex);}

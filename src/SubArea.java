@@ -3,7 +3,7 @@ import java.util.*;
 /** Twelve authored routes. Story clears open the next route; levels describe its threats. */
 public record SubArea(int index,Area area,String name,int minLevel,int maxLevel,String captain,String mission,String opening,String ending,String guardian) {
     public String key(){return "route:clear:"+index;}
-    public static final List<SubArea> ALL=KingdomData.CINDERGARD.routes().stream()
+    public static final List<SubArea> ALL=KingdomData.routes().stream()
         .map(r->new SubArea(r.index(),r.area(),r.name(),r.minLevel(),r.maxLevel(),r.captain(),r.mission(),r.opening(),r.ending(),r.guardian())).toList();
     public static SubArea get(int index){return ALL.get(index);}
     public boolean complete(Set<String> flags,Set<String> cleared){return flags.contains(key())||cleared.contains(area.name());}

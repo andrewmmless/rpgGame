@@ -31,7 +31,7 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
     }
     public static Equipment regionalDrop(Random random,int playerLevel,boolean boss,PlayerClass type,Area area){
         int level=Math.max(area.getMinLevel(),Math.min(area.getMaxLevel(),playerLevel));Equipment base=drop(random,level,boss,type);
-        String prefix=switch(area){case WHISPERING_WOODS->"Woodland";case STONEFANG_CAVES->"Stonefang";case FORGOTTEN_RUINS->"Relic";case DRAGONS_SPIRE->"Stormforged";};
+        String prefix=Campaign.region(area).gearPrefix();
         return new Equipment(base.id(),prefix+" "+base.name(),base.slot(),base.rarity(),level,base.power(),base.upgrades(),base.attribute());
     }
     public static Equipment drop(Random random, int level, boolean boss) {

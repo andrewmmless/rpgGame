@@ -19,7 +19,8 @@ public enum RouteHazard {
     /** False when the hazard leaves the guardian fight alone. */
     public final boolean onBoss;
     RouteHazard(String title,String rule,String action,boolean onBoss){this.title=title;this.rule=rule;this.action=action;this.onBoss=onBoss;}
-    public static RouteHazard of(int route){return values()[route];}
+    /** The hazard a route names in its kingdom data file. */
+    public static RouteHazard of(int route){return valueOf(KingdomData.routes().get(route).hazard());}
     public boolean active(boolean boss){return !boss||onBoss;}
     public boolean hasAction(){return !action.isEmpty();}
 

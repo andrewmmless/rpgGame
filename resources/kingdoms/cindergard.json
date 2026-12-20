@@ -1,6 +1,79 @@
 {
+  "id": "cindergard",
   "kingdom": "Cindergard",
   "about": "Story data for the first kingdom: its twelve routes, four chapters, side stories, waystation and guardian scenes, and post-game bounties. Game rules stay in Java; a new kingdom adds a file like this one.",
+  "unlockedBy": null,
+  "harbour": "Ships for Cindergard leave from Saltreach harbour.",
+  "regions": [
+    {
+      "area": "WHISPERING_WOODS",
+      "subtitle": "Where the road begins",
+      "story": "Corruption has driven the woodland packs onto Cindergard’s eastern road. Track the Alpha Wolf to its den to reopen the passage from Hearthglen to Stonefang.",
+      "boss": "Alpha Wolf",
+      "quest": "Silence in the Woods",
+      "enemies": [
+        "Rat",
+        "Goblin",
+        "Wild Boar",
+        "Bandit Scout",
+        "Forest Wolf"
+      ],
+      "gearPrefix": "Woodland",
+      "gatheringArea": "the Blighted Hollow",
+      "bossMaterial": "Grove heartwood"
+    },
+    {
+      "area": "STONEFANG_CAVES",
+      "subtitle": "Beneath the mountain",
+      "story": "Beyond the woods, Stonefang’s mountain tunnels lead toward the old royal ruins. The miners fled when the drums began. Defeat the Orc Chieftain to secure the passage.",
+      "boss": "Orc Chieftain",
+      "quest": "The Drums Below",
+      "enemies": [
+        "Cave Spider",
+        "Skeleton",
+        "Bandit",
+        "Orc Grunt",
+        "Cave Troll"
+      ],
+      "gearPrefix": "Stonefang",
+      "gatheringArea": "the Hollow Vein",
+      "bossMaterial": "Chieftain's iron"
+    },
+    {
+      "area": "FORGOTTEN_RUINS",
+      "subtitle": "A kingdom remembered",
+      "story": "The tunnels emerge beneath Cindergard’s forgotten royal quarter. A cold light burns in its chapel. Break the Lich Acolyte’s ritual to reach the road climbing Dragon’s Spire.",
+      "boss": "Lich Acolyte",
+      "quest": "The Last Bell",
+      "enemies": [
+        "Skeleton Knight",
+        "Wraith",
+        "Stone Golem",
+        "Dark Cultist",
+        "Gargoyle"
+      ],
+      "gearPrefix": "Relic",
+      "gatheringArea": "the Drowned Archive",
+      "bossMaterial": "Archive sigil"
+    },
+    {
+      "area": "DRAGONS_SPIRE",
+      "subtitle": "Beyond the storm",
+      "story": "The corruption leads to Ashwing at the summit, where Cindergard’s old pact with the dragons lies broken. Climb the storm-battered stair and confront the dragon.",
+      "boss": "Ashwing, the Red Wyrm",
+      "quest": "At the End of the Sky",
+      "enemies": [
+        "Wyvern",
+        "Frost Elemental",
+        "Shadow Knight",
+        "Storm Harpy",
+        "Ancient Guardian"
+      ],
+      "gearPrefix": "Stormforged",
+      "gatheringArea": "",
+      "bossMaterial": "Ashwing ember"
+    }
+  ],
   "routes": [
     {
       "index": 0,
@@ -12,7 +85,8 @@
       "mission": "Food for the frontier",
       "opening": "Elin: ‘Walk beside the wagons. If the road falls, Hearthglen goes hungry.’ Tessa takes the lead rope. Cedric rides ahead without looking back.",
       "ending": "The wagons reach the settlement. Tessa shares the first loaf with the watch. Elin orders a search for the missing patrol at Hollow Reach.",
-      "guardian": "Timberline Packleader"
+      "guardian": "Timberline Packleader",
+      "hazard": "CONVOY"
     },
     {
       "index": 1,
@@ -24,7 +98,8 @@
       "mission": "The silent watch",
       "opening": "Tessa: ‘Three signal fires should be visible here. There are none.’ You find claw marks over a watchpost door and fresh tool marks around its ward socket.",
       "ending": "The surviving watchmen carry a broken crown seal. Cedric calls it theft; Tessa points out that thieves rarely carry royal tools. The tracks lead into Blighted Grove.",
-      "guardian": "Blighted Watchhound"
+      "guardian": "Blighted Watchhound",
+      "hazard": "SIGNAL_FIRES"
     },
     {
       "index": 2,
@@ -36,7 +111,8 @@
       "mission": "A road reclaimed",
       "opening": "Elin: ‘Stop the pack, then bring back the seal. The court will need evidence.’ Cedric stays to cover the road this time, without being asked.",
       "ending": "The Alpha Wolf falls beside a stripped ward. Elin recognizes your company’s service with its first promotion. The seal’s requisition number belongs to Stonefang. The miners may know who took it.",
-      "guardian": "Alpha Wolf"
+      "guardian": "Alpha Wolf",
+      "hazard": "BLIGHT"
     },
     {
       "index": 3,
@@ -48,7 +124,8 @@
       "mission": "Lamps below the mountain",
       "opening": "Rowan: ‘My people are still below. Bring them out before you ask about missing stone.’ You follow abandoned lamps into the tunnels while Tessa organizes the returning families.",
       "ending": "The last miners emerge. Rowan opens his records: ward-stone was shipped under military authority. He will guide you to the Deep Shaft to recover the original order.",
-      "guardian": "Tunnel Broodmother"
+      "guardian": "Tunnel Broodmother",
+      "hazard": "LAMPS"
     },
     {
       "index": 4,
@@ -60,7 +137,8 @@
       "mission": "The sealed order",
       "opening": "The shaft office lies beyond a monster-held lift. Rowan: ‘That signature purchased silence as well as stone.’ Cedric recognizes his house’s crest on an empty crate.",
       "ending": "You recover the order intact. Cedric asks for one night before it reaches Elin. You refuse; he follows you anyway. The Chieftain holds the passage through The Fracture.",
-      "guardian": "Shaft Overseer"
+      "guardian": "Shaft Overseer",
+      "hazard": "ROCKFALL"
     },
     {
       "index": 5,
@@ -72,7 +150,8 @@
       "mission": "Open the mountain road",
       "opening": "Elin: ‘We investigate houses after we bring our people home. Open that passage.’ Rowan marks the Hollow Vein on your chart for a safer future, once the fighting ends.",
       "ending": "The Orc Chieftain’s blockade breaks. Your second promotion names the miners you brought home. The requisition refers to an archive beneath the old royal quarter. Cedric insists on seeing it himself.",
-      "guardian": "Orc Chieftain"
+      "guardian": "Orc Chieftain",
+      "hazard": "WAR_DRUMS"
     },
     {
       "index": 6,
@@ -84,7 +163,8 @@
       "mission": "A way out for the living",
       "opening": "Tessa is escorting families through the ruined quarter when the dead cut off the road. ‘Hold the colonnade. They cannot outrun what is following us.’",
       "ending": "The families escape along the reopened road. A keeper gives Tessa a chapel key: the Sunken Hall holds the testimony the court tried to bury.",
-      "guardian": "Colonnade Sentinel"
+      "guardian": "Colonnade Sentinel",
+      "hazard": "HOLD_LINE"
     },
     {
       "index": 7,
@@ -96,7 +176,8 @@
       "mission": "The price of a name",
       "opening": "Cedric reaches the testimony first. ‘If this is true, everything my father promised was bought with stolen wards.’ The dead close in before he can hide the pages.",
       "ending": "Cedric carries a wounded keeper out instead of taking the evidence. He leaves the pages in your hands. ‘Let the crown hear it.’ The pact itself remains in the Drowned Archive.",
-      "guardian": "Drowned Castellan"
+      "guardian": "Drowned Castellan",
+      "hazard": "FLOOD"
     },
     {
       "index": 8,
@@ -108,7 +189,8 @@
       "mission": "What the kingdom swore",
       "opening": "Rowan reads the pact: Cindergard guarded the boundary wards; the dragons left its settlements untouched. A royal faction dismantled those wards to build weapons. Ashwing answered with devastation. The Lich Acolyte feeds on both betrayals.",
       "ending": "The ritual ends. Your third promotion carries an order to protect the Spire’s foothills. Neither a noble seal nor an old grievance excuses killing civilians. The company will confront Ashwing.",
-      "guardian": "Lich Acolyte"
+      "guardian": "Lich Acolyte",
+      "hazard": "RITUAL"
     },
     {
       "index": 9,
@@ -120,7 +202,8 @@
       "mission": "A foothold in the ash",
       "opening": "Elin: ‘An army marches on what reaches its camp. Secure the approach before anyone climbs.’ Cedric takes a place among the wagon guards, his house’s crest covered.",
       "ending": "A defended supply camp replaces the abandoned roadblock. Messages from Hearthglen arrive with fresh provisions. Your next duty is to hold the Scarred Path against the creatures descending from the summit.",
-      "guardian": "Ashen Wyvern"
+      "guardian": "Ashen Wyvern",
+      "hazard": "THIN_AIR"
     },
     {
       "index": 10,
@@ -132,7 +215,8 @@
       "mission": "For those below",
       "opening": "An order bearing Cedric’s family seal commands him to withdraw and surrender the evidence. He tears it in half. ‘My oath was to Cindergard. Stand with me.’",
       "ending": "The assault breaks against your company. Cedric sends the evidence to court under his own name. Tessa carries the survivors down; you advance toward the Wyrm’s Hollow.",
-      "guardian": "Stormbound Guardian"
+      "guardian": "Stormbound Guardian",
+      "hazard": "SIEGE"
     },
     {
       "index": 11,
@@ -144,7 +228,8 @@
       "mission": "The duty that remains",
       "opening": "Ashwing waits above the broken pact sanctuary. ‘Your kingdom stole the peace.’ Elin answers: ‘Then its court will answer for it. Its children will not.’ Your company advances together.",
       "ending": "Ashwing falls. In Cindergard’s court, the requisitions are read aloud and the responsible nobles stripped of command. Cedric testifies. Elin names your final rank and the title Dragonbane. Back in Hearthglen, Mara sets two more places at the table. The roads remain open; the kingdom’s future is work you can share.",
-      "guardian": "Ashwing, the Red Wyrm"
+      "guardian": "Ashwing, the Red Wyrm",
+      "hazard": "COMPANY"
     }
   ],
   "chapters": [

@@ -4,9 +4,11 @@ import java.util.*;
 public final class PostGame {
     private PostGame(){}
     public record Bounty(String id,String name,Area area,String text){}
-    public static final List<Bounty> BOUNTIES=KingdomData.CINDERGARD.bounties();
+    public static final List<Bounty> BOUNTIES=KingdomData.bounties();
     public static final String[] BOSSES=KingdomData.CINDERGARD.bosses().toArray(String[]::new);
     public static final int DAILY=5;
+    /** Rematches are Cindergard's four region bosses, in region order. */
+    public static Area rematchArea(int i){return Area.of("cindergard").get(i);}
 
     public static boolean unlocked(Set<String> cleared){return cleared.contains(Area.DRAGONS_SPIRE.name());}
     public static int level(Player p){return Math.max(60,Math.min(Balance.MAX_LEVEL,p.getLevel()));}
@@ -37,7 +39,7 @@ public final class PostGame {
         String a=active(flags);flags.removeIf(f->f.startsWith("post:active:"));List<String> out=new ArrayList<>();if(a==null)return out;
         String[] parts=a.split(":",2);boolean bounty=parts[0].equals("bounty");String key="post:won:"+a;boolean first=flags.add(key);
         int level=level(p);
-        Area area=bounty?bounty(parts[1]).area():Area.values()[Integer.parseInt(parts[1])];
+        Area area=bounty?bounty(parts[1]).area():rematchArea(Integer.parseInt(parts[1]));
         int coins=bounty?(first?300:80):(first?600:150);p.addCoins(coins);
         if(first||!bounty){Equipment item=Equipment.regionalDrop(random,level,true,p.getPlayerClass(),area);
             if(inventory.size()<30){inventory.add(item);out.add("Reward: "+item.name()+" ("+item.rarity().name().toLowerCase(Locale.ROOT)+").");}else{p.addCoins(item.value());out.add("Pack full: sold the reward for "+item.value()+" coins.");}}
@@ -53,7 +55,7 @@ public final class PostGame {
         m.put("unlocked",unlocked(cleared));m.put("level",level(p));m.put("left",Math.max(0,DAILY-usedToday(flags)));
         m.put("bounties",BOUNTIES.stream().map(b->Map.of("id",b.id(),"name",b.name(),"region",b.area().getDisplayName(),"text",b.text(),"done",flags.contains("post:won:bounty:"+b.id()))).toList());
         List<Map<String,Object>> rematches=new ArrayList<>();
-        for(int i=0;i<BOSSES.length;i++)rematches.add(Map.of("id",String.valueOf(i),"name",BOSSES[i],"region",Area.values()[i].getDisplayName(),"text",BossPattern.lesson(BOSSES[i]),"done",flags.contains("post:won:rematch:"+i)));
+        for(int i=0;i<BOSSES.length;i++)rematches.add(Map.of("id",String.valueOf(i),"name",BOSSES[i],"region",rematchArea(i).getDisplayName(),"text",BossPattern.lesson(BOSSES[i]),"done",flags.contains("post:won:rematch:"+i)));
         m.put("rematches",rematches);
         return m;
     }

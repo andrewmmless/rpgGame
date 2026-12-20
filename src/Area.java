@@ -9,22 +9,32 @@
 
 public enum Area {
 
-    WHISPERING_WOODS("Whispering Woods", 1, 15),
-    STONEFANG_CAVES("Stonefang Caves", 16, 30),
-    FORGOTTEN_RUINS("Forgotten Ruins", 31, 45),
-    DRAGONS_SPIRE("Dragon's Spire", 46, 60);
+    // Cindergard. A new kingdom appends its four regions here, in story order, with its id
+    // from resources/kingdoms/index.json. Routes are numbered three per region in this order.
+    WHISPERING_WOODS("cindergard", "Whispering Woods", 1, 15),
+    STONEFANG_CAVES("cindergard", "Stonefang Caves", 16, 30),
+    FORGOTTEN_RUINS("cindergard", "Forgotten Ruins", 31, 45),
+    DRAGONS_SPIRE("cindergard", "Dragon's Spire", 46, 60);
+
+    private final String kingdom;
 
     private final String displayName;
     private final int minLevel;
     private final int maxLevel;
 
-    Area(String displayName, int minLevel, int maxLevel) {
+    Area(String kingdom, String displayName, int minLevel, int maxLevel) {
+        this.kingdom = kingdom;
         this.displayName = displayName;
         this.minLevel = minLevel;
         this.maxLevel = maxLevel;
     }
 
     public String getDisplayName() { return displayName; }
+    public String getKingdom() { return kingdom; }
+    /** The regions of one kingdom, in story order. */
+    public static java.util.List<Area> of(String kingdom) {
+        return java.util.Arrays.stream(values()).filter(a -> a.kingdom.equals(kingdom)).toList();
+    }
     public int getMinLevel() { return minLevel; }
     public int getMaxLevel() { return maxLevel; }
 

@@ -2,7 +2,7 @@ import java.util.*;
 /** One authored decision with consequences at later campaign milestones. */
 public final class StoryConsequences {
  private StoryConsequences(){}
- public static int catchupXp(Player p,Set<String> flags,Set<String> cleared){int target=1;for(SubArea r:SubArea.ALL)if(r.complete(flags,cleared))target=Math.max(target,r.index()==11?60:SubArea.get(r.index()+1).minLevel());if(p.getLevel()>=target)return 0;int xp=-p.getXp();for(int n=p.getLevel();n<target;n++)xp+=Balance.xpNeeded(n);return Math.max(0,xp);}
+ public static int catchupXp(Player p,Set<String> flags,Set<String> cleared){int target=1;for(SubArea r:SubArea.ALL)if(r.complete(flags,cleared))target=Math.max(target,Balance.storyTarget(r.index()));if(p.getLevel()>=target)return 0;int xp=-p.getXp();for(int n=p.getLevel();n<target;n++)xp+=Balance.xpNeeded(n);return Math.max(0,xp);}
  public static String choice(Set<String> flags){return flags.contains("story:verdict:protect")?"protect":flags.contains("story:verdict:reveal")?"reveal":"";}
  public static boolean available(Set<String> flags,Set<String> cleared){return SubArea.get(4).complete(flags,cleared)&&choice(flags).isEmpty();}
  public static void choose(String value,Set<String> flags,Set<String> cleared){CoopDungeon.require(available(flags,cleared),"The sealed order decision is not available or has already been made.");CoopDungeon.require(Set.of("reveal","protect").contains(value),"Choose how to handle Cedric's evidence.");flags.add("story:verdict:"+value);}

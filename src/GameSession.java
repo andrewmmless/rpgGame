@@ -31,6 +31,8 @@ public final class GameSession {
     private int activeRoute() {return claimed.stream().filter(f->f.startsWith("route:active:")).mapToInt(f->Integer.parseInt(f.substring(13))).findFirst().orElse(-1);}
     private SubArea route() {int index=activeRoute();return index<0||towerFloor>0?null:SubArea.get(index);}
     public boolean unlocked(Area target) {return SubArea.get(target.ordinal()*3).unlocked(claimed,cleared);}
+    /** Death penalties grow over Cindergard's four regions and then hold at the highest tier. */
+    private int penaltyTier(){return Math.min(3,highestRoute().area().ordinal());}
     private SubArea highestRoute() {return SubArea.ALL.stream().filter(r->r.unlocked(claimed,cleared)).reduce((a,b)->b).orElse(SubArea.get(0));}
     private int shopLevel() {return Math.min(player.getLevel(),highestRoute().maxLevel());}
     private Equipment routeDrop(boolean boss,SubArea route) {
@@ -59,6 +61,7 @@ public final class GameSession {
         switch(action) {
             case "npc_accept","npc_deliver" -> {inTown();say(NpcQuests.command(action,value,player,claimed,cleared));}
             case "side_accept" -> {inTown();say(Chapters.accept(value,claimed,cleared));}
+            case "travel" -> {inTown();say(Kingdoms.travel(value,claimed,cleared));}
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
@@ -89,7 +92,7 @@ public final class GameSession {
                 inTown();Enemy foe=PostGame.start(action,value,player,claimed,cleared);
                 claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.remove("elite:active");
                 enemy=foe;applyDifficulty(enemy);towerFloor=0;room=0;
-                area=action.equals("bounty")?PostGame.bounty(value).area():Area.values()[Integer.parseInt(value)];
+                area=action.equals("bounty")?PostGame.bounty(value).area():PostGame.rematchArea(Integer.parseInt(value));
                 combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
                 say(action.equals("bounty")?"Bounty: "+PostGame.bounty(value).text():"Rematch: "+BossPattern.lesson(enemy.getName()));
                 say("Encountered "+enemy.getName()+" (level "+enemy.getLevel()+").");
@@ -289,7 +292,7 @@ public final class GameSession {
         }
     }
     private void applyDeathPenalty(){
-        deaths++;int tier=highestRoute().area().ordinal(),percent=15+5*tier;
+        deaths++;int tier=penaltyTier(),percent=15+5*tier;
         int xpLoss=(player.getXp()*percent+99)/100,coinLoss=(int)(((long)player.getCoins()*(10+5*tier)+99)/100);
         player.setXp(player.getXp()-xpLoss);player.spendCoins(coinLoss);
         int materialsLost=0;for(Gathering g:Gathering.values())for(int i=0;i<3;i++){int owned=g.owned(claimed,i);int loss=owned*(5+5*tier)/100;if(loss>0){g.consume(claimed,i,loss);materialsLost+=loss;}}
@@ -390,7 +393,7 @@ public final class GameSession {
         Map<String,Object> view=new LinkedHashMap<>();
         view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
         view.put("difficulty",difficulty());
-        view.put("deathPenalty",Map.of("xpPercent",15+5*highestRoute().area().ordinal(),"coinPercent",10+5*highestRoute().area().ordinal(),"materialPercent",5+5*highestRoute().area().ordinal()));
+        view.put("deathPenalty",Map.of("xpPercent",15+5*penaltyTier(),"coinPercent",10+5*penaltyTier(),"materialPercent",5+5*penaltyTier()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());
         view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
@@ -400,7 +403,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hz.title,"action",hz.action,"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hz.rule));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
