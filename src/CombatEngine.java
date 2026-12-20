@@ -41,7 +41,7 @@ public final class CombatEngine {
             case OBJECTIVE -> events.add("You work on the mission while the enemy advances.");
             case ATTACK -> events.add(enemy.airborne()?enemy.getName()+" is in the air. Your attack cannot reach it.":"Attack dealt "+enemy.receiveDamage(player.rollDamage(random,-2,2),DamageType.PHYSICAL)+" damage.");
             case ABILITY -> {player.spendResource(ability.cost());ability.effect().apply(player,enemy,random,events);cooldowns.put(ability.id(),ability.cooldown());}
-            case DEFEND -> {player.applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));player.restoreResource(6);events.add("You brace for the next attack and recover 6 resource.");}
+            case DEFEND -> {player.applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));int back=player.defendResource();player.restoreResource(back);events.add("You brace for the next attack and recover "+back+" resource.");}
             case POTION -> {player.usePotion();events.add("You drink a potion.");}
             case FLEE -> {if(random.nextDouble()<player.getFleeChance()){outcome=CombatResult.Outcome.FLED;events.add("You escaped.");}else events.add("Escape failed.");}
         }

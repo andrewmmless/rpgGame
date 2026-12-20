@@ -292,11 +292,23 @@ public final class GameSession {
                         if(claimed.remove("mission:rescue")){int payment=20+path.minLevel()*2;player.addCoins(payment);claimed.add("story:relief:"+path.index());say("The rescued workers reach the capital: +"+payment+" coins. Your relief service is recorded.");}
                         if(first){int xp=Balance.storyClearXp(player.getLevel(),player.getXp(),path.index());player.gainXp(xp);say(StoryConsequences.ending(path.index(),path.ending(),claimed));say("First route clear: +"+xp+" XP."+(path.index()<11?" The next route is open.":" Your campaign is complete."));}
                         else say("Patrol complete. The road remains safe.");
-                        if(path.index()%3==2){say("Boss trophy: +1 "+BossMaterials.award(claimed,path.index())+". Use it at the Forge.");cleared.add(area.name());say(Campaign.region(area).quest()+" complete. Claim the region reward in your journal.");}
+                        if(path.index()%3==2){say("Boss trophy: +1 "+BossMaterials.award(claimed,path.index())+". Use it at the Forge.");boolean promoted=cleared.add(area.name());int ranks=WorldNames.promotions(cleared);if(promoted&&ranks>0&&ranks<=WorldNames.POWERS.size())say("Promotion: "+WorldNames.rank(player.getPlayerClass(),cleared)+". New power: "+WorldNames.POWERS.get(ranks-1));say(Campaign.region(area).quest()+" complete. Claim the region reward in your journal.");}
                     }
                     else {cleared.add(area.name());say("Region complete. Your existing expedition progress has been preserved.");}
                     mode=Mode.COMPLETE;room=5;
                 } else { room++;mode=Mode.TRAIL; }
+    }
+    /** One plain hint when equipment is missing, unequipped or far behind the current road. */
+    private String gearAdvice(){
+        for(Equipment.Slot slot:Equipment.Slot.values()){
+            String word=slot==Equipment.Slot.WEAPON?"weapon":"armour";
+            Equipment worn=inventory.stream().filter(i->i.id().equals(equipped.get(slot))).findFirst().orElse(null);
+            Optional<Equipment> better=inventory.stream().filter(i->i.slot()==slot&&(worn==null||i.power()>=worn.power()+3)).max(Comparator.comparingInt(Equipment::power));
+            if(better.isPresent())return "You carry a better "+word+": "+better.get().name()+". Equip it from your pack.";
+            if(worn==null)return "You have no "+word+". Buy one at the Hearthforge.";
+            if(worn.level()+8<shopLevel())return "Your "+word+" is level "+worn.level()+". The Hearthforge sells level "+shopLevel()+" gear, or you can upgrade it there.";
+        }
+        return "";
     }
     private int openedChests() { return (int)claimed.stream().filter(id->id.startsWith("chest:")).count(); }
     private int availableChests() { return Math.max(0,(kills>=3?1:0)+cleared.size()+towerBest-openedChests()); }
@@ -375,7 +387,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hz.title,"action",hz.action,"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hz.rule));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

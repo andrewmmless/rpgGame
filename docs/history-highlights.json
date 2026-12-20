@@ -403,11 +403,19 @@
     },
     {
       "title": "Bounties and rematches",
-      "commit": "HEAD",
+      "commit": "dffc6e7",
       "tags": [
         "gameplay"
       ],
       "text": "After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day."
+    },
+    {
+      "title": "Promotions with real powers",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack."
     }
   ],
   "next": [

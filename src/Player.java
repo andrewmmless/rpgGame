@@ -41,7 +41,7 @@ public abstract class Player extends Character {
         }
         xp=level==Balance.MAX_LEVEL?0:(int)total;
     }
-    private void recalculateStats(){CharacterBuild.Specialisation spec=CharacterBuild.specialisation(buildFlags);maxHealth=(playerClass.health+10*(level-1)+4*CharacterBuild.value(buildFlags,"VITALITY"))*(100+(spec==null?0:spec.health))/100; attackPower=playerClass.attack+3*(level-1)+CharacterBuild.value(buildFlags,"POWER"); defence=(playerClass.armour+2*(level-1)+CharacterBuild.value(buildFlags,"ARMOUR"))*(100+(spec==null?0:spec.armour))/100; health=Math.min(health,maxHealth);}
+    private void recalculateStats(){CharacterBuild.Specialisation spec=CharacterBuild.specialisation(buildFlags);int ranks=WorldNames.promotions(storyClears);maxHealth=(playerClass.health+10*(level-1)+4*CharacterBuild.value(buildFlags,"VITALITY"))*(100+(spec==null?0:spec.health))/100*(ranks>=1?108:100)/100; attackPower=playerClass.attack+3*(level-1)+CharacterBuild.value(buildFlags,"POWER");if(ranks>=4)attackPower+=attackPower/10; defence=(playerClass.armour+2*(level-1)+CharacterBuild.value(buildFlags,"ARMOUR"))*(100+(spec==null?0:spec.armour))/100; health=Math.min(health,maxHealth);}
     public int getLevel(){return level;} public int getXp(){return xp;}
     public int getXpToNextLevel(){return level==Balance.MAX_LEVEL?0:Balance.xpNeeded(level);}
     public void setLevel(int value){if(value<1||value>Balance.MAX_LEVEL)throw new IllegalArgumentException(); level=value; recalculateStats(); resource=Math.min(resource,getMaxResource());}
@@ -51,7 +51,9 @@ public abstract class Player extends Character {
     public boolean spendCoins(int amount){if(amount<0)throw new IllegalArgumentException(); if(amount>coins)return false; coins-=amount;return true;}
     public int getPotions(){return potions;} public void setPotions(int value){if(value<0)throw new IllegalArgumentException();potions=value;}
     public void addPotion(){potions++;}
-    public boolean usePotion(){if(potions==0 || health==maxHealth || isDead())return false;potions--;heal(Math.max(1,maxHealth*40/100));return true;}
+    public boolean usePotion(){if(potions==0 || health==maxHealth || isDead())return false;potions--;heal(Math.max(1,maxHealth*(WorldNames.promotions(storyClears)>=2?50:40)/100));return true;}
+    /** Resource restored by Defend; the third promotion raises it. */
+    public int defendResource(){return WorldNames.promotions(storyClears)>=3?10:6;}
     public int getSwordDamage(){return swordDamage;} public void setSwordDamage(int value){if(value<0)throw new IllegalArgumentException(); swordDamage=value;}
     public void upgradeSword(int amount){if(amount<0)throw new IllegalArgumentException();swordDamage=Math.addExact(swordDamage,amount);}
     public void setHealth(int value){health=Math.max(0,Math.min(maxHealth,value));}

@@ -73,6 +73,7 @@ function nextQuest(){
     return {label:String(story.action).startsWith('report')?'Report to Captain Elin':'Speak to Captain Elin',town:'capital',place:'barracks',node:'CAPITAL',detail:story.text};
   const ready=(game.sideStories||[]).find(q=>q.accepted&&!q.complete&&q.progress>=q.amount);
   if(ready){const vid=Object.keys(VILLAGES).find(k=>VILLAGES[k].name===ready.village)||'hearthglen';return {label:'Return to '+ready.giver+' in '+ready.village,town:vid,place:'velder',node:'V_'+vid,detail:ready.title};}
+  if(game.gearAdvice&&(game.player?.level||1)>=3)return {label:/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear',town:'capital',place:'forge',node:'CAPITAL',detail:game.gearAdvice};
   const route=game.routes?.find(r=>r.unlocked&&!r.complete);
   if(!route){const pg=game.postGame;if(pg?.unlocked&&pg.left>0&&[...(pg.bounties||[]),...(pg.rematches||[])].some(b=>!b.done))return {label:'Take a bounty at the Noticeboard',town:'capital',place:'board',node:'CAPITAL',detail:'Bounties and boss rematches for the Dragonbane.'};return null;}
   if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
@@ -644,10 +645,16 @@ const SCREENS={
     (game.sideStories||[]).filter(q=>!q.complete).forEach((q,i)=>{
       const ready=q.accepted&&q.progress>=q.amount;
       h+=BTN('sq'+i,(ready?'★ ':q.accepted?'':'New: ')+q.title+' · '+(q.accepted?q.progress+'/'+q.amount:q.giver),{dis:true,desc:q.giver+' ('+q.village+'): '+q.text+(q.accepted?' Find them on '+q.where+'.':' Talk to '+q.giver+' in '+q.village+' to accept.')+' Reward: '+q.reward+'.'});});
+    h+=BTN('j-promo','Promotions · '+(game.promotions||[]).filter(r=>r.earned).length+'/4',{desc:'Your rank and the powers it grants.'});binds.push(['j-promo',()=>showScreen(scene,'promotions')]);
     if((game.chapters||[]).some(c=>c.number===4&&c.complete)){h+=BTN('j-ending','Watch the ending again',{desc:'Walk into the court of Cindergard once more, then roll the credits.'});binds.push(['j-ending',()=>{scene.game.events.emit('uiClose');scene.scene.start('ending');}]);}
     const arch=game.storyArchive||[];
     if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  promotions(scene){
+    let h='<h2>Promotions</h2><p>Each region you free earns a promotion and a lasting power.</p>';
+    (game.promotions||[]).forEach((r,i)=>{h+=BTN('pm'+i,(r.earned?'✓ ':'🔒 ')+r.rank,{dis:!r.earned,desc:r.power+(r.earned?'':' Earned by freeing '+r.region+'.')});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
   },
   bounties(scene){
     const pg=game.postGame||{},binds=[];
