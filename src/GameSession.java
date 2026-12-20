@@ -116,8 +116,9 @@ public final class GameSession {
             }
             case "cache" -> {
                 require(mode==Mode.SHRINE,"There is no cache here.");
-                player.addCoins(12+player.getLevel()*2);player.addPotion();room++;mode=Mode.TRAIL;
-                say("You take a potion and a pouch of coins from the cache.");
+                boolean extra=area==Area.STONEFANG_CAVES&&Chapters.perk("night_shift",claimed);
+                player.addCoins(12+player.getLevel()*2);player.addPotion();if(extra)player.addPotion();room++;mode=Mode.TRAIL;
+                say(extra?"You take two potions and a pouch of coins from the well-stocked cache.":"You take a potion and a pouch of coins from the cache.");
             }
             case "town" -> {
                 require(mode!=Mode.COMBAT,"Use Run to escape combat first.");
@@ -207,7 +208,7 @@ public final class GameSession {
             default -> throw new IllegalArgumentException("Unknown action.");
         }
         if(Set.of("combat","objective","cache","spring","road_choice").contains(action)&&!(action.equals("combat")&&value!=null&&rivalWasActive)){rewardAdd("xp",Math.max(0,totalXp()-xpBefore));rewardAdd("coins",Math.max(0,player.getCoins()-coinsBefore));}
-        if(mode==Mode.TOWN&&claimed.contains(StoryPath.REPORT)){String done=Chapters.complete(Area.WHISPERING_WOODS,player,claimed);if(done!=null)say(done);}
+        if(mode==Mode.TOWN)Chapters.completeReported(player,claimed).forEach(this::say);
         player.configureBuild(claimed,cleared);
     }
     private void fight(String value) {
@@ -340,7 +341,7 @@ public final class GameSession {
         view.put("deathPenalty",Map.of("xpPercent",15+5*highestRoute().area().ordinal(),"coinPercent",10+5*highestRoute().area().ordinal(),"materialPercent",5+5*highestRoute().area().ordinal()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());
-        view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));
+        view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
         view.put("recipes",Crafting.view(player,claimed,cleared));
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()&&Set.of(Mode.COMBAT,Mode.OBJECTIVE).contains(mode)){MissionObjective objective=StoryConsequences.objective(route().index(),claimed);view.put("missionObjective",Map.of("title",objective.title,"action",objective.action,"progress",missionValue("work",0),"integrity",missionValue("integrity",100),"escort",objective==MissionObjective.ESCORT,"help",objective==MissionObjective.ESCORT?"Escort twice per encounter. Each escort restores 15 integrity; other turns cost 5. Work takes your combat turn.":objective==MissionObjective.SEAL?"Disrupt twice per encounter. Disrupting halves incoming damage that turn, but deals no damage.":"Search twice per encounter. Searching takes your turn while the enemy can attack. Finish searching after battle if needed."));}

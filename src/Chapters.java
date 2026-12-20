@@ -12,7 +12,7 @@ public final class Chapters {
     public enum Kind { TOKEN, HUNT }
 
     public record SideStory(String id,Area area,String village,String giver,String title,String request,String ending,String epilogue,
-                            Kind kind,int route,List<String> targets,String noun,int amount,int chance,int coins,int xp,int potions,String itemName,String perk) {
+                            Kind kind,int route,List<String> targets,String noun,int amount,int chance,int coins,int xp,int potions,String itemName,String perk,Equipment.Slot itemSlot) {
         public String accepted(){return "side:accepted:"+id;}
         public String done(){return "side:done:"+id;}
         public String count(){return "side:n:"+id+":";}
@@ -20,13 +20,15 @@ public final class Chapters {
 
     public record Beat(String waystation,String guardian) {}
 
-    public record Chapter(int number,Area area,String title,int coins,int potions,String closing) {
+    public record Chapter(int number,Area area,String title,int coins,int potions,String closing,String reportFlag) {
         public String flag(){return "chapter:done:"+area.name();}
     }
 
     public static final List<Chapter> CHAPTERS=List.of(
         new Chapter(1,Area.WHISPERING_WOODS,"The Eastern Road",120,3,
-            "Elin pins the broken seal to the muster board. ‘This is why we keep the roads.’ The Stonefang road is open.")
+            "Elin pins the broken seal to the muster board. ‘This is why we keep the roads.’ The Stonefang road is open.",StoryPath.REPORT),
+        new Chapter(2,Area.STONEFANG_CAVES,"Under the Mountain",220,4,
+            "Rowan hangs a lamp at the camp gate for every miner you brought home. Elin reads the requisition twice. ‘An archive under the old royal quarter. Then that is where we go.’",StoryPath.CAVES_REPORT)
     );
 
     public static final List<SideStory> SIDE_STORIES=List.of(
@@ -35,26 +37,48 @@ public final class Chapters {
             "Dunmore turns the badges over. ‘Edda's is scratched with an arrow. She left us a trail.’ Two days later, Edda Vane and the last watchmen walk into Hearthglen alive.",
             "Edda Vane and the lost watchmen came home. The Hollow Reach signal fires burn again, and the watch keeps the Woods waystations stocked.",
             Kind.TOKEN,1,List.of(),"Watch badge",3,50,60,120,2,"",
-            "Woods waystation springs restore 60% health"),
+            "Woods waystation springs restore 60% health",Equipment.Slot.WEAPON),
         new SideStory("wolves_fold",Area.WHISPERING_WOODS,"Hearthglen","Wren the Shepherd","Wolves at the fold",
             "‘The pack takes a lamb every night. Thin out the wolves and boars on the Woods roads, and my flock can graze again.’",
             "Wren counts her flock twice and laughs. ‘All here.’ She presses a wool-wrapped bundle of potions into your hands.",
             "Wren's flock grazes the high meadow again, and Hearthglen has wool to trade for the first time this year.",
-            Kind.HUNT,-1,List.of("Wolf","Boar","Packleader","Watchhound"),"beast",5,100,45,100,3,"",""),
+            Kind.HUNT,-1,List.of("Wolf","Boar","Packleader","Watchhound"),"beast",5,100,45,100,3,"","",Equipment.Slot.WEAPON),
         new SideStory("glowing_feather",Area.WHISPERING_WOODS,"Hearthglen","Little Pip","The glowing feather",
             "‘My feather glows near the old stones! There are more in the Blighted Grove, I know it. Bring me two? Please? Do not tell the elder.’",
             "Pip holds the feathers up to the ward stone. They hum together. ‘They are pieces of the ward!’ Iven sets one into a weapon for you, and Pip keeps the other for luck.",
             "Little Pip keeps a ward-light feather for luck. It hums whenever the road is safe, and the whole village listens for it.",
-            Kind.TOKEN,2,List.of(),"Ember feather",2,40,40,160,0,"Wardlight","")
+            Kind.TOKEN,2,List.of(),"Ember feather",2,40,40,160,0,"Wardlight","",Equipment.Slot.WEAPON),
+        new SideStory("night_shift",Area.STONEFANG_CAVES,"Stonefang Camp","Mother Tolliver","The night shift",
+            "‘My Jem went down with the night shift. They chalk a tally tag at every turning so the rescuers can follow. Find their tags in the Entrance Tunnels.’",
+            "The tags lead to a sealed side gallery. Behind the rubble, Jem and four miners are alive, thin and blinking at the light. Mother Tolliver does not let go of him for a long time.",
+            "Jem Tolliver and the lost night shift came home. The camp quartermaster now leaves extra potions in every cache below the mountain.",
+            Kind.TOKEN,3,List.of(),"Tally tag",3,50,90,350,2,"",
+            "Stonefang supply caches hold an extra potion",Equipment.Slot.WEAPON),
+        new SideStory("seventeen_cracks",Area.STONEFANG_CAVES,"Stonefang Camp","Sapper Orla","Seventeen cracks",
+            "‘The spiders and trolls are boring through my supports. Every one you drive off is a crack I do not have to count. Clear six of them.’",
+            "Orla taps the ceiling and listens. ‘Holding.’ She hands you a coat stitched with sapper's plates. ‘It has kept me alive under worse.’",
+            "Sapper Orla shored up the Stonefang galleries. Her count of new cracks fell to zero, and the miners went back to work.",
+            Kind.HUNT,-1,List.of("Spider","Troll","Broodmother"),"tunnel-borer",6,100,80,300,1,"Sapper's","",Equipment.Slot.ARMOUR),
+        new SideStory("drums_deep",Area.STONEFANG_CAVES,"Stonefang Camp","Miner Hale","Drums in the deep",
+            "‘Those drums are signals, I tell you. The orcs carry carved tablets for their beats. Bring me two from The Fracture and I will read them.’",
+            "Hale works out the beat by lamplight. ‘Payment received. Hold the pass.’ He looks up, pale. ‘Someone paid them, with crown ward-stone.’ He gives you a hammer-forged weapon from the camp's last good steel.",
+            "Miner Hale's reading of the orc drums proved the blockade was paid for. His testimony waits for the court, beside the sealed order.",
+            Kind.TOKEN,5,List.of(),"Drum tablet",2,40,100,400,0,"Drumbreaker","",Equipment.Slot.WEAPON)
     );
 
-    private static final Map<Integer,Beat> BEATS=Map.of(
-        0,new Beat("Tessa hands out bread from the lead wagon. ‘Eat while it's warm.’ Cedric takes a heel of bread without a word, then gives half to the drover.",
-                   "A scarred packleader blocks the road with the pack fanned out behind it. The drovers hold the oxen still."),
-        1,new Beat("The second watchpost is empty, its brazier cold. Tessa finds the patrol roster; three names are crossed out in a hurry. ‘They left alive,’ she says. ‘Someone made them leave.’",
-                   "Something huge has made the last watchpost its den. Behind it, the ward socket has been pried open with a crowbar."),
-        2,new Beat("Cedric is waiting at the camp, the road behind him clear. ‘Elin said hold. I held.’ For once he does not sound proud, only tired.",
-                   "The Alpha Wolf circles a stripped ward stone, eyes burning with the same blight as the trees. It does not flee. It has nowhere left to go.")
+    private static final Map<Integer,Beat> BEATS=Map.ofEntries(Map.entry(-1,new Beat("","")),
+        Map.entry(0,new Beat("Tessa hands out bread from the lead wagon. ‘Eat while it's warm.’ Cedric takes a heel of bread without a word, then gives half to the drover.",
+                   "A scarred packleader blocks the road with the pack fanned out behind it. The drovers hold the oxen still.")),
+        Map.entry(1,new Beat("The second watchpost is empty, its brazier cold. Tessa finds the patrol roster; three names are crossed out in a hurry. ‘They left alive,’ she says. ‘Someone made them leave.’",
+                   "Something huge has made the last watchpost its den. Behind it, the ward socket has been pried open with a crowbar.")),
+        Map.entry(2,new Beat("Cedric is waiting at the camp, the road behind him clear. ‘Elin said hold. I held.’ For once he does not sound proud, only tired.",
+                   "The Alpha Wolf circles a stripped ward stone, eyes burning with the same blight as the trees. It does not flee. It has nowhere left to go.")),
+        Map.entry(3,new Beat("At a lamp station halfway down, Tessa counts the miners you have found against Rowan's roster. ‘Twelve,’ she says. ‘He wrote nineteen.’ Rowan relights the lamp and keeps walking.",
+                   "The tunnel opens into a nest of webbing. Something large shifts above the lamps, and the miners behind you go very quiet.")),
+        Map.entry(4,new Beat("In the shaft office, Cedric finds an empty crate stamped with his house's crest. He turns it to the wall. ‘Not yet,’ he says. ‘Not until we have the order.’",
+                   "The Shaft Overseer guards the lift cage with the order chest chained beside it. It was told to keep this door shut, and it has.")),
+        Map.entry(5,new Beat("Elin herself comes down to the last camp. ‘Rowan's people have walked out of every tunnel but this one. We open it today.’ Cedric checks his blade twice.",
+                   "The Orc Chieftain stands behind a wall of stolen ward-stone, drums pounding at his back. ‘Paid in full,’ he growls. ‘The pass stays shut.’"))
     );
 
     public static Beat beat(int routeIndex){return BEATS.get(routeIndex);}
@@ -64,7 +88,7 @@ public final class Chapters {
     static int count(SideStory s,Set<String> flags){return flags.stream().filter(f->f.startsWith(s.count())).mapToInt(f->Integer.parseInt(f.substring(s.count().length()))).findFirst().orElse(0);}
     private static void setCount(SideStory s,Set<String> flags,int value){flags.removeIf(f->f.startsWith(s.count()));flags.add(s.count()+value);}
     static boolean open(SideStory s,Set<String> flags,Set<String> cleared){
-        int first=s.area().ordinal()*3;return SubArea.get(first).unlocked(flags,cleared)&&flags.contains(StoryPath.ACCEPT);
+        int first=s.area().ordinal()*3;return SubArea.get(first).unlocked(flags,cleared)&&flags.contains(StoryPath.ACCEPT)&&(first==0||flags.contains(StoryPath.REPORT));
     }
     public static boolean perk(String id,Set<String> flags){return flags.contains("side:done:"+id);}
 
@@ -108,10 +132,11 @@ public final class Chapters {
         StringBuilder msg=new StringBuilder(s.ending()).append(" +").append(s.coins()).append(" coins, +").append(s.xp()).append(" XP");
         if(s.potions()>0)msg.append(", +").append(s.potions()).append(" potions");
         if(!s.itemName().isEmpty()){
-            int level=Math.max(s.area().getMinLevel(),Math.min(s.area().getMaxLevel(),Math.max(10,p.getLevel())));
-            Equipment item=new Equipment(UUID.randomUUID().toString(),s.itemName()+" "+Equipment.weaponName(p.getPlayerClass(),Equipment.Rarity.RARE),
-                Equipment.Slot.WEAPON,Equipment.Rarity.RARE,level,2+level/2+3+2,0,WeaponAttribute.FOCUS);
-            if(inventory.size()<30){inventory.add(item);msg.append(", ").append(item.name()).append(" (rare weapon)");}
+            int level=Math.max(s.area().getMinLevel(),Math.min(s.area().getMaxLevel(),Math.max(s.area().getMinLevel()+9,p.getLevel())));
+            boolean weapon=s.itemSlot()==Equipment.Slot.WEAPON;
+            Equipment item=new Equipment(UUID.randomUUID().toString(),s.itemName()+" "+(weapon?Equipment.weaponName(p.getPlayerClass(),Equipment.Rarity.RARE):"Warden's Mail"),
+                s.itemSlot(),Equipment.Rarity.RARE,level,2+level/2+3+2,0,weapon?(s.area()==Area.WHISPERING_WOODS?WeaponAttribute.FOCUS:WeaponAttribute.PIERCING):WeaponAttribute.NONE);
+            if(inventory.size()<30){inventory.add(item);msg.append(", ").append(item.name()).append(weapon?" (rare weapon)":" (rare armour)");}
             else {p.addCoins(item.value()*3);msg.append(", and ").append(item.value()*3).append(" coins because your pack is full");}
         }
         if(!s.perk().isEmpty())msg.append(". Lasting change: ").append(s.perk());
@@ -126,13 +151,21 @@ public final class Chapters {
             m.put("text",done?s.ending():s.request());m.put("accepted",flags.contains(s.accepted()));m.put("complete",done);
             m.put("progress",done?s.amount():count(s,flags));m.put("amount",s.amount());m.put("noun",s.noun());
             m.put("where",s.kind()==Kind.TOKEN?SubArea.get(s.route()).name():s.area().getDisplayName()+" routes");
-            m.put("reward",s.coins()+" coins, "+s.xp()+" XP"+(s.potions()>0?", "+s.potions()+" potions":"")+(s.itemName().isEmpty()?"":", a rare weapon")+(s.perk().isEmpty()?"":", "+s.perk().toLowerCase(Locale.ROOT)));
+            m.put("reward",s.coins()+" coins, "+s.xp()+" XP"+(s.potions()>0?", "+s.potions()+" potions":"")+(s.itemName().isEmpty()?"":s.itemSlot()==Equipment.Slot.WEAPON?", a rare weapon":", rare armour")+(s.perk().isEmpty()?"":", "+s.perk().toLowerCase(Locale.ROOT)));
             return m;}).toList();
     }
 
     /** Checklist for the chapter the player is currently in (or the last one finished). */
     public static Map<String,Object> view(Set<String> flags,Set<String> cleared){
-        Chapter c=CHAPTERS.stream().filter(x->!flags.contains(x.flag())).findFirst().orElse(CHAPTERS.get(CHAPTERS.size()-1));
+        return view(CHAPTERS.stream().filter(x->!flags.contains(x.flag())).findFirst().orElse(CHAPTERS.get(CHAPTERS.size()-1)),flags,cleared);
+    }
+    /** Every finished chapter plus the current one, oldest first. */
+    public static List<Map<String,Object>> all(Set<String> flags,Set<String> cleared){
+        List<Map<String,Object>> out=new ArrayList<>();
+        for(Chapter c:CHAPTERS){out.add(view(c,flags,cleared));if(!flags.contains(c.flag()))break;}
+        return out;
+    }
+    public static Map<String,Object> view(Chapter c,Set<String> flags,Set<String> cleared){
         List<Map<String,Object>> steps=new ArrayList<>();
         int first=c.area().ordinal()*3;
         if(c.number()==1)steps.add(step("Accept Captain Elin's commission",flags.contains(StoryPath.ACCEPT),true));
@@ -140,7 +173,8 @@ public final class Chapters {
         RivalEncounters.ALL.stream().filter(d->d.route()>=first&&d.route()<first+3).forEach(d->steps.add(step("Practice bout: "+d.title(),flags.contains(RivalEncounters.key(d.id())),false)));
         SIDE_STORIES.stream().filter(s->s.area()==c.area()).forEach(s->steps.add(step(s.giver()+": "+s.title(),flags.contains(s.done()),false)));
         NpcQuests.ALL.stream().filter(q->q.route()>=first&&q.route()<first+3).forEach(q->steps.add(step(q.speaker()+": "+q.title(),flags.contains("npc:done:"+q.id()),false)));
-        steps.add(step(c.number()==1?"Report to Captain Elin":"Report your chapter",flags.contains(c.flag()),true));
+        if(c.area()==Area.STONEFANG_CAVES)steps.add(step("Decide Cedric's sealed order",!StoryConsequences.choice(flags).isEmpty(),true));
+        steps.add(step("Report to Captain Elin",flags.contains(c.flag()),true));
         long done=steps.stream().filter(s->(boolean)s.get("done")).count();
         Map<String,Object> m=new LinkedHashMap<>();
         m.put("number",c.number());m.put("title",c.title());m.put("area",c.area());m.put("region",c.area().getDisplayName());
@@ -156,6 +190,9 @@ public final class Chapters {
         parts.add(Map.of("title","Captain Elin","text",c.closing()));
         for(SideStory s:SIDE_STORIES)if(s.area()==c.area()&&flags.contains(s.done()))parts.add(Map.of("title",s.giver(),"text",s.epilogue()));
         if(c.area()==Area.WHISPERING_WOODS&&flags.contains("npc:done:warm_beds"))parts.add(Map.of("title","Mara","text","At the inn, the displaced families sleep in real beds."));
+        if(c.area()==Area.STONEFANG_CAVES&&flags.contains("npc:done:miners_lamps"))parts.add(Map.of("title","Iven","text","Iven's lamps mark the safe path out of Stonefang. The miners call it the Smith's Road."));
+        if(c.area()==Area.STONEFANG_CAVES&&!StoryConsequences.choice(flags).isEmpty())parts.add(Map.of("title","Cedric",
+            "text",StoryConsequences.choice(flags).equals("reveal")?"Cedric surrendered his family seal to a public inquiry. The miners stand ready to testify.":"The inquiry stays sealed while Cedric hunts his family's accomplices. He has time, not a pardon."));
         return parts;
     }
     public static String epilogue(Chapter c,Set<String> flags){
@@ -163,6 +200,12 @@ public final class Chapters {
     }
 
     /** Grants the chapter reward once, when the region's report is filed. */
+    /** Grants every chapter whose report has been filed but whose reward is still owed. */
+    public static List<String> completeReported(Player p,Set<String> flags){
+        List<String> out=new ArrayList<>();
+        for(Chapter c:CHAPTERS)if(flags.contains(c.reportFlag())){String done=complete(c.area(),p,flags);if(done!=null)out.add(done);}
+        return out;
+    }
     public static String complete(Area area,Player p,Set<String> flags){
         Chapter c=chapter(area);
         if(c==null||!flags.add(c.flag()))return null;

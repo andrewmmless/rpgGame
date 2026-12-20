@@ -47,7 +47,7 @@ class ChapterOneTest {
         GameSession vet=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),Set.of("WHISPERING_WOODS"),flags,s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
         int coins=(int)((Map<?,?>)vet.view().get("player")).get("coins");
         vet.command("story","report");
-        ch=(Map<?,?>)vet.view().get("chapter");
+        ch=(Map<?,?>)((List<?>)vet.view().get("chapters")).get(0);
         assertEquals(true,ch.get("complete"));
         assertTrue(ch.get("epilogue").toString().contains("Edda Vane"));
         assertEquals(coins+120,((Map<?,?>)vet.view().get("player")).get("coins"));
@@ -65,5 +65,23 @@ class ChapterOneTest {
             if(m.equals("TRAIL"))g.command("continue","");else if(m.equals("OBJECTIVE"))g.command("objective","");else g.command("combat","ATTACK");
         }
         assertTrue(((List<?>)g.view().get("log")).stream().anyMatch(l->l.toString().contains("Tessa hands out bread")));
+    }
+
+    @Test void chapterTwoNeedsTheMountainReportAndOpensCaveStories(){
+        GameSession g=new GameSession(new Warrior("Test"),new Random(9));
+        g.command("story","brief");g.command("story","accept");
+        GameSave s=g.snapshot();
+        Set<String> flags=new HashSet<>(s.claimed());
+        GameSession vet=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),Set.of("WHISPERING_WOODS","STONEFANG_CAVES"),flags,s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+        assertThrows(IllegalArgumentException.class,()->vet.command("story","report_caves"));
+        vet.command("story","report");
+        assertEquals(2,((Map<?,?>)vet.view().get("chapter")).get("number"));
+        assertEquals(6,((List<?>)vet.view().get("sideStories")).size());
+        assertEquals("report_caves",((Map<?,?>)vet.view().get("story")).get("action"));
+        vet.command("story_choice","protect");
+        vet.command("story","report_caves");
+        List<?> chapters=(List<?>)vet.view().get("chapters");
+        assertEquals(true,((Map<?,?>)chapters.get(1)).get("complete"));
+        assertTrue(((Map<?,?>)chapters.get(1)).get("epilogue").toString().contains("Cedric"));
     }
 }
