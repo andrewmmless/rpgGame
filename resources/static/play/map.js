@@ -33,6 +33,8 @@ function nextQuest(){
   const story=game.story;
   if(story && ['brief','accept','report'].includes(story.action))
     return {label:story.action==='report'?'Report to Captain Elin':'Speak to Captain Elin',town:'capital',place:'barracks',node:'CAPITAL',detail:story.text};
+  const ready=(game.sideStories||[]).find(q=>q.accepted&&!q.complete&&q.progress>=q.amount);
+  if(ready)return {label:'Return to '+ready.giver+' in '+ready.village,town:'hearthglen',place:'velder',node:'V_hearthglen',detail:ready.title};
   const route=game.routes?.find(r=>r.unlocked&&!r.complete);
   if(!route)return null;
   if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
@@ -599,6 +601,11 @@ const SCREENS={
       const can=q.accepted?q.owned>=q.amount:true;
       h+=BTN('n'+i,(q.accepted?'Deliver: ':'Help: ')+q.title,{dis:!can,desc:q.speaker+': '+(q.text||'')+(q.accepted?' Materials '+q.owned+'/'+q.amount+'. Reward '+q.coins+' coins.':'')});
       binds.push(['n'+i,()=>sact(scene,q.accepted?'npc_deliver':'npc_accept',q.id,q.accepted?'Delivered.':'You offer to help.')]);});
+    const ch=game.chapter;
+    if(ch){h+=BTN('j-chapter','Chapter '+ch.number+' · '+ch.title+' · '+ch.done+'/'+ch.total+(ch.complete?' ✓':''),{desc:'Your progress through '+ch.region+'. Reward for finishing: '+ch.reward+'.'});binds.push(['j-chapter',()=>showScreen(scene,'chapter')]);}
+    (game.sideStories||[]).filter(q=>!q.complete).forEach((q,i)=>{
+      const ready=q.accepted&&q.progress>=q.amount;
+      h+=BTN('sq'+i,(ready?'★ ':q.accepted?'':'New: ')+q.title+' · '+(q.accepted?q.progress+'/'+q.amount:q.giver),{dis:true,desc:q.giver+' ('+q.village+'): '+q.text+(q.accepted?' Find them on '+q.where+'.':' Talk to '+q.giver+' in '+q.village+' to accept.')+' Reward: '+q.reward+'.'});});
     const arch=game.storyArchive||[];
     if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds};
@@ -609,6 +616,14 @@ const SCREENS={
     [...seen,...extra].forEach((n,i)=>{const o=b[n];h+=BTN('b'+i,(o.boss?'☠ ':'')+n+(o.level?' · Lv '+o.level:''),{desc:(o.weak.length?'Weak to: '+o.weak.join(', ')+'. ':'No known weakness. ')+(o.resists.length?'Resists: '+o.resists.join(', ')+'. ':'')+'Met '+o.seen+'x, defeated '+(o.kills||0)+'x.'});});
     if(!seen.length&&!extra.length)h+='<p>You have not met any creatures yet.</p>';
     h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
+  },
+  chapter(scene){
+    const ch=game.chapter,binds=[['s-back',()=>showScreen(scene,'journal')]];
+    if(!ch)return {html:BTN('s-back','‹ Back'),binds};
+    let h='<h2>Chapter '+ch.number+' · '+esc(ch.title)+'</h2><p>'+esc(ch.complete?'Complete. Highlight the epilogue to read how '+ch.region+' remembers you.':ch.region+': '+ch.done+' of '+ch.total+' done. ◆ steps finish the chapter; ◇ stories change its ending. Reward: '+ch.reward+'.')+'</p>';
+    if(ch.complete)(ch.epilogueParts||[{title:'Epilogue',text:ch.epilogue}]).forEach((e,i)=>{h+=BTN('ch-epi'+i,'Epilogue · '+e.title,{desc:e.text});});
+    ch.steps.forEach((st,i)=>{h+=BTN('ch'+i,(st.done?'✓ ':st.required?'◆ ':'◇ ')+st.label,{dis:true,desc:st.done?'Done.':st.required?'Required to finish the chapter.':'Optional story.'});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   story(scene){
     const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>Highlight a chapter to read it.</p>';
@@ -1477,14 +1492,14 @@ class RouteScene extends Phaser.Scene{
     this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
     // HUD
     const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
-    this.add.text(14,34,room===4?'The guardian waits beyond the gate. Watch for heavy strikes.':room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.add.text(14,34,room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?(route.opening||'').slice(0,90):room===4?(route.guardian||''):(route.mission||''));
     if(shrine){
       this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});
       const p=$('panel'),m=game.mode;
-      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+45% health)</button><button id="c-cache">Take supplies</button><button id="c-town">Return to camp</button>'
+      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>'+(route.waystation?esc(route.waystation)+'\n\n':'')+'A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+'+(area==='WHISPERING_WOODS'&&(game.claimed||[]).includes('side:done:lost_patrol')?60:45)+'% health)</button><button id="c-cache">Take supplies</button><button id="c-town">Return to camp</button>'
         :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
-        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Hearthglen':'Return to town'}</button>`
+        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}${game.story?.action==='report'?' Report to Captain Elin in Cindergard to finish the chapter.':''}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Hearthglen':'Return to town'}</button>`
         :`<h2>Defeated</h2><p>You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
@@ -1958,6 +1973,7 @@ class TownScene extends Phaser.Scene{
     this.folk.forEach(f=>{
       f.sh.setPosition(f.x,f.y+20);
       f.tag?.setPosition(f.x,f.y-28);
+      f.mark?.setPosition(f.x,f.y-50);
     });
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     const {plan}=this.city;
@@ -2003,6 +2019,7 @@ class TownScene extends Phaser.Scene{
     if(game.mode!=='TOWN'){go(this);return;}
     // resting or a one-shot lesson ends the visit: close the panel and show the result instead of leaving a lone Close button
     if(['rest','train'].includes(action)){this.game.events.emit('uiClose');return;}
+    if(action==='story'&&value==='report'&&game.chapter?.complete){FX.sfx('victory');FX.banner&&FX.banner('Chapter '+game.chapter.number+' complete',game.chapter.title);showScreen(this,'chapter');return;}
     this.showPanel(this.near);
   }
   showPanel(id){
@@ -2834,10 +2851,28 @@ class VillageScene extends TownScene{
   constructor(){super('village');}
   create(){
     const V=this.V=VILLAGES[this.game.registry.get('village')]||VILLAGES.hearthglen;this.vid=this.game.registry.get('village')||'hearthglen';
-    super.create();
+    super.create();this.refreshMarks();
   }
+  sideFor(f){return (game.sideStories||[]).find(q=>q.giver===f?.nm&&q.village===this.V.name);}
+  refreshMarks(){
+    (this.folk||[]).forEach(f=>{const q=this.sideFor(f);f.mark?.destroy();f.mark=null;if(!q||q.complete)return;
+      const ready=q.accepted&&q.progress>=q.amount;if(q.accepted&&!ready)return;
+      f.mark=this.add.text(f.x,f.y-50,ready?'?':'!',{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:ready?'#7bff9a':'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(12);
+      this.tweens.add({targets:f.mark,scale:1.15,yoyo:true,repeat:-1,duration:500});});
+  }
+  async act(action,value,msg){await super.act(action,value,msg);this.refreshMarks();}
   markVisited(){try{const k='wf-villages-'+(game.player.name||'x'),s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(!s.has(this.vid)){s.add(this.vid);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}}
-  talk(f){const line=f.lines[f.talk++%f.lines.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
+  talk(f){const q=this.sideFor(f);if(q){this.sideTalk(f,q);return;}const line=f.lines[f.talk++%f.lines.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
+  sideTalk(f,q){
+    const town=game.mode==='TOWN',ready=q.accepted&&!q.complete&&q.progress>=q.amount,p=$('panel');
+    let html='<h2>'+esc(f.nm)+' <small style="font-weight:normal;opacity:.7">· '+esc(q.title)+'</small></h2><p>'+esc(q.complete?q.text:q.accepted&&!ready?q.text+'\n\nProgress: '+q.progress+'/'+q.amount+' · '+q.where+'.':q.text)+'</p>';
+    if(!q.complete){
+      if(!q.accepted)html+='<p><small>Reward: '+esc(q.reward)+'</small></p><button id="sq-ok" '+(town?'':'disabled')+'>I will help</button> ';
+      else if(ready)html+='<button id="sq-ok" '+(town?'':'disabled')+'>Hand over</button> ';
+    }
+    p.innerHTML=html;this.registry.set('closable',true);
+    const ok=$('sq-ok');if(ok)ok.onclick=()=>this.act(q.accepted?'side_turnin':'side_accept',q.id,q.accepted?q.title+' complete!':'Request accepted: '+q.title);
+  }
   showPanel(id){
     if(typeof id!=='string'||!['vinn','vshop','velder','vgate'].includes(id))return super.showPanel(id);
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN',V=this.V;

@@ -56,6 +56,8 @@ public final class GameSession {
         if (value == null) value = "";
         switch(action) {
             case "npc_accept","npc_deliver" -> {inTown();say(NpcQuests.command(action,value,player,claimed,cleared));}
+            case "side_accept" -> {inTown();say(Chapters.accept(value,claimed,cleared));}
+            case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
                 claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
@@ -88,9 +90,10 @@ public final class GameSession {
             }
             case "continue" -> {
                 require(mode==Mode.TRAIL,"You cannot advance right now.");
-                if(room==2) { mode=Mode.SHRINE; say("A spring bubbles beside an abandoned supply cache. Choose one before moving on."); }
+                if(room==2) { mode=Mode.SHRINE; Chapters.Beat beat=route()==null?null:Chapters.beat(route().index()); if(beat!=null)say(beat.waystation()); say("A spring bubbles beside an abandoned supply cache. Choose one before moving on."); }
                 else {
                     enemy=route()==null?Campaign.encounter(area,player.getLevel(),room==4,random,towerFloor):route().encounter(room,player.getLevel(),random);
+                    if(room==4&&towerFloor==0&&route()!=null&&Chapters.beat(route().index())!=null)say(Chapters.beat(route().index()).guardian());
                     applyDifficulty(enemy);claimed.remove("elite:active");
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
                     combat=new CombatEngine(player,enemy,random);if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
@@ -107,8 +110,9 @@ public final class GameSession {
             }
             case "spring" -> {
                 require(mode==Mode.SHRINE,"There is no spring here.");
-                player.heal(player.getMaxHealth()*45/100);player.restoreResource(20);room++;mode=Mode.TRAIL;
-                say("The spring restores 45% of your maximum health and 20 resource.");
+                int springPercent=area==Area.WHISPERING_WOODS&&Chapters.perk("lost_patrol",claimed)?60:45;
+                player.heal(player.getMaxHealth()*springPercent/100);player.restoreResource(20);room++;mode=Mode.TRAIL;
+                say("The spring restores "+springPercent+"% of your maximum health and 20 resource."+(springPercent>45?" The returned watch keeps it well stocked.":""));
             }
             case "cache" -> {
                 require(mode==Mode.SHRINE,"There is no cache here.");
@@ -203,6 +207,7 @@ public final class GameSession {
             default -> throw new IllegalArgumentException("Unknown action.");
         }
         if(Set.of("combat","objective","cache","spring","road_choice").contains(action)&&!(action.equals("combat")&&value!=null&&rivalWasActive)){rewardAdd("xp",Math.max(0,totalXp()-xpBefore));rewardAdd("coins",Math.max(0,player.getCoins()-coinsBefore));}
+        if(mode==Mode.TOWN&&claimed.contains(StoryPath.REPORT)){String done=Chapters.complete(Area.WHISPERING_WOODS,player,claimed);if(done!=null)say(done);}
         player.configureBuild(claimed,cleared);
     }
     private void fight(String value) {
@@ -231,7 +236,7 @@ public final class GameSession {
         }
         switch(result.outcome()) {
             case VICTORY -> {
-                kills++;drop(enemy.isBoss());
+                kills++;drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
                 if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
                 finishRoom();
                 combat=null;
@@ -335,15 +340,15 @@ public final class GameSession {
         view.put("deathPenalty",Map.of("xpPercent",15+5*highestRoute().area().ordinal(),"coinPercent",10+5*highestRoute().area().ordinal(),"materialPercent",5+5*highestRoute().area().ordinal()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());
-        view.put("npcQuests",NpcQuests.view(claimed,cleared));
+        view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));
         view.put("recipes",Crafting.view(player,claimed,cleared));
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()&&Set.of(Mode.COMBAT,Mode.OBJECTIVE).contains(mode)){MissionObjective objective=StoryConsequences.objective(route().index(),claimed);view.put("missionObjective",Map.of("title",objective.title,"action",objective.action,"progress",missionValue("work",0),"integrity",missionValue("integrity",100),"escort",objective==MissionObjective.ESCORT,"help",objective==MissionObjective.ESCORT?"Escort twice per encounter. Each escort restores 15 integrity; other turns cost 5. Work takes your combat turn.":objective==MissionObjective.SEAL?"Disrupt twice per encounter. Disrupting halves incoming damage that turn, but deals no damage.":"Search twice per encounter. Searching takes your turn while the enemy can attack. Finish searching after battle if needed."));}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("ridingHorsePrice",RIDING_HORSE_PRICE);
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
-        if(route()!=null)view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian()));
-        view.put("storyArchive",SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());
+        if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
+        List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
         view.put("kills",kills);view.put("deaths",deaths);view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
         view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",20+shopLevel()*6);view.put("shopLevel",shopLevel());

@@ -135,3 +135,13 @@ The user reports they sometimes get caught on trees or parts of buildings and so
 
 #### Collision update (done in `TownScene` and `VillageScene`)
 First version shipped: each scene keeps `this.solids` (rectangles in hero-feet space) filled where buildings, tree trunks, boulders and the gatehouse towers are drawn; hero movement resolves per axis so you slide along walls, you are never trapped if you start inside one, and click-to-walk stops when blocked. Verified: walking up into the inn stops at its wall, the gap between buildings stays open, doors stay reachable. Still to do: the same for `RouteScene` and the overworld's canopy-versus-trunk inconsistency, villagers and mobs respecting solids, A* click pathing, a debug overlay, and the data-driven model above.
+
+## Chapter I complete (2026-12-20)
+The Woods (levels 1–15) is now a finished chapter, so new areas can be added on top of it.
+- `src/Chapters.java` holds the chapter data: `CHAPTERS` (number, region, title, reward, closing line), `SIDE_STORIES` (village resident givers; `TOKEN` = item found after wins on one route, `HUNT` = defeat enemies whose names match) and `BEATS` (waystation and guardian scenes per route index).
+- Commands: `side_accept`, `side_turnin` (town only). View keys: `sideStories`, `chapter` (checklist, done/total, epilogue parts), `route.waystation`, `route.guardianScene`. Finished chapters are added to `storyArchive`.
+- Reporting to Elin grants the chapter reward once (also granted on the next town action for players who reported before this update).
+- Lasting change: finishing "The lost patrol" makes Woods waystation springs heal 60% instead of 45%.
+- Client: Hearthglen villagers show `!` (new) or `?` (ready) markers and open a quest panel; Journal lists side stories and a Chapter screen; the waystation shows the companion scene; reporting shows a Chapter complete banner and card.
+- To add Chapter II: add a `Chapter` for STONEFANG_CAVES, side stories with `village` "Stonefang Camp" (givers must match folk names in `VILLAGES` in `map.js`), beats for routes 3–5, and call `Chapters.complete(Area.STONEFANG_CAVES, ...)` when the Caves are reported. `Chapters.open` currently requires Elin's first commission; give later chapters their own start condition.
+- Tests: `web-tests/ChapterOneTest.java`.

@@ -276,62 +276,98 @@
     {
       "title": "Walking around obstacles",
       "date": "2026-12-16",
-      "tags": ["world"],
+      "tags": [
+        "world"
+      ],
       "text": "Click to walk around obstacles in town, in villages, on the kingdom map and on expeditions. Walk behind treetops, slide along walls and pass through the open gates."
     },
     {
       "title": "The streets of Cindergard",
       "date": "2026-12-16",
-      "tags": ["world"],
+      "tags": [
+        "world"
+      ],
       "text": "Walk the royal capital and five expanded settlements. Visit the Ember Keep, cross the river bridges or explore Saltreach’s piers. Hold Shift to run, press M for directions or ride a coach between districts."
     },
     {
       "title": "The king’s roads",
       "date": "2026-12-16",
-      "tags": ["world"],
+      "tags": [
+        "world"
+      ],
       "text": "Explore a larger kingdom, find roadside landmarks, ride a horse from the Royal Stable, and link town waystones. Follow the grain wagons to Hearthglen and see the market reopen after Old Timberline."
     },
     {
       "title": "A home for the Warden antlers",
       "date": "2026-12-16",
-      "tags": ["co-op", "world"],
+      "tags": [
+        "co-op",
+        "world"
+      ],
       "text": "See your partner’s locked move during a shared fight. Visit your guild’s shared house to see placed rugs, furnishings, banners and trophies."
     },
     {
       "title": "Co-op combat shortcuts",
       "date": "2026-12-16",
-      "tags": ["co-op", "art"],
+      "tags": [
+        "co-op",
+        "art"
+      ],
       "text": "Use fixed number keys for co-op moves, see partner choices, and finish a stalled round after the timer. Dark Cultists have a bone mask, ragged robes and a ritual lantern."
     },
     {
       "title": "Rootbound Warden",
       "date": "2026-12-16",
-      "tags": ["co-op", "art"],
+      "tags": [
+        "co-op",
+        "art"
+      ],
       "text": "Fight a newly drawn Warden and track how many roots your party has severed. After victory, guildmates with the trophy can mount their antlers and visit the shared house."
     },
     {
       "title": "Co-op rewards you can use right away",
       "date": "2026-12-16",
-      "tags": ["co-op", "equipment"],
+      "tags": [
+        "co-op",
+        "equipment"
+      ],
       "text": "Compare a dungeon drop with your equipped gear and equip it from the victory screen. Reloading returns you to unread party results."
     },
     {
       "title": "Cover your partner at Rootbound Gate",
       "date": "2026-12-16",
-      "tags": ["co-op"],
+      "tags": [
+        "co-op"
+      ],
       "text": "Pair Protect with Sever the roots to cut a second root in the same round. The dungeon also shows when mixed-class combos are ready."
     },
     {
       "title": "Bridgewatch in the Mist",
       "date": "2026-12-16",
-      "tags": ["co-op", "equipment"],
+      "tags": [
+        "co-op",
+        "equipment"
+      ],
       "text": "Choose separate targets in a new two-player dungeon. Defeat the Mistbinder to stop its healing, earn a Waybond weapon that supports your partner, and display the Banner of Bridgewatch in your guild house."
     },
     {
       "title": "A wider kingdom and a quieter guild home",
       "date": "2026-12-17",
-      "tags": ["world", "co-op", "interface"],
+      "tags": [
+        "world",
+        "co-op",
+        "interface"
+      ],
       "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
+    },
+    {
+      "title": "Chapter I: The Eastern Road is complete",
+      "commit": "",
+      "tags": [
+        "gameplay",
+        "story"
+      ],
+      "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     }
   ],
   "next": [

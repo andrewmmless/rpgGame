@@ -8,14 +8,14 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-16",
+  "generated": "2026-12-20",
   "stats": {
-    "commits": 102,
-    "activeDays": 6,
-    "firstCommit": "2026-08-24",
-    "lastCommit": "2026-12-16",
-    "linesOfCode": 4935,
-    "testLines": 967,
+    "commits": 50,
+    "activeDays": 2,
+    "firstCommit": "2026-12-16",
+    "lastCommit": "2026-12-17",
+    "linesOfCode": 7739,
+    "testLines": 1167,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -27,8 +27,7 @@
       "tags": [
         "backend"
       ],
-      "text": "Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.",
-      "date": "2026-09-14"
+      "text": "Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine."
     },
     {
       "title": "Classes, story, crafting, gathering, guilds",
@@ -36,8 +35,7 @@
       "tags": [
         "gameplay"
       ],
-      "text": "Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.",
-      "date": "2026-09-15"
+      "text": "Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls."
     },
     {
       "title": "Two-player co-op dungeons",
@@ -45,8 +43,7 @@
       "tags": [
         "multiplayer"
       ],
-      "text": "Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.",
-      "date": "2026-09-15"
+      "text": "Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges."
     },
     {
       "title": "2D Phaser client",
@@ -54,8 +51,7 @@
       "tags": [
         "client"
       ],
-      "text": "In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box.",
-      "date": "2026-12-15"
+      "text": "In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box."
     },
     {
       "title": "Full in-world menus",
@@ -63,8 +59,7 @@
       "tags": [
         "client"
       ],
-      "text": "Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas.",
-      "date": "2026-12-15"
+      "text": "Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas."
     },
     {
       "title": "Exploration overworld",
@@ -72,8 +67,7 @@
       "tags": [
         "exploration"
       ],
-      "text": "Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets.",
-      "date": "2026-12-15"
+      "text": "Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets."
     },
     {
       "title": "Fullscreen, help panel, wide-screen canvas",
@@ -81,8 +75,7 @@
       "tags": [
         "client"
       ],
-      "text": "F for fullscreen, in-game How to Play, and a canvas that matches the window shape.",
-      "date": "2026-12-15"
+      "text": "F for fullscreen, in-game How to Play, and a canvas that matches the window shape."
     },
     {
       "title": "Shared map presence",
@@ -90,8 +83,7 @@
       "tags": [
         "multiplayer"
       ],
-      "text": "Guild mates appear as walking heroes with name tags in the overworld and town.",
-      "date": "2026-12-15"
+      "text": "Guild mates appear as walking heroes with name tags in the overworld and town."
     },
     {
       "title": "Action box redesign",
@@ -100,8 +92,7 @@
         "client",
         "ui"
       ],
-      "text": "Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows.",
-      "date": "2026-12-15"
+      "text": "Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows."
     },
     {
       "title": "Sign-in fixes",
@@ -109,8 +100,7 @@
       "tags": [
         "fix"
       ],
-      "text": "Shortcut keys no longer steal typing in password fields; clearer account errors.",
-      "date": "2026-12-15"
+      "text": "Shortcut keys no longer steal typing in password fields; clearer account errors."
     },
     {
       "title": "One shared world, stay signed in, world map",
@@ -119,8 +109,16 @@
         "multiplayer",
         "client"
       ],
-      "text": "Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.",
-      "date": "2026-12-15"
+      "text": "Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors."
+    },
+    {
+      "title": "Chapter I: The Eastern Road is complete",
+      "commit": "",
+      "tags": [
+        "gameplay",
+        "story"
+      ],
+      "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -295,6 +293,93 @@
         "world"
       ],
       "text": "Hearthglen, Stonefang Camp, Lanternfall, Ashwatch and Saltreach are now enterable from the world map, each with an inn, a shop, an elder, villagers with their own voices, and hidden secrets."
+    },
+    {
+      "title": "Walking around obstacles",
+      "date": "2026-12-16",
+      "tags": [
+        "world"
+      ],
+      "text": "Click to walk around obstacles in town, in villages, on the kingdom map and on expeditions. Walk behind treetops, slide along walls and pass through the open gates."
+    },
+    {
+      "title": "The streets of Cindergard",
+      "date": "2026-12-16",
+      "tags": [
+        "world"
+      ],
+      "text": "Walk the royal capital and five expanded settlements. Visit the Ember Keep, cross the river bridges or explore Saltreach’s piers. Hold Shift to run, press M for directions or ride a coach between districts."
+    },
+    {
+      "title": "The king’s roads",
+      "date": "2026-12-16",
+      "tags": [
+        "world"
+      ],
+      "text": "Explore a larger kingdom, find roadside landmarks, ride a horse from the Royal Stable, and link town waystones. Follow the grain wagons to Hearthglen and see the market reopen after Old Timberline."
+    },
+    {
+      "title": "A home for the Warden antlers",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op",
+        "world"
+      ],
+      "text": "See your partner’s locked move during a shared fight. Visit your guild’s shared house to see placed rugs, furnishings, banners and trophies."
+    },
+    {
+      "title": "Co-op combat shortcuts",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op",
+        "art"
+      ],
+      "text": "Use fixed number keys for co-op moves, see partner choices, and finish a stalled round after the timer. Dark Cultists have a bone mask, ragged robes and a ritual lantern."
+    },
+    {
+      "title": "Rootbound Warden",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op",
+        "art"
+      ],
+      "text": "Fight a newly drawn Warden and track how many roots your party has severed. After victory, guildmates with the trophy can mount their antlers and visit the shared house."
+    },
+    {
+      "title": "Co-op rewards you can use right away",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op",
+        "equipment"
+      ],
+      "text": "Compare a dungeon drop with your equipped gear and equip it from the victory screen. Reloading returns you to unread party results."
+    },
+    {
+      "title": "Cover your partner at Rootbound Gate",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op"
+      ],
+      "text": "Pair Protect with Sever the roots to cut a second root in the same round. The dungeon also shows when mixed-class combos are ready."
+    },
+    {
+      "title": "Bridgewatch in the Mist",
+      "date": "2026-12-16",
+      "tags": [
+        "co-op",
+        "equipment"
+      ],
+      "text": "Choose separate targets in a new two-player dungeon. Defeat the Mistbinder to stop its healing, earn a Waybond weapon that supports your partner, and display the Banner of Bridgewatch in your guild house."
+    },
+    {
+      "title": "A wider kingdom and a quieter guild home",
+      "date": "2026-12-17",
+      "tags": [
+        "world",
+        "co-op",
+        "interface"
+      ],
+      "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
     }
   ],
   "next": [
@@ -308,411 +393,6 @@
     "After launch: more realms and sides (docs/GAME_PLAN.md section 11)"
   ],
   "commits": [
-    {
-      "hash": "e853f82",
-      "date": "2026-08-24",
-      "subject": "Initial commit"
-    },
-    {
-      "hash": "4198f4f",
-      "date": "2026-08-24",
-      "subject": "Add shop system and expand combat"
-    },
-    {
-      "hash": "0719b9a",
-      "date": "2026-08-24",
-      "subject": "refactor: organize warrior game and add sword upgrades"
-    },
-    {
-      "hash": "ad3901d",
-      "date": "2026-08-24",
-      "subject": "Created Character.java for character information"
-    },
-    {
-      "hash": "426c99a",
-      "date": "2026-08-24",
-      "subject": "Created Attack.java for games attack methods Moved stabAttack, killAttack, normalAttack, and koSlash into Attack."
-    },
-    {
-      "hash": "2749082",
-      "date": "2026-08-24",
-      "subject": "ept the main game and game loop in Main.java"
-    },
-    {
-      "hash": "402c9b8",
-      "date": "2026-08-24",
-      "subject": "VIBE CODED after learning OOP to not go back Split all into different classes and categorized Added 3 new classes Added 2 new mobs Added Special attacks MORE..."
-    },
-    {
-      "hash": "ab99374",
-      "date": "2026-08-24",
-      "subject": "VIBE CODED added Save Data"
-    },
-    {
-      "hash": "449f489",
-      "date": "2026-08-24",
-      "subject": "Add leveling system and rebalance enemies into areas"
-    },
-    {
-      "hash": "0a141d0",
-      "date": "2026-09-14",
-      "subject": "Optimized"
-    },
-    {
-      "hash": "b79870f",
-      "date": "2026-09-14",
-      "subject": "Optimized"
-    },
-    {
-      "hash": "ea44377",
-      "date": "2026-09-14",
-      "subject": "Build browser RPG campaign, autosaves, and player leaderboard"
-    },
-    {
-      "hash": "a040b96",
-      "date": "2026-09-14",
-      "subject": "Rename game branding to Wayfarer"
-    },
-    {
-      "hash": "10d7a64",
-      "date": "2026-09-14",
-      "subject": "Remove web save imports and verify leaderboard tamper protection"
-    },
-    {
-      "hash": "ef4a398",
-      "date": "2026-09-14",
-      "subject": "Changed"
-    },
-    {
-      "hash": "15aca4c",
-      "date": "2026-09-14",
-      "subject": "Add town shops, equipment and chest UI, weapon attributes and isolated developer lab"
-    },
-    {
-      "hash": "7101462",
-      "date": "2026-09-14",
-      "subject": "Add persistent two-player co-op dungeon with atomic rewards"
-    },
-    {
-      "hash": "bfae4fc",
-      "date": "2026-09-15",
-      "subject": "Improve co-op invites, reward summaries and equipment management"
-    },
-    {
-      "hash": "157b7a2",
-      "date": "2026-09-15",
-      "subject": "Add partner rescue, protected equipment and development handoff"
-    },
-    {
-      "hash": "043993b",
-      "date": "2026-09-15",
-      "subject": "Add private guild housing, bond rewards and regional loot tiers"
-    },
-    {
-      "hash": "eee5e1b",
-      "date": "2026-09-15",
-      "subject": "Add four character slots and preserve development plan"
-    },
-    {
-      "hash": "bc0749f",
-      "date": "2026-09-15",
-      "subject": "Tune recovery and combat difficulty and improve bulk selling"
-    },
-    {
-      "hash": "729ee93",
-      "date": "2026-09-15",
-      "subject": "Apply Cindergard naming and milestone rank titles"
-    },
-    {
-      "hash": "a2c1115",
-      "date": "2026-09-15",
-      "subject": "Center adventure on Cindergard and story-gated region routes"
-    },
-    {
-      "hash": "cc19339",
-      "date": "2026-09-15",
-      "subject": "Fix Focus defend expectation after resource recovery rebalance"
-    },
-    {
-      "hash": "7c22a2b",
-      "date": "2026-09-15",
-      "subject": "Add twelve story routes through level sixty and illustrated kingdom map"
-    },
-    {
-      "hash": "e2a5faf",
-      "date": "2026-09-15",
-      "subject": "Add crimson kingdom presentation dark mode and world service buildings"
-    },
-    {
-      "hash": "c0a2602",
-      "date": "2026-09-15",
-      "subject": "Apply crimson and ember theme throughout the interface"
-    },
-    {
-      "hash": "a510443",
-      "date": "2026-09-15",
-      "subject": "Make the main quest prominent with readable dialogue and direct progression"
-    },
-    {
-      "hash": "92aee5d",
-      "date": "2026-09-15",
-      "subject": "Add shared story objectives capital gathering sites and eight-member guilds"
-    },
-    {
-      "hash": "075362f",
-      "date": "2026-09-15",
-      "subject": "Add solo objectives material crafting and meaningful death penalties"
-    },
-    {
-      "hash": "d9701d5",
-      "date": "2026-09-15",
-      "subject": "Improve enemy tactics combat feedback and guild leadership transfer"
-    },
-    {
-      "hash": "4d8c18a",
-      "date": "2026-09-15",
-      "subject": "Add lightweight class-specific weapon and armour artwork"
-    },
-    {
-      "hash": "6755017",
-      "date": "2026-09-15",
-      "subject": "Add character builds specialisations loadouts and co-op combinations"
-    },
-    {
-      "hash": "e4627c7",
-      "date": "2026-09-15",
-      "subject": "Add regional boss trophies and legendary crafting goals"
-    },
-    {
-      "hash": "1f9d77f",
-      "date": "2026-09-15",
-      "subject": "Polish Forge browsing and equipment feedback"
-    },
-    {
-      "hash": "b829db1",
-      "date": "2026-09-15",
-      "subject": "Add lightweight enemy artwork and clearer combat arenas"
-    },
-    {
-      "hash": "fc2c02e",
-      "date": "2026-09-15",
-      "subject": "Add boss phases mission approaches guild projects and Crownward gear"
-    },
-    {
-      "hash": "1847d28",
-      "date": "2026-09-15",
-      "subject": "Deepen story choices boss counters rewards and campaign progression"
-    },
-    {
-      "hash": "384f350",
-      "date": "2026-09-15",
-      "subject": "Add confirmed character deletion and resident requests"
-    },
-    {
-      "hash": "1352f38",
-      "date": "2026-09-15",
-      "subject": "Add profession tools collections and building icons"
-    },
-    {
-      "hash": "40443c3",
-      "date": "2026-09-16",
-      "subject": "Add Cedric rival duels and fix quest screen after company acceptance"
-    },
-    {
-      "hash": "3345db9",
-      "date": "2026-09-16",
-      "subject": "Render building icons inline and verify campaign playthrough"
-    },
-    {
-      "hash": "170a053",
-      "date": "2026-09-16",
-      "subject": "Polish shared chapter and add level-synced dungeon contracts"
-    },
-    {
-      "hash": "4f1b104",
-      "date": "2026-12-15",
-      "subject": "Add Phaser 2D Cindergard map prototype at /play"
-    },
-    {
-      "hash": "52a50e8",
-      "date": "2026-12-15",
-      "subject": "Add original SVG map art, hero sprite and drifting clouds to /play"
-    },
-    {
-      "hash": "637b3ef",
-      "date": "2026-12-15",
-      "subject": "Link 2D map from classic header; show expedition resume on map"
-    },
-    {
-      "hash": "5589452",
-      "date": "2026-12-15",
-      "subject": "Add 2D expedition trail scene to /play; combat still opens in classic UI"
-    },
-    {
-      "hash": "83c0d40",
-      "date": "2026-12-15",
-      "subject": "Add self-ping keepalive (DB query + own /health every 10 min) for free-tier hosting"
-    },
-    {
-      "hash": "de716ad",
-      "date": "2026-12-15",
-      "subject": "Add 2D combat scene and objective handling; full expedition playable in /play"
-    },
-    {
-      "hash": "e1cc4b3",
-      "date": "2026-12-15",
-      "subject": "Add walkable 2D town: inn, forge, apothecary, noticeboard, Captain Elin and gate"
-    },
-    {
-      "hash": "3f8f302",
-      "date": "2026-12-15",
-      "subject": "Add 2D equipment screen: equip, improve, protect, sell, open chests"
-    },
-    {
-      "hash": "49b399d",
-      "date": "2026-12-15",
-      "subject": "Add polish: synthesised sound and music, particles, screen shake, vignette, wandering villagers, victory/defeat animations, level-up banner"
-    },
-    {
-      "hash": "995c493",
-      "date": "2026-12-15",
-      "subject": "Rebuild contract dungeons as four rooms: guard, vault-or-shrine, hazard, boss task"
-    },
-    {
-      "hash": "fcf40c3",
-      "date": "2026-12-15",
-      "subject": "Replace flat SVG art with Kenney CC0 pixel art; walkable pixel-art town and overworld"
-    },
-    {
-      "hash": "d40485f",
-      "date": "2026-12-15",
-      "subject": "Pixel-art gear icons, better ruins and spire, coloured hazard shapes; verified two-player four-room dungeon in 2D"
-    },
-    {
-      "hash": "c60102c",
-      "date": "2026-12-15",
-      "subject": "Side-on Terraria-style dungeon rooms: ground, platforms, walk/jump hero, lunge attacks, rising hazards"
-    },
-    {
-      "hash": "ec3aca0",
-      "date": "2026-12-15",
-      "subject": "Make position matter in side-on dungeons: ledge dodges single hits and hazard damage, cannot disarm, weaker attacks; partner must stay on the ground"
-    },
-    {
-      "hash": "73473b2",
-      "date": "2026-12-15",
-      "subject": "Side-on rooms: red target marker and sweep warning strip; ledges moved clear of the party"
-    },
-    {
-      "hash": "085d91b",
-      "date": "2026-12-15",
-      "subject": "Boss jump dodges: telegraphed heavy blows and sweeps in the boss room can be jumped; timed jump reported by the client, ledge no longer stops heavy hits"
-    },
-    {
-      "hash": "c364570",
-      "date": "2026-12-15",
-      "subject": "In-canvas Pokemon-style dialogue box and menu: panels mirror into the game, interact with Enter, Esc/Menu button opens the main menu"
-    },
-    {
-      "hash": "912f145",
-      "date": "2026-12-15",
-      "subject": "2D is now the default: in-game title/login, account and hero creation; classic UI at /?classic=1"
-    },
-    {
-      "hash": "ba14e87",
-      "date": "2026-12-15",
-      "subject": "In-canvas menu hub: journal and quests, build, forge crafting, gathering trips, rival bouts, adventurers board"
-    },
-    {
-      "hash": "e5f69fd",
-      "date": "2026-12-15",
-      "subject": "Guild hall screens in the in-game menu: create/join, treasury, house, projects, guestbook, settings"
-    },
-    {
-      "hash": "db8bee6",
-      "date": "2026-12-15",
-      "subject": "Exploration overworld: 4x scrolling world with fog of war, minimap, hidden discoveries with lore, roaming chasing monsters, day/night, footstep dust"
-    },
-    {
-      "hash": "e5511c7",
-      "date": "2026-12-15",
-      "subject": "Town: six talkable villagers with rotating dialogue, five hidden secrets, dusk lighting with glowing lanterns, footstep dust"
-    },
-    {
-      "hash": "4c255db",
-      "date": "2026-12-15",
-      "subject": "Fullscreen button and F key, in-game How to Play panel (? / H), clearer controls strip"
-    },
-    {
-      "hash": "f9849f2",
-      "date": "2026-12-15",
-      "subject": "Wide-screen canvas that matches the window shape, side scenery, smoother sign-in (type immediately, Enter/Tab, paste, caret)"
-    },
-    {
-      "hash": "6f5ddeb",
-      "date": "2026-12-15",
-      "subject": "Shared map: guild mates appear as walking heroes with name tags in the overworld and town (presence service)"
-    },
-    {
-      "hash": "6ec14a9",
-      "date": "2026-12-15",
-      "subject": "Redesign action and dialogue boxes (dark gold panels, card buttons, number badges, keycap chips), colour grading, hero shadows, wider fog reveal"
-    },
-    {
-      "hash": "f302e09",
-      "date": "2026-12-15",
-      "subject": "Fix sign-in: shortcut keys no longer steal typing (h, f, ?), clearer account errors, native key handling"
-    },
-    {
-      "hash": "e20d532",
-      "date": "2026-12-15",
-      "subject": "One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors"
-    },
-    {
-      "hash": "da3f243",
-      "date": "2026-12-15",
-      "subject": "Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website"
-    },
-    {
-      "hash": "6bd26a4",
-      "date": "2026-12-15",
-      "subject": "Plan: realm and side expansion beyond Cindergard"
-    },
-    {
-      "hash": "20e6d7b",
-      "date": "2026-12-15",
-      "subject": "Baseline roadmap (11 milestones), realm expansion moved post-launch"
-    },
-    {
-      "hash": "3ea942e",
-      "date": "2026-12-16",
-      "subject": "World bible: identity, history, cast, regions, factions, magic, tone"
-    },
-    {
-      "hash": "ce2f9b7",
-      "date": "2026-12-16",
-      "subject": "Walkable expedition roads replace the slideshow trail: visible encounters, waystation, boss gate, in-world objectives; combat action animations"
-    },
-    {
-      "hash": "9a149b7",
-      "date": "2026-12-16",
-      "subject": "Difficulty modes (Story / Standard / Heroic) with server-side scaling and a menu toggle"
-    },
-    {
-      "hash": "297dd7d",
-      "date": "2026-12-16",
-      "subject": "Enemy weaknesses and resistances (shown in combat), roaming road events with choices (daily cap), tree collision"
-    },
-    {
-      "hash": "28c220a",
-      "date": "2026-12-16",
-      "subject": "Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates"
-    },
-    {
-      "hash": "f8160ae",
-      "date": "2026-12-16",
-      "subject": "First-run story intro and one-time teaching tips"
-    },
     {
       "hash": "1a757e0",
       "date": "2026-12-16",
@@ -817,6 +497,151 @@
       "hash": "ac7184f",
       "date": "2026-12-16",
       "subject": "Enable walkable villages, reposition markers, expose game handle for debugging"
+    },
+    {
+      "hash": "af19202",
+      "date": "2026-12-16",
+      "subject": "Add bugs and improvements list, history entry"
+    },
+    {
+      "hash": "f7325c0",
+      "date": "2026-12-16",
+      "subject": "Fix POST retry double-submit risk and fit long dock text"
+    },
+    {
+      "hash": "9cf99c4",
+      "date": "2026-12-16",
+      "subject": "Update handoff with end-of-session status"
+    },
+    {
+      "hash": "f196737",
+      "date": "2026-12-16",
+      "subject": "Map prompts keep their target while still in the wider leave range (no edge flicker)"
+    },
+    {
+      "hash": "a3ec239",
+      "date": "2026-12-16",
+      "subject": "Restore multi-character slots in the 2D client, move top bar script out of inline (CSP), centre player name, update handoff"
+    },
+    {
+      "hash": "1d6864a",
+      "date": "2026-12-16",
+      "subject": "Handoff: bigger towns, much larger world, transportation"
+    },
+    {
+      "hash": "cd5576c",
+      "date": "2026-12-16",
+      "subject": "Handoff: standard services everywhere, specialty towns"
+    },
+    {
+      "hash": "60b0e9e",
+      "date": "2026-12-16",
+      "subject": "Handoff: towns full of buildings and homes"
+    },
+    {
+      "hash": "56308ed",
+      "date": "2026-12-16",
+      "subject": "Add kingdom map design doc and handoff pointer"
+    },
+    {
+      "hash": "2e8a900",
+      "date": "2026-12-16",
+      "subject": "Kingdom map: real-world feel principles"
+    },
+    {
+      "hash": "e6214ec",
+      "date": "2026-12-16",
+      "subject": "Handoff: better item system plan"
+    },
+    {
+      "hash": "beca917",
+      "date": "2026-12-16",
+      "subject": "Handoff: dynamic equipping menu plan"
+    },
+    {
+      "hash": "29a50ef",
+      "date": "2026-12-16",
+      "subject": "Handoff: continuous seamless world direction"
+    },
+    {
+      "hash": "2bc2063",
+      "date": "2026-12-16",
+      "subject": "Resting auto-closes the panel with a result message instead of a lone Close button"
+    },
+    {
+      "hash": "0ea8b73",
+      "date": "2026-12-16",
+      "subject": "Capital blueprint doc and handoff pointer"
+    },
+    {
+      "hash": "27c5c97",
+      "date": "2026-12-16",
+      "subject": "New gatehouse (towers, banners, open arch) for Cindergard and villages; cave mouth on the overworld replaces the grey slab"
+    },
+    {
+      "hash": "b8e1526",
+      "date": "2026-12-16",
+      "subject": "Add art asset list with prompts; handoff notes on art and consistent collision"
+    },
+    {
+      "hash": "2bab49b",
+      "date": "2026-12-16",
+      "subject": "Collision for buildings, trees, boulders and gate towers in town and villages with sliding movement"
+    },
+    {
+      "hash": "7e6f7df",
+      "date": "2026-12-16",
+      "subject": "Expand walkable towns and fix gate entrances"
+    },
+    {
+      "hash": "907365f",
+      "date": "2026-12-16",
+      "subject": "Expand kingdom roads, travel and pixel art"
+    },
+    {
+      "hash": "553fb83",
+      "date": "2026-12-16",
+      "subject": "Guide the opening expedition through Hearthglen"
+    },
+    {
+      "hash": "4f1cca3",
+      "date": "2026-12-16",
+      "subject": "Make co-op parties accessible from the main menu"
+    },
+    {
+      "hash": "19672f4",
+      "date": "2026-12-16",
+      "subject": "Build a walk-through royal gate and polish co-op and guild access"
+    },
+    {
+      "hash": "0b4308c",
+      "date": "2026-12-16",
+      "subject": "Complete Rootbound co-op rewards and victory recovery"
+    },
+    {
+      "hash": "6582df9",
+      "date": "2026-12-16",
+      "subject": "Release Bridgewatch co-op contract and split targeting"
+    },
+    {
+      "hash": "d937dfd",
+      "date": "2026-12-17",
+      "subject": "Show quest directions in towns and fix empty hero slots"
+    },
+    {
+      "hash": "ac4e0f4",
+      "date": "2026-12-17",
+      "subject": "Expand Wayfarer overworld and simplify game menus"
+    },
+    {
+      "hash": "2b87089",
+      "date": "2026-12-17",
+      "subject": "Add explorable countryside landmarks"
+    },
+    {
+      "hash": "3257af7",
+      "date": "2026-12-17",
+      "subject": "Build distinct kingdom terrain and settlement exteriors"
     }
   ]
 }
