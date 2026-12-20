@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 56
+- commits: 57
 - activeDays: 3
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-20
-- linesOfCode: 8155
+- linesOfCode: 8191
 - testLines: 1345
 - regions: 4
 - routes: 12
@@ -30,8 +30,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
 - ****: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Four bosses, four fights. The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.
-- ****: An ending worth the climb. Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.
+- ****: The towns remember. Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -61,6 +60,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Bridgewatch in the Mist. Choose separate targets in a new two-player dungeon. Defeat the Mistbinder to stop its healing, earn a Waybond weapon that supports your partner, and display the Banner of Bridgewatch in your guild house.
 - **2026-12-17**: A wider kingdom and a quieter guild home. Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts.
 - **2026-12-20**: Every route plays differently. Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side.
+- **2026-12-20**: Four bosses, four fights. The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.
+- **2026-12-20**: An ending worth the climb. Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.
 
 ## Up next
 
@@ -75,6 +76,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `56c72aa` 2026-12-20 Give each region boss its own fight and add the court ending
 - `5e77b4d` 2026-12-20 Give every story route its own mechanic
 - `c1daaf2` 2026-12-20 Difficulty pass: longer fights, fairer bosses, pacing test
 - `90293cc` 2026-12-20 Polish chapter UI: keep Elin's report beside the sealed-order choice

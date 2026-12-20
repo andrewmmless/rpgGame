@@ -379,7 +379,7 @@
     },
     {
       "title": "Four bosses, four fights",
-      "commit": "HEAD",
+      "commit": "56c72aa",
       "tags": [
         "gameplay"
       ],
@@ -387,11 +387,19 @@
     },
     {
       "title": "An ending worth the climb",
-      "commit": "HEAD",
+      "commit": "56c72aa",
       "tags": [
         "story"
       ],
       "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal."
+    },
+    {
+      "title": "The towns remember",
+      "commit": "HEAD",
+      "tags": [
+        "story"
+      ],
+      "text": "Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square."
     }
   ],
   "next": [

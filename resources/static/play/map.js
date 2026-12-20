@@ -2,6 +2,42 @@
 // Reads state from /api/game and sends the same commands as the classic UI.
 (async function(){
 const W=900,H=680;
+// ---------- Echoes: what you did shows up in the towns ----------
+// Each entry: [flag test, who, line]. "+Name" entries add a new resident with that line.
+const has=f=>(game.claimed||[]).includes(f),choiceIs=c=>has('story:verdict:'+c),cleared=a=>(game.cleared||[]).includes(a);
+const ECHOES={
+  capital:[
+    [()=>choiceIs('reveal'),'Old Wick','The inquiry posts new names on the barracks door every morning. Half the old houses have locked their gates.'],
+    [()=>choiceIs('protect'),'Old Wick','Sealed letters, late riders at the barracks. Something is being kept quiet. You would know, would you not?'],
+    [()=>has('story:verdict:reveal')||has('story:verdict:protect'),'+Cedric Ashford',()=>has('rival:won:3')?'I have no house now, only the company. It is lighter than I expected.':choiceIs('reveal')?'My father\u2019s seal is in the inquiry\u2019s hands. I gave it to them myself.':'You kept the order sealed. I will not waste the time you bought me.'],
+    [()=>cleared('WHISPERING_WOODS'),'Tilda','The grain wagons come through again. Bread is half the price it was in spring.'],
+    [()=>cleared('DRAGONS_SPIRE'),'Mira','Dragonbane! The children made a paper dragon and made me lose to it, twice.'],
+    [()=>cleared('DRAGONS_SPIRE'),'Sister Oona',()=>'The Lantern burns for the living now, not for the missing. Thank you, '+(game.player.name||'friend')+'.']],
+  hearthglen:[
+    [()=>has('route:clear:0'),'Farmer Brisk','The wagons came through! Odo has flour again, and so do I.'],
+    [()=>choiceIs('reveal'),'Farmer Brisk','A crier read the Ashford seal aloud in the square. Folk here cheered louder than at harvest.'],
+    [()=>choiceIs('protect'),'Farmer Brisk','Strange. Not one word about that noble seal you found. Quiet as a grave.'],
+    [()=>has('side:done:lost_patrol'),'+Watchman Edda','Dunmore says you carried our badges home. Edda Vane, Cindergard Watch. I want my coat back from that scarecrow.'],
+    [()=>cleared('WHISPERING_WOODS'),'+Returned watchman','The signal fires burn on the Hollow Reach again. I lit the first one myself.']],
+  stonefang:[
+    [()=>has('side:done:night_shift'),'+Young Ash Tolliver','Mum keeps wrapping me in that blanket. I am nineteen. Thank you for bringing our tags up.'],
+    [()=>has('side:done:drums_deep'),'Miner Hale','The drums are quiet. First full night of sleep in a month.'],
+    [()=>choiceIs('reveal'),'Miner Hale','We will testify, every one of us. Let them hear it in the open court.'],
+    [()=>choiceIs('protect'),'Miner Hale','Rowan says to keep quiet about the order. I do not like secrets, but I trust you.'],
+    [()=>cleared('STONEFANG_CAVES'),'Tuck the Runner','The whole mountain road is open. I run twice the messages for the same pay. Worth it.']],
+  lanternfall:[
+    [()=>has('side:done:lantern_names'),'+A lantern spirit','My name is written on my lamp now. I can rest when I choose.'],
+    [()=>has('side:done:quiet_dead'),'Whispering Ned','The restless ones are quiet. They only wanted someone to listen, and you did.'],
+    [()=>cleared('FORGOTTEN_RUINS'),'Whispering Ned','The bells agree now. All of them. Midnight is midnight again.']],
+  ashwatch:[
+    [()=>has('side:done:wishing_stones'),'+Refugee child','Tam found my stone! It had my name on it and everything.'],
+    [()=>cleared('DRAGONS_SPIRE'),'Veteran Kol','Ashwing is gone and the stair is quiet. I might climb it again, just to look.'],
+    [()=>cleared('DRAGONS_SPIRE'),'Refugee Tam','Some of us walk home tomorrow. Hearthglen first, if the road holds. It will.']]
+};
+const echoesFor=scope=>(ECHOES[scope]||[]).filter(e=>{try{return e[0]();}catch(x){return false;}}).map(e=>[e[1],typeof e[2]==='function'?e[2]():e[2]]);
+const echoLines=(scope,name)=>echoesFor(scope).filter(e=>e[0]===name).map(e=>e[1]).reverse();
+const echoFolk=scope=>{const m=new Map();echoesFor(scope).filter(e=>e[0].startsWith('+')).forEach(e=>{const n=e[0].slice(1);m.set(n,[...(m.get(n)||[]),e[1]]);});return [...m].map(([n,l])=>[n,l]);};
+
 // The canvas matches the window shape: 900-wide designs are centred, side areas are filled with scenery.
 const calcCW=()=>{const el=document.getElementById('game'),w=el?el.clientWidth:0,h=el?el.clientHeight:0,r=(w>300&&h>200)?w/h:innerWidth/Math.max(400,innerHeight-(document.fullscreenElement?0:60));return Math.max(W,Math.min(2200,Math.round(850*r/2)*2));};let CW=calcCW(),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
 const $=id=>document.getElementById(id);
@@ -1739,8 +1775,8 @@ class TownScene extends Phaser.Scene{
     FX.enter(this,this.vid?'village':'town',id==='ashwatch'?'embers':'leaves');
     this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
     this.folk=[];
-    const residents=this.V?.folk || ['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'].map(name=>[name]);
-    const positions=[[-5,0],[5,1],[-2,4],[7,2],[-7,3],[-3,1]];
+    const residents=[...(this.V?.folk || ['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'].map(name=>[name])),...echoFolk(this.vid||'capital')];
+    const positions=[[-5,0],[5,1],[-2,4],[7,2],[-7,3],[-3,1],[3,-2],[-8,1],[6,4],[1,3]];
     const count=this.vid ? Math.min(38,homes.length+residents.length) : 120;
     for(let i=0;i<count;i++){
       const named=i<residents.length;
@@ -1948,8 +1984,8 @@ class TownScene extends Phaser.Scene{
       folk3:['I swear the well is whispering. No, do not look! It stops when you look. It is shy, like my husband.','Someone carved a message on the east wall. I dare you to read it without getting a chill.'],
       folk4:['Shh! I am hiding from Mira, she is IT. I buried my tin soldier under a stone, west side. Do not tell.','You are a real hero? Do you have a sword? Can I touch it? Just the handle. Pleeease.'],
       folk5:['May the Lantern keep you, '+pl.name+'. The light is a promise that someone is waiting for you to come back. I wait for many.','Rest at the inn before the Spire. Even heroes need sleep, and it is far harder to win when your eyes are closing.']
-    }[f.id]||['Good day.'];
-    const line=L[f.talk++%L.length];FX.sfx('coin');
+    }[f.id]||f.lines||['Good day.'];
+    const all=[...echoLines('capital',f.nm),...L],line=all[f.talk++%all.length];FX.sfx('coin');
     $('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);
   }
   findSecret(o){
@@ -2952,7 +2988,7 @@ class VillageScene extends TownScene{
   }
   async act(action,value,msg){await super.act(action,value,msg);if(this.sys.isActive())this.refreshMarks();}
   markVisited(){try{const k='wf-villages-'+(game.player.name||'x'),s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(!s.has(this.vid)){s.add(this.vid);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}}
-  talk(f){const q=this.sideFor(f);if(q){this.sideTalk(f,q);return;}const line=f.lines[f.talk++%f.lines.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
+  talk(f){const q=this.sideFor(f);if(q&&!(q.complete&&echoLines(this.vid,f.nm).length&&f.talk%2)){if(q.complete)f.talk++;this.sideTalk(f,q);return;}const all=[...echoLines(this.vid,f.nm),...f.lines],line=all[f.talk++%all.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
   sideTalk(f,q){
     const town=game.mode==='TOWN',ready=q.accepted&&!q.complete&&q.progress>=q.amount,p=$('panel');
     let html='<h2>'+esc(f.nm)+' <small style="font-weight:normal;opacity:.7">· '+esc(q.title)+'</small></h2><p>'+esc(q.complete?q.text:q.accepted&&!ready?q.text+'\n\nProgress: '+q.progress+'/'+q.amount+' · '+q.where+'.':q.text)+'</p>';

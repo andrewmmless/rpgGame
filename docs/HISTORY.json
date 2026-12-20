@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-20",
   "stats": {
-    "commits": 56,
+    "commits": 57,
     "activeDays": 3,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-20",
-    "linesOfCode": 8155,
+    "linesOfCode": 8191,
     "testLines": 1345,
     "regions": 4,
     "routes": 12,
@@ -121,20 +121,12 @@
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
-      "title": "Four bosses, four fights",
-      "commit": "HEAD",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach."
-    },
-    {
-      "title": "An ending worth the climb",
+      "title": "The towns remember",
       "commit": "HEAD",
       "tags": [
         "story"
       ],
-      "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal."
+      "text": "Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -404,6 +396,24 @@
         "gameplay"
       ],
       "text": "Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side.",
+      "date": "2026-12-20"
+    },
+    {
+      "title": "Four bosses, four fights",
+      "commit": "56c72aa",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.",
+      "date": "2026-12-20"
+    },
+    {
+      "title": "An ending worth the climb",
+      "commit": "56c72aa",
+      "tags": [
+        "story"
+      ],
+      "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.",
       "date": "2026-12-20"
     }
   ],
@@ -697,6 +707,11 @@
       "hash": "5e77b4d",
       "date": "2026-12-20",
       "subject": "Give every story route its own mechanic"
+    },
+    {
+      "hash": "56c72aa",
+      "date": "2026-12-20",
+      "subject": "Give each region boss its own fight and add the court ending"
     }
   ]
 }
