@@ -3,7 +3,7 @@ import java.util.*;
 /** Small persistent story layer. Flags live in the existing saved milestone set. */
 public final class StoryPath {
     private StoryPath() {}
-    public static final String BRIEF="story:muster",ACCEPT="story:eastern_road",REPORT="story:road_reported",CAVES_REPORT="story:mountain_reported";
+    public static final String BRIEF="story:muster",ACCEPT="story:eastern_road",REPORT="story:road_reported",CAVES_REPORT="story:mountain_reported",RUINS_REPORT="story:archive_reported",COURT_REPORT="story:court_reported";
     public static Map<String,Object> view(Set<String> flags,Set<String> cleared) {
         boolean brief=flags.contains(BRIEF),accepted=flags.contains(ACCEPT),reported=flags.contains(REPORT),won=cleared.contains(Area.WHISPERING_WOODS.name());
         String title,words,button,action;
@@ -17,6 +17,8 @@ public final class StoryPath {
             else {title=next.mission();words=next.opening()+" Mission: "+next.name()+" (recommended levels "+next.minLevel()+"–"+next.maxLevel()+").";button="Review your orders";action="recap";}
         }
         if(reported&&cleared.contains(Area.STONEFANG_CAVES.name())&&!flags.contains(CAVES_REPORT)){title="The mountain road is open";words="Rowan's lamps line the road out of Stonefang, and the Chieftain's blockade is broken. Captain Elin is waiting in Cindergard for your report.";button="Report the mountain victory";action="report_caves";}
+        if(flags.contains(CAVES_REPORT)&&cleared.contains(Area.FORGOTTEN_RUINS.name())&&!flags.contains(RUINS_REPORT)){title="What the kingdom swore";words="The Lich Acolyte's ritual is broken and the pact is in your hands. Captain Elin is waiting in Cindergard to read it.";button="Bring the pact to Elin";action="report_ruins";}
+        if(flags.contains(RUINS_REPORT)&&cleared.contains(Area.DRAGONS_SPIRE.name())&&!flags.contains(COURT_REPORT)){title="Before the court";words="Ashwing has fallen. The whole capital knows. Captain Elin is waiting to take you before the court.";button="Stand before the court";action="report_spire";}
         if(!StoryConsequences.choice(flags).isEmpty())words+=" Your company chose "+(StoryConsequences.choice(flags).equals("protect")?"a sealed inquiry: protect Cedric’s witness in the Drowned Archive.":"a public inquiry: secure the wards and expose the evidence.");
         return Map.of("title",title,"speaker","Captain Elin Ward · Crown frontier company","text",words,"button",button,"action",action,"accepted",accepted,"reported",reported);
     }
@@ -26,6 +28,8 @@ public final class StoryPath {
             case "accept" -> {if(!flags.contains(BRIEF))throw new IllegalArgumentException("Speak to Captain Elin first.");flags.add(ACCEPT);}
             case "report" -> {if(!flags.contains(ACCEPT)||!cleared.contains(Area.WHISPERING_WOODS.name()))throw new IllegalArgumentException("Accept the commission and defeat the Alpha Wolf first.");flags.add(REPORT);}
             case "report_caves" -> {if(!flags.contains(REPORT)||!cleared.contains(Area.STONEFANG_CAVES.name()))throw new IllegalArgumentException("Break the Orc Chieftain's blockade first.");flags.add(CAVES_REPORT);}
+            case "report_ruins" -> {if(!flags.contains(CAVES_REPORT)||!cleared.contains(Area.FORGOTTEN_RUINS.name()))throw new IllegalArgumentException("Break the Lich Acolyte's ritual first.");flags.add(RUINS_REPORT);}
+            case "report_spire" -> {if(!flags.contains(RUINS_REPORT)||!cleared.contains(Area.DRAGONS_SPIRE.name()))throw new IllegalArgumentException("Ashwing still holds the summit.");flags.add(COURT_REPORT);}
             case "recap" -> { }
             default -> throw new IllegalArgumentException("Choose a dialogue option.");
         }

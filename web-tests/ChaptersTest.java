@@ -2,8 +2,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 
-/** Chapter I: Woods side stories, checklist and the one-time chapter reward. */
-class ChapterOneTest {
+/** Story chapters: side stories, checklists, reports and one-time chapter rewards. */
+class ChaptersTest {
     private static Map<?,?> side(GameSession g,String id){
         return ((List<?>)g.view().get("sideStories")).stream().map(m->(Map<?,?>)m).filter(m->m.get("id").equals(id)).findFirst().orElseThrow();
     }
@@ -83,5 +83,23 @@ class ChapterOneTest {
         List<?> chapters=(List<?>)vet.view().get("chapters");
         assertEquals(true,((Map<?,?>)chapters.get(1)).get("complete"));
         assertTrue(((Map<?,?>)chapters.get(1)).get("epilogue").toString().contains("Cedric"));
+    }
+
+    @Test void ruinsAndSpireChaptersCloseTheCampaign(){
+        GameSession g=new GameSession(new Rogue("Test"),new Random(11));
+        g.command("story","brief");g.command("story","accept");
+        GameSave s=g.snapshot();
+        Set<String> flags=new HashSet<>(s.claimed());flags.addAll(Set.of(StoryPath.REPORT,StoryPath.CAVES_REPORT,"story:verdict:reveal","side:done:wishing_stones"));
+        GameSession vet=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),Set.of("WHISPERING_WOODS","STONEFANG_CAVES","FORGOTTEN_RUINS","DRAGONS_SPIRE"),flags,s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+        assertThrows(IllegalArgumentException.class,()->vet.command("story","report_spire"));
+        assertEquals("report_ruins",((Map<?,?>)vet.view().get("story")).get("action"));
+        vet.command("story","report_ruins");
+        assertEquals("report_spire",((Map<?,?>)vet.view().get("story")).get("action"));
+        vet.command("story","report_spire");
+        List<?> chapters=(List<?>)vet.view().get("chapters");
+        assertEquals(4,chapters.size());
+        chapters.forEach(c->assertEquals(true,((Map<?,?>)c).get("complete")));
+        assertTrue(((Map<?,?>)chapters.get(3)).get("epilogue").toString().contains("Dragonbane"));
+        assertEquals(12,((List<?>)vet.view().get("sideStories")).size());
     }
 }

@@ -111,12 +111,12 @@ public final class GameSession {
             case "spring" -> {
                 require(mode==Mode.SHRINE,"There is no spring here.");
                 int springPercent=area==Area.WHISPERING_WOODS&&Chapters.perk("lost_patrol",claimed)?60:45;
-                player.heal(player.getMaxHealth()*springPercent/100);player.restoreResource(20);room++;mode=Mode.TRAIL;
-                say("The spring restores "+springPercent+"% of your maximum health and 20 resource."+(springPercent>45?" The returned watch keeps it well stocked.":""));
+                int springResource=area==Area.FORGOTTEN_RUINS&&Chapters.perk("lantern_names",claimed)?40:20;player.heal(player.getMaxHealth()*springPercent/100);player.restoreResource(springResource);room++;mode=Mode.TRAIL;
+                say("The spring restores "+springPercent+"% of your maximum health and "+springResource+" resource."+(springPercent>45?" The returned watch keeps it well stocked.":""));
             }
             case "cache" -> {
                 require(mode==Mode.SHRINE,"There is no cache here.");
-                boolean extra=area==Area.STONEFANG_CAVES&&Chapters.perk("night_shift",claimed);
+                boolean extra=area==Area.STONEFANG_CAVES&&Chapters.perk("night_shift",claimed)||area==Area.DRAGONS_SPIRE&&Chapters.perk("wishing_stones",claimed);
                 player.addCoins(12+player.getLevel()*2);player.addPotion();if(extra)player.addPotion();room++;mode=Mode.TRAIL;
                 say(extra?"You take two potions and a pouch of coins from the well-stocked cache.":"You take a potion and a pouch of coins from the cache.");
             }

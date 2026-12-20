@@ -144,4 +144,8 @@ The Woods (levels 1–15) is now a finished chapter, so new areas can be added o
 - Lasting change: finishing "The lost patrol" makes Woods waystation springs heal 60% instead of 45%.
 - Client: Hearthglen villagers show `!` (new) or `?` (ready) markers and open a quest panel; Journal lists side stories and a Chapter screen; the waystation shows the companion scene; reporting shows a Chapter complete banner and card.
 - To add Chapter II: add a `Chapter` for STONEFANG_CAVES, side stories with `village` "Stonefang Camp" (givers must match folk names in `VILLAGES` in `map.js`), beats for routes 3–5, and call `Chapters.complete(Area.STONEFANG_CAVES, ...)` when the Caves are reported. `Chapters.open` currently requires Elin's first commission; give later chapters their own start condition.
-- Tests: `web-tests/ChapterOneTest.java`.
+- Tests: `web-tests/ChaptersTest.java`.
+
+## All four chapters complete (2026-12-20)
+Cindergard's campaign is now four finished chapters: I The Eastern Road (Hearthglen), II Under the Mountain (Stonefang Camp), III What the Kingdom Swore (Lanternfall), IV At the End of the Sky (Ashwatch). Each has three village side stories, waystation and guardian scenes on its routes, a report to Elin (`report`, `report_caves`, `report_ruins`, `report_spire` in `StoryPath`) and a one-time reward with an epilogue. A chapter's side stories open only after the previous chapter's report. Cedric's sealed-order choice is now made at Elin's desk in the 2D client and is a required step of Chapter II. Lasting perks: Woods springs heal 60% (lost patrol), Stonefang and Spire caches give an extra potion (night shift, wishing stones), Ruins springs restore 40 resource (lantern names). The Chapter IV closing line points past the sea for the next kingdom.
+Known gap: a careful bot finishes the whole campaign with zero deaths; difficulty needs a pass.

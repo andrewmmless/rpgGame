@@ -28,7 +28,11 @@ public final class Chapters {
         new Chapter(1,Area.WHISPERING_WOODS,"The Eastern Road",120,3,
             "Elin pins the broken seal to the muster board. ‘This is why we keep the roads.’ The Stonefang road is open.",StoryPath.REPORT),
         new Chapter(2,Area.STONEFANG_CAVES,"Under the Mountain",220,4,
-            "Rowan hangs a lamp at the camp gate for every miner you brought home. Elin reads the requisition twice. ‘An archive under the old royal quarter. Then that is where we go.’",StoryPath.CAVES_REPORT)
+            "Rowan hangs a lamp for every miner you brought home. Elin reads the requisition. ‘An archive under the royal quarter. That is where we go.’",StoryPath.CAVES_REPORT),
+        new Chapter(3,Area.FORGOTTEN_RUINS,"What the Kingdom Swore",320,5,
+            "Rowan sends the pact to court under three seals. Elin turns the company toward the Spire. ‘A stolen ward does not excuse a burned village.’",StoryPath.RUINS_REPORT),
+        new Chapter(4,Area.DRAGONS_SPIRE,"At the End of the Sky",500,5,
+            "The court names you Dragonbane. On the palace steps Elin says, ‘The roads are open. Past the sea, someone else's are not.’",StoryPath.COURT_REPORT)
     );
 
     public static final List<SideStory> SIDE_STORIES=List.of(
@@ -63,7 +67,39 @@ public final class Chapters {
             "‘Those drums are signals, I tell you. The orcs carry carved tablets for their beats. Bring me two from The Fracture and I will read them.’",
             "Hale works out the beat by lamplight. ‘Payment received. Hold the pass.’ He looks up, pale. ‘Someone paid them, with crown ward-stone.’ He gives you a hammer-forged weapon from the camp's last good steel.",
             "Miner Hale's reading of the orc drums proved the blockade was paid for. His testimony waits for the court, beside the sealed order.",
-            Kind.TOKEN,5,List.of(),"Drum tablet",2,40,100,400,0,"Drumbreaker","",Equipment.Slot.WEAPON)
+            Kind.TOKEN,5,List.of(),"Drum tablet",2,40,100,400,0,"Drumbreaker","",Equipment.Slot.WEAPON),
+        new SideStory("lantern_names",Area.FORGOTTEN_RUINS,"Lanternfall","Lady Orsolya","Names for the lanterns",
+            "‘Each lamp here burns for someone the kingdom forgot. Their name plates were scattered along the Outer Colonnade. Bring back three, so the lamps know who they are for.’",
+            "Orsolya fixes the plates beneath three lamps. The flames turn from green to gold. ‘There. Now they can rest, and so can I, a little.’",
+            "Lady Orsolya named the forgotten lamps of Lanternfall. Their gold light now guides travellers through the ruined quarter, and the waystations there feel less cold.",
+            Kind.TOKEN,6,List.of(),"Name plate",3,50,130,700,2,"",
+            "Ruins waystation springs restore 40 resource",Equipment.Slot.WEAPON),
+        new SideStory("quiet_dead",Area.FORGOTTEN_RUINS,"Lanternfall","Whispering Ned","Quiet for the dead",
+            "‘Most of the dead here only want to be heard. The ones the Acolyte raised do not. Put six of them back to sleep, wraiths and skeletons and cultists, and the rest will thank you.’",
+            "Ned listens to the quiet and smiles. ‘They are thanking you. You cannot hear it, but I can.’ He gives you a mail coat that was once a watch captain's, polished by no living hand.",
+            "Whispering Ned says the ruins are quiet now, in the good way. The caretakers of Lanternfall no longer bar their doors at night.",
+            Kind.HUNT,-1,List.of("Wraith","Skeleton","Cultist","Castellan","Sentinel"),"restless dead",6,100,120,650,1,"Lanternlit","",Equipment.Slot.ARMOUR),
+        new SideStory("faded_oath",Area.FORGOTTEN_RUINS,"Lanternfall","Tamsin the Student","The faded oath",
+            "‘The pact's original pages were torn out and drowned in the Sunken Hall. My copies are all wrong. Bring me three real pages and I can prove what was changed.’",
+            "Tamsin lays the wet pages beside her copies. ‘Here. Someone scraped out “and to protect the boundary towns” and wrote “at the crown's discretion”.’ She has a weapon engraved with the true words, and insists you take it.",
+            "Tamsin's restored oath shows exactly where the pact was altered. Her notebook will be read aloud in court.",
+            Kind.TOKEN,7,List.of(),"Oath page",3,50,140,750,0,"Oathbound","",Equipment.Slot.WEAPON),
+        new SideStory("wishing_stones",Area.DRAGONS_SPIRE,"Ashwatch","Refugee Tam","Names on the wishing stones",
+            "‘Everyone who left Ashwatch scratched their name on a stone and piled it by the road. The wyverns scattered them across the Ashen Approach. Bring three back, so we know who is still out there.’",
+            "Tam reads the names under his breath and stops at the third. ‘My sister. She made it to Hearthglen.’ He laughs, then cannot stop crying. The camp stocks every cache on the Spire road in thanks.",
+            "Refugee Tam found his sister's name, and Ashwatch found its people. The refugee camp keeps every cache on the Spire road full.",
+            Kind.TOKEN,9,List.of(),"Wishing stone",3,50,180,1100,2,"",
+            "Spire supply caches hold an extra potion",Equipment.Slot.WEAPON),
+        new SideStory("burns",Area.DRAGONS_SPIRE,"Ashwatch","Ash Nurse Dree","Burns that do not burn",
+            "‘The wounds I treat come from storm-things, not fire. Wyverns, harpies, the cold elementals. Drive off six and give my patients a night without screaming.’",
+            "Dree's tent is quiet for the first time in weeks. She presses a crate of potions on you. ‘I mixed these for the climb. Do not make me use them on you.’",
+            "Ash Nurse Dree's tent has empty beds now. She trains the refugees to treat storm-burns themselves.",
+            Kind.HUNT,-1,List.of("Wyvern","Harpy","Elemental"),"storm creature",6,100,200,1000,4,"","",Equipment.Slot.WEAPON),
+        new SideStory("drawing_luck",Area.DRAGONS_SPIRE,"Ashwatch","Child with a drawing","A drawing for luck",
+            "‘In my drawing the dragon is smiling. But I need red for its scales and I have no red left. Scales fall on the Scarred Path. Can you bring me two?’",
+            "She grinds the scales into red chalk and finishes the drawing: you, a dragon, and the whole camp holding hands. Veteran Kol fits one spare scale onto a weapon for you. ‘For luck,’ she says, very seriously.",
+            "The drawing hangs over the gate at Ashwatch: you, a smiling dragon and the whole camp. Nobody has taken it down.",
+            Kind.TOKEN,10,List.of(),"Dragon scale",2,40,220,1300,0,"Emberheart","",Equipment.Slot.WEAPON)
     );
 
     private static final Map<Integer,Beat> BEATS=Map.ofEntries(Map.entry(-1,new Beat("","")),
@@ -78,7 +114,19 @@ public final class Chapters {
         Map.entry(4,new Beat("In the shaft office, Cedric finds an empty crate stamped with his house's crest. He turns it to the wall. ‘Not yet,’ he says. ‘Not until we have the order.’",
                    "The Shaft Overseer guards the lift cage with the order chest chained beside it. It was told to keep this door shut, and it has.")),
         Map.entry(5,new Beat("Elin herself comes down to the last camp. ‘Rowan's people have walked out of every tunnel but this one. We open it today.’ Cedric checks his blade twice.",
-                   "The Orc Chieftain stands behind a wall of stolen ward-stone, drums pounding at his back. ‘Paid in full,’ he growls. ‘The pass stays shut.’"))
+                   "The Orc Chieftain stands behind a wall of stolen ward-stone, drums pounding at his back. ‘Paid in full,’ he growls. ‘The pass stays shut.’")),
+        Map.entry(6,new Beat("Families huddle by a broken fountain while Tessa counts heads. A grandmother presses a lantern into your hand. ‘Bring it back lit,’ she says. Tessa nods at you: that is an order.",
+                   "A sentinel of the old guard still walks the colonnade, faithful to a command a hundred years cold. It does not see families. It sees trespassers.")),
+        Map.entry(7,new Beat("Cedric sits on a flooded step with the testimony in his lap, dripping. ‘My father signed for every ward they pulled,’ he says. ‘I keep reading it hoping I'm wrong.’",
+                   "The Drowned Castellan rises from the black water, still wearing the house colours it served. Behind it, a keeper cowers on a ledge.")),
+        Map.entry(8,new Beat("Rowan reads by lantern light, lips moving. He stops. ‘The dragons kept their word for two hundred years. We broke ours in ten.’ Nobody answers him.",
+                   "The Lich Acolyte stands in a ring of stolen ward-light, feeding on the archive's broken oaths. ‘Truth is only another thing to eat,’ it whispers.")),
+        Map.entry(9,new Beat("Wagons ring a supply camp in the ash. Cedric has covered his crest with a strip of plain cloth. ‘Today I am a wagon guard,’ he says, and means it.",
+                   "An ashen wyvern circles the roadblock, screaming at the smoke of your camp. The drovers duck. You do not.")),
+        Map.entry(10,new Beat("A rider brings Cedric an order under his family's seal: withdraw and surrender the evidence. He reads it once, tears it in half, and hands you the pieces. ‘For the record.’",
+                   "A guardian wreathed in storm stands where the path breaks. Lightning answers each step it takes toward the camp below.")),
+        Map.entry(11,new Beat("At the last ledge, Elin shares her canteen with you, then with Cedric, then with Tessa. ‘Whatever happens up there, you have already done what the court would not.’",
+                   "Ashwing waits above the broken sanctuary, vast and red and very tired. ‘Your kingdom stole the peace,’ it says. ‘Prove it was not you.’"))
     );
 
     public static Beat beat(int routeIndex){return BEATS.get(routeIndex);}
@@ -88,7 +136,8 @@ public final class Chapters {
     static int count(SideStory s,Set<String> flags){return flags.stream().filter(f->f.startsWith(s.count())).mapToInt(f->Integer.parseInt(f.substring(s.count().length()))).findFirst().orElse(0);}
     private static void setCount(SideStory s,Set<String> flags,int value){flags.removeIf(f->f.startsWith(s.count()));flags.add(s.count()+value);}
     static boolean open(SideStory s,Set<String> flags,Set<String> cleared){
-        int first=s.area().ordinal()*3;return SubArea.get(first).unlocked(flags,cleared)&&flags.contains(StoryPath.ACCEPT)&&(first==0||flags.contains(StoryPath.REPORT));
+        int first=s.area().ordinal()*3;int index=s.area().ordinal();
+        return SubArea.get(first).unlocked(flags,cleared)&&flags.contains(StoryPath.ACCEPT)&&(index==0||flags.contains(CHAPTERS.get(index-1).reportFlag()));
     }
     public static boolean perk(String id,Set<String> flags){return flags.contains("side:done:"+id);}
 
@@ -190,6 +239,9 @@ public final class Chapters {
         parts.add(Map.of("title","Captain Elin","text",c.closing()));
         for(SideStory s:SIDE_STORIES)if(s.area()==c.area()&&flags.contains(s.done()))parts.add(Map.of("title",s.giver(),"text",s.epilogue()));
         if(c.area()==Area.WHISPERING_WOODS&&flags.contains("npc:done:warm_beds"))parts.add(Map.of("title","Mara","text","At the inn, the displaced families sleep in real beds."));
+        if(c.area()==Area.FORGOTTEN_RUINS&&flags.contains("npc:done:relief_meals"))parts.add(Map.of("title","Nell","text","Nell's suppers fed the families from the ruined quarter. Several of them now help run her stall."));
+        if(c.area()==Area.DRAGONS_SPIRE&&!StoryConsequences.choice(flags).isEmpty())parts.add(Map.of("title","The court","text",StoryConsequences.choice(flags).equals("reveal")?"A public tribunal stripped the guilty houses of command. Rowan's miners testified first.":"The witness you protected named every house that sold the wards. Cedric testified against his own father."));
+        if(c.area()==Area.DRAGONS_SPIRE&&flags.contains(RivalEncounters.key(3)))parts.add(Map.of("title","Cedric","text","Cedric serves the frontier company without his family's name. He asks to be posted wherever you go next."));
         if(c.area()==Area.STONEFANG_CAVES&&flags.contains("npc:done:miners_lamps"))parts.add(Map.of("title","Iven","text","Iven's lamps mark the safe path out of Stonefang. The miners call it the Smith's Road."));
         if(c.area()==Area.STONEFANG_CAVES&&!StoryConsequences.choice(flags).isEmpty())parts.add(Map.of("title","Cedric",
             "text",StoryConsequences.choice(flags).equals("reveal")?"Cedric surrendered his family seal to a public inquiry. The miners stand ready to testify.":"The inquiry stays sealed while Cedric hunts his family's accomplices. He has time, not a pardon."));
