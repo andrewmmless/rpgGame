@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-20",
   "stats": {
-    "commits": 59,
+    "commits": 60,
     "activeDays": 3,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-20",
-    "linesOfCode": 8310,
-    "testLines": 1401,
+    "linesOfCode": 8365,
+    "testLines": 1412,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -121,12 +121,12 @@
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
     },
     {
-      "title": "Promotions with real powers",
+      "title": "A real first fifteen minutes",
       "commit": "HEAD",
       "tags": [
-        "gameplay"
+        "onboarding"
       ],
-      "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack."
+      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -433,11 +433,19 @@
       ],
       "text": "After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Promotions with real powers",
+      "commit": "1eec876",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack.",
+      "date": "2026-12-20"
     }
   ],
   "next": [
     "M0 stability: browser smoke test, save snapshots, Render checks",
-    "First fifteen minutes: opening scene, guided first fight",
     "Hotbar, backpack grid, readable combat",
     "Combat depth: enemy weaknesses, elites, difficulty modes, balance bot in CI",
     "Region gates, camps and a full Whispering Woods pass",
@@ -740,6 +748,11 @@
       "hash": "dffc6e7",
       "date": "2026-12-20",
       "subject": "Add post-game bounties and boss rematches"
+    },
+    {
+      "hash": "1eec876",
+      "date": "2026-12-20",
+      "subject": "Give promotions real powers and nudge gear upgrades"
     }
   ]
 }

@@ -12,3 +12,14 @@ class PromotionTest {
         assertEquals(4,WorldNames.promotionView(PlayerClass.MAGE,Set.of("WHISPERING_WOODS")).size());
     }
 }
+class TutorialTest {
+    @org.junit.jupiter.api.Test void guidedWolfTeachesTheWindUpAndCannotPunish(){
+        GameSession g=new GameSession(new Rogue("T"),new java.util.Random(2));g.command("tutorial","");
+        assertEquals("COMBAT",g.snapshot().mode());assertEquals(Boolean.TRUE,g.view().get("tutorial"));
+        g.command("combat","ATTACK");g.command("combat","ATTACK");
+        assertTrue(g.snapshot().log().stream().anyMatch(l->l.contains("gathers strength")));
+        for(int i=0;i<40&&g.snapshot().mode().equals("COMBAT");i++)g.command("combat","ATTACK");
+        assertEquals("TOWN",g.snapshot().mode());assertTrue(g.snapshot().claimed().contains("tutorial:done"));assertEquals(0,g.snapshot().deaths());
+        assertThrows(IllegalArgumentException.class,()->g.command("tutorial",""));
+    }
+}

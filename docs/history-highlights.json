@@ -411,16 +411,23 @@
     },
     {
       "title": "Promotions with real powers",
-      "commit": "HEAD",
+      "commit": "1eec876",
       "tags": [
         "gameplay"
       ],
       "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack."
+    },
+    {
+      "title": "A real first fifteen minutes",
+      "commit": "HEAD",
+      "tags": [
+        "onboarding"
+      ],
+      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing."
     }
   ],
   "next": [
     "M0 stability: browser smoke test, save snapshots, Render checks",
-    "First fifteen minutes: opening scene, guided first fight",
     "Hotbar, backpack grid, readable combat",
     "Combat depth: enemy weaknesses, elites, difficulty modes, balance bot in CI",
     "Region gates, camps and a full Whispering Woods pass",

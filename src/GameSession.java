@@ -184,6 +184,13 @@ public final class GameSession {
                 claimed.removeIf(c->c.startsWith("difficulty:"));if(!value.equals("standard"))claimed.add("difficulty:"+value);
                 say("Difficulty set to "+value+". It applies to your next fights.");
             }
+            case "tutorial" -> {
+                inTown();require(!claimed.contains("tutorial:done"),"You have already proven yourself at the gate.");require(!player.isDead(),"Rest first.");
+                claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.add("tutorial:active");
+                enemy=new Enemy("Stray Wolf",1,Math.max(40,player.getAttackPower()*6),4,1,3,6,12,12);towerFloor=0;room=0;
+                combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                say("Elin: ‘A stray from the woods. Show me how you fight. I will step in if it goes badly.’");
+            }
             case "train" -> {
                 inTown();require(!claimed.contains("training"),"You have completed the introductory training.");
                 claimed.add("training");player.gainXp(15);say("Training complete: +15 XP. Defend halves damage; bosses warn you before heavy attacks.");
@@ -240,6 +247,12 @@ public final class GameSession {
         CombatResult result=combat.performAction(action,id);
         require(result.accepted(),String.join(" ",result.events()));
         result.events().forEach(this::say);
+        if(claimed.contains("tutorial:active")&&result.outcome()!=CombatResult.Outcome.ACTIVE){
+            claimed.remove("tutorial:active");mode=Mode.TOWN;enemy=null;combat=null;
+            if(result.outcome()==CombatResult.Outcome.VICTORY){claimed.add("tutorial:done");if(claimed.add("training"))player.gainXp(15);say("Elin: ‘Good. Strike, read the wind-up, brace, finish. That is all fighting is.’ The commission waits at the barracks.");}
+            else{player.setHealth(Math.max(player.getHealth(),player.getMaxHealth()/2));say("Elin drives the wolf off. ‘Again, when you are ready. Defend when it gathers strength.’ Find the lesson at the Noticeboard.");}
+            return;
+        }
         if(rivalActive()){
             if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active"),hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
                 claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
@@ -387,7 +400,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hz.title,"action",hz.action,"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hz.rule));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

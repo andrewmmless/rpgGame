@@ -34,6 +34,7 @@ const ECHOES={
     [()=>cleared('DRAGONS_SPIRE'),'Veteran Kol','Ashwing is gone and the stair is quiet. I might climb it again, just to look.'],
     [()=>cleared('DRAGONS_SPIRE'),'Refugee Tam','Some of us walk home tomorrow. Hearthglen first, if the road holds. It will.']]
 };
+const introKey=()=>'wf-intro-'+(game.player.name||'x');
 const echoesFor=scope=>(ECHOES[scope]||[]).filter(e=>{try{return e[0]();}catch(x){return false;}}).map(e=>[e[1],typeof e[2]==='function'?e[2]():e[2]]);
 const echoLines=(scope,name)=>echoesFor(scope).filter(e=>e[0]===name).map(e=>e[1]).reverse();
 const echoFolk=scope=>{const m=new Map();echoesFor(scope).filter(e=>e[0].startsWith('+')).forEach(e=>{const n=e[0].slice(1);m.set(n,[...(m.get(n)||[]),e[1]]);});return [...m].map(([n,l])=>[n,l]);};
@@ -1205,9 +1206,9 @@ class MapScene extends Phaser.Scene{
     }
     this.openNow();
     $('panel').innerHTML='<h2>Welcome to Cindergard</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
+      BTN('start-story','Start the story',{desc:'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
-      BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'})+
-      BTN('start-story','Start the story',{desc:'Enter Cindergard and follow the route to Captain Elin.'});
+      BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});
     const begin=fn=>()=>{
       try{localStorage.setItem(key,'1');}catch(e){}
       fn();
@@ -1754,7 +1755,10 @@ class CombatScene extends Phaser.Scene{
     }
     // one-time teaching tips
     {const pos={x:W/2,y:250,fixed:false},p0=p;
-     tipOnce(this,'fight1','Press 1 to Attack, 2 to Defend. Learn how each enemy fights: big hits follow a wind-up turn.',pos);
+     if(game.tutorial){const log=(game.log||[]).slice(-4),at=re=>log.map(x=>re.test(x)).lastIndexOf(true),gi=at(/gathers strength/),bi=at(/brace/),tip=gi>bi?'The wolf is gathering strength. Its next bite is heavy: press 2 to Defend.':bi>=0?'Defend halved the blow. Now try an ability (5 and up): it costs resource but hits harder.':p0.health<p0.maxHealth*.5&&p0.potions>0?'You are hurt. Press 3 to drink a potion.':'Press 1 to Attack the wolf. Watch the log for its wind-up.';
+       const tb=this.add.rectangle(W/2,236,720,52,0x14100e,.9).setStrokeStyle(2,0xffd24a).setDepth(30),tt=this.add.text(W/2,236,'Elin: '+tip,{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',wordWrap:{width:690},align:'center'}).setOrigin(.5).setDepth(31);
+       this.tweens.add({targets:tb,alpha:.75,yoyo:true,repeat:-1,duration:800});}
+     else tipOnce(this,'fight1','Press 1 to Attack, 2 to Defend. Learn how each enemy fights: big hits follow a wind-up turn.',pos);
      if(e.lesson)tipOnce(this,'boss-'+e.name,e.lesson,pos);
      if((e.weak||[]).length)tipOnce(this,'weak','Gold Weak shows what hurts it most. Use matching abilities for big damage.',pos);
      if(p0.health<p0.maxHealth*.4&&p0.potions>0)tipOnce(this,'lowhp','Low health. Use a Potion (press 3) before it is too late.',pos);}
@@ -2884,8 +2888,45 @@ class DungeonScene extends Phaser.Scene{
 if(!bootScene && (game.coopActive||game.mode==='TOWN')){
   try{await loadParty();}catch(e){}
 }
-const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?'map':game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
+const needsIntro=()=>{try{return game.mode==='TOWN'&&!(game.claimed||[]).includes('tutorial:done')&&!(game.kills>0)&&(game.player.level||1)===1&&!localStorage.getItem(introKey());}catch(e){return false;}};
+const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?(needsIntro()?'opening':'map'):game.mode==='COMBAT'?'combat':TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
+
+
+// ---------- Opening: Captain Elin at the King's Gate, then a guided first fight ----------
+class OpeningScene extends Phaser.Scene{
+  constructor(){super('opening');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
+    const g=this.add.graphics();g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
+    g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
+    for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
+    this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}
+    const elin=this.add.image(W/2+70,470,'kd',85).setDisplaySize(52,52).setDepth(6);
+    this.add.text(elin.x,elin.y-36,'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
+    this.hero=heroImg(this,W/2-10,H+30,52).setDepth(6);
+    this.tweens.add({targets:this.hero,y:480,duration:1800,ease:'Sine.easeOut'});
+    this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
+    this.say=this.add.text(W/2,H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:740},align:'center'}).setOrigin(.5).setDepth(21);
+    this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    const n=game.player.name||'recruit';
+    this.lines=['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
+      'Elin: ‘You are '+n+'? Captain Elin Ward, frontier company. Welcome to the King\u2019s Gate.’',
+      'Elin: ‘Grain wagons are stranded on Old Timberline. A watch has gone silent. Someone took the ward-stones.’',
+      'Elin: ‘I need people who come back. Before I hand you a commission, show me how you fight.’'];
+    this.i=-1;const next=()=>this.next();
+    this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
+    this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
+    this.time.delayedCall(900,()=>{if(this.i<0)this.next();});
+  }
+  next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){this.say.setText(this.lines[this.i]);FX.sfx('click');return;}this.finish(true);}
+  async finish(fight){
+    if(this.leaving)return;this.leaving=true;try{localStorage.setItem(introKey(),'1');}catch(e){}
+    if(fight){this.say.setText('A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
+    this.scene.start('map');
+  }
+}
 
 // ---------- Ending: the court scene and credits, after Chapter IV is reported ----------
 class EndingScene extends Phaser.Scene{
@@ -3047,5 +3088,5 @@ window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPrefere
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town','village'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});
         CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;g.scale.resize(CW,H+DOCK);try{g.scale.refresh();}catch(e){}g.scene.getScenes(true).forEach(x=>x.scene.restart());},350);
-      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene,'guild-room':GuildRoomScene,ending:EndingScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
+      document.addEventListener('fullscreenchange',refit);document.addEventListener('webkitfullscreenchange',refit);window.addEventListener('resize',refit);try{new ResizeObserver(()=>{clearTimeout(window.__rf);window.__rf=setTimeout(refit,200);}).observe(document.getElementById('game'));}catch(e){}g.scene.scenes.forEach(s=>{const k=s.sys.settings.key;if(!['map','route','town','village','ui'].includes(k))s.events.on('create',()=>s.cameras.main.setScroll(-OFFX,0));});}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:(()=>{const all={title:TitleScene,create:CreateScene,map:MapScene,trail:TrailScene,route:RouteScene,combat:CombatScene,town:TownScene,village:VillageScene,pack:PackScene,dungeon:DungeonScene,'guild-room':GuildRoomScene,ending:EndingScene,opening:OpeningScene};return [all[startScene],...Object.values(all).filter(c=>c!==all[startScene]),UIScene];})(),backgroundColor:'#14100e'});
 })();
