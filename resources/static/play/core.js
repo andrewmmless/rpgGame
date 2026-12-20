@@ -1,0 +1,108 @@
+// Wayfarer client core: constants, server API, shared helpers and pixel-art lookups.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+const W=900,H=680;
+
+// The canvas matches the window shape: 900-wide designs are centred, side areas are filled with scenery.
+const calcCW=()=>{const el=document.getElementById('game'),w=el?el.clientWidth:0,h=el?el.clientHeight:0,r=(w>300&&h>200)?w/h:innerWidth/Math.max(400,innerHeight-(document.fullscreenElement?0:60));return Math.max(W,Math.min(2200,Math.round(850*r/2)*2));};let CW=calcCW(),OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX; // same aspect as kingdom-map.svg so node percentages line up
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let csrf,game;
+async function api(path,body){
+  const headers={};if(body!==undefined){headers[csrf.headerName]=csrf.token;headers['Content-Type']='application/json';}
+  let res;const send=()=>fetch(path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(path==='/api/coop/move'?body:{...body,generation:game?.generation||0}),credentials:'same-origin',cache:'no-store'});
+  try{res=await send();}catch(err){ // network blip or the free server waking up. Only reads are retried: a repeated POST could act twice.
+    if(body!==undefined)throw new Error('Cannot reach the server right now (it may be waking up). Your last action may not have gone through; check and try again.');
+    await new Promise(r=>setTimeout(r,1500));try{res=await send();}catch(err2){throw new Error('Cannot reach the server right now (it may be waking up). Wait a few seconds and try again.');}}
+  const text=res.status===204?'':await res.text();let data=null;try{data=JSON.parse(text);}catch{}
+  if(res.status===403&&body!==undefined&&!api.retry&&path!=='/api/csrf'){api.retry=true;try{csrf=await api('/api/csrf');return await api(path,body);}finally{api.retry=false;}}
+  if(!res.ok){const e=new Error(data?.error||(res.status===401?'You were signed out. Reload the page to sign in again.':res.status===403?'The session expired. Try that again.':res.status===429?'Too many requests. Wait a moment.':'The server hit a problem ('+res.status+'). Try again in a moment.'));e.status=res.status;throw e;}
+  return data;
+}
+function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.display='none',4000);}
+let me=null,bootScene=null; // set by boot.js
+
+const timberline = () => game.routes?.find(route => route.index === 0);
+const timberlineRestored = () => !!timberline()?.complete;
+
+function nextQuest(){
+  const story=game.story;
+  if(game.storyDecision?.available)
+    return {label:'Decide Cedric’s sealed order',town:'capital',place:'barracks',node:'CAPITAL',detail:game.storyDecision.title};
+  if(story && (['brief','accept'].includes(story.action)||String(story.action).startsWith('report')))
+    return {label:String(story.action).startsWith('report')?'Report to Captain Elin':'Speak to Captain Elin',town:'capital',place:'barracks',node:'CAPITAL',detail:story.text};
+  const ready=(game.sideStories||[]).find(q=>q.accepted&&!q.complete&&q.progress>=q.amount);
+  if(ready){const vid=Object.keys(VILLAGES).find(k=>VILLAGES[k].name===ready.village)||'hearthglen';return {label:'Return to '+ready.giver+' in '+ready.village,town:vid,place:'velder',node:'V_'+vid,detail:ready.title};}
+  if(game.gearAdvice&&(game.player?.level||1)>=3)return {label:/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear',town:'capital',place:'forge',node:'CAPITAL',detail:game.gearAdvice};
+  const route=game.routes?.find(r=>r.unlocked&&!r.complete);
+  if(!route){const pg=game.postGame;if(pg?.unlocked&&pg.left>0&&[...(pg.bounties||[]),...(pg.rematches||[])].some(b=>!b.done))return {label:'Take a bounty at the Noticeboard',town:'capital',place:'board',node:'CAPITAL',detail:'Bounties and boss rematches for the Dragonbane.'};return null;}
+  if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
+  return {label:route.name,node:route.area,detail:route.mission};
+}
+
+// Node layout matches the classic atlas percentages.
+const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
+const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
+const WORLD_SCALE=19,WORLD_COLS=360,WORLD_ROWS=285;
+const WORLD_TILE_PIXELS=8, FOG_SCALE=8, FOG_RADIUS=56;
+let questsVisible=true;
+try{questsVisible=localStorage.getItem('wf-quest-tracker')!=='off';}catch(e){}
+
+// Survey sites are fixed landmarks, with paths from the nearest kingdom road.
+
+const px=([x,y])=>({x:x/100*W,y:y/100*H});
+const regionArt={WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruin',DRAGONS_SPIRE:'spire'},gatherArt=['grove','mine','island'];
+const nodes=[{id:'CAPITAL',kind:'capital',art:'capital',label:'Cindergard',...px([50,50]),open:true}];
+const VILLAGE_NODES=[]; // filled by boot.js once the save is loaded
+
+
+// ---------- Pixel art (Kenney Tiny Town + Tiny Dungeon, CC0) ----------
+const hashStr=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
+const HERO_FRAME={WARRIOR:96,MAGE:84,CLERIC:99,ROGUE:111};
+const FOLK_FRAMES=[85,88,98,100,86,87];
+// Dock text must be glanceable: first sentence only, capped. The full story stays in the Journal's story archive.
+function shortLine(s,max=95){s=String(s||'').trim();const m=s.match(/^.*?[.!?](\s|$)/);let o=m?m[0].trim():s;if(o.length>max)o=o.slice(0,max-1).replace(/\s+\S*$/,'')+'…';return o;}
+// One-time tips teach the game as you meet each idea, then never appear again.
+function tipOnce(scene,id,text,pos){
+  const key='wf-tip-'+(game.player.name||'x')+'-'+id;try{if(localStorage.getItem(key))return;}catch(e){}
+  if(scene.tipBusy){scene.time.delayedCall(2500,()=>{if(scene.sys&&scene.sys.isActive())tipOnce(scene,id,text,pos);});return;}
+  try{localStorage.setItem(key,'1');}catch(e){}scene.tipBusy=true;
+  const x=pos?pos.x:W/2,y=pos?pos.y:120,wrap=Math.min(520,text.length*9);
+  const tx=scene.add.text(x,y,text,{fontFamily:UFONT,fontSize:'16px',color:'#ffe9b0',align:'center',wordWrap:{width:wrap}}).setOrigin(.5).setDepth(951),
+    box=scene.add.rectangle(x,y,tx.width+32,tx.height+22,0x1f1826,.94).setStrokeStyle(2,0xe8c060).setDepth(950);
+  if(pos&&pos.fixed){box.setScrollFactor(0);tx.setScrollFactor(0);}
+  box.setAlpha(0);tx.setAlpha(0);
+  scene.tweens.add({targets:[box,tx],alpha:1,duration:300});
+  scene.time.delayedCall(7000,()=>scene.tweens.add({targets:[box,tx],alpha:0,duration:600,onComplete:()=>{box.destroy();tx.destroy();scene.tipBusy=false;}}));
+}
+// Creature journal: remembers every enemy you have met, what it is weak to, and how many you have beaten.
+const BEAST_ALL=['Rat','Goblin','Wild Boar','Bandit Scout','Forest Wolf','Alpha Wolf','Cave Spider','Skeleton','Bandit','Orc Grunt','Cave Troll','Orc Chieftain','Skeleton Knight','Wraith','Stone Golem','Dark Cultist','Gargoyle','Lich Acolyte','Wyvern','Frost Elemental','Shadow Knight','Storm Harpy','Ancient Guardian','Ashwing, the Red Wyrm'];
+const beastKey=()=>'wf-bestiary-'+(game.player.name||'x');
+const beastLoad=()=>{try{return JSON.parse(localStorage.getItem(beastKey()))||{};}catch(e){return {};}};
+function beastNote(e,kill){try{const b=beastLoad(),o=b[e.name]||{seen:0,kills:0};if(kill)o.kills++;else{o.seen++;o.level=e.level;o.boss=!!e.boss;o.weak=e.weak||[];o.resists=e.resists||[];}b[e.name]=o;localStorage.setItem(beastKey(),JSON.stringify(b));}catch(err){}}
+const ROAD_EVENTS=[
+  {id:'merchant',npc:85,title:'A stranded merchant',text:'His cart wheel is cracked and the road is empty. "Please, friend. A hand, or at least a fair price?"',choices:[['help','Help fix the cart'],['haggle','Haggle for his goods'],['ignore','Walk on']]},
+  {id:'knight',npc:97,title:'A wounded knight',text:'A knight of the old Watch leans against a tree, her armour dented. "Not dead yet. Spare a drink, or take what you will."',choices:[['aid','Tend her wounds'],['loot','Take her purse'],['leave','Leave her be']]},
+  {id:'pup',npc:100,title:'A lost pup',text:'A hunting pup circles your boots and whines, then trots a few steps away and looks back at you.',choices:[['follow','Follow the pup'],['ignore','Ignore it']]},
+  {id:'shrine',npc:98,title:'A roadside shrine',text:'A small hearth-shrine, its candle still burning. Someone has been here recently.',choices:[['pray','Say a prayer'],['offer','Leave 10 coins'],['leave','Walk on']]},
+  {id:'fork',npc:88,title:'A fork in the path',text:'A scout waves you down. "The safe path is long. The ridge is fast, but the ground there is poor."',choices:[['safe','Take the safe path'],['risky','Take the ridge']]},
+  {id:'trap',npc:86,title:'A hunter\'s trap',text:'Half-hidden in the leaves, a snare trap with a broken trigger. You could disarm it, or just spring it.',choices:[['disarm','Disarm it'],['spring','Spring it'],['leave','Step around it']]}
+];
+const ENEMY_FRAME={rat:120,wolf:123,boar:124,spider:122,orc:112,knight:97,skeleton:121,caster:84,golem:109,elemental:108,winged:120,bandit:110};
+function kload(scene){
+  if(!scene.textures.exists('kt'))scene.load.spritesheet('kt','/play/art/kenney/town.png',{frameWidth:16,frameHeight:16});
+  if(!scene.textures.exists('kd'))scene.load.spritesheet('kd','/play/art/kenney/dungeon.png',{frameWidth:16,frameHeight:16});
+}
+function kfix(scene){for(const k of ['kt','kd'])if(scene.textures.exists(k))scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);}
+const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};
+const heroFrame=type=>HERO_FRAME[type]||96;
+function heroImg(scene,x,y,size,type){return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
+function enemyImg(scene,x,y,kind,size){
+  if(kind==='warden')return scene.add.image(x,y,wardenArt(scene)).setDisplaySize(size,size);
+  if(kind==='cultist')return scene.add.image(x,y,cultistArt(scene)).setDisplaySize(size,size);
+  if(kind==='dragon')return scene.add.image(x,y,'enemy-dragon').setDisplaySize(size*1.5,size*.85);
+  return scene.add.image(x,y,'kd',ENEMY_FRAME[kind]??110).setDisplaySize(size,size);
+}
+
+
+// ---------- In-canvas dialogue box + menu (Pokemon style). Mirrors the hidden #panel DOM. ----------
+const DOCK=170,UFONT="'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif";

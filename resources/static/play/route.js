@@ -1,0 +1,186 @@
+// Scene routing (go/run) and the route walking scene.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+// Pick the right 2D scene for the current game mode; combat and other screens stay in the classic UI for now.
+const TRAIL_MODES=['TRAIL','SHRINE','COMPLETE','DEFEAT','OBJECTIVE'];
+let lastLevel=1; // set by boot.js
+function go(scene){
+  if(game.player.level>lastLevel){FX.sfx('level');FX.banner('LEVEL UP!','You reached level '+game.player.level);}
+  lastLevel=game.player.level;
+  if(game.mode==='TOWN')scene.scene.start('map');
+  else if(game.mode==='COMBAT')scene.scene.start('combat');
+  else if(TRAIL_MODES.includes(game.mode))scene.scene.start('route');
+  else location.href='/?classic=1';
+}
+async function run(scene,action,value){
+  const returningToHearthglen=action==='town' && game.mode==='COMPLETE' &&
+    game.route?.name==='Old Timberline';
+
+  const wasCombat=game.mode==='COMBAT'&&game.enemy;
+  if(wasCombat)scene.registry.set('prevCombat',{name:game.enemy.name,eh:game.enemy.health,ph:game.player.health,pr:game.player.resource,act:String(value||'')});
+  if(action==='combat'&&scene.heroSprite&&scene.enemySprite){
+    const h=scene.heroSprite,e=scene.enemySprite,v=String(value||'');let wait=0;
+    if(v==='DEFEND'){const r=scene.add.circle(h.x,h.y,64,0x66aaff,.25).setStrokeStyle(5,0x9ad0ff).setDepth(15);scene.tweens.add({targets:r,scale:1.6,alpha:0,duration:520});FX.sfx('click');wait=320;}
+    else if(v==='POTION'){FX.burst(scene,h.x,h.y-20,0x7bff9a,26,200);wait=320;}
+    else if(v!=='FLEE'){scene.tweens.add({targets:h,x:e.x-160,duration:150,yoyo:true,hold:70,ease:'Quad.easeOut'});if(v.startsWith('ability:'))FX.burst(scene,e.x,e.y,FX.spellColor?FX.spellColor(v):0xffd24a,24,300);wait=340;}
+    if(wait)await new Promise(r=>setTimeout(r,wait));
+  }
+  try{
+    game=await api('/api/command',{version:game.version,action,value:value??''});
+    if(returningToHearthglen && game.mode==='TOWN'){
+      scene.registry.set('village','hearthglen');
+      scene.scene.start('village');
+      return;
+    }
+    if(wasCombat&&game.mode!=='COMBAT'&&scene.enemySprite&&action==='combat'&&value!=='FLEE'){
+      if(game.mode==='DEFEAT'){FX.sfx('defeat');scene.cameras.main.shake(400,.01);scene.tweens.add({targets:scene.heroSprite,angle:90,alpha:.3,y:scene.heroSprite.y+30,duration:700,onComplete:()=>go(scene)});return;}
+      beastNote({name:scene.registry.get('prevCombat')?.name||''},true);FX.sfx('victory');FX.burst(scene,scene.enemySprite.x,scene.enemySprite.y,0xffd24a,40,380);
+      scene.tweens.add({targets:scene.enemySprite,alpha:0,scale:scene.enemySprite.scale*.4,angle:25,duration:800,onComplete:()=>go(scene)});return;
+    }
+    go(scene);
+  }
+  catch(e){
+    flash(e.message);
+    // A lost response can mean the command already succeeded. Reconcile
+    // with a read before restoring movement or unlocking combat controls.
+    if (e.status === 409 || scene instanceof RouteScene || wasCombat) {
+      try {
+        game = await api('/api/game');
+      } catch (refreshError) {
+        flash(refreshError.message);
+      }
+      if (scene.scene.isActive()) go(scene);
+    }
+  }
+}
+
+// Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
+class RouteScene extends Phaser.Scene{
+  constructor(){super('route');}
+  preload(){kload(this);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  create(){
+    const route=game.route||{},room=Math.min(game.room||0,4),area=game.area||'WHISPERING_WOODS',shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
+    const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
+    this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
+    this.walk = new WalkSpace(60, ROAD0*S+30, xs[room]-70, (ROAD1+1)*S+50);
+    this.foe = null;
+    this.open = false;
+    FX.enter(this,'route',null);
+    const rnd=new Phaser.Math.RandomDataGenerator(['road'+(route.name||area)]);
+    const BIOME={WHISPERING_WOODS:{tint:0xffffff,ov:0x0c1a0c,oa:.08,spark:0xcfe88a,kind:'wolf'},STONEFANG_CAVES:{tint:0x9a98b4,ov:0x120c1c,oa:.3,spark:0xffb870,kind:'spider'},FORGOTTEN_RUINS:{tint:0xb4b8a4,ov:0x0c1620,oa:.28,spark:0x9ad8ff,kind:'skeleton'},DRAGONS_SPIRE:{tint:0xc29a9a,ov:0x240c10,oa:.34,spark:0xff9a4a,kind:'winged'}}[area]||{tint:0xffffff,ov:0,oa:0,spark:0xffffff,kind:'wolf'};
+    this.biome=BIOME;
+    const tile = sceneryTiles(this, 0, BIOME.tint);
+    const rows=Math.ceil(WH/S);
+    for(let y=0;y<rows;y++)for(let x=0;x<COLS;x++){
+      const road=y>=ROAD0&&y<=ROAD1,edge=road&&(y===ROAD0||y===ROAD1);
+      if(road)tile(x,y,edge?(y===ROAD0?13:37):(rnd.frac()<.18?39+rnd.between(0,3):25),0);
+      else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
+    }
+    for(let i=0;i<260;i++){
+      const x=rnd.between(0,COLS-1),y=rnd.between(0,rows-2);
+      if(y>=ROAD0-1&&y<=ROAD1)continue;
+      if(xs.some(sx=>Math.abs(sx-x*S)<110&&y>=ROAD0-3&&y<=ROAD1+3))continue;
+      const k=rnd.between(0,3);
+      if(area==='WHISPERING_WOODS'){tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);}
+      else if(area==='STONEFANG_CAVES'){tile(x,y,43,2);if(k===0)tile(x+1,y,43,2);}
+      else if(area==='FORGOTTEN_RUINS'){tile(x,y,k%2?64:65,2,'kd',0xb8c4b0);if(k===0)tile(x,y-1,64,2,'kd',0xb8c4b0);}
+      else{tile(x,y,43,2);if(k<2)tile(x+1,y,k?27:28,2,'kt',0x9a6a6a);}
+    }
+    this.add.rectangle(WW/2,WH/2,WW,WH,BIOME.ov,BIOME.oa).setDepth(30);
+    // start sign: walk here and press Enter to return to town
+    this.signX=150;this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
+    this.add.text(this.signX,ROAD0*S-22,'Back to camp',{fontFamily:UFONT,fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(5);
+    // stops
+    const names=['Departure','Front line','Waystation','Final approach','Guardian'];
+    xs.forEach((sx,i)=>{
+      const y=ROAD0*S+S*1.5;
+      if(i<room||((game.mode==='OBJECTIVE'||game.mode==='COMPLETE')&&i===room)){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
+      if(i===2){ // waystation: campfire and spring
+        this.add.rectangle(sx,y+12,70,18,0x3a2a1e).setDepth(4);
+        const fire=this.add.text(sx,y-6,'🔥',{fontSize:'42px'}).setOrigin(.5).setDepth(6);this.tweens.add({targets:fire,scale:1.15,yoyo:true,repeat:-1,duration:420});
+        this.add.text(sx-80,y+4,'⛺',{fontSize:'44px'}).setOrigin(.5).setDepth(5);this.add.text(sx+78,y+10,'💧',{fontSize:'34px'}).setOrigin(.5).setDepth(5);
+        this.add.text(sx,y-52,i===room?'Waystation':'Waystation ahead',{fontFamily:UFONT,fontSize:'15px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
+        if(i===room&&!shrine)this.stopObj=null;
+        return;
+      }
+      const boss=i===4,kind=boss?enemyKind(route.guardian||''):BIOME.kind;
+      if(boss){ // gate
+        for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
+        const g=this.add.graphics().setDepth(4);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
+        this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
+      }
+      if(i===room&&game.mode==='OBJECTIVE'){
+        const esc2=mo&&mo.escort;const prop=this.add.text(sx,y,esc2?'🛒':'✦',{fontSize:esc2?'54px':'60px',color:'#9ad8ff',stroke:'#1a4a7a',strokeThickness:5}).setOrigin(.5).setDepth(8);
+        this.tweens.add({targets:prop,scale:1.18,yoyo:true,repeat:-1,duration:700});this.add.text(sx,y-62,esc2?'Supply wagon':'Hostile ward',{fontFamily:UFONT,fontSize:'16px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(9);
+      }else if(i===room&&(game.mode==='COMPLETE'||game.mode==='DEFEAT')){}
+      else if(i===room){
+        const sp=enemyImg(this,sx,y,kind,boss?150:92).setDepth(8);sp.setFlipX(true);this.foe=sp;
+        this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
+        this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:900,ease:'Sine.easeInOut'});
+        const ex=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});
+      }else this.add.text(sx,y,'?',{fontFamily:'Georgia',fontSize:'30px',color:'#cdbfa3',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5).setAlpha(.7);
+    });
+    // clouds and ambience (screen space)
+    const amb=this.add.particles(0,0,'spark',{x:{min:0,max:CW},y:{min:0,max:H},lifespan:5200,speed:{min:5,max:14},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.8,end:0},tint:BIOME.spark,frequency:150,blendMode:'ADD'}).setDepth(800).setScrollFactor(0);
+    // hero
+    const sx0=room===0?220:xs[room-1]+110;
+    const spawnY = ROAD0*S + (room === 4 ? 66 : 102);
+    this.hshadow=this.add.ellipse(sx0,spawnY+26,40,12,0x000000,.4).setDepth(9);
+    this.hero=heroImg(this,sx0,spawnY,54).setDepth(10);
+    this.walk.place(this.hero);
+    const prev=this.registry.get('prevRoom');this.registry.set('prevRoom',room);
+    this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
+    const cam=this.cameras.main;cam.setBackgroundColor('#14100e');cam.setSize(CW,H);cam.setBounds(0,0,WW,WH);cam.startFollow(this.hero,true,.12,.12,-60,0);cam.setRoundPixels(true);
+    this.target=null;
+    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
+    // HUD
+    const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,4,hudW,game.routeHazard?60:56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
+    const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
+    this.add.text(14,34,room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    if(game.routeHazard)this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
+    {const kids=this.children.list.filter(o=>o.depth===60&&o.scrollFactorX===0&&o.type==='Text');const bottom=Math.max(...kids.map(o=>o.y+o.height),40);const right=Math.max(...kids.map(o=>o.x+o.width),hudW);hudBg.setSize(Math.min(right+12,CW-20),bottom+8-4);}
+    if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?shortLine(route.opening||'',100):room===4?shortLine(route.guardian||'',120):shortLine(route.mission||'',120));
+    if(shrine){
+      this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});
+      const p=$('panel'),m=game.mode;
+      p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>'+(route.waystation?esc(route.waystation)+'\n\n':'')+'A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+'+(area==='WHISPERING_WOODS'&&(game.claimed||[]).includes('side:done:lost_patrol')?60:45)+'% health)</button><button id="c-cache">Take supplies'+(area==='STONEFANG_CAVES'&&(game.claimed||[]).includes('side:done:night_shift')?' (+2 potions)':'')+'</button><button id="c-town">Return to camp</button>'
+        :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
+        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}${String(game.story?.action).startsWith('report')&&(game.routes||[]).some(r=>r.name===route.name&&r.index%3===2)?' Report to Captain Elin in Cindergard to finish the chapter.':''}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Hearthglen':'Return to town'}</button>`
+        :`<h2>${game.player.health>0?'The convoy is lost':'Defeated'}</h2><p>${game.player.health>0?'Raiders broke the wagons. Next time, Escort when integrity runs low.':'You fell. Tip: enemies wind up before big hits. Defend after a wind-up, and use abilities.'}</p><button id="c-recover">Recover in town</button>`;
+      const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
+      on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
+      this.hero.setPosition(game.mode==='OBJECTIVE'?xs[room]+110:xs[room]-60,ROAD0*S+S*1.5+30);
+      this.hshadow.setPosition(this.hero.x,this.hero.y+26);
+      if(game.mode==='DEFEAT')this.hero.setAngle(90).setAlpha(.75);
+      if(game.mode==='COMPLETE'){FX.sfx('victory');this.cameras.main.flash(500,255,230,160);FX.burst(this,this.hero.x,this.hero.y-20,0xffd24a,40,320);}
+    }else{
+      setupInteract(this,()=>{if(this.nearSign)this.returnPanel();},()=>hub(this));
+      this.nearSign=false;this.refreshHint=()=>this.registry.set('hint',this.nearSign?'Return to town':'');this.refreshHint();
+    }
+  }
+  returnPanel(){
+    this.openNow();$('panel').innerHTML='<h2>Back to camp?</h2><p>You keep everything you have earned. The expedition ends here.</p><button id="r-yes">Return to town</button><button id="r-no">Keep walking</button>';
+    $('r-yes').onclick=()=>run(this,'town');$('r-no').onclick=()=>{this.game.events.emit('uiClose');};
+  }
+  update(time,dt){
+    if(this.shrine||this.open||this.trig)return;
+    const k=this.keys,sp=275*dt/1000;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
+    const stopX=this.walk.bounds.right;
+    if(dx || dy || this.target){
+      this.walk.advance(this, dx, dy, sp);
+      this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
+    }
+    this.hshadow.setPosition(this.hero.x,this.hero.y+26);
+    const near=Math.abs(this.hero.x-this.signX)<90;if(near!==this.nearSign){this.nearSign=near;this.refreshHint&&this.refreshHint();}
+    if(this.hero.x>=stopX-4&&game.mode==='TRAIL'){this.trig=true;this.engage();}
+  }
+  engage(){
+    const room=this.room;this.target=null;
+    if(room===2){ // waystation: no fight, just arrive
+      FX.sfx('level');this.cameras.main.flash(250,255,230,160);this.time.delayedCall(350,()=>run(this,'continue'));return;
+    }
+    FX.sfx('hurt');this.cameras.main.shake(260,.01);
+    if(this.foe){this.tweens.add({targets:this.foe,x:this.hero.x+70,duration:260,ease:'Quad.easeIn'});this.foe.setTint(0xffb0b0);}
+    this.tweens.add({targets:this.hero,x:this.hero.x-14,duration:120,yoyo:true});
+    this.time.delayedCall(520,()=>{this.cameras.main.flash(220,255,255,255);this.time.delayedCall(220,()=>run(this,'continue'));});
+  }
+}

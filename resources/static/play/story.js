@@ -1,0 +1,108 @@
+// Opening at the King's Gate and the ending at court.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+
+
+// ---------- Opening: Captain Elin at the King's Gate, then a guided first fight ----------
+class OpeningScene extends Phaser.Scene{
+  constructor(){super('opening');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
+    const g=this.add.graphics();g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
+    g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
+    for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
+    this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}
+    const elin=this.add.image(W/2+70,470,'kd',85).setDisplaySize(52,52).setDepth(6);
+    this.add.text(elin.x,elin.y-36,'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
+    this.hero=heroImg(this,W/2-10,H+30,52).setDepth(6);
+    this.tweens.add({targets:this.hero,y:480,duration:1800,ease:'Sine.easeOut'});
+    this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
+    this.say=this.add.text(W/2,H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:740},align:'center'}).setOrigin(.5).setDepth(21);
+    this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    const n=game.player.name||'recruit';
+    this.lines=['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
+      'Elin: ‘You are '+n+'? Captain Elin Ward, frontier company. Welcome to the King\u2019s Gate.’',
+      'Elin: ‘Grain wagons are stranded on Old Timberline. A watch has gone silent. Someone took the ward-stones.’',
+      'Elin: ‘I need people who come back. Before I hand you a commission, show me how you fight.’'];
+    this.i=-1;const next=()=>this.next();
+    this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
+    this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
+    this.time.delayedCall(900,()=>{if(this.i<0)this.next();});
+  }
+  next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){this.say.setText(this.lines[this.i]);FX.sfx('click');return;}this.finish(true);}
+  async finish(fight){
+    if(this.leaving)return;this.leaving=true;try{localStorage.setItem(introKey(),'1');}catch(e){}
+    if(fight){this.say.setText('A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
+    this.scene.start('map');
+  }
+}
+
+// ---------- Ending: the court scene and credits, after Chapter IV is reported ----------
+class EndingScene extends Phaser.Scene{
+  constructor(){super('ending');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town',null);this.registry.set('closable',false);
+    $('panel').innerHTML='';
+    this.hint=this.add.text(W/2,44,'Enter or click: continue   ·   Esc: skip to credits',{fontFamily:UFONT,fontSize:'14px',color:'#c8b89a',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    this.input.keyboard.on('keydown-ESC',()=>this.done?this.leave():this.credits());
+    const ch=(game.chapters||[]).find(c=>c.number===4)||{},parts=ch.epilogueParts||[],choice=(game.storyDecision||{}).choice||'';
+    const helped=(game.sideStories||[]).filter(q=>q.complete);
+    // the hall
+    const g=this.add.graphics();
+    g.fillGradientStyle(0x1a1016,0x1a1016,0x2c1c18,0x2c1c18,1);g.fillRect(-OFFX,0,W+2*OFFX,H);
+    for(let y=120;y<H;y+=48)for(let x=-OFFX-48;x<W+OFFX+48;x+=48)this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x6a5a5a).setAlpha(.55);
+    g.fillStyle(0x7a1a1a,1).fillRect(W/2-70,110,140,H-110);g.fillStyle(0xd9a441,1).fillRect(W/2-74,110,6,H-110).fillRect(W/2+68,110,6,H-110);
+    for(const x of [W/2-330,W/2-200,W/2+200,W/2+330]){g.fillStyle(0x3a2e2c,1).fillRect(x-18,60,36,H-60);g.fillStyle(0x52423c,1).fillRect(x-18,60,8,H-60);
+      g.fillStyle(0x8a1c22,1).fillRect(x-14,80,28,90);g.fillStyle(0xffd24a,1).fillTriangle(x-14,170,x+14,170,x,186);}
+    g.fillStyle(0x4a3424,1).fillRect(W/2-60,40,120,80);g.fillStyle(0xd9a441,1).fillRect(W/2-52,48,104,10).fillRect(W/2-8,20,16,28);
+    for(let i=0;i<6;i++){const c=this.add.circle(W/2-280+i*112,70,10,0xffc060,.55);this.tweens.add({targets:c,alpha:.25,yoyo:true,repeat:-1,duration:700+i*90});}
+    this.add.text(W/2,12,'The Court of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#ffe08a',stroke:'#000',strokeThickness:6}).setOrigin(.5,0);
+    // people who came: the company first, then everyone you helped
+    const allParts=(game.chapters||[]).flatMap(c=>c.epilogueParts||[]);
+    const line=(t)=>{const p=parts.find(x=>x.title===t)||allParts.slice().reverse().find(x=>x.title===t);return p?p.text:'';};
+    const company=[['Captain Elin',85,line('Captain Elin')||'The roads are open.'],['Tessa Reed',88,'Every survivor you carried down the Spire is here today. So am I.'],
+      ['Cedric Ashford',98,line('Cedric')||'I came to stand where I should have stood from the start.'],['Keeper Rowan',100,'Stonefang sends its lamps and its thanks.']];
+    const folk=helped.slice(0,8).map((q,i)=>[q.giver,FOLK_FRAMES[i%FOLK_FRAMES.length],line(q.giver)||('Thank you for '+q.title+'.')]);
+    const people=[...company,...folk];
+    this.people=people.map((pp,i)=>{const left=i%2===0,row=Math.floor(i/2),y=H-110-row*(people.length>8?52:64),x=W/2+(left?-130:130);
+      const im=this.add.image(x,y,'kd',pp[1]).setDisplaySize(46,46).setFlipX(!left).setAlpha(0);
+      const tag=this.add.text(x+(left?-30:30),y,pp[0],{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(left?1:0,.5).setAlpha(0);
+      this.tweens.add({targets:[im,tag],alpha:1,delay:300+i*120,duration:500});return {y,name:pp[0],text:pp[2]};});
+    this.hero=heroImg(this,W/2,H+30,54);
+    this.box=this.add.rectangle(W/2,H-40,760,64,0x14100e,.9).setStrokeStyle(2,0x8a6a3a).setDepth(20).setAlpha(0);
+    this.say=this.add.text(W/2,H-40,'',{fontFamily:UFONT,fontSize:'18px',color:'#f3e6d3',wordWrap:{width:720},align:'center'}).setOrigin(.5).setDepth(21);
+    // the walk: stop beside each pair of people, then at the throne
+    const stops=[];for(let i=0;i<this.people.length;i++)stops.push({y:this.people[i].y,who:this.people[i]});
+    const title=(game.player.title||'Dragonbane'),name=game.player.name||'Wayfarer';
+    stops.push({y:150,who:{name:'The Queen of Cindergard',text:'For the roads you opened and the oath you kept, rise, '+name+' '+title+'.'}});
+    if(choice)stops.push({y:150,who:{name:'The court',text:choice==='reveal'?'The tribunal reads the stolen requisitions aloud. The guilty houses lose their commands.':'The witness you protected names every house that sold the wards. The court listens.'}});
+    stops.push({y:150,who:{name:'Captain Elin',text:'The roads are open. Past the sea, someone else\'s are not.'}});
+    this.stops=stops;this.at=-1;this.busy=false;
+    const next=()=>this.next();this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
+    this.time.delayedCall(1200,()=>{if(this.at<0&&!this.done)this.next();});
+  }
+  leave(){if(this.time.now-(this.creditsAt||0)>1500)this.scene.start('map');}
+  next(){
+    if(this.done){this.leave();return;}
+    if(this.busy)return;this.at++;
+    if(this.at>=this.stops.length){this.credits();return;}
+    const st=this.stops[this.at];this.busy=true;this.box.setAlpha(0);this.say.setText('');
+    this.tweens.add({targets:this.hero,y:st.y+4,duration:Math.max(300,Math.abs(this.hero.y-st.y)*5),ease:'Sine.easeInOut',onComplete:()=>{
+      this.busy=false;this.box.setAlpha(1).setY(st.y>H/2?110:H-40);this.say.setY(this.box.y).setText(st.who.name+': '+st.who.text);
+      if(st.y<=150){FX.sfx('level');FX.burst(this,this.hero.x,this.hero.y-10,0xffd24a,30,260);}}});
+  }
+  credits(){
+    if(this.done)return;this.done=true;FX.sfx('victory');
+    this.children.removeAll();const g=this.add.graphics();g.fillStyle(0x0d0a0c,1).fillRect(-OFFX,0,W+2*OFFX,H);
+    const p=game.player,arch=(game.storyArchive||[]).length,helped=(game.sideStories||[]).filter(q=>q.complete).length;
+    const lines=['WAYFARER','Chronicles of Cindergard','',p.name+', '+(p.rank||'')+(p.title?' · '+p.title:''),'Level '+p.level+' '+String(p.type||'').toLowerCase(),
+      helped+' side stories finished · '+(game.kills||0)+' foes defeated · '+(game.deaths||0)+' falls','','— The company —','Captain Elin Ward','Tessa Reed','Cedric Ashford','Keeper Rowan Flint','',
+      '— Made with —','Java and Spring Boot','Phaser 3','Pixel art: Tiny Town and Tiny Dungeon by Kenney (CC0)','','Thank you for playing.','','The roads of Cindergard are open.','Past the sea, other kingdoms wait.'];
+    const t=this.add.text(W/2,H+20,lines.join('\n'),{fontFamily:UFONT,fontSize:'22px',color:'#f3e6d3',align:'center',lineSpacing:10}).setOrigin(.5,0);
+    this.tweens.add({targets:t,y:H/2-t.height/2,duration:lines.length*900,ease:'Sine.easeOut'});
+    this.add.text(W/2,44,'Enter or click: return to Cindergard',{fontFamily:UFONT,fontSize:'15px',color:'#c8b89a',stroke:'#000',strokeThickness:4}).setOrigin(.5,1);
+    this.creditsAt=this.time.now;
+  }
+}
+// ---------- Villages: smaller walkable towns out on the roads ----------

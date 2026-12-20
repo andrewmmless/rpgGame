@@ -1,0 +1,471 @@
+// Title and character creation, menu screens (journal, shops, bounties) and co-op presence.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+class TitleScene extends Phaser.Scene{
+  constructor(){super('title');}
+  preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  create(){
+    FX.enter(this,'map','fireflies');
+    worldIcons(this);
+    const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
+    this.add.rectangle(W/2,H/2,CW,H,0x1b2a45);this.add.rectangle(W/2,H*.55,CW,H*.5,0x2a3c5e,.8);
+    for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(-OFFX,W+OFFX),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
+    const moon=this.add.circle(740,110,46,0xfff2c0,.95);this.tweens.add({targets:moon,scale:{from:1,to:1.05},yoyo:true,repeat:-1,duration:2500});
+    const ex=Math.ceil(OFFX/S);for(let x=-ex;x<19+ex;x++){tile(x,10,0,0);tile(x,11,0,0);tile(x,12,0,0);tile(x,13,0,0);tile(x,14,0,0);}
+    [[1,6,'red'],[6,7,'grey'],[11,6,'red'],[15,7,'grey']].forEach(([x,y,c])=>{const roof=c==='red'?[[52,53,54,55],[64,65,66,67]]:[[48,49,50,51],[60,61,62,63]],wall=c==='red'?[[72,73,73,75],[84,85,84,86]]:[[76,77,77,79],[88,89,88,91]];
+      [...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(x+rx,y+ry,f,2).setTint(0x8f9cc8)));});
+    [[0,9],[5,9],[10,9],[14,9],[18,9]].forEach(([x,y],i)=>{tile(x,y,i%2?3:4,3).setTint(0x7a88b4);tile(x,y+1,i%2?15:16,3).setTint(0x7a88b4);});
+    this.add.rectangle(W/2,H*.62,W,170,0x0a1020,.0);
+    this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#2a1408'}).setOrigin(.5);
+    const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#ffd98a',stroke:'#7a3a12',strokeThickness:8}).setOrigin(.5);
+    this.tweens.add({targets:ti,y:136,yoyo:true,repeat:-1,duration:1800,ease:'Sine.easeInOut'});
+    this.add.text(W/2,200,'Chronicles of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    this.add.text(W/2,236,'By oath. By steel. Together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
+    this.mode='login';this.panelFor();
+  }
+  panelFor(err){
+    const reg=this.mode==='register';
+    $('panel').innerHTML=`<h2>${reg?'Create your account':'Welcome, traveller'}</h2><p>${err?esc(err):reg?'Pick an account name and a password (10+ characters). You will make your hero next.':'Sign in to continue your adventure.'}</p>`+
+      `<input id="a-user" data-label="Account name" maxlength="40" value="${esc(this.u||'')}"><input id="a-pass" type="password" data-label="Password" maxlength="100" value="">`+
+      `<button id="a-go">${reg?'Create account':'Sign in'}</button><button id="a-rem" data-desc="Keep you signed in on this device for 30 days, even after closing the tab. Do not use on shared computers.">Stay signed in: ${this.remember?'yes':'no'}</button><button id="a-switch">${reg?'I already have an account':'New here? Create an account'}</button>`;
+    $('a-user').oninput=e=>this.u=e.target.value;
+    if(this.remember===undefined)this.remember=localStorage.getItem('wf-remember')!=='0';
+    $('a-rem').textContent='Stay signed in: '+(this.remember?'yes':'no');
+    $('a-rem').onclick=()=>{this.remember=!this.remember;try{localStorage.setItem('wf-remember',this.remember?'1':'0');}catch(e){}$('a-rem').textContent='Stay signed in: '+(this.remember?'yes':'no');FX.sfx('click');};
+    $('a-switch').onclick=()=>{this.u=$('a-user').value;this.mode=reg?'login':'register';this.panelFor();};
+    $('a-go').onclick=async()=>{
+      const u=$('a-user').value.trim(),pw=$('a-pass').value;if(!u||!pw){flash('Enter an account name and a password.');FX.sfx('deny');return;}
+      $('a-go').disabled=true;
+      try{if(reg)await rawPost('/api/register',{username:u,password:pw});await rawPost('/api/login',this.remember?{username:u,password:pw,remember:'on'}:{username:u,password:pw},true);FX.sfx('level');location.reload();}
+      catch(e){let m=e.message||'That did not work.';if(reg&&/already taken/i.test(m))m='That account name already has an account. Choose "I already have an account" below and sign in.';else if(!reg&&/incorrect/i.test(m))m='Account name or password is incorrect. Passwords are case-sensitive. No account yet? Choose "New here?" below.';flash(m);FX.sfx('deny');this.u=u;this.panelFor(m);}};
+  }
+}
+// Character creation: pick a name and a class with the four heroes on stage.
+class CreateScene extends Phaser.Scene{
+  constructor(){super('create');}
+  preload(){kload(this);}
+  create(){
+    FX.enter(this,'town','leaves');
+    this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
+    for(let x=-Math.ceil(OFFX/48)*48;x<W+OFFX;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
+    this.add.rectangle(W/2,H/2,CW,H,0x120a1a,.45);
+    this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
+    this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
+    this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];
+    this.classes.forEach(([k,n],i)=>{
+      const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
+      const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
+      const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
+      this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    });
+    this.glow=this.add.text(W/2,200,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
+    this.pick('WARRIOR');
+  }
+  pick(k){
+    const ne=$('c-name');if(ne)this.nameVal=ne.value;
+    this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;s.setScale(on?(110/16)*1.2:110/16).setAlpha(on?1:.55);
+      this.plates[i].setFillStyle(on?0xe8a35a:0x6b4f3a);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
+    this.glow.setText(this.classes.find(c=>c[0]===k)[2]);this.panelFor();FX.sfx('click');
+  }
+  panelFor(){
+    $('panel').innerHTML=`<h2>Create your hero</h2><p>Type a name, choose a class (Warrior, Mage, Cleric or Rogue), then begin. Kingdom promotions follow story victories.</p>`+
+      `<input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+
+      this.classes.map(([k,n,d])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+
+      `<button id="c-go">Enter crown service →</button>`;
+    $('c-name').oninput=e=>this.nameVal=e.target.value;
+    this.classes.forEach(([k])=>$('c-'+k).onclick=()=>{this.nameVal=$('c-name').value;this.pick(k);});
+    $('c-go').onclick=async()=>{
+      const name=$('c-name').value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
+      $('c-go').disabled=true;
+      try{await rawPost('/api/character',{name,playerClass:this.cls,generation:game.generation});FX.sfx('level');location.reload();}
+      catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
+  }
+}
+
+
+// ---------- Menu hub and extra screens (journal, build, forge, gathering, rivals, adventurers) ----------
+const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
+async function sact(scene,action,value,msg){
+  try{game=await api('/api/command',{version:game.version,action,value:value??''});if(msg)flash(typeof msg==='function'?msg():msg);FX.sfx(/craft|upgrade|claim|gather|survey/.test(action)?'level':'coin');}
+  catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
+  if(game.mode!=='TOWN'){scene.open=false;go(scene);return;}
+  if(scene.refreshHud)scene.refreshHud();
+  scene.screenRefresh&&scene.screenRefresh();
+}
+function showScreen(scene,name,arg){
+  scene.screenRefresh=()=>showScreen(scene,name,arg);
+  const R=SCREENS[name](scene,arg);$('panel').innerHTML=R.html;
+  (R.binds||[]).forEach(([id,fn])=>{const el=$(id);if(el)el.onclick=fn;});
+  const back=$('s-back');if(back&&!back.onclick)back.onclick=()=>{scene.screenRefresh=null;hub(scene);};
+}
+function openCoopMenu(scene,joinOnly=false){
+  scene.openNow();
+  const panel=$('panel'),contracts=game.dungeonContracts||[];
+  if(game.coopActive){
+    panel.innerHTML='<h2>Play together</h2>'+BTN('co-resume','Resume your party')+BTN('co-back','Back');
+  }else{
+    panel.innerHTML=(joinOnly
+      ?'<h2>Join your partner</h2><p>Ask them for the six-character party code shown in their dungeon lobby.</p>'
+      :'<h2>Play together</h2><p>Start with The Rootbound Gate. Share the party code with your partner, then start once both heroes are in the lobby.</p>'+
+        contracts.map((c,i)=>BTN('co-host-'+i,c.name+' (Lv '+c.minLevel+'–'+c.maxLevel+')',{dis:!c.unlocked,desc:c.unlocked?c.description:c.requirement})).join(''))+
+      '<input id="t-code" maxlength="16" data-label="Party code" placeholder="Party code">'+BTN('co-join','Join party')+BTN('co-back','Back');
+  }
+  const enter=async (path,body)=>{
+    panel.querySelectorAll('button').forEach(button=>button.disabled=true);
+    try{
+      if(body)party=await api(path,body);
+      else await loadParty();
+      if(!party.joined)throw new Error('No active party.');
+      game=await api('/api/game');
+      scene.scene.start('dungeon');
+    }catch(e){
+      flash(e.message);
+      try{game=await api('/api/game');}catch{}
+      if(scene.scene.isActive()&&scene.open)openCoopMenu(scene,joinOnly);
+    }
+  };
+  $('co-back').onclick=()=>hub(scene);
+  if(game.coopActive)$('co-resume').onclick=()=>enter();
+  else{
+    $('co-join').onclick=()=>{
+      const code=$('t-code').value.trim();
+      if(!code){flash('Enter your partner’s party code.');return;}
+      enter('/api/coop/join',{code});
+    };
+    if(!joinOnly)contracts.forEach((c,i)=>{$('co-host-'+i).onclick=()=>enter('/api/coop/create',{dungeon:c.id});});
+  }
+}
+
+function hub(scene,section='main'){
+  scene.openNow&&scene.openNow();scene.screenRefresh=null;
+  const pl=game.player,town=game.mode==='TOWN';
+  const heading=section==='main'?'Menu':section==='adventure'?'Adventure tools':'Hero & settings';
+  const options={
+    main:()=> (town?BTN('h-coop','Play together'):'')+
+      BTN('h-journal','Quests')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
+      (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
+      BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
+    adventure:()=> (scene.openWorldMap?BTN('h-map','Kingdom map'):'')+
+      (scene.city?BTN('h-directions','Town directions'):'')+
+      BTN('h-beast','Creature journal')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+    settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
+      BTN('h-build','Build & skills')+
+      BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
+      BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-back','‹ Main menu')
+  };
+  $('panel').innerHTML='<h2>'+heading+'</h2><p>'+esc(pl.name)+' · Lv '+pl.level+
+    (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
+  on('h-coop',()=>openCoopMenu(scene));
+  on('h-adventure',()=>hub(scene,'adventure'));
+  on('h-settings',()=>hub(scene,'settings'));
+  on('h-directions',()=>scene.directory());
+  on('h-back',()=>hub(scene));
+  on('h-chars',async()=>{
+    try{const v=await api('/api/characters');const p=$('panel');
+      p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+'<button id="ch-x" style="background:#4a3320">Back</button>';
+      v.slots.forEach(s=>{const el=$('ch'+s.slot);if(el&&!s.active)el.onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);try{await rawPost('/api/characters/select',{slot:s.slot,generation:v.generation});location.reload();}catch(e){flash(e.message);hub(scene);}};});
+      $('ch-x').onclick=()=>hub(scene);
+    }catch(e){flash(e.message);}
+  });
+  on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
+  on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
+  on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});
+}
+function journalQuests(){
+  return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
+    ...game.regions.filter(r=>r.unlocked).map((r,i)=>({id:r.id,name:r.quest,desc:'Defeat '+r.boss+' in '+r.name+'.',complete:game.cleared.includes(r.id),progress:game.cleared.includes(r.id)?'Complete':'In progress',reward:(50+20*(r.minLevel-1)+Math.floor((r.minLevel-1)**2/2))+' XP + '+(40+i*40)+' coins'}))];
+}
+const SCREENS={
+  journal(scene){
+    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
+    const quest=nextQuest();
+    if(quest && (scene.city||scene.wn)){
+      h='<h2>Journal · Next quest</h2><p>'+esc(quest.label)+(quest.detail?'\n'+esc(quest.detail):'')+'</p>'+BTN('j-track','Guide me',{desc:quest.label});
+      binds.push(['j-track',()=>{
+        scene.game.events.emit('uiClose');
+        if(scene.city)scene.guideQuest(quest);
+        else{
+          const node=scene.wn.find(n=>n.id===quest.node);
+          if(node){
+            scene.waypoint={x:node.x,y:node.y+45,label:node.label};
+            scene.target={x:node.x,y:node.kind==='capital'?scene.capitalGate.y-24:node.y+45};
+          }
+        }
+      }]);
+    }
+    qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
+      h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});
+      binds.push(['j'+i,()=>sact(scene,'claim',q.id,'Reward claimed.')]);});
+    (game.npcQuests||[]).filter(q=>!q.complete).forEach((q,i)=>{
+      const can=q.accepted?q.owned>=q.amount:true;
+      h+=BTN('n'+i,(q.accepted?'Deliver: ':'Help: ')+q.title,{dis:!can,desc:q.speaker+': '+(q.text||'')+(q.accepted?' Materials '+q.owned+'/'+q.amount+'. Reward '+q.coins+' coins.':'')});
+      binds.push(['n'+i,()=>sact(scene,q.accepted?'npc_deliver':'npc_accept',q.id,q.accepted?'Delivered.':'You offer to help.')]);});
+    const ch=game.chapter;
+    [...(game.chapters||(ch?[ch]:[]))].reverse().forEach(c=>{h+=BTN('j-chapter'+c.number,'Chapter '+c.number+' · '+c.title+' · '+(c.complete?'✓ complete':c.done+'/'+c.total),{desc:c.complete?'Read the epilogue for '+c.region+'.':'Your progress through '+c.region+'. Reward for finishing: '+c.reward+'.'});binds.push(['j-chapter'+c.number,()=>showScreen(scene,'chapter',c.number)]);});
+    (game.sideStories||[]).filter(q=>!q.complete).forEach((q,i)=>{
+      const ready=q.accepted&&q.progress>=q.amount;
+      h+=BTN('sq'+i,(ready?'★ ':q.accepted?'':'New: ')+q.title+' · '+(q.accepted?q.progress+'/'+q.amount:q.giver),{dis:true,desc:q.giver+' ('+q.village+'): '+q.text+(q.accepted?' Find them on '+q.where+'.':' Talk to '+q.giver+' in '+q.village+' to accept.')+' Reward: '+q.reward+'.'});});
+    h+=BTN('j-promo','Promotions · '+(game.promotions||[]).filter(r=>r.earned).length+'/4',{desc:'Your rank and the powers it grants.'});binds.push(['j-promo',()=>showScreen(scene,'promotions')]);
+    if((game.chapters||[]).some(c=>c.number===4&&c.complete)){h+=BTN('j-ending','Watch the ending again',{desc:'Walk into the court of Cindergard once more, then roll the credits.'});binds.push(['j-ending',()=>{scene.game.events.emit('uiClose');scene.scene.start('ending');}]);}
+    const arch=game.storyArchive||[];
+    if(arch.length){h+=BTN('j-story','Your story so far ('+arch.length+')',{desc:'Read the chapters you have lived through.'});binds.push(['j-story',()=>showScreen(scene,'story')]);}
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  promotions(scene){
+    let h='<h2>Promotions</h2><p>Each region you free earns a promotion and a lasting power.</p>';
+    (game.promotions||[]).forEach((r,i)=>{h+=BTN('pm'+i,(r.earned?'✓ ':'🔒 ')+r.rank,{dis:!r.earned,desc:r.power+(r.earned?'':' Earned by freeing '+r.region+'.')});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
+  },
+  bounties(scene){
+    const pg=game.postGame||{},binds=[];
+    let h='<h2>Bounties &amp; rematches</h2><p>Single hard fights at level '+esc(pg.level)+'. First wins pay in full with rare or better gear. '+esc(pg.left)+' of 5 hunts left today.</p>';
+    (pg.bounties||[]).forEach((b,i)=>{h+=BTN('pb'+i,(b.done?'✓ ':'')+b.name+' · '+b.region,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 80 coins.':' First win: 300 coins and gear.')});binds.push(['pb'+i,()=>sact(scene,'bounty',b.id,'The hunt begins.')]);});
+    (pg.rematches||[]).forEach((b,i)=>{h+=BTN('pr'+i,(b.done?'✓ ':'')+'Rematch: '+b.name,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 150 coins, gear and a trophy.':' First win: 600 coins, gear and a trophy.')});binds.push(['pr'+i,()=>sact(scene,'rematch',b.id,'An old foe returns.')]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  bestiary(scene){
+    const b=beastLoad(),seen=BEAST_ALL.filter(n=>b[n]),extra=Object.keys(b).filter(n=>!BEAST_ALL.includes(n)&&b[n].seen);
+    let h=`<h2>Creature journal</h2><p>Discovered ${seen.length+extra.length} of ${BEAST_ALL.length}. Highlight one to read what it fears.</p>`;
+    [...seen,...extra].forEach((n,i)=>{const o=b[n];h+=BTN('b'+i,(o.boss?'☠ ':'')+n+(o.level?' · Lv '+o.level:''),{desc:(o.weak.length?'Weak to: '+o.weak.join(', ')+'. ':'No known weakness. ')+(o.resists.length?'Resists: '+o.resists.join(', ')+'. ':'')+'Met '+o.seen+'x, defeated '+(o.kills||0)+'x.'});});
+    if(!seen.length&&!extra.length)h+='<p>You have not met any creatures yet.</p>';
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
+  },
+  chapter(scene,num){
+    const ch=(num&&(game.chapters||[]).find(c=>c.number===num))||game.chapter,binds=[['s-back',()=>showScreen(scene,'journal')]];
+    if(!ch)return {html:BTN('s-back','‹ Back'),binds};
+    let h='<h2>Chapter '+ch.number+' · '+esc(ch.title)+'</h2><p>'+esc(ch.complete?'Complete. Highlight the epilogue to read how '+ch.region+' remembers you.':ch.region+': '+ch.done+' of '+ch.total+' done. ◆ steps finish the chapter; ◇ stories change its ending. Reward: '+ch.reward+'.')+'</p>';
+    if(ch.complete)(ch.epilogueParts||[{title:'Epilogue',text:ch.epilogue}]).forEach((e,i)=>{h+=BTN('ch-epi'+i,'Epilogue · '+e.title,{desc:e.text});});
+    ch.steps.forEach((st,i)=>{h+=BTN('ch'+i,(st.done?'✓ ':st.required?'◆ ':'◇ ')+st.label,{dis:true,desc:st.done?'Done.':st.required?'Required to finish the chapter.':'Optional story.'});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  story(scene){
+    const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>Highlight a chapter to read it.</p>';
+    arch.forEach((s,i)=>{h+=BTN('st'+i,s.name,{desc:s.text});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>showScreen(scene,'journal')]]};
+  },
+  build(scene){
+    const b=game.build,town=game.mode==='TOWN',binds=[];
+    if(!b)return {html:'<h2>Build & skills</h2><p>No build yet.</p>'+BTN('s-back','‹ Back')};
+    const fx={POWER:'+1 attack per point',VITALITY:'+4 maximum health per point',ARMOUR:'+1 armour per point',FOCUS:'+2 maximum resource per point'};
+    let h=`<h2>Build · ${esc(b.specialisation)}</h2><p>${b.points} attribute points to spend.${town?'':' Finish your expedition first.'}</p>`;
+    b.attributes.forEach((a,i)=>{h+=BTN('a'+i,a.id.charAt(0)+a.id.slice(1).toLowerCase()+' '+a.points+'  [+1]',{dis:!town||!b.points||a.points>=60,desc:(fx[a.id]||'')+'. Up to 60 points.'});binds.push(['a'+i,()=>sact(scene,'attribute',a.id,'Point added.')]);});
+    (b.specialisations||[]).forEach((sp,i)=>{h+=BTN('p'+i,(b.specialisation===sp.name?'● ':'○ ')+sp.name,{dis:!town||!b.canSpecialise||b.specialisation===sp.name,desc:sp.description+(b.canSpecialise?'':' Clear the Woods to unlock specialisations.')});binds.push(['p'+i,()=>sact(scene,'specialise',sp.id,'Path chosen.')]);});
+    h+=BTN('s-reset','Reset build (free)',{dis:!town,desc:'Take back every attribute point and respec.'});binds.push(['s-reset',()=>sact(scene,'reset_build','','Build reset.')]);
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  forge(scene){
+    const binds=[],rs=(game.recipes||[]).filter(r=>r.unlocked||r.ready).sort((a,b)=>Number(b.ready)-Number(a.ready)||a.level-b.level);
+    let h='<h2>The Forge · Iven</h2><p>Craft gear and potions from the materials you gather.</p>';
+    if(!rs.length)h+='<p>No recipes unlocked yet. Gather materials and clear regions to unlock more.</p>';
+    rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=30;
+      const mats=r.ingredients.map(x=>(x.owned>=x.amount?'✓ ':'')+x.name+' '+x.owned+'/'+x.amount).join(', ');
+      h+=BTN('r'+i,(r.ready&&!full?'★ ':'')+r.name+' · '+r.coins+'c',{dis:!r.ready||full||game.mode!=='TOWN',desc:r.result+' Needs: '+mats+'.'+(full?' (Bag full.)':'')+(r.ready?'':' Not ready yet.')});
+      binds.push(['r'+i,()=>sact(scene,'craft',r.id,'Crafted '+r.name+'.')]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  gather(scene,id){
+    const g=(game.gathering||[]).find(x=>x.id===id),binds=[];
+    if(!g)return {html:'<h2>Gathering</h2><p>Unknown site.</p>'+BTN('s-back','‹ Back')};
+    const pr=g.progression,verb=g.id==='FISHING'?'Fish':g.id==='MINING'?'Mine':'Chop';
+    let h=`<h2>${esc(g.name)}</h2><p>${esc(g.label)} · Profession level ${g.level}/10${g.mastered?' (mastered)':' · XP '+g.xp+'/100'}\nResource ${game.player.resource}/${game.player.maxResource}. A trip costs 8 resource and earns 25 profession XP.</p>`;
+    if(!g.open)h+='<p>The road is not safe yet. Advance the story to open it.</p>';
+    g.sites.forEach((s,i)=>{
+      h+=BTN('g'+i,verb+': '+s.name+' ('+s.owned+')',{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:s.unlocked?s.material+' · '+s.owned+' stored. Costs 8 resource.':'Requires profession level '+s.requiredLevel+'.'});
+      binds.push(['g'+i,()=>sact(scene,'gather',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You gather materials.')]);
+      h+=BTN('x'+i,'Explore: '+s.name,{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:'Look for discoveries. Costs 12 resource, earns 35 profession XP, fewer materials. Three trips guarantee a find.'});
+      binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);});
+    if(pr&&pr.toolRank<3){h+=BTN('s-tool','Improve '+pr.toolName,{dis:!g.open||g.level<pr.toolLevel||game.player.coins<pr.toolCoins||pr.basicOwned<pr.toolMaterials,desc:'Rank '+pr.toolRank+'/3. Next: level '+pr.toolLevel+', '+pr.toolCoins+' coins, '+pr.toolMaterials+' materials ('+pr.basicOwned+' owned). Each rank adds one material per trip.'});binds.push(['s-tool',()=>sact(scene,'upgrade_tool',g.id,'Tool improved.')]);}
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[...binds,['s-back',()=>{scene.screenRefresh=null;scene.open=false;$('panel').innerHTML='';scene.registry.set('closable',false);scene.refreshHint&&scene.refreshHint();}]]};
+  },
+
+  guild(scene){
+    const back=BTN('s-back','‹ Back'),bk=[['s-back',()=>{scene.screenRefresh=null;hub(scene);}]];
+    let S=scene._social;
+    if(!S){api('/api/social').then(r=>{scene._social=r;if(scene.screenRefresh)showScreen(scene,'guild');}).catch(e=>flash(e.message));
+      return {html:'<h2>The Guild Hall</h2><p>Opening the hall…</p>'+back,binds:bk};}
+    const act=async(action,value,msg)=>{try{scene._social=await api('/api/social',{version:S.version||0,action,value:value??''});if(action==='join'||action==='create')scene.guildTab='main';game=await api('/api/game');if(msg)flash(msg);FX.sfx('coin');}catch(e){flash(e.message);FX.sfx('deny');try{scene._social=await api('/api/social');}catch(_){}}showScreen(scene,'guild');};
+    if(!S.joined){
+      if(scene.guildTab==='join'||scene.guildTab==='create'){
+        const joining=scene.guildTab==='join';
+        return {html:'<h2>'+(joining?'Join your friend':'Create a guild')+'</h2><p>'+
+          (joining?'Ask your friend for their eight-character guild code.':'Create a shared home and invite your friend.')+'</p>'+
+          (joining?'<input id="g-code" data-label="Guild code" maxlength="8">'+BTN('g-join','Join guild'):
+            '<input id="g-name" data-label="Guild name" maxlength="28">'+BTN('g-create','Create guild · free'))+
+          BTN('g-home','‹ Guild'),
+          binds:[['g-home',()=>{scene.guildTab='main';showScreen(scene,'guild');}],
+            [joining?'g-join':'g-create',()=>{
+              const value=$(joining?'g-code':'g-name').value.trim();
+              if(!value){flash(joining?'Enter your friend’s guild code.':'Give your guild a name.');return;}
+              act(joining?'join':'create',value,joining?'You joined the guild.':'Guild founded.');
+            }]]};
+      }
+      return {html:'<h2>Guild</h2><p>Make a home together, or join the one your friend made.</p>'+
+        BTN('g-open-join','Join your friend')+BTN('g-open-create','Create a guild')+back,
+        binds:[...bk,['g-open-join',()=>{scene.guildTab='join';showScreen(scene,'guild');}],
+          ['g-open-create',()=>{scene.guildTab='create';showScreen(scene,'guild');}]]};
+    }
+    const em={leaf:'❧',moon:'☾',sun:'☀',sword:'⚔'},town=game.mode==='TOWN',cap=S.capacity||8;
+    let h=`<h2>${em[S.emblem]||''} ${esc(S.name)}</h2><p>${S.members.length}/${cap} members: ${esc(S.members.join(', '))}\n${S.coins} guild coins · ${S.materials} supplies · House stage ${S.upgrade}/3</p>`;
+    const binds=[...bk];
+    const tab=scene.guildTab||'main';
+    if(tab==='buildings'||tab==='decor'||tab==='treasury'){
+      const buildings=tab==='buildings';
+      h+=BTN('g-home','‹ Guild overview');
+      binds.push(['g-home',()=>{scene.guildTab='main';showScreen(scene,'guild');}]);
+      if(tab==='treasury'){
+        for(const n of [10,25,50]){
+          h+=BTN('d'+n,'Contribute '+n+' coins',{dis:game.player.coins<n||!town});
+          binds.push(['d'+n,()=>act('donate',String(n),'Contributed '+n+' coins.')]);
+        }
+      }else if(buildings){
+        h+=BTN('g-treasury','Contribute coins');
+        binds.push(['g-treasury',()=>{scene.guildTab='treasury';showScreen(scene,'guild');}]);
+        if(S.upgrade<3){
+          const c=[50,100,180][S.upgrade],m=[0,2,4][S.upgrade];
+          h+=BTN('g-up','Improve house',{dis:S.coins<c||S.materials<m,desc:'Costs '+c+' guild coins and '+m+' supplies.'});
+          binds.push(['g-up',()=>act('upgrade','','House improved.')]);
+        }
+        for(const [i,project] of (S.projects||[]).entries()){
+          const owned=(S.owned||[]).includes('project:'+project.id);
+          const label=owned?project.name+' · Built':project.name+' · '+project.coins+'c + '+project.supplies+' supplies';
+          h+=BTN('project-'+i,label,{dis:owned||S.upgrade<1||S.coins<project.coins||S.materials<project.supplies,desc:project.benefit+' Requires house stage 1.'});
+          binds.push(['project-'+i,()=>act('project',project.id,project.name+' built.')]);
+        }
+      }else{
+        for(const [i,item] of (S.catalog||[]).entries()){
+          const owned=(S.owned||[]).includes(item.id);
+          const placed=S.placed?.[item.slot]===item.id;
+          const label=placed?item.name+' · Placed':owned?'Place '+item.name:item.name+(item.requirement?' · Reward':' · '+item.price+'c');
+          h+=BTN('decor-'+i,label,{dis:placed||(!owned&&(!!item.requirement||S.coins<item.price)),desc:'Slot: '+item.slot+'. '+(owned?'Place in the shared house.':item.requirement?'Earned through guild progress.':'Buy with guild coins.')});
+          binds.push(['decor-'+i,()=>act(owned?'place':'buy',item.id,owned?'Decoration placed.':'Decoration bought.')]);
+        }
+      }
+      return {html:h+back,binds};
+    }
+    if(S.owner){
+      h+=BTN('g-invite-friend','Invite a friend');
+      binds.push(['g-invite-friend',()=>showScreen(scene,'guildinvite')]);
+    }
+    if(town){
+      h+=BTN('g-room','Visit shared house');
+      binds.push(['g-room',()=>{
+        const from=scene.sys.settings.key;
+        if(scene.hero)scene.registry.set('resume',{k:from,x:scene.hero.x,y:scene.hero.y});
+        scene.registry.set('guildRoom',{guild:S,from});
+        scene.scene.start('guild-room');
+      }]);
+    }
+    h+=BTN('g-buildings','Guild buildings')+BTN('g-decor','Decorate shared house');
+    binds.push(['g-buildings',()=>{scene.guildTab='buildings';showScreen(scene,'guild');}]);
+    binds.push(['g-decor',()=>{scene.guildTab='decor';showScreen(scene,'guild');}]);
+    h+=BTN('g-goals','Guild goals')+BTN('g-book','Guestbook')+BTN('g-more','Guild settings');
+    binds.push(['g-goals',()=>showScreen(scene,'guildgoals')],
+      ['g-book',()=>showScreen(scene,'guildsay')],['g-more',()=>showScreen(scene,'guildmore')]);
+    return {html:h+back,binds};
+  },
+  guildgoals(scene){
+    const guild=scene._social;
+    const done=guild.weeklyContracts||[],goal=guild.weeklyGoal||2;
+    return {html:'<h2>Guild goals</h2><p>This week · '+Math.min(done.length,goal)+' / '+goal+
+      ' different contracts cleared together. '+(done.length>=goal?'Reward delivered.':'Earn 3 shared supplies.')+
+      (done.length?'\nCleared: '+esc(done.join(', ')):'')+'</p>'+
+      BTN('goals-play','Play together',{dis:game.mode!=='TOWN'})+BTN('s-back','‹ Guild'),
+      binds:[['goals-play',()=>openCoopMenu(scene)],['s-back',()=>showScreen(scene,'guild')]]};
+  },
+  guildinvite(scene){
+    const code=scene._social?.invite;
+    const back=['s-back',()=>showScreen(scene,'guild')];
+    if(!code)return {html:'<h2>Invite a friend</h2><p>Ask the guild founder to share the guild code.</p>'+BTN('s-back','‹ Guild'),binds:[back]};
+    return {html:'<h2>Guild code · '+esc(code)+'</h2><p>Send this code to your friend. They choose Esc › Guild › Join your friend and enter it there.</p>'+
+      BTN('g-copy-code','Copy guild code')+BTN('s-back','‹ Guild'),
+      binds:[back,['g-copy-code',async()=>{
+        try{await navigator.clipboard.writeText(code);flash('Guild code copied.');}
+        catch(e){flash('Guild code: '+code);}
+      }]]};
+  },
+  guildsay(scene){
+    const act=async(v)=>{try{scene._social=await api('/api/social',{version:(scene._social||{}).version||0,action:'react',value:v});flash('Posted.');}catch(e){flash(e.message);}showScreen(scene,'guild');};
+    const opts=[['cheer','Cheers to our next adventure!'],['thanks','Thanks for having my back.'],['ready','Ready when you are!'],['close','That was far too close.']];
+    return {html:'<h2>Guestbook</h2><p>'+esc((scene._social?.guestbook||[]).slice(-2).join('\n')||'Leave the first note.')+'</p>'+opts.map(([k,l])=>BTN('rx-'+k,l)).join('')+BTN('s-back','‹ Back'),binds:[['s-back',()=>showScreen(scene,'guild')],...opts.map(([k])=>['rx-'+k,()=>act(k)])]};
+  },
+  guildmore(scene){
+    const S=scene._social||{},em={leaf:'❧ Leaf',moon:'☾ Moon',sun:'☀ Sun',sword:'⚔ Sword'};
+    const act=async(a,v,m)=>{try{scene._social=await api('/api/social',{version:S.version||0,action:a,value:v??''});game=await api('/api/game');if(m)flash(m);}catch(e){flash(e.message);}showScreen(scene,a==='leave'?'guild':'guildmore');};
+    let h='<h2>Guild settings</h2>'+(S.owner?`<p>Invite code: ${esc(S.invite||'')}\nShare it with up to ${(S.capacity||8)-S.members.length} more adventurers.</p>`+BTN('g-inv','Renew invite code',{desc:'Make a fresh code and retire the old one.'}):'<p>Only the founder sees the invite code.</p>');
+    const b=[['s-back',()=>showScreen(scene,'guild')],['g-inv',()=>act('invite','','New invite code.')]];
+    Object.entries(em).forEach(([k,l])=>{h+=BTN('e-'+k,'Emblem: '+l,{dis:S.emblem===k});b.push(['e-'+k,()=>act('emblem',k,'Emblem changed.')]);});
+    h+=BTN('g-leave','Leave guild',{desc:'Your contributions stay in the house. Founders must transfer leadership before leaving.'});b.push(['g-leave',()=>{scene._confirmLeave=true;showScreen(scene,'guildleave');}]);
+    return {html:h+BTN('s-back','‹ Back'),binds:b};
+  },
+  guildleave(scene){
+    const S=scene._social||{};
+    return {html:'<h2>Leave the guild?</h2><p>Contributions stay in its house. You can join another guild later.</p>'+BTN('g-yes','Yes, leave the guild')+BTN('g-no','Stay'),binds:[['g-no',()=>showScreen(scene,'guildmore')],['g-yes',async()=>{try{scene._social=await api('/api/social',{version:S.version||0,action:'leave',value:''});game=await api('/api/game');flash('You left the guild.');}catch(e){flash(e.message);}showScreen(scene,'guild');}]]};
+  },
+  rival(scene){
+    const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
+    let h='<h2>The practice yard · Cedric</h2><p>Optional bouts. Health, resource and potions are restored after a win, loss or escape.</p>';
+    if(!ds.length)h+='<p>Cedric will meet you here after Hollow Reach.</p>';
+    ds.forEach((d,i)=>{h+=BTN('d'+i,(d.complete?'✓ ':'')+d.title+' · Lv '+d.level,{dis:d.complete||game.mode!=='TOWN',desc:d.opening+(d.complete?' (Complete)':' Win for '+d.coins+' coins.')});binds.push(['d'+i,()=>sact(scene,'rival',d.id)]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  board(scene){
+    const L=scene._leaders;
+    if(!L){api('/api/leaderboard').then(r=>{scene._leaders=r;if(scene.screenRefresh)showScreen(scene,'board');}).catch(()=>{});return {html:'<h2>The adventurers</h2><p>Reading the board…</p>'+BTN('s-back','‹ Back')};}
+    let h='<h2>The adventurers</h2><p>Ranked by tower floor, bosses cleared, level, then wins.</p>';
+    L.slice(0,12).forEach((p,i)=>{h+=BTN('l'+i,(i+1)+'. '+p.name+' · Lv '+p.level,{desc:String(p.type).toLowerCase()+' · '+p.kills+' wins · '+p.bosses+'/4 bosses'+(p.tower?' · tower '+p.tower:'')+(p.ranked?'':' · practice')});});
+    h+=BTN('s-back','‹ Back');return {html:h};
+  }
+};
+
+// ---------- Shared world: guild mates walk beside you in the overworld and the town ----------
+function installPresence(scene,key){
+  const ghosts=new Map(),world=key==='map',
+    note=scene.add.text(12,world?32:12,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
+  note.setScrollFactor(0).setDepth(960);
+  scene.ghosts=ghosts;
+  let busy=false,stopped=false;
+  const tick=async()=>{
+    if(busy||stopped||document.hidden||!scene.scene.isActive()||!scene.hero)return;busy=true;
+    try{
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name});
+      if(stopped||!scene.scene.isActive()){busy=false;return;}
+      const now=new Set();
+      r.others.filter(o=>o.scene===key).forEach(o=>{
+        now.add(o.id);let g=ghosts.get(o.id);
+        if(!g){
+          const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls).setDepth(world?32:11),
+            lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
+          g={sp,lb,tx:o.x,ty:o.y,name:o.name,friend:o.friend};ghosts.set(o.id,g);if(o.friend){flash(o.name+' joined you on the road.');FX.sfx('coin');}
+        }
+        g.tx=o.x;g.ty=o.y;g.sp.setFlipX(!!o.flip);
+      });
+      for(const [n,g] of ghosts)if(!now.has(n)){g.sp.destroy();g.lb.destroy();ghosts.delete(n);}
+      const inv=(r.invites||[]).find(i=>!(scene.seenInv||(scene.seenInv=new Set())).has(i.code));
+      if(inv&&world&&!scene.open&&game.mode==='TOWN'){scene.seenInv.add(inv.code);scene.openNow();FX.sfx('coin');
+        $('panel').innerHTML=`<h2>${esc(inv.from)} invites you</h2><p>${esc(inv.from)} wants you for ${esc(inv.label)}, a two-player dungeon. Your party is formed the moment you accept.</p><button id="iv-yes">Accept</button><button id="iv-no">Decline</button>`;
+        $('iv-yes').onclick=async()=>{try{party=await api('/api/coop/join',{code:inv.code});api('/api/presence/decline',{code:inv.code}).catch(()=>{});game=await api('/api/game');scene.scene.start('dungeon');}catch(e){scene.seenInv.delete(inv.code);flash(e.message);scene.game.events.emit('uiClose');}};
+        $('iv-no').onclick=async()=>{try{await api('/api/presence/decline',{code:inv.code});}catch(e){}scene.game.events.emit('uiClose');};}
+      const n=ghosts.size,online=r.online||1;
+      note.setText(online<=1?'':online+' adventurers online'+(n?' · '+n+' nearby: '+[...ghosts.values()].slice(0,3).map(g=>g.name).join(', ')+(n>3?'…':''):''));
+    }catch(e){}
+    busy=false;
+  };
+  const ev=scene.time.addEvent({delay:1000,loop:true,callback:tick});tick();
+  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/650);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
+  scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
+}
+
+// Every walkable scene registers scenery at the same point it draws the tile.
+// Ground frames are decorative, even when the same number is used for a prop.
+function sceneryTiles(scene, defaultDepth = 1, tint = 0xffffff, tintBelow = Infinity) {
+  return (tx, ty, frame, depth = defaultDepth, sheet = 'kt', color = tint) => {
+    const x = tx * 48, y = ty * 48;
+    if (depth > 0) scene.walk.tile(x, y, frame, sheet);
+    const tile = scene.add.image(x, y, sheet, frame).setOrigin(0).setScale(3).setDepth(depth);
+    if (color && color !== 0xffffff && depth < tintBelow) tile.setTint(color);
+    return tile;
+  };
+}
+
