@@ -32,27 +32,60 @@ const sfxs={
   victory:()=>[0,4,7,12,16].forEach((s,i)=>tone(N(s,262),.4,'triangle',.1,{delay:i*.11})),
   defeat:()=>[7,4,0,-5].forEach((s,i)=>tone(N(s,196),.5,'sine',.1,{delay:i*.22})),
   level:()=>[0,4,7,12,16,19,24].forEach((s,i)=>tone(N(s,330),.5,'triangle',.1,{delay:i*.09})),
-  deny:()=>tone(160,.12,'square',.06)
+  deny:()=>tone(160,.12,'square',.06),
+  fury:()=>{tone(110,.9,'sawtooth',.12,{slide:330});noise(.8,.18,{lp:1200});[0,7,12,19].forEach((x,i)=>tone(N(x,220),.35,'square',.06,{delay:.5+i*.06}));},
+  toast:()=>{tone(988,.12,'triangle',.07);tone(1319,.22,'triangle',.07,{delay:.1});}
 };
+// Procedural score: each mood has a key, a chord progression and a seeded melody that repeats in
+// phrases (A A' B A), so every area has a recognisable tune instead of random notes.
 const moods={
-  map:{root:146.8,scale:[0,2,3,5,7,9,10],bpm:48,vol:.045},      // D dorian, calm
-  town:{root:196,scale:[0,2,4,7,9],bpm:64,vol:.05},              // G pentatonic, warm
-  trail:{root:110,scale:[0,3,5,7,10],bpm:44,vol:.045},           // A minor pentatonic
-  combat:{root:82.4,scale:[0,1,3,5,7,8,10],bpm:96,vol:.055,pulse:true}, // E phrygian, tense
-  pack:{root:174.6,scale:[0,2,4,7,9],bpm:40,vol:.035}
+  map:{root:50,mode:[0,2,3,5,7,9,10],prog:[0,5,3,4],bpm:84,lead:'triangle',pad:'sine',vol:.05,seed:3},        // D dorian, wandering
+  town:{root:55,mode:[0,2,4,5,7,9,11],prog:[0,3,4,0,5,3,4,4],bpm:100,lead:'square',pad:'triangle',vol:.04,seed:11,swing:true}, // G major, lively
+  route:{root:57,mode:[0,2,3,5,7,8,10],prog:[0,5,6,4],bpm:92,lead:'triangle',pad:'sine',vol:.045,seed:7},      // A minor, travelling
+  trail:{root:57,mode:[0,2,3,5,7,8,10],prog:[0,5,6,4],bpm:92,lead:'triangle',pad:'sine',vol:.045,seed:7},
+  combat:{root:52,mode:[0,1,3,5,7,8,10],prog:[0,0,6,5],bpm:138,lead:'square',pad:'sawtooth',vol:.04,seed:5,drive:true}, // E phrygian, urgent
+  boss:{root:50,mode:[0,1,3,5,6,8,10],prog:[0,1,0,6],bpm:150,lead:'sawtooth',pad:'sawtooth',vol:.04,seed:13,drive:true}, // D locrian-ish, menacing
+  pack:{root:53,mode:[0,2,4,7,9],prog:[0,3,0,4],bpm:70,lead:'sine',pad:'sine',vol:.035,seed:2}
 };
+const midi=n=>440*Math.pow(2,(n-69)/12);
+let musicGain=null,musicOff=localStorage.getItem('wf-music-off')==='1';
+function musicOut(){const c=audio();if(!c)return null;if(!musicGain){musicGain=c.createGain();musicGain.gain.value=musicOff?0:1;musicGain.connect(master);}return musicGain;}
+function seeded(n){let x=n*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280;};}
+function compose(m){
+  const r=seeded(m.seed),deg=d=>{const L=m.mode.length,o=Math.floor(d/L);return m.mode[((d%L)+L)%L]+12*o;};
+  // a two-bar motif of 16th-note slots: 1 = new note, 0 = rest/hold
+  const rhythm=()=>Array.from({length:32},(_,i)=>i%4===0?(r()<.85?1:0):i%2===0?(r()<.45?1:0):(r()<.12?1:0));
+  const line=(rh,chords,shift)=>{let cur=4+shift;return rh.map((on,i)=>{if(!on)return null;const ch=chords[Math.floor(i/16)%chords.length];
+    if(i%8===0)cur=ch+[0,2,4][Math.floor(r()*3)]+(cur>6?7:0);else cur+=[-2,-1,-1,1,1,2][Math.floor(r()*6)];cur=Math.max(-1,Math.min(11,cur));return cur;});};
+  const rhA=rhythm(),rhB=rhythm(),P=m.prog;
+  const A=line(rhA,P.slice(0,2),0),A2=line(rhA,P.slice(2,4).length?P.slice(2,4):P,1),B=line(rhB,P.slice(-2),2);
+  return {deg,phrase:[...A,...A2,...B,...A]};
+}
+let seq=null;
 function music(name){
-  if(mood===name)return;mood=name;clearInterval(musicTimer);const m=moods[name];if(!m)return;
-  let beat=0;const step=60000/m.bpm/2;
-  const play=()=>{
-    if(muted||!ctx||ctx.state!=='running')return;
-    const deg=m.scale[Math.floor(Math.random()*m.scale.length)],oct=Math.random()<.3?2:1;
-    tone(m.root*oct*Math.pow(2,deg/12),step/1000*3.2,'sine',m.vol,{attack:.15});
-    if(beat%8===0)tone(m.root/2,step/1000*7,'triangle',m.vol*.9,{attack:.3});
-    if(m.pulse&&beat%2===0)tone(m.root/2,.12,'square',m.vol*.5);
-    beat++;
+  if(name==='trail'&&moods.route)name='route';
+  if(mood===name)return;mood=name;if(seq){clearInterval(seq.timer);seq=null;}clearInterval(musicTimer);
+  const m=moods[name];if(!m)return;const song=compose(m),c=audio();if(!c)return;
+  const step=60/m.bpm/4;let n=0,next=c.currentTime+.1;
+  const play=(freq,t,dur,type,vol,attack=.01)=>{const out=musicOut();if(!out)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.05);};
+  const tick=()=>{
+    if(muted||musicOff||c.state!=='running'){next=c.currentTime+.1;return;}
+    while(next<c.currentTime+.15){
+      const i=n%song.phrase.length,bar=Math.floor(n/16),ch=m.prog[bar%m.prog.length],t=next+(m.swing&&n%2?step*.18:0),root=m.root;
+      // pad chord on each bar
+      if(n%16===0)[0,2,4].forEach(k=>play(midi(root+song.deg(ch+k)),t,step*15,m.pad,m.vol*.35,.25));
+      // bass: root on beats, octave bounce when driving
+      if(n%4===0)play(midi(root-12+song.deg(ch)+(m.drive&&n%8===4?12:0)),t,step*(m.drive?1.6:3.6),'triangle',m.vol*1.2);
+      // melody
+      const d=song.phrase[i];if(d!==null)play(midi(root+12+song.deg(d)),t,step*(m.drive?1.8:3),m.lead,m.vol*.8);
+      // light percussion
+      if(m.drive&&n%2===0){const nb=c.createBufferSource(),len=Math.floor(c.sampleRate*.04),buf=c.createBuffer(1,len,c.sampleRate),dd=buf.getChannelData(0);for(let k=0;k<len;k++)dd[k]=(Math.random()*2-1)*(1-k/len);nb.buffer=buf;const g=c.createGain();g.gain.value=n%8===4?m.vol*1.4:m.vol*.5;const out=musicOut();if(out){nb.connect(g).connect(out);nb.start(t);}}
+      else if(!m.drive&&n%8===4){play(1800,t,.03,'square',m.vol*.12);}
+      n++;next+=step;
+    }
   };
-  musicTimer=setInterval(play,step);
+  seq={timer:setInterval(tick,40)};
 }
 function sparkTex(scene){
   if(scene.textures.exists('spark'))return;
@@ -65,6 +98,8 @@ const FX={
   sfx(n){try{(sfxs[n]||(()=>{}))();}catch(e){}},
   music,
   get muted(){return muted;},
+  get musicOff(){return musicOff;},
+  toggleMusic(){musicOff=!musicOff;localStorage.setItem('wf-music-off',musicOff?'1':'0');if(musicGain)musicGain.gain.value=musicOff?0:1;return musicOff;},
   toggleMute(){muted=!muted;localStorage.setItem('wf-muted',muted?'1':'0');audio();if(master)master.gain.value=muted?0:1;return muted;},
   unlock(){audio();},
   // Standard scene setup: fade in, vignette, music, optional ambient particles.
@@ -78,6 +113,36 @@ const FX={
       scene.add.image(ox,0,key).setOrigin(0).setDepth(900).setScrollFactor(fixed?0:1);}
     /* full-screen colour-matrix post effect removed: it forced an extra render pass every frame and made weaker GPUs lag */
     music(key);if(ambient)FX.ambient(scene,ambient);
+    if(['map','town','route'].includes(key)&&!scene.sys.settings.key.startsWith('guild'))FX.weather(scene);
+  },
+  // Shared weather: everyone online sees the same sky, changing every four minutes.
+  weatherNow(){const slot=Math.floor(Date.now()/240000),h=((slot*2654435761)>>>0)%10;return h<6?'clear':h<8?'rain':h<9?'fog':'storm';},
+  weather(scene){
+    sparkTex(scene);
+    if(!scene.textures.exists('drop')){const g=scene.make.graphics({x:0,y:0,add:false});g.fillStyle(0xffffff,1).fillRect(0,0,2,14);g.generateTexture('drop',2,14);g.destroy();}
+    if(!scene.textures.exists('bird')){const g=scene.make.graphics({x:0,y:0,add:false});g.lineStyle(2,0xffffff,1);g.beginPath();g.moveTo(0,5);g.lineTo(5,1);g.lineTo(9,5);g.lineTo(13,1);g.lineTo(18,5);g.strokePath();g.generateTexture('bird',18,7);g.destroy();}
+    const cw=typeof CW!=='undefined'?CW:W,ox=scene.sys.settings.key==='map'||scene.sys.settings.key==='town'||scene.sys.settings.key==='village'||scene.sys.settings.key==='route'?0:-(cw-W)/2;
+    const rain=scene.add.particles(0,0,'drop',{x:{min:ox-100,max:ox+cw},y:-20,lifespan:900,speedY:{min:620,max:760},speedX:{min:-120,max:-90},rotate:8,alpha:{start:.55,end:.25},tint:0xa8c4ff,frequency:-1,quantity:3}).setScrollFactor(0).setDepth(870);
+    const fog=[];for(let i=0;i<6;i++){const f=scene.add.ellipse(ox+Math.random()*cw,120+Math.random()*(H-200),420+Math.random()*300,120+Math.random()*60,0xdfe6ee,0).setScrollFactor(0).setDepth(865);scene.tweens.add({targets:f,x:f.x+160,yoyo:true,repeat:-1,duration:14000+i*2000,ease:'Sine.easeInOut'});fog.push(f);}
+    const gloom=scene.add.rectangle(ox,0,cw,H,0x1a2030,0).setOrigin(0).setScrollFactor(0).setDepth(864);
+    let cur=null;
+    const apply=()=>{const w=FX.weatherNow();if(w===cur)return;const first=cur===null;cur=w;
+      const wet=w==='rain'||w==='storm';rain.frequency=wet?(w==='storm'?12:28):-1;rain.quantity=w==='storm'?5:3;if(wet)rain.start();else rain.stop();
+      scene.tweens.add({targets:gloom,fillAlpha:w==='storm'?.28:w==='rain'?.14:w==='fog'?.08:0,duration:first?0:4000});
+      fog.forEach(f=>scene.tweens.add({targets:f,fillAlpha:w==='fog'?.22:w==='rain'?.06:0,duration:first?0:5000}));
+      if(!first&&w!=='clear')FX.banner(w==='rain'?'Rain sweeps in':w==='storm'?'A storm breaks':'Fog rolls over the land','The weather changes for everyone on the road.');};
+    apply();
+    scene.time.addEvent({delay:5000,loop:true,callback:()=>{apply();
+      if(cur==='storm'&&Math.random()<.18){scene.cameras.main.flash(160,220,225,255);scene.time.delayedCall(400+Math.random()*900,()=>{noise(1.4,.22,{lp:260});});}
+      if(cur==='clear'&&Math.random()<.22)FX.birds(scene,ox,cw);}});
+    if(cur==='clear')scene.time.delayedCall(2500,()=>FX.birds(scene,ox,cw));
+  },
+  birds(scene,ox,cw){
+    const n=3+Math.floor(Math.random()*4),left=Math.random()<.5,y0=80+Math.random()*200,dur=9000+Math.random()*5000;
+    for(let i=0;i<n;i++){const row=Math.ceil(i/2)*(i%2?1:-1),b=scene.add.image(left?ox-40-Math.abs(row)*22:ox+cw+40+Math.abs(row)*22,y0+row*16,'bird').setScrollFactor(0).setDepth(866).setTint(0x2a2420).setAlpha(.75).setScale(.9+Math.random()*.3);
+      if(!left)b.setFlipX(true);
+      scene.tweens.add({targets:b,scaleY:{from:b.scaleY,to:b.scaleY*.3},yoyo:true,repeat:-1,duration:220+Math.random()*80});
+      scene.tweens.add({targets:b,x:left?ox+cw+80:ox-80,y:b.y-40+Math.random()*30,duration:dur,onComplete:()=>b.destroy()});}
   },
   ambient(scene,kind){
     const cfg={

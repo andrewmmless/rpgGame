@@ -198,7 +198,7 @@ class UIScene extends Phaser.Scene{
       const pl=game&&game.player;
       panel(10,y0,W-20,h);
       if(pl){
-        text(34,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  Lv '+pl.level,20,GOLDS,true);
+        text(34,y0+16,pl.name+(pl.title?', '+pl.title:'')+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  Lv '+pl.level,20,GOLDS,true);
         add(this.add.image(W-262,y0+28,'atlas-coin').setScale(2.3));
         text(W-248,y0+17,pl.coins+' coins',17,CREAM,false);
         add(this.add.image(W-138,y0+28,'atlas-potion').setScale(2.3));
@@ -486,6 +486,7 @@ async function sact(scene,action,value,msg){
   try{game=await api('/api/command',{version:game.version,action,value:value??''});if(msg)flash(typeof msg==='function'?msg():msg);FX.sfx(/craft|upgrade|claim|gather|survey/.test(action)?'level':'coin');}
   catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
   if(game.mode!=='TOWN'){scene.open=false;go(scene);return;}
+  notifyProgress();
   if(scene.refreshHud)scene.refreshHud();
   scene.screenRefresh&&scene.screenRefresh();
 }
@@ -539,7 +540,9 @@ function hub(scene,section='main'){
   const heading=section==='main'?'Menu':section==='adventure'?'Adventure tools':'Hero & settings';
   const options={
     main:()=> (town?BTN('h-coop','Play together'):'')+
-      BTN('h-journal','Quests')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
+      BTN('h-journal','Quests')+BTN('h-pack','Equipment')+
+      BTN('h-bounty','Bounty board'+((game.bounties||[]).some(b=>b.progress>=b.count&&!b.claimed)?' ★':''),{desc:'Daily hunting contracts for coins and XP.'})+
+      BTN('h-feats','Feats & titles'+((game.feats||[]).some(f=>f.earned&&!f.claimed)?' ★':''),{desc:'Milestones that pay coins and unlock titles.'})+BTN('h-guild','Guild')+
       (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Kingdom map'):'')+
@@ -549,12 +552,13 @@ function hub(scene,section='main'){
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
-      BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-back','‹ Main menu')
+      BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-mus',FX.musicOff?'Music: off':'Music: on')+BTN('h-back','‹ Main menu')
   };
   $('panel').innerHTML='<h2>'+heading+'</h2><p>'+esc(pl.name)+' · Lv '+pl.level+
     (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
+  on('h-bounty',()=>showScreen(scene,'bounties'));on('h-feats',()=>showScreen(scene,'feats'));
   on('h-adventure',()=>hub(scene,'adventure'));
   on('h-settings',()=>hub(scene,'settings'));
   on('h-directions',()=>scene.directory());
@@ -568,7 +572,7 @@ function hub(scene,section='main'){
   });
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
-  on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});
+  on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});on('h-mus',()=>{FX.toggleMusic&&FX.toggleMusic();hub(scene,'settings');});
 }
 function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
@@ -773,6 +777,26 @@ const SCREENS={
     const S=scene._social||{};
     return {html:'<h2>Leave the guild?</h2><p>Contributions stay in its house. You can join another guild later.</p>'+BTN('g-yes','Yes, leave the guild')+BTN('g-no','Stay'),binds:[['g-no',()=>showScreen(scene,'guildmore')],['g-yes',async()=>{try{scene._social=await api('/api/social',{version:S.version||0,action:'leave',value:''});game=await api('/api/game');flash('You left the guild.');}catch(e){flash(e.message);}showScreen(scene,'guild');}]]};
   },
+  bounties(scene){
+    const bs=game.bounties||[],binds=[],ms=86400000-(Date.now()%86400000),hrs=Math.floor(ms/3600000),mins=Math.floor(ms/60000)%60;
+    let h='<h2>Bounty board</h2><p>Three new contracts every day. Hunt on any open road, then claim here. New board in '+hrs+'h '+mins+'m.</p>';
+    bs.forEach(b=>{const ready=b.progress>=b.count&&!b.claimed;
+      h+=BTN('bt'+b.slot,(b.claimed?'✓ ':ready?'★ ':'')+b.title+' · '+(b.claimed?'paid':b.progress+' / '+b.count),{dis:!ready||game.mode==='COMBAT',desc:b.giver+': '+b.text+' Reward: '+b.coins+' coins + '+b.xp+' XP.'+(ready?' Press Enter to claim.':'')});
+      binds.push(['bt'+b.slot,()=>{sact(scene,'bounty_claim',String(b.slot),'Bounty paid: +'+b.coins+' coins, +'+b.xp+' XP.');}]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  feats(scene){
+    const fs=[...(game.feats||[])],binds=[],ready=fs.filter(f=>f.earned&&!f.claimed),worn=fs.find(f=>f.worn);
+    const order=f=>f.earned&&!f.claimed?0:!f.claimed?1:2;fs.sort((a,b)=>order(a)-order(b));
+    let h='<h2>Feats & titles</h2><p>'+fs.filter(f=>f.claimed).length+' of '+fs.length+' feats earned. Claim a feat for coins; many also give a title shown beside your name.'+(worn?' Wearing: '+esc(worn.title)+'.':'')+'</p>';
+    if(worn){h+=BTN('ft-none','Remove title',{desc:'Go by your name alone.'});binds.push(['ft-none',()=>sact(scene,'title','','Title removed.')]);}
+    fs.forEach((f,i)=>{
+      if(f.earned&&!f.claimed){h+=BTN('fc'+i,'★ Claim: '+f.name,{desc:f.description+' Reward: '+f.coins+' coins'+(f.title?' and the title "'+f.title+'"':'')+'.'});binds.push(['fc'+i,()=>{FX.sfx('level');sact(scene,'feat_claim',f.id,'Feat earned: '+f.name+'!');}]);}
+      else if(f.claimed&&f.title){h+=BTN('fw'+i,(f.worn?'● ':'○ ')+'Wear "'+f.title+'"',{dis:f.worn,desc:f.name+': '+f.description});binds.push(['fw'+i,()=>sact(scene,'title',f.id,'You now go by '+f.title+'.')]);}
+      else h+=BTN('fx'+i,(f.claimed?'✓ ':'')+f.name+' · '+(f.claimed?'done':f.progress+' / '+f.goal),{dis:true,desc:f.description+(f.title?' Title: '+f.title+'.':'')+' Reward: '+f.coins+' coins.'});
+    });
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
   rival(scene){
     const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
     let h='<h2>The practice yard · Cedric</h2><p>Optional bouts. Health, resource and potions are restored after a win, loss or escape.</p>';
@@ -799,17 +823,18 @@ function installPresence(scene,key){
   const tick=async()=>{
     if(busy||stopped||document.hidden||!scene.scene.isActive()||!scene.hero)return;busy=true;
     try{
-      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name});
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name,title:game.player.title||'',level:game.player.level||1});
       if(stopped||!scene.scene.isActive()){busy=false;return;}
       const now=new Set();
       r.others.filter(o=>o.scene===key).forEach(o=>{
         now.add(o.id);let g=ghosts.get(o.id);
         if(!g){
           const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls).setDepth(world?32:11),
-            lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
+            lb=scene.add.text(o.x,o.y-42,'',{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4,align:'center'}).setOrigin(.5,1).setDepth(world?33:12);
           g={sp,lb,tx:o.x,ty:o.y,name:o.name,friend:o.friend};ghosts.set(o.id,g);if(o.friend){flash(o.name+' joined you on the road.');FX.sfx('coin');}
         }
         g.tx=o.x;g.ty=o.y;g.sp.setFlipX(!!o.flip);
+        {const tag=(o.title?'«'+o.title+'»\n':'')+o.name+(o.level?' · Lv '+o.level:'');if(g.lb.text!==tag)g.lb.setText(tag);}
       });
       for(const [n,g] of ghosts)if(!now.has(n)){g.sp.destroy();g.lb.destroy();ghosts.delete(n);}
       const inv=(r.invites||[]).find(i=>!(scene.seenInv||(scene.seenInv=new Set())).has(i.code));
@@ -823,7 +848,7 @@ function installPresence(scene,key){
     busy=false;
   };
   const ev=scene.time.addEvent({delay:1000,loop:true,callback:tick});tick();
-  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/650);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-42);}});
+  scene.events.on('update',(_,dt)=>{scene.nearGhost=null;let gd=110;for(const [gid,g] of ghosts){const d=scene.hero?Math.hypot(scene.hero.x-g.sp.x,scene.hero.y-g.sp.y):1e9;if(d<gd){gd=d;scene.nearGhost={id:gid,name:g.name,x:g.sp.x,y:g.sp.y,d};}}for(const g of ghosts.values()){const k=Math.min(1,dt/650);g.sp.x+=(g.tx-g.sp.x)*k;g.sp.y+=(g.ty-g.sp.y)*k;g.lb.setPosition(g.sp.x,g.sp.y-32);}});
   scene.events.once('shutdown',()=>{stopped=true;ev.remove();});
 }
 
@@ -1346,13 +1371,38 @@ class MapScene extends Phaser.Scene{
 // Pick the right 2D scene for the current game mode; combat and other screens stay in the classic UI for now.
 const TRAIL_MODES=['TRAIL','SHRINE','COMPLETE','DEFEAT','OBJECTIVE'];
 let lastLevel=game.player.level;
+// Celebrate newly earned feats and finished bounties once, wherever the player is.
+function notifyProgress(){
+  try{const key='wf-earned-'+(game.player.name||'x'),seen=new Set(JSON.parse(localStorage.getItem(key)||'null')||[]),first=!localStorage.getItem(key);
+    const now=[...(game.feats||[]).filter(f=>f.earned).map(f=>'f:'+f.id),...(game.bounties||[]).filter(b=>b.progress>=b.count).map(b=>'b:'+b.title)];
+    const fresh=now.filter(k=>!seen.has(k));localStorage.setItem(key,JSON.stringify(now.filter(k=>k.startsWith('f:')).concat(now.filter(k=>k.startsWith('b:')))));
+    if(first||!fresh.length)return;
+    const f=fresh.find(k=>k.startsWith('f:'));
+    if(f){const ft=game.feats.find(x=>'f:'+x.id===f);setTimeout(()=>{FX.sfx('toast');FX.banner('★ Feat unlocked: '+ft.name,'Claim it in Feats & titles'+(ft.title?' to earn the title "'+ft.title+'"':'')+'.');},900);}
+    else{const b=fresh[0].slice(2);setTimeout(()=>{FX.sfx('toast');FX.banner('Bounty complete',b+' · claim it at the bounty board');},900);}
+  }catch(e){}
+}
 function go(scene){
+  notifyProgress();
   if(game.player.level>lastLevel){FX.sfx('level');FX.banner('LEVEL UP!','You reached level '+game.player.level);}
   lastLevel=game.player.level;
   if(game.mode==='TOWN')scene.scene.start('map');
   else if(game.mode==='COMBAT')scene.scene.start('combat');
   else if(TRAIL_MODES.includes(game.mode))scene.scene.start('route');
   else location.href='/?classic=1';
+}
+// Fury move: the screen darkens, the move's name slams in, the hero charges in a blaze.
+function furyCinematic(scene,h,e){
+  const f=game.fury||{},cls=game.player.type,col={WARRIOR:0xff7a2a,MAGE:0x9a8cff,CLERIC:0xfff0a0,ROGUE:0x7dffb0}[cls]||0xffd24a;
+  FX.sfx('fury');const cam=scene.cameras.main;
+  const dim=scene.add.rectangle(W/2,H/2,CW+400,H,0x000000,0).setDepth(30);scene.tweens.add({targets:dim,fillAlpha:.55,duration:200,yoyo:true,hold:650});
+  const band=scene.add.rectangle(W/2,H/2-40,CW+400,92,col,.85).setDepth(31).setScale(1,0);scene.tweens.add({targets:band,scaleY:1,duration:160,yoyo:true,hold:600});
+  const t=scene.add.text(W/2,H/2-40,(f.name||'FURY').toUpperCase(),{fontFamily:UFONT,fontSize:'64px',fontStyle:'bold',color:'#fff',stroke:'#2a0a04',strokeThickness:10}).setOrigin(.5).setDepth(32).setScale(2.4).setAlpha(0);
+  scene.tweens.add({targets:t,scale:1,alpha:1,duration:220,ease:'Back.easeOut',onComplete:()=>scene.tweens.add({targets:t,alpha:0,scale:1.15,delay:520,duration:240,onComplete:()=>t.destroy()})});
+  cam.zoomTo(1.08,240);scene.time.delayedCall(700,()=>cam.zoomTo(1,300));
+  FX.burst(scene,h.x,h.y-20,col,40,260);
+  scene.time.delayedCall(560,()=>{scene.tweens.add({targets:h,x:e.x-140,duration:120,yoyo:true,hold:160,ease:'Quad.easeIn'});
+    scene.time.delayedCall(130,()=>{cam.flash(220,255,240,200);cam.shake(320,.02);FX.burst(scene,e.x,e.y,col,60,480);FX.burst(scene,e.x,e.y,0xffffff,24,320);});});
 }
 async function run(scene,action,value){
   const returningToHearthglen=action==='town' && game.mode==='COMPLETE' &&
@@ -1362,7 +1412,8 @@ async function run(scene,action,value){
   if(wasCombat)scene.registry.set('prevCombat',{name:game.enemy.name,eh:game.enemy.health,ph:game.player.health,pr:game.player.resource,act:String(value||'')});
   if(action==='combat'&&scene.heroSprite&&scene.enemySprite){
     const h=scene.heroSprite,e=scene.enemySprite,v=String(value||'');let wait=0;
-    if(v==='DEFEND'){const r=scene.add.circle(h.x,h.y,64,0x66aaff,.25).setStrokeStyle(5,0x9ad0ff).setDepth(15);scene.tweens.add({targets:r,scale:1.6,alpha:0,duration:520});FX.sfx('click');wait=320;}
+    if(v==='LIMIT'){wait=1150;furyCinematic(scene,h,e);}
+    else if(v==='DEFEND'){const r=scene.add.circle(h.x,h.y,64,0x66aaff,.25).setStrokeStyle(5,0x9ad0ff).setDepth(15);scene.tweens.add({targets:r,scale:1.6,alpha:0,duration:520});FX.sfx('click');wait=320;}
     else if(v==='POTION'){FX.burst(scene,h.x,h.y-20,0x7bff9a,26,200);wait=320;}
     else if(v!=='FLEE'){scene.tweens.add({targets:h,x:e.x-160,duration:150,yoyo:true,hold:70,ease:'Quad.easeOut'});if(v.startsWith('ability:'))FX.burst(scene,e.x,e.y,FX.spellColor?FX.spellColor(v):0xffd24a,24,300);wait=340;}
     if(wait)await new Promise(r=>setTimeout(r,wait));
@@ -1642,6 +1693,7 @@ class CombatScene extends Phaser.Scene{
   create(){
     const e=game.enemy,p=game.player,kind=this.kind,arena=arenaOf(kind);
     FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
+    if(e.boss)FX.music('boss');
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
     if(!prev)beastNote(e,false);
     fightBackdrop(this,arena);
@@ -1661,6 +1713,13 @@ class CombatScene extends Phaser.Scene{
      if(rs)this.add.text(W-30,wk?128:108,rs,{fontFamily:UFONT,fontSize:'14px',color:'#9ab6d6',stroke:'#000',strokeThickness:4}).setOrigin(1,0);}
     this.bar(30,H-70,300,(p.type||'HERO')+' · Lv '+p.level,p.health,p.maxHealth,0x4f8f4a,prev?.ph);
     this.bar(30,H-26,300,'RESOURCE',p.resource,p.maxResource,0x3b82f6,prev?.pr);
+    if(game.fury&&!game.rivalActive){const fu=game.fury,fx=30,fy=88,fw=260,pct=Math.min(1,fu.value/Math.max(1,fu.max));
+      this.add.text(fx,fy-31,fu.ready?'FURY · READY (U)':'FURY',{fontFamily:'Georgia',fontSize:'16px',fontStyle:fu.ready?'bold':'normal',color:fu.ready?'#ffd24a':'#fff',stroke:'#000',strokeThickness:4});
+      this.add.rectangle(fx,fy,fw,16,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,fu.ready?0xffd24a:0xf3e6d3);
+      const ff=this.add.rectangle(fx+1,fy,Math.max(0,(fw-2)*pct),12,fu.ready?0xffb02a:0xd2552a).setOrigin(0,.5);
+      if(fu.ready){this.tweens.add({targets:ff,alpha:.55,yoyo:true,repeat:-1,duration:420});const aura=this.add.ellipse(hero.x,hero.y+40,150,40,0xff8a2a,.25).setDepth(-0.5);this.tweens.add({targets:aura,scaleX:1.25,alpha:.08,yoyo:true,repeat:-1,duration:600});
+        tipOnce(this,'fury','Your Fury is full. Press U or the gold button to unleash '+fu.name+'.',{x:W/2,y:250,fixed:false});}
+      else tipOnce(this,'fury0','The Fury bar fills as you take and deal hits. When it is full, unleash a finishing move.',{x:W/2,y:250,fixed:false});}
     // no enemy telegraph: you read the fight from its pattern and the combat log, not from a warning bar
     // animate what just happened
     if(prev){
@@ -1680,15 +1739,17 @@ class CombatScene extends Phaser.Scene{
      if((e.weak||[]).length)tipOnce(this,'weak','Gold Weak shows what hurts it most. Use matching abilities for big damage.',pos);
      if(p0.health<p0.maxHealth*.4&&p0.potions>0)tipOnce(this,'lowhp','Low health. Use a Potion (press 3) before it is too late.',pos);}
     // buttons
-    const pan=$('panel'),ab=(game.abilities||[]).filter(a=>a.unlockLevel<=p.level);
+    const pan=$('panel'),ab=(game.abilities||[]).filter(a=>a.unlockLevel<=p.level),furyReady=!!(game.fury&&game.fury.ready&&!game.rivalActive);
     const mo=game.missionObjective;
     const btn=(id,label,dis,prim,desc)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3a2e"'} ${desc?'data-desc="'+esc(desc)+'"':''}>${label}</button> `;
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">`+
+      (furyReady?`<button id="a-fury" style="background:linear-gradient(#ffcf4a,#d2552a);color:#2a0a04;font-weight:bold" data-desc="${esc(game.fury.description)}">🔥 ${esc(game.fury.name)}</button> `:'')+
       btn('a-atk','⚔ Attack',false,true,'A plain strike. Cheap, but abilities hit harder.')+btn('a-def','◇ Defend',false,false,'Halves the next hit and restores some resource. Good right after an enemy gathers its strength.')+btn('a-pot','♜ Potion ('+p.potions+')',p.potions===0||p.health===p.maxHealth)+btn('a-run','↗ Run',false,false,'Escape this fight and go back to town. You keep what you have, but the expedition ends.')+
       ``+`</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">`+
       ab.map(a=>`<button data-ab="${esc(a.id)}" ${a.cooldown>0||a.cost>p.resource?'disabled':''} style="background:#2f4a6b" title="${a.cost} resource · ${a.baseCooldown} turn cooldown">${esc(a.name)} <small>${a.cooldown?a.cooldown+'t':a.cost+'r'}</small></button>`).join('')+`</div>`;
     const lock=()=>pan.querySelectorAll('button').forEach(x=>x.disabled=true);
     const on=(id,a,v)=>{const el=$(id);if(el)el.onclick=()=>{lock();run(this,a,v);};};
+    on('a-fury','combat','LIMIT');if(furyReady)this.input.keyboard.on('keydown-U',()=>{const b=$('a-fury');if(b&&!b.disabled){lock();run(this,'combat','LIMIT');}});
     on('a-atk','combat','ATTACK');on('a-def','combat','DEFEND');on('a-pot','combat','POTION');on('a-run','combat','FLEE');
     pan.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{lock();run(this,'combat','ability:'+b.dataset.ab);});
     this.input.keyboard.on('keydown-A',()=>{if(!$('a-atk').disabled){lock();run(this,'combat','ATTACK');}});
@@ -2040,8 +2101,8 @@ class TownScene extends Phaser.Scene{
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
     }else if(id==='board'){
       const lesson=!(game.claimed||[]).includes('training');
-      html=head('The Noticeboard','news from the road','Small local tasks and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-j','Journal &amp; requests',false,false);
-      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-j',()=>showScreen(this,'journal')]];
+      html=head('The Noticeboard','news from the road','Small local tasks, daily bounties and introductory training.')+(lesson?b('t-t','Take the introductory lesson',!town):'')+b('t-bn','Daily bounties',false,false)+b('t-j','Journal &amp; requests',false,false);
+      binds=[['t-t',()=>this.act('train','','Lesson complete.')],['t-bn',()=>showScreen(this,'bounties')],['t-j',()=>showScreen(this,'journal')]];
     }else if(id==='barracks'){
       const st=game.story,conv=st&&['brief','accept','report'].includes(st.action);
       html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');

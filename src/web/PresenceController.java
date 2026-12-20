@@ -7,8 +7,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @RestController
 @RequestMapping("/api/presence")
 public class PresenceController {
-    public record Ping(String scene,double x,double y,String cls,Boolean flip,String name) {}
-    record Seen(String name,String scene,double x,double y,String cls,boolean flip,long at) {}
+    public record Ping(String scene,double x,double y,String cls,Boolean flip,String name,String title,Integer level) {
+        public Ping(String scene,double x,double y,String cls,Boolean flip,String name){this(scene,x,y,cls,flip,name,null,null);}
+    }
+    record Seen(String name,String scene,double x,double y,String cls,boolean flip,long at,String title,int level) {}
+    /** Name-tag titles are cosmetic; only titles the game can award are shown. */
+    static String title(String t){if(t==null||t.isBlank())return "";return "Dragonbane".equals(t)||Feats.ALL.stream().anyMatch(f->f.title().equals(t))?t:"";}
     record Mates(Set<String> names,long until) {}
     public record InviteBody(String to,String code,String label) {}
     public record Decline(String code) {}
@@ -45,7 +49,7 @@ public class PresenceController {
         String scene=p.scene();
         if(scene!=null&&SCENES.contains(scene)&&Double.isFinite(p.x())&&Double.isFinite(p.y()))
             seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min("map".equals(scene)?17280:6720,p.x())),Math.max(0,Math.min("map".equals(scene)?13680:4800,p.y())),
-                CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),now));
+                CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),now,title(p.title()),p.level()==null?0:Math.max(0,Math.min(Balance.MAX_LEVEL,p.level()))));
         else seen.remove(user);
         seen.values().removeIf(s->now-s.at()>30000);
         Seen me=seen.get(user);
@@ -63,7 +67,7 @@ public class PresenceController {
         for(Map.Entry<String,Seen> e:near){
             if(others.size()>=MAX_SHOWN)break;
             Seen s=e.getValue();
-            others.add(Map.of("id",id(e.getKey()),"name",s.name(),"scene",s.scene(),"x",s.x(),"y",s.y(),"cls",s.cls(),"flip",s.flip(),"friend",friends.contains(e.getKey())));
+            others.add(Map.ofEntries(Map.entry("id",id(e.getKey())),Map.entry("name",s.name()),Map.entry("scene",s.scene()),Map.entry("x",s.x()),Map.entry("y",s.y()),Map.entry("cls",s.cls()),Map.entry("flip",s.flip()),Map.entry("friend",friends.contains(e.getKey())),Map.entry("title",s.title()),Map.entry("level",s.level())));
         }
         List<Map<String,Object>> mine=new ArrayList<>();
         List<Invite> pending=invites.get(user);

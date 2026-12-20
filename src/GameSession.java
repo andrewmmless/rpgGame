@@ -48,13 +48,35 @@ public final class GameSession {
         setMissionValue("work",2);say("The company secures the site.");
         if(missionValue("work",0)==2)finishRoom();
     }
+    private int stat(String key){String prefix="stat:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElse(0);}
+    private void statAdd(String key){int v=stat(key)+1;String prefix="stat:"+key+":";claimed.removeIf(f->f.startsWith(prefix));claimed.add(prefix+v);}
+    Feats.Stats featStats(){
+        int routes=(int)SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).count();
+        int rivals=(int)java.util.stream.IntStream.range(0,4).filter(i->claimed.contains(RivalEncounters.key(i))).count();
+        return new Feats.Stats(player.getLevel(),kills,stat("elites"),stat("furies"),stat("bounties"),routes,cleared.size(),towerBest,deaths,player.getCoins(),stat("heroic"),rivals);
+    }
+    private void bountyEvent(Bounties.Kind kind,String name){Bounties.record(claimed,cleared,Bounties.today(),player.getName(),kind,name).forEach(this::say);}
     private int totalXp(){int total=player.getXp();for(int level=1;level<player.getLevel();level++)total+=Balance.xpNeeded(level);return total;}
     private void rewardAdd(String key,int value){if(claimed.contains("mission:ledger")&&value>0)setMissionValue("reward_"+key,missionValue("reward_"+key,0)+value);}
     public void command(String action,String value) {
         int xpBefore=totalXp(),coinsBefore=player.getCoins();boolean rivalWasActive=rivalActive();
         require(action!=null,"Choose an action.");
         if (value == null) value = "";
+        Bounties.expire(claimed,Bounties.today());
         switch(action) {
+            case "bounty_claim" -> {
+                require(mode!=Mode.COMBAT,"Finish the fight first.");
+                int slot;try{slot=Integer.parseInt(value);}catch(NumberFormatException e){throw new IllegalArgumentException("Choose a bounty.");}
+                long day=Bounties.today();
+                Bounties.Bounty b=Bounties.board(day,player.getName(),claimed,cleared).stream().filter(x->x.slot()==slot).findFirst().orElseThrow(()->new IllegalArgumentException("Choose a bounty."));
+                require(!Bounties.done(claimed,day,slot),"You already claimed this bounty today.");
+                require(Bounties.progress(claimed,day,slot)>=b.count(),"Finish the bounty first.");
+                int level=Math.min(player.getLevel(),highestRoute().maxLevel()),coins=Bounties.coins(b,level),xp=Bounties.xp(b,level);
+                claimed.add("bounty:"+day+":"+slot+":claimed");statAdd("bounties");player.addCoins(coins);player.gainXp(xp);
+                say(b.giver()+" pays out: +"+coins+" coins and +"+xp+" XP for "+b.title()+".");
+            }
+            case "feat_claim" -> {require(mode!=Mode.COMBAT,"Finish the fight first.");Feats.Feat f=Feats.get(value);int coins=Feats.claim(claimed,value,featStats());player.addCoins(coins);say("Feat earned: "+f.name()+"! +"+coins+" coins"+(f.title().isBlank()?".":". New title: "+f.title()+"."));}
+            case "title" -> {Feats.chooseTitle(claimed,value);say(value.isBlank()?"You go by your name alone.":"You now go by "+Feats.get(value).title()+".");}
             case "npc_accept","npc_deliver" -> {inTown();say(NpcQuests.command(action,value,player,claimed,cleared));}
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
@@ -118,7 +140,7 @@ public final class GameSession {
             case "town" -> {
                 require(mode!=Mode.COMBAT,"Use Run to escape combat first.");
                 require(mode!=Mode.DEFEAT,"Recover before returning.");
-                mode=Mode.TOWN;enemy=null;combat=null;towerFloor=0;say("Returned to the Crown District. Rest at the inn before your next expedition.");
+                mode=Mode.TOWN;enemy=null;combat=null;towerFloor=0;FuryGauge.set(claimed,0);say("Returned to the Crown District. Rest at the inn before your next expedition.");
             }
             case "drink" -> {
                 require(mode==Mode.TOWN||mode==Mode.TRAIL||mode==Mode.SHRINE,"You can only drink between fights here; in a fight use the Potion button.");
@@ -140,7 +162,7 @@ public final class GameSession {
             }
             case "recover" -> {
                 require(mode==Mode.DEFEAT,"You do not need rescuing.");
-                player.setHealth(player.getMaxHealth());player.setResource(player.getMaxResource());mode=Mode.TOWN;towerFloor=0;
+                player.setHealth(player.getMaxHealth());player.setResource(player.getMaxResource());mode=Mode.TOWN;towerFloor=0;FuryGauge.set(claimed,0);
                 say("The wardens bring you home. Your equipment and progress are safe.");
             }
             case "potion" -> { inTown();require(player.usePotion(),"No potion needed or available.");say("Used a potion."); }
@@ -215,9 +237,18 @@ public final class GameSession {
         require(!work||missionActive(),"No mission objective here.");
         boolean able=!player.hasStatus(StatusEffect.Kind.STUN);
         if(work&&able&&StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
+        boolean limit=action==CombatAction.LIMIT;
+        if(limit){require(!rivalActive(),"Save your Fury for real battles; practice duels are fought fair.");require(FuryGauge.value(claimed)>=FuryGauge.MAX,"Your Fury is not full yet.");combat.prepareLimit(FuryGauge.ability(player.getPlayerClass()));}
+        int heroBefore=player.getHealth(),foeBefore=enemy.getHealth();
         CombatResult result=combat.performAction(action,id);
+        if(!result.accepted())combat.prepareLimit(null);
         require(result.accepted(),String.join(" ",result.events()));
         result.events().forEach(this::say);
+        if(!rivalActive()){
+            if(limit){FuryGauge.set(claimed,0);statAdd("furies");}
+            else{int before=FuryGauge.value(claimed),after=Math.min(FuryGauge.MAX,before+FuryGauge.gain(heroBefore-player.getHealth(),player.getMaxHealth(),foeBefore-enemy.getHealth(),action==CombatAction.DEFEND));
+                FuryGauge.set(claimed,after);if(before<FuryGauge.MAX&&after>=FuryGauge.MAX&&result.outcome()==CombatResult.Outcome.ACTIVE)say("Your Fury is full! Unleash "+FuryGauge.move(player.getPlayerClass()).name()+".");}
+        }
         if(rivalActive()){
             if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active"),hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
                 claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
@@ -232,12 +263,14 @@ public final class GameSession {
         switch(result.outcome()) {
             case VICTORY -> {
                 kills++;drop(enemy.isBoss());
+                if(enemy.isElite()){statAdd("elites");bountyEvent(Bounties.Kind.ELITE,"");}
+                bountyEvent(Bounties.Kind.HUNT,enemy.getName());
                 if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
                 finishRoom();
                 combat=null;
             }
             case DEFEAT -> {
-                applyDeathPenalty();mode=Mode.DEFEAT;combat=null;
+                applyDeathPenalty();mode=Mode.DEFEAT;combat=null;FuryGauge.set(claimed,0);
             }
             case FLED -> { mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
             default -> { }
@@ -255,7 +288,7 @@ public final class GameSession {
                     if(towerFloor>0) {towerBest=Math.max(towerBest,towerFloor);say("Tower floor "+towerFloor+" cleared. A harder floor awaits.");}
                     else if(route()!=null) {
                         SubArea path=route();boolean first=!path.complete(claimed,cleared);
-                        claimed.add(path.key());
+                        claimed.add(path.key());bountyEvent(Bounties.Kind.PATROL,"");if("heroic".equals(difficulty()))statAdd("heroic");
                         if(claimed.remove("mission:rescue")){int payment=20+path.minLevel()*2;player.addCoins(payment);claimed.add("story:relief:"+path.index());say("The rescued workers reach the capital: +"+payment+" coins. Your relief service is recorded.");}
                         if(first){int xp=Balance.storyClearXp(player.getLevel(),player.getXp(),path.index());player.gainXp(xp);say(StoryConsequences.ending(path.index(),path.ending(),claimed));say("First route clear: +"+xp+" XP."+(path.index()<11?" The next route is open.":" Your campaign is complete."));}
                         else say("Patrol complete. The road remains safe.");
@@ -330,8 +363,11 @@ public final class GameSession {
     }
     public Map<String,Object> view() {
         Map<String,Object> view=new LinkedHashMap<>();
-        view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
+        view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",!Feats.chosenTitle(claimed).isBlank()?Feats.chosenTitle(claimed):cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
         view.put("difficulty",difficulty());
+        view.put("fury",FuryGauge.view(claimed,player.getPlayerClass()));
+        view.put("bounties",Bounties.view(claimed,cleared,player.getName(),Math.min(player.getLevel(),highestRoute().maxLevel())));
+        view.put("feats",Feats.view(claimed,featStats()));
         view.put("deathPenalty",Map.of("xpPercent",15+5*highestRoute().area().ordinal(),"coinPercent",10+5*highestRoute().area().ordinal(),"materialPercent",5+5*highestRoute().area().ordinal()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());

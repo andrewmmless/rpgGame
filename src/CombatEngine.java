@@ -11,6 +11,9 @@ public final class CombatEngine {
     }
     private final Player player; private final Enemy enemy; private final Random random;
     private final Map<String,Integer> cooldowns=new HashMap<>();
+    private Ability limitBreak;
+    /** Arms a one-shot Fury move for the next LIMIT action; the caller owns the gauge. */
+    public void prepareLimit(Ability move){limitBreak=move;}
     private CombatResult.Outcome outcome=CombatResult.Outcome.ACTIVE;
     public CombatEngine(Player player, Enemy enemy, Random random) {
         this.player=Objects.requireNonNull(player);this.enemy=Objects.requireNonNull(enemy);this.random=Objects.requireNonNull(random);
@@ -31,6 +34,8 @@ public final class CombatEngine {
             if(ability==null || getCooldown(ability.id())>0 || player.getResource()<ability.cost())
                 return result(false,List.of("Ability unavailable, cooling down, or insufficient resource."));
         }
+        if(action==CombatAction.LIMIT && (stunned || limitBreak==null))
+            return result(false,List.of(stunned?"You are stunned; your Fury waits.":"Your Fury is not ready."));
         if(!stunned && action==CombatAction.POTION && (player.getPotions()==0 || player.getHealth()==player.getMaxHealth()))
             return result(false,List.of("Potion cannot be used."));
         cooldowns.replaceAll((id,turns)->Math.max(0,turns-1));
@@ -43,13 +48,14 @@ public final class CombatEngine {
             case ABILITY -> {player.spendResource(ability.cost());ability.effect().apply(player,enemy,random,events);cooldowns.put(ability.id(),ability.cooldown());}
             case DEFEND -> {player.applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));player.restoreResource(6);events.add("You brace for the next attack and recover 6 resource.");}
             case POTION -> {player.usePotion();events.add("You drink a potion.");}
+            case LIMIT -> {Ability move=limitBreak;limitBreak=null;move.effect().apply(player,enemy,random,events);}
             case FLEE -> {if(random.nextDouble()<player.getFleeChance()){outcome=CombatResult.Outcome.FLED;events.add("You escaped.");}else events.add("Escape failed.");}
         }
         if(!stunned)player.getWeaponAttribute().apply(action,healthBeforeAction-enemy.getHealth(),player,enemy,events);
         player.endTurn();
         if(player.isDead())outcome=CombatResult.Outcome.DEFEAT;
         if(outcome==CombatResult.Outcome.ACTIVE && !enemy.isDead()) {
-            if(BossCounters.interrupt(enemy,planned,!stunned&&action==CombatAction.ABILITY&&enemy.getHealth()<healthBeforeAction,healthBeforeAction-enemy.getHealth(),events)) { }
+            if(BossCounters.interrupt(enemy,planned,!stunned&&(action==CombatAction.ABILITY||action==CombatAction.LIMIT)&&enemy.getHealth()<healthBeforeAction,healthBeforeAction-enemy.getHealth(),events)) { }
             else if(!enemy.hasStatus(StatusEffect.Kind.STUN)) {
                 enemy.performPlannedTurn(planned,player,random,events);
             }
