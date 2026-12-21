@@ -1,5 +1,18 @@
 # Wayfarer — Claude art integration handoff
 
+## Part 9 delivery on `claude/amazing-cannon-q0p743`
+
+Read [the art guide](ART_STYLE_GUIDE.md) before creating more art. The [Part 9 brief](art-packs/PART-9.md) now has all 40 PNGs. This delivery adds 18 designs as PNG/WebP pairs in `resources/static/play/art/ninepeaks/`. The 22 Part 9C designs were already present. Part 8 is outside this delivery.
+
+### Integration for Claude
+
+- Register the new stems in the client art pipeline. Check `art-manifest.js`, `art.js` and `world-art.js` under `resources/static/play/` for existing building conventions and generated entries.
+- In `world.js` check the intended town placements and existing interaction IDs. In `interior.js` pair `bldg-peaks-<suffix>` with `int-peaks-<suffix>` for `shop`, `guild`, `warehouse`, `barracks`, `harbour-tavern`, `mountain-shrine` and `cloud-hall`. Keep existing service actions and fallback art.
+- Map `int-cind-cottage`, `int-cind-terrace`, `int-neutral-ferry-house` and `int-neutral-smuggler-cellar` to their corresponding entrances where available. Check against the actual location IDs before replacing shared room defaults.
+- The exteriors have variable transparent bounds. Align the painted steps to the interaction point, especially the long cloud-hall stair and warehouse ramp. Rooms are opaque 672×378 with the exit at bottom centre.
+- This is an asset delivery. Runtime wiring and browser testing are pending. Check WebP loading and PNG fallback, walk into each doorway, verify the room and service, then exit to the original street. Check mobile scaling and clipping.
+
+
 ## Paste this into Claude
 
 > Integrate the new original Wayfarer art in `resources/static/play/art/` into the existing game. Work on the current Wayfarer branch, not the old local Java-only main branch. Do not overwrite game logic, progression, saves, combat rules, map coordinates, or networking. Read this handoff and existing `docs/ART_ASSETS.md`, then inspect the actual frontend loaders and renderer before changing anything. Use the filename mappings already documented there. Implement an art-first visual overhaul for BOTH The Nine Peaks and Cindergard (not just Nine Peaks). Prioritize the opening experience, combat composition, boss identity, world presentation, and town visuals. Keep old artwork as a per-asset fallback. Test the game in the browser after each major integration step. Prefer one reusable asset registry and render pipeline over hard-coded per-screen hacks. Ensure the result is exceptionally cohesive, readable, performant, and atmospheric. Follow the implementation details below.
