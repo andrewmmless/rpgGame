@@ -3,7 +3,7 @@
 A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the Nine Peaks, a martial cultivation kingdom inspired by manhwa. It is one world, not a story game. Fights are real time, towns are walk-in, and there are two-player co-op dungeons.
 
 ## Where to pick up
-1. Read `docs/HANDOFF.md` (last section), then `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
+1. Read `docs/HANDOFF.md` (last two sections, including "Handoff to the next session"), then `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
 2. Run the full test suite once (see Commands). It last passed in full before the realm rename and the Path screen buttons.
 3. Play it: a Nine Peaks hero (Path screen, meditate, break through at the Peak) and a Cindergard hero (rank ladder). Try it on a phone-sized screen with touch emulation.
 

@@ -1,5 +1,30 @@
 # Wayfarer — Claude art integration handoff
 
+## Part 8 delivery on `claude/amazing-cannon-q0p743`
+
+All 104 [Part 8](art-packs/PART-8.md) designs have PNG and WebP pairs under `resources/static/play/art/`. This adds 96 designs and preserves the eight existing Cindergard riding strips. Follow the [art guide](ART_STYLE_GUIDE.md) for revisions.
+
+- In `anim/` the saber, palm, monk and hidden riders have idle and gallop strips with four right-facing 226×186 cells. Follow the existing Cindergard mounted animation path. Check foot alignment, facing flips and idle transitions.
+- The 15 sheets in `tiles/` have 128×128 cells in a 4×4 grid. Rows give fill variants, secondary terrain on top/bottom/left/right, outer corners, then inner corners. Corner order is TL, TR, BL, BR. PNG fill edges match. Preview transitions and road turns on the live terrain before enabling them throughout the map.
+- In `ninepeaks/` match 27 buildings, 23 rooms, five crossings and eleven landmarks by stem. Preserve the existing interaction IDs and collision rules. Check door anchors and bridge orientation individually. Rooms are 672×378. Pair generic rooms by building type where variants share an interior.
+- In `world/` the continent is 1664×936, fog repeats at 1024×1024 and landmark icons use eight 150×187 cells in brief order. Align markers to the illustration separately from world collision coordinates.
+- In `ui/` the badge and stamina states sit side by side. The trough and grazing horse are in `ninepeaks/`. Grazing uses four 300×225 cells.
+- Art only. Register assets and verify loading, browser rendering, map seams, doors and animation playback before marking integration complete. The PNG and WebP exports have been decoded and dimension checked.
+
+
+## Part 9 delivery on `claude/amazing-cannon-q0p743`
+
+Read [the art guide](ART_STYLE_GUIDE.md) before creating more art. The [Part 9 brief](art-packs/PART-9.md) now has all 40 PNGs. This delivery adds 18 designs as PNG/WebP pairs in `resources/static/play/art/ninepeaks/`. The 22 Part 9C designs were already present. Part 8 is outside this delivery.
+
+### Integration for Claude
+
+- Register the new stems in the client art pipeline. Check `art-manifest.js`, `art.js` and `world-art.js` under `resources/static/play/` for existing building conventions and generated entries.
+- In `world.js` check the intended town placements and existing interaction IDs. In `interior.js` pair `bldg-peaks-<suffix>` with `int-peaks-<suffix>` for `shop`, `guild`, `warehouse`, `barracks`, `harbour-tavern`, `mountain-shrine` and `cloud-hall`. Keep existing service actions and fallback art.
+- Map `int-cind-cottage`, `int-cind-terrace`, `int-neutral-ferry-house` and `int-neutral-smuggler-cellar` to their corresponding entrances where available. Check against the actual location IDs before replacing shared room defaults.
+- The exteriors have variable transparent bounds. Align the painted steps to the interaction point, especially the long cloud-hall stair and warehouse ramp. Rooms are opaque 672×378 with the exit at bottom centre.
+- This is an asset delivery. Runtime wiring and browser testing are pending. Check WebP loading and PNG fallback, walk into each doorway, verify the room and service, then exit to the original street. Check mobile scaling and clipping.
+
+
 ## Paste this into Claude
 
 > Integrate the new original Wayfarer art in `resources/static/play/art/` into the existing game. Work on the current Wayfarer branch, not the old local Java-only main branch. Do not overwrite game logic, progression, saves, combat rules, map coordinates, or networking. Read this handoff and existing `docs/ART_ASSETS.md`, then inspect the actual frontend loaders and renderer before changing anything. Use the filename mappings already documented there. Implement an art-first visual overhaul for BOTH The Nine Peaks and Cindergard (not just Nine Peaks). Prioritize the opening experience, combat composition, boss identity, world presentation, and town visuals. Keep old artwork as a per-asset fallback. Test the game in the browser after each major integration step. Prefer one reusable asset registry and render pipeline over hard-coded per-screen hacks. Ensure the result is exceptionally cohesive, readable, performant, and atmospheric. Follow the implementation details below.

@@ -85,6 +85,11 @@ public final class GameSession {
                 say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Dodge when the red ring closes.");
             }
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
+            case "ferry" -> {
+                inTown();require(value!=null&&(value.equals("gullharbour")||value.equals("saltreach")),"The ferry goes to Gull Harbour or Saltreach.");
+                require(player.spendCoins(30),"The ferryman wants 30 coins.");claimed.add("ferry:used");
+                say("The ferry crosses the grey water to "+(value.equals("gullharbour")?"Gull Harbour":"Saltreach")+". Fare: 30 coins.");
+            }
             case "cave" -> {
                 inTown();Caves.Cave cave=Caves.get(Integer.parseInt(value));require(Kingdoms.from(claimed,"ninepeaks"),"Only Nine Peaks disciples know the way.");require(Caves.open(cave,claimed,cleared),"The way is hidden. Clear "+SubArea.get(cave.route()).name()+" first.");require(!claimed.contains(Caves.key(cave.id())),"You have already taken this cave's prize.");require(player.getLevel()>=Math.max(1,cave.level()-4),"The guardian is far beyond you. Come back near level "+cave.level()+".");require(!player.isDead(),"Rest before you go in.");
                 claimed.add("rival:active:"+(100+cave.id()));claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());

@@ -52,6 +52,8 @@ class MapScene extends Phaser.Scene{
       const base=Math.floor(n.y/S)*S;
       return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
     });
+    // villages are big districts now: keep trees, pools and wild events out of their whole footprint (pixel coordinates)
+    const townZone=(px,py)=>wn.some(n=>n.kind==='village'&&Math.abs(px-n.x)<700&&py>n.y-800&&py<n.y+140);
     const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
     const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
     const ctx=ground.getContext(),sheet=this.textures.get('kt').getSourceImage();
@@ -68,7 +70,7 @@ class MapScene extends Phaser.Scene{
         const u=(x-mx)/rx,v=(y-my)/ry;
         const shoreline=1+.16*Math.sin(u*8+my)+.10*Math.cos(v*6+mx);
         if(u*u+v*v>shoreline||inSite(x,y)||inEstate(x,y))continue;
-        if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180))continue;
+        if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180)||townZone(x*S,y*S))continue;
         if([-1,0,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d))))continue;
         water.add(x+','+y);
         this.walk.add(x*S,y*S,S,S);
@@ -117,7 +119,7 @@ class MapScene extends Phaser.Scene{
       if(rnd.frac()>biome.density*(grove>.4?2.7:.45))continue;
       const onRoad=[-1,0,1].some(d=>road.has((col+d)+','+row));
       if(onRoad||water.has(col+','+row)||inSite(col,row)||inEstate(col,row))continue;
-      if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180))continue;
+      if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180)||townZone((col+.5)*S,row*S))continue;
       const px=(col+.5)*S,py=(row+.85)*S;
       const sprite=kingdomProp(this,biome,(col+row)%2);
       this.add.image(px,py,sprite).setOrigin(.5,1).setScale(2.4).setDepth(2);
@@ -163,7 +165,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}if(this.nearNode.kind==='ferry'){this.ferryMenu(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -226,7 +228,7 @@ class MapScene extends Phaser.Scene{
       const [rx,ry]=rnd.pick(roads).split(',').map(Number);
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
-      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700&&y>n.y-800&&y<n.y+140)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
@@ -328,8 +330,9 @@ class MapScene extends Phaser.Scene{
       return;
     }
     this.openNow();
-    $('panel').innerHTML='<h2>Welcome to Cindergard</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
-      BTN('start-story','Start the story',{desc:'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
+    const peaks=inPeaks(); // Nine Peaks disciples start at Cloud Gate, not in Cindergard
+    $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
+      BTN('start-story',peaks?'Start training':'Start the story',{desc:peaks?'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.':'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
       BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});
     const begin=fn=>()=>{
@@ -339,6 +342,7 @@ class MapScene extends Phaser.Scene{
     $('start-join').onclick=begin(()=>openCoopMenu(this,true));
     $('start-host').onclick=begin(()=>openCoopMenu(this));
     $('start-story').onclick=begin(()=>{
+      if(peaks){flash('Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.');this.game.events.emit('uiClose');return;}
       this.registry.set('guideToCaptain',true);
       if(OPEN_CAPITAL)flash('Walk into the keep and speak to Captain Elin to begin.');else this.enterCapital();
     });
@@ -492,7 +496,7 @@ class MapScene extends Phaser.Scene{
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave','ferry'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
@@ -539,6 +543,19 @@ class MapScene extends Phaser.Scene{
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#4a3320"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;
     routes.forEach(r=>{const el=$('mr'+r.index);if(el&&r.unlocked)el.onclick=()=>this.peaksRoadsAct('adventure',r.area+':'+r.index,'You set out for '+r.name+'.');});
+  }
+  ferryMenu(n){
+    const p=$('panel'),town=game.mode==='TOWN',FEE=30,name=n.to==='gullharbour'?'Gull Harbour':'Saltreach',coins=game.player.coins;
+    this.registry.set('closable',true);
+    p.innerHTML='<h2>The ferry</h2><p>A broad flat-bottomed boat, two oars and a patient ferryman. The crossing takes a morning and the gulls follow all the way.</p><p><small>To '+name+' · '+FEE+' coins · you have '+coins+'.</small></p><button id="fy-go" '+(town&&coins>=FEE?'':'disabled')+'>Cross to '+name+'</button>'+(coins<FEE?' <small>Not enough coins.</small>':'');
+    const b=$('fy-go');
+    if(b)b.onclick=async()=>{b.disabled=true;
+      try{game=await api('/api/command',{version:game.version,action:'ferry',value:n.to});FX.sfx('coin');}
+      catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
+      const dest=(typeof VILLAGE_NODES!=='undefined'?VILLAGE_NODES:[]).find(v=>v.vid===n.to);
+      if(dest){this.cameras.main.fadeOut(350,10,20,30);this.time.delayedCall(380,()=>{this.hero.setPosition(dest.x,dest.y+170);this.cameras.main.fadeIn(450,10,20,30);flash('You step off the ferry at '+name+'.');});}
+      p.innerHTML='';
+      if(this.refreshHud)this.refreshHud();};
   }
   caveMenu(id){
     const cv=(game.caves||[]).find(c=>c.id===id);if(!cv)return;

@@ -517,13 +517,21 @@ function drawKingdomEntrance(scene,node,base){
   }else if(node.kind==='village'){
     const colors={
       hearthglen:[0x8b5344,0xb29880],stonefang:[0x585a65,0x9c9190],
-      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6]
+      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6],gullharbour:[0x3c5a74,0xe8dcc2]
     };
     const [roof,wall]=colors[node.vid];
-    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca};
-    poly(terrain[node.vid],[[-340,-55],[-325,-301],[-231,-447],[154,-457],[302,-353],[344,-111],[270,-8],[-268,-8]]);
+    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca,gullharbour:0x8e9a98};
+    // The village is a big walled-in district: an inner square, an outer ring of side streets and a north avenue.
+    poly(terrain[node.vid],[[-600,-55],[-590,-420],[-470,-660],[-250,-720],[260,-720],[470,-640],[600,-400],[590,-100],[470,-8],[-470,-8]]);
     poly(0xb59a7d,[[-37,0],[-38,-113],[-72,-237],[-58,-399],[35,-420],[12,-236],[38,-115],[39,0]]);
     box(0xb59a7d,-232,-259,471,41);
+    // wider streets: a cross street, two side lanes and a north avenue (kerb lines on both edges)
+    {const road=0xb59a7d,kerb=0x7d6a58;
+      box(road,-470,-259,940,41);box(kerb,-470,-261,940,3);box(kerb,-470,-220,940,3);
+      box(road,-390,-640,36,640);box(road,354,-640,36,640);
+      box(kerb,-392,-640,3,640);box(kerb,-356,-640,3,640);box(kerb,352,-640,3,640);box(kerb,388,-640,3,640);
+      box(road,-470,-560,940,38);box(kerb,-470,-562,940,3);box(kerb,-470,-524,940,3);
+      box(road,-37,-640,74,90);}
     manor(-120,-12,88,62,roof,wall);
     manor(35,0,84,71,roof,wall);
     manor(-232,-140,111,69,roof,wall);
@@ -531,6 +539,14 @@ function drawKingdomEntrance(scene,node,base){
     manor(-224,-269,137,82,roof,wall);
     manor(96,-283,143,94,roof,wall);
     manor(-75,-358,150,85,roof,wall);
+    // outer ring
+    manor(-540,-50,104,62,roof,wall);manor(-540,-170,112,66,roof,wall);manor(-545,-310,116,70,roof,wall);manor(-520,-440,124,74,roof,wall);
+    manor(430,-50,104,62,roof,wall);manor(425,-170,112,66,roof,wall);manor(420,-310,116,70,roof,wall);manor(410,-440,124,74,roof,wall);
+    manor(-300,-445,128,76,roof,wall);manor(170,-445,128,76,roof,wall);manor(-300,-640,130,78,roof,wall);manor(170,-640,130,78,roof,wall);
+    // the village wall across the north side with a gate, and low hedges along the outer lanes
+    masonry(-600,-740,490,26);masonry(110,-740,490,26);box(0x302737,-110,-740,220,6);
+    lamp(-100,-700);lamp(100,-700);solid(-600,-720,490,20);solid(110,-720,490,20);
+    for(const x of [-470,-418,-366,368,420,472])for(let y=-30;y>-520;y-=70)box(0x4a6a3e,x-9,y-4,18,12);
     {// street furniture and life from Part 7, placed on the crossroads and verges
       const PK={'prop-cind-fountain':'prop-peaks-statue','prop-cind-lamppost':'prop-peaks-lantern','prop-cind-bench':'prop-peaks-bench','prop-cind-signpost':'prop-peaks-noticeboard','prop-cind-cart':'prop-peaks-cart','life-cind-children':'life-peaks-disciples','life-cind-sweeper':'life-peaks-tea','life-pigeons':'life-crane-bird'};
       const pk=PEAKS_VIDS.includes(node.vid),nm=n=>pk&&PK[n]||n;
@@ -542,12 +558,16 @@ function drawKingdomEntrance(scene,node,base){
       prop('prop-barrels',-175,-122,54,30);prop('prop-crates',190,-130,54,30);
       prop('prop-flowerpots',-98,-12,44);prop('prop-cind-signpost',96,-12,56);
       prop('prop-cind-cart',-300,-30,60,50);
+      for(const [x,y] of [[-370,-80],[-370,-330],[372,-80],[372,-330],[-200,-480],[200,-480],[-200,-585],[200,-585]])prop('prop-cind-lamppost',x,y,78);
+      prop('prop-barrels',-470,-100,54,30);prop('prop-crates',480,-110,54,30);prop('prop-cind-bench',-300,-535,46);prop('prop-cind-bench',300,-535,46);
+      prop('prop-cind-cart',420,-60,60,50);prop('prop-flowerpots',-250,-520,44);prop('prop-flowerpots',250,-520,44);
+      life('life-chickens',-480,-40,34);life('life-cat',-410,-300,28);life('life-dog',380,-200,34,true);life('life-pigeons',0,-540,24);
       life('life-chickens',-250,-60,34);life('life-cat',130,-100,28,true);life('life-dog',-30,-110,34);
       life('life-cind-children',40,-190,46);life('life-cind-sweeper',-120,-175,64);life('life-pigeons',0,-195,24);
     }
     if(node.kind==='village'){
       const VF=(typeof VILLAGES!=='undefined'&&VILLAGES[node.vid])||{};
-      const spots=[[-90,-70],[95,-85],[-170,-190],[185,-200],[10,-300]];
+      const spots=[[-90,-70],[95,-85],[-170,-190],[185,-200],[10,-300],[-440,-250],[440,-250],[0,-500]];
       (VF.folk||[]).slice(0,spots.length).forEach(([nm,lines],i)=>{
         const s=folkImg(scene,node.x+spots[i][0],base+spots[i][1],i,nm);if(!s)return;s.setDepth(3.3);
         const tag=scene.add.text(s.x,s.y-76,nm,{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
@@ -562,6 +582,12 @@ function drawKingdomEntrance(scene,node,base){
       (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
     const GATE={cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
+    if(node.vid==='saltreach'||node.vid==='gullharbour'){
+      const px=node.x-215,py=base+18,to=node.vid==='saltreach'?'gullharbour':'saltreach';
+      if(artReady(scene,'bldg-ferry-pier')){const im=artStand(scene,px,py+10,'bldg-ferry-pier',104);if(im)im.setDepth(3.3);}
+      scene.add.text(px,py-112,'Ferry',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+      (scene.doors||(scene.doors=[])).push({id:'ferry:'+node.vid,kind:'ferry',x:px,y:py-6,from:node.vid,to,label:'Board the ferry to '+(to==='gullharbour'?'Gull Harbour':'Saltreach')});
+    }
     if(GATE){
       const gx=node.x+150,gy=base-18;
       if(artReady(scene,'bldg-gate')){const im=artStand(scene,gx,gy+8,'bldg-gate',96);if(im)im.setDepth(3.3);}

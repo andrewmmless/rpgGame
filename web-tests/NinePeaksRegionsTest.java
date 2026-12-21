@@ -78,4 +78,20 @@ class NinePeaksRegionsTest {
         assertTrue(g.snapshot().claimed().contains(Caves.key(0)));
         assertThrows(RuntimeException.class,()->g.command("cave","0"));
     }
+
+    @Test void theFerryCostsThirtyCoinsAndOnlySailsBetweenTheTwoHarbours() {
+        GameSession g=NinePeaksTest.disciple(PlayerClass.WARRIOR,8);
+        GameSave base=g.snapshot();GameSave.PlayerData p=base.player();
+        GameSave rich=new GameSave(base.schemaVersion(),new GameSave.PlayerData(p.name(),p.type(),p.level(),p.xp(),p.health(),p.resource(),100,p.potions(),p.swordDamage()),"TOWN",base.area(),0,
+            0,0,0,0,base.cleared(),base.claimed(),base.inventory(),base.equipped(),base.log(),null);
+        GameSession h=GameSession.restore(rich,new Random(2));
+        assertThrows(RuntimeException.class,()->h.command("ferry","nowhere"));
+        assertEquals(100,h.player().getCoins());
+        h.command("ferry","saltreach");
+        assertEquals(70,h.player().getCoins());
+        h.command("ferry","gullharbour");h.command("ferry","saltreach");
+        assertEquals(10,h.player().getCoins());
+        assertThrows(RuntimeException.class,()->h.command("ferry","gullharbour"));
+        assertEquals(10,h.player().getCoins());
+    }
 }
