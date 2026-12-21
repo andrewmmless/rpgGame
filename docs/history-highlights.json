@@ -500,7 +500,7 @@
     },
     {
       "title": "Real-time co-op dungeon",
-      "commit": "HEAD",
+      "commit": "1813325",
       "tags": [
         "co-op",
         "gameplay"

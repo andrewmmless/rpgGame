@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 85,
+    "commits": 86,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -119,15 +119,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Real-time co-op dungeon",
-      "commit": "HEAD",
-      "tags": [
-        "co-op",
-        "gameplay"
-      ],
-      "text": "Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -533,6 +524,16 @@
         "gameplay"
       ],
       "text": "Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Real-time co-op dungeon",
+      "commit": "1813325",
+      "tags": [
+        "co-op",
+        "gameplay"
+      ],
+      "text": "Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.",
       "date": "2026-12-21"
     }
   ],
@@ -970,6 +971,11 @@
       "hash": "153dc89",
       "date": "2026-12-21",
       "subject": "Make the co-op dungeon real-time"
+    },
+    {
+      "hash": "1813325",
+      "date": "2026-12-21",
+      "subject": "Move Captain Elin's keep off the Guild Quarter street"
     }
   ]
 }
