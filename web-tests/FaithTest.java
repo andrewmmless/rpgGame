@@ -28,4 +28,14 @@ class FaithTest {
         assertEquals(0,Ranks.faith(flags));
         assertThrows(RuntimeException.class,()->Ranks.rite(p,flags));
     }
+
+    @Test void anOriginIsChosenOnceAndGivesItsGift(){
+        Player p=new Warrior("Origin");
+        GameSession g=new GameSession(p,new Random(1));
+        int def=p.getDefence();
+        g.command("origin","hardy");
+        assertTrue(p.getDefence()>def);
+        assertThrows(RuntimeException.class,()->g.command("origin","keen"));
+        assertThrows(RuntimeException.class,()->new GameSession(new Mage("X"),new Random(1)).command("origin","nonsense"));
+    }
 }

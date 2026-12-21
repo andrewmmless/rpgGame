@@ -26,6 +26,14 @@ public final class Ranks {
         setFaith(flags,faith(flags)-RITE_COST);p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
         return "Rite of Mending: your wounds close and your strength returns. Faith left: "+faith(flags)+".";
     }
+    /** Origin: one small permanent gift, chosen once. hardy = defence, keen = attack, swift = a wider dodge window. */
+    public static final List<String> ORIGINS=List.of("hardy","keen","swift");
+    public static String origin(Set<String> flags){for(String o:ORIGINS)if(flags.contains("origin:"+o))return o;return null;}
+    public static String chooseOrigin(Set<String> flags,String id){
+        CoopDungeon.require(ORIGINS.contains(id),"Unknown origin.");
+        CoopDungeon.require(origin(flags)==null,"You have already chosen your origin.");
+        flags.add("origin:"+id);return "Your origin is set. It will not change.";
+    }
     /** Pays each rank reached since the last call. Returns a line, or null. */
     public static String onLevel(Player p,Set<String> flags){
         if(!active(flags))return null;

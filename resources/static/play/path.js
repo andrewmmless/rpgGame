@@ -81,6 +81,14 @@ function openPath(ui){
     const t=T(cx,by+20,'Rite of Mending · '+R.riteCost+' Faith',16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':!town?'Go to a town or village':'Need '+R.riteCost+' Faith',11,'#ff9a7a',{ox:.5,b:false,st:0});
     if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'rite','','Rite of Mending. You are restored.');openPath(ui);});
   }
+  {// origin: one small permanent gift, chosen once
+    const peaks=!!A,NAMES={hardy:peaks?'Iron Body':'Shield-born',keen:peaks?'Sword Heart':'Keen-eyed',swift:peaks?'Wind Step':'Light-footed'},TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
+    if(game.origin){T(W/2,H+DOCK-176,'Origin: '+NAMES[game.origin]+' ('+TXT[game.origin]+')',13,'#e8d6a8',{ox:.5});}
+    else if(game.mode==='TOWN'){T(W/2,H+DOCK-186,'Choose your origin (once)',13,'#e8d6a8',{ox:.5});
+      ['hardy','keen','swift'].forEach((o,i)=>{const cx=W/2+(i-1)*150,t=T(cx,H+DOCK-160,NAMES[o]+'\n'+TXT[o],13,'#fff',{ox:.5,oy:.5});
+        G.lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(cx-68,H+DOCK-178,136,36,8);
+        t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'origin',o,'Origin set: '+NAMES[o]);openPath(ui);});});}
+  }
   const bt=T(W/2,H+DOCK-40,'Close  (Esc)',16,'#ffd98a',{ox:.5,oy:.5});bt.setInteractive({useHandCursor:true}).on('pointerdown',close);veil.on('pointerdown',()=>{});
   ui._pathKey=e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')close();};window.addEventListener('keydown',ui._pathKey);
 }

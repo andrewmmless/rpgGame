@@ -69,6 +69,7 @@ public final class GameSession {
             case "npc_accept","npc_deliver" -> {inTown();say(NpcQuests.command(action,value,player,claimed,cleared));}
             case "side_accept" -> {inTown();say(Chapters.accept(value,claimed,cleared));}
             case "travel" -> {inTown();say(Kingdoms.travel(value,claimed,cleared));}
+            case "origin" -> {inTown();say(Ranks.chooseOrigin(claimed,value));applyEquipment();}
             case "rite" -> {inTown();say(Ranks.rite(player,claimed));}
             case "meditate" -> {inTown();say(Ascension.meditate(player,claimed));}
             case "sect" -> {inTown();say(Cultivation.joinSect(value,player,claimed));}
@@ -277,7 +278,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);Ranks.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);Ranks.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(enemy!=null&&player.getLevel()>=enemy.getLevel()+12&&random.nextInt(100)<25)say("It broke before your strength. Your presence alone had it shaking.");if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -420,7 +421,7 @@ public final class GameSession {
         RouteHazard hz=hazard();
         for(int i=0;i<6&&strike+RealTime.GRACE<=now&&combat.getOutcome()==CombatResult.Outcome.ACTIVE;i++){
             long d=RealTime.get(claimed,"dodge");
-            boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()&&d<=strike+RealTime.GRACE;
+            boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()-("swift".equals(Ranks.origin(claimed))?80:0)&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
             boolean work=claimed.remove("rt:work")&&!player.hasStatus(StatusEffect.Kind.STUN);
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
@@ -516,6 +517,7 @@ public final class GameSession {
         for(Equipment item:inventory)if(item.id().equals(equipped.get(item.slot()))) {
             if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.natal()?Equipment.natalPower(player.getLevel()):item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2+(item.name().equals("Sword-spirit pendant")?2:0);armour+=item.power()-item.power()/2;}else armour+=item.power();
         }
+        {String o=Ranks.origin(claimed);if("hardy".equals(o))armour+=2+player.getLevel()/8;if("keen".equals(o))weapon+=2+player.getLevel()/8;}
         player.equipBonuses(weapon,armour);player.equipCrownArmour(inventory.stream().anyMatch(e->e.crownArmour()&&e.id().equals(equipped.get(Equipment.Slot.ARMOUR))));
     }
     private void claim(String id) {
@@ -577,7 +579,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("origin",Objects.toString(Ranks.origin(claimed),""));view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

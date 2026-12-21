@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 129,
-    "activeDays": 4,
-    "firstCommit": "2026-12-16",
+    "commits": 87,
+    "activeDays": 2,
+    "firstCommit": "2026-12-20",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 10526,
-    "testLines": 2030,
+    "linesOfCode": 11051,
+    "testLines": 2131,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -119,6 +119,146 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Every route plays differently",
+      "commit": "5e77b4d",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side."
+    },
+    {
+      "title": "Four bosses, four fights",
+      "commit": "56c72aa",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach."
+    },
+    {
+      "title": "An ending worth the climb",
+      "commit": "56c72aa",
+      "tags": [
+        "story"
+      ],
+      "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal."
+    },
+    {
+      "title": "The towns remember",
+      "commit": "cf8e073",
+      "tags": [
+        "story"
+      ],
+      "text": "Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square."
+    },
+    {
+      "title": "Bounties and rematches",
+      "commit": "dffc6e7",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day."
+    },
+    {
+      "title": "Promotions with real powers",
+      "commit": "1eec876",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack."
+    },
+    {
+      "title": "A real first fifteen minutes",
+      "commit": "5198cc2",
+      "tags": [
+        "onboarding"
+      ],
+      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing."
+    },
+    {
+      "title": "Cleaner, easier-to-read screens",
+      "commit": "3eab661",
+      "tags": [
+        "ui"
+      ],
+      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel."
+    },
+    {
+      "title": "Kingdom story moved into a data file",
+      "commit": "28f2489",
+      "tags": [
+        "tech"
+      ],
+      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code."
+    },
+    {
+      "title": "Ready for more than one kingdom",
+      "commit": "579938e",
+      "tags": [
+        "tech"
+      ],
+      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed."
+    },
+    {
+      "title": "The Nine Peaks: a second homeland",
+      "commit": "195810f",
+      "tags": [
+        "gameplay",
+        "story"
+      ],
+      "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use."
+    },
+    {
+      "title": "Real-time fights in the Nine Peaks (prototype)",
+      "commit": "4a0635b",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3."
+    },
+    {
+      "title": "Walk into villages",
+      "commit": "1e76aa0",
+      "tags": [
+        "ux"
+      ],
+      "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
+    },
+    {
+      "title": "Charms and a natal weapon",
+      "commit": "HEAD",
+      "tags": [
+        "items",
+        "power"
+      ],
+      "text": "A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom."
+    },
+    {
+      "title": "Faith, Rites and origins",
+      "commit": "HEAD",
+      "tags": [
+        "cindergard",
+        "power"
+      ],
+      "text": "Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it)."
+    },
+    {
+      "title": "Each region fights a little differently",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen."
+    },
+    {
+      "title": "Painted March ground and world atlas",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -382,96 +522,6 @@
       "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
     },
     {
-      "title": "Every route plays differently",
-      "commit": "5e77b4d",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Four bosses, four fights",
-      "commit": "56c72aa",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "An ending worth the climb",
-      "commit": "56c72aa",
-      "tags": [
-        "story"
-      ],
-      "text": "Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "The towns remember",
-      "commit": "cf8e073",
-      "tags": [
-        "story"
-      ],
-      "text": "Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Bounties and rematches",
-      "commit": "dffc6e7",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Promotions with real powers",
-      "commit": "1eec876",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "A real first fifteen minutes",
-      "commit": "5198cc2",
-      "tags": [
-        "onboarding"
-      ],
-      "text": "New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Cleaner, easier-to-read screens",
-      "commit": "3eab661",
-      "tags": [
-        "ui"
-      ],
-      "text": "Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Kingdom story moved into a data file",
-      "commit": "28f2489",
-      "tags": [
-        "tech"
-      ],
-      "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.",
-      "date": "2026-12-20"
-    },
-    {
-      "title": "Ready for more than one kingdom",
-      "commit": "579938e",
-      "tags": [
-        "tech"
-      ],
-      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
-      "date": "2026-12-20"
-    },
-    {
       "title": "Nine Peaks welcome fixed",
       "commit": "89c426e",
       "tags": [
@@ -519,34 +569,6 @@
         "towns"
       ],
       "text": "Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "The Nine Peaks: a second homeland",
-      "commit": "195810f",
-      "tags": [
-        "gameplay",
-        "story"
-      ],
-      "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Real-time fights in the Nine Peaks (prototype)",
-      "commit": "4a0635b",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Walk into villages",
-      "commit": "1e76aa0",
-      "tags": [
-        "ux"
-      ],
-      "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step.",
       "date": "2026-12-21"
     },
     {
@@ -615,386 +637,6 @@
     "After launch: more realms and sides (docs/GAME_PLAN.md section 11)"
   ],
   "commits": [
-    {
-      "hash": "1a757e0",
-      "date": "2026-12-16",
-      "subject": "Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix"
-    },
-    {
-      "hash": "7a8e372",
-      "date": "2026-12-16",
-      "subject": "Day and night cycle on the overworld"
-    },
-    {
-      "hash": "477828b",
-      "date": "2026-12-16",
-      "subject": "Co-op balance: early-route threat curve and regression tests for careful and mashing pairs"
-    },
-    {
-      "hash": "872d721",
-      "date": "2026-12-16",
-      "subject": "Invite nearby players to a dungeon party from the shared map"
-    },
-    {
-      "hash": "656fffe",
-      "date": "2026-12-16",
-      "subject": "Fix stuck text-only dialogues, overlapping panel titles, fullscreen sizing; show co-op partner; reduce lag"
-    },
-    {
-      "hash": "dc44792",
-      "date": "2026-12-16",
-      "subject": "Ignore held-key repeats so fights no longer auto-swing"
-    },
-    {
-      "hash": "edc5748",
-      "date": "2026-12-16",
-      "subject": "Layered fight backdrops, one-press site objective with Return to camp, shorter dock text"
-    },
-    {
-      "hash": "e7324d9",
-      "date": "2026-12-16",
-      "subject": "Fix stuck menu after route end (stale panel), add Return to camp at waystation, clear cleared gate, tidy menu labels"
-    },
-    {
-      "hash": "1438a2d",
-      "date": "2026-12-16",
-      "subject": "Combat button descriptions, clearer cave backdrop"
-    },
-    {
-      "hash": "9eef923",
-      "date": "2026-12-16",
-      "subject": "Sticky town interaction targets with Tab switching, villagers avoid doors, Safari fullscreen, cached gradients to cut lag, pack back button returns to origin"
-    },
-    {
-      "hash": "1d2529b",
-      "date": "2026-12-16",
-      "subject": "New top bar: brand, signed-in chip and Settings menu (sound, full screen, help, sign out); sticky overworld targets"
-    },
-    {
-      "hash": "51f36fc",
-      "date": "2026-12-16",
-      "subject": "Remove enemy telegraph bar and the ward objective step, retry network blips"
-    },
-    {
-      "hash": "737ba37",
-      "date": "2026-12-16",
-      "subject": "Q quick-drink potion outside fights, with test"
-    },
-    {
-      "hash": "3350205",
-      "date": "2026-12-16",
-      "subject": "Welcome-back recap with next objective on load"
-    },
-    {
-      "hash": "9981e01",
-      "date": "2026-12-16",
-      "subject": "Solo balance harness, harder standard difficulty ramp, boss enrage at half health"
-    },
-    {
-      "hash": "11d4508",
-      "date": "2026-12-16",
-      "subject": "Tune Mage and Rogue vitals, guardian level scales with the player"
-    },
-    {
-      "hash": "a636c72",
-      "date": "2026-12-16",
-      "subject": "Mage and Rogue vitals, keep guardian levels, update rally test"
-    },
-    {
-      "hash": "6ddfddd",
-      "date": "2026-12-16",
-      "subject": "Village nodes on the overworld and a data-driven village scene (entry disabled until tested), pack back button"
-    },
-    {
-      "hash": "f85398e",
-      "date": "2026-12-16",
-      "subject": "Larger dock text and more characterful townsfolk lines"
-    },
-    {
-      "hash": "7e017bb",
-      "date": "2026-12-16",
-      "subject": "Add handoff document for continuing development"
-    },
-    {
-      "hash": "ac7184f",
-      "date": "2026-12-16",
-      "subject": "Enable walkable villages, reposition markers, expose game handle for debugging"
-    },
-    {
-      "hash": "af19202",
-      "date": "2026-12-16",
-      "subject": "Add bugs and improvements list, history entry"
-    },
-    {
-      "hash": "f7325c0",
-      "date": "2026-12-16",
-      "subject": "Fix POST retry double-submit risk and fit long dock text"
-    },
-    {
-      "hash": "9cf99c4",
-      "date": "2026-12-16",
-      "subject": "Update handoff with end-of-session status"
-    },
-    {
-      "hash": "f196737",
-      "date": "2026-12-16",
-      "subject": "Map prompts keep their target while still in the wider leave range (no edge flicker)"
-    },
-    {
-      "hash": "a3ec239",
-      "date": "2026-12-16",
-      "subject": "Restore multi-character slots in the 2D client, move top bar script out of inline (CSP), centre player name, update handoff"
-    },
-    {
-      "hash": "1d6864a",
-      "date": "2026-12-16",
-      "subject": "Handoff: bigger towns, much larger world, transportation"
-    },
-    {
-      "hash": "cd5576c",
-      "date": "2026-12-16",
-      "subject": "Handoff: standard services everywhere, specialty towns"
-    },
-    {
-      "hash": "60b0e9e",
-      "date": "2026-12-16",
-      "subject": "Handoff: towns full of buildings and homes"
-    },
-    {
-      "hash": "56308ed",
-      "date": "2026-12-16",
-      "subject": "Add kingdom map design doc and handoff pointer"
-    },
-    {
-      "hash": "2e8a900",
-      "date": "2026-12-16",
-      "subject": "Kingdom map: real-world feel principles"
-    },
-    {
-      "hash": "e6214ec",
-      "date": "2026-12-16",
-      "subject": "Handoff: better item system plan"
-    },
-    {
-      "hash": "beca917",
-      "date": "2026-12-16",
-      "subject": "Handoff: dynamic equipping menu plan"
-    },
-    {
-      "hash": "29a50ef",
-      "date": "2026-12-16",
-      "subject": "Handoff: continuous seamless world direction"
-    },
-    {
-      "hash": "2bc2063",
-      "date": "2026-12-16",
-      "subject": "Resting auto-closes the panel with a result message instead of a lone Close button"
-    },
-    {
-      "hash": "0ea8b73",
-      "date": "2026-12-16",
-      "subject": "Capital blueprint doc and handoff pointer"
-    },
-    {
-      "hash": "27c5c97",
-      "date": "2026-12-16",
-      "subject": "New gatehouse (towers, banners, open arch) for Cindergard and villages; cave mouth on the overworld replaces the grey slab"
-    },
-    {
-      "hash": "b8e1526",
-      "date": "2026-12-16",
-      "subject": "Add art asset list with prompts; handoff notes on art and consistent collision"
-    },
-    {
-      "hash": "2bab49b",
-      "date": "2026-12-16",
-      "subject": "Collision for buildings, trees, boulders and gate towers in town and villages with sliding movement"
-    },
-    {
-      "hash": "7e6f7df",
-      "date": "2026-12-16",
-      "subject": "Expand walkable towns and fix gate entrances"
-    },
-    {
-      "hash": "907365f",
-      "date": "2026-12-16",
-      "subject": "Expand kingdom roads, travel and pixel art"
-    },
-    {
-      "hash": "553fb83",
-      "date": "2026-12-16",
-      "subject": "Guide the opening expedition through Hearthglen"
-    },
-    {
-      "hash": "4f1cca3",
-      "date": "2026-12-16",
-      "subject": "Make co-op parties accessible from the main menu"
-    },
-    {
-      "hash": "19672f4",
-      "date": "2026-12-16",
-      "subject": "Build a walk-through royal gate and polish co-op and guild access"
-    },
-    {
-      "hash": "0b4308c",
-      "date": "2026-12-16",
-      "subject": "Complete Rootbound co-op rewards and victory recovery"
-    },
-    {
-      "hash": "6582df9",
-      "date": "2026-12-16",
-      "subject": "Release Bridgewatch co-op contract and split targeting"
-    },
-    {
-      "hash": "d937dfd",
-      "date": "2026-12-17",
-      "subject": "Show quest directions in towns and fix empty hero slots"
-    },
-    {
-      "hash": "ac4e0f4",
-      "date": "2026-12-17",
-      "subject": "Expand Wayfarer overworld and simplify game menus"
-    },
-    {
-      "hash": "2b87089",
-      "date": "2026-12-17",
-      "subject": "Add explorable countryside landmarks"
-    },
-    {
-      "hash": "3257af7",
-      "date": "2026-12-17",
-      "subject": "Build distinct kingdom terrain and settlement exteriors"
-    },
-    {
-      "hash": "2438360",
-      "date": "2026-12-20",
-      "subject": "Finish Chapter I: Woods side stories, chapter checklist and epilogue"
-    },
-    {
-      "hash": "29ceb1e",
-      "date": "2026-12-20",
-      "subject": "Add Chapter II: Under the Mountain"
-    },
-    {
-      "hash": "e307894",
-      "date": "2026-12-20",
-      "subject": "Add Chapters III and IV and close the Cindergard campaign"
-    },
-    {
-      "hash": "90293cc",
-      "date": "2026-12-20",
-      "subject": "Polish chapter UI: keep Elin's report beside the sealed-order choice"
-    },
-    {
-      "hash": "c1daaf2",
-      "date": "2026-12-20",
-      "subject": "Difficulty pass: longer fights, fairer bosses, pacing test"
-    },
-    {
-      "hash": "5e77b4d",
-      "date": "2026-12-20",
-      "subject": "Give every story route its own mechanic"
-    },
-    {
-      "hash": "56c72aa",
-      "date": "2026-12-20",
-      "subject": "Give each region boss its own fight and add the court ending"
-    },
-    {
-      "hash": "cf8e073",
-      "date": "2026-12-20",
-      "subject": "Show the player's choices in the towns"
-    },
-    {
-      "hash": "dffc6e7",
-      "date": "2026-12-20",
-      "subject": "Add post-game bounties and boss rematches"
-    },
-    {
-      "hash": "1eec876",
-      "date": "2026-12-20",
-      "subject": "Give promotions real powers and nudge gear upgrades"
-    },
-    {
-      "hash": "5198cc2",
-      "date": "2026-12-20",
-      "subject": "Add the opening scene at the King's Gate and a guided first fight"
-    },
-    {
-      "hash": "3eab661",
-      "date": "2026-12-20",
-      "subject": "Polish interface: readable route HUD card, whole-sentence banners, corner buttons above menus, fight bars clear of dock"
-    },
-    {
-      "hash": "28f2489",
-      "date": "2026-12-20",
-      "subject": "Move Cindergard story content into resources/kingdoms/cindergard.json"
-    },
-    {
-      "hash": "0ad7411",
-      "date": "2026-12-20",
-      "subject": "Split the 2D client into scene files and a Cindergard content file"
-    },
-    {
-      "hash": "579938e",
-      "date": "2026-12-20",
-      "subject": "Make the game hold more than one kingdom"
-    },
-    {
-      "hash": "90b2a5c",
-      "date": "2026-12-20",
-      "subject": "Add the world plan: holy Cindergard, a cultivation kingdom, starting anywhere"
-    },
-    {
-      "hash": "107a2e2",
-      "date": "2026-12-20",
-      "subject": "Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon"
-    },
-    {
-      "hash": "195810f",
-      "date": "2026-12-21",
-      "subject": "Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff"
-    },
-    {
-      "hash": "c5ca657",
-      "date": "2026-12-21",
-      "subject": "Art handoff: one ready-to-paste ChatGPT file per pack"
-    },
-    {
-      "hash": "4a0635b",
-      "date": "2026-12-21",
-      "subject": "Real-time combat prototype for the Nine Peaks"
-    },
-    {
-      "hash": "1e76aa0",
-      "date": "2026-12-21",
-      "subject": "Walk into villages and out through their gates"
-    },
-    {
-      "hash": "aa24aa5",
-      "date": "2026-12-21",
-      "subject": "History: real-time combat and walk-in villages"
-    },
-    {
-      "hash": "7fa8763",
-      "date": "2026-12-21",
-      "subject": "Art handoff Part 2: animation, tiles, portraits, sects, UI and combat effects"
-    },
-    {
-      "hash": "46e173d",
-      "date": "2026-12-21",
-      "subject": "Art Part 2: only add art files, pull before pushing, never force-push"
-    },
-    {
-      "hash": "2a5a81f",
-      "date": "2026-12-20",
-      "subject": "Add Wayfarer artwork and integration handoff"
-    },
-    {
-      "hash": "6b4951c",
-      "date": "2026-12-21",
-      "subject": "Wire in the painted art: fights, roads, openings, heroes and enemies"
-    },
     {
       "hash": "f55f547",
       "date": "2026-12-21",
@@ -1259,6 +901,176 @@
       "hash": "89c426e",
       "date": "2026-12-21",
       "subject": "Welcome Nine Peaks disciples to Cloud Gate on first run"
+    },
+    {
+      "hash": "4006299",
+      "date": "2026-12-21",
+      "subject": "History: record welcome fix hash"
+    },
+    {
+      "hash": "6c1cec2",
+      "date": "2026-12-21",
+      "subject": "Handoff notes for the next session"
+    },
+    {
+      "hash": "c42454c",
+      "date": "2026-12-21",
+      "subject": "Cultivation path screen, HUD experience bar, data-driven realm resource, power system design doc"
+    },
+    {
+      "hash": "f78df36",
+      "date": "2026-12-21",
+      "subject": "Power system doc: path-aware co-op loot and per-region signature rules"
+    },
+    {
+      "hash": "39b79a6",
+      "date": "2026-12-21",
+      "subject": "Power system doc: design north star and inspiration table"
+    },
+    {
+      "hash": "1c3a15e",
+      "date": "2026-12-21",
+      "subject": "Cindergard order ranks with rank-up rewards, touch controls for phones, stable remember-me key"
+    },
+    {
+      "hash": "b11d171",
+      "date": "2026-12-21",
+      "subject": "Touch pad: drawn arrows with a center hub so the four directions match"
+    },
+    {
+      "hash": "9e01045",
+      "date": "2026-12-21",
+      "subject": "Complete Wayfarer Part 9 art and document visual standards and integration"
+    },
+    {
+      "hash": "1de76b2",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks realms use cultivation names with Layer display and Combat Power; adaptation doc for the cultivation spec"
+    },
+    {
+      "hash": "02b2750",
+      "date": "2026-12-21",
+      "subject": "Goals file: current state, queue, and per-area checks and balances; Path screen meditate and break through buttons"
+    },
+    {
+      "hash": "bdc557c",
+      "date": "2026-12-21",
+      "subject": "Path screen: fix text helper so Meditate, Break Through and Close respond"
+    },
+    {
+      "hash": "2c8ee63",
+      "date": "2026-12-21",
+      "subject": "Delete heroes from the hero list with a two-step confirm"
+    },
+    {
+      "hash": "474e81f",
+      "date": "2026-12-21",
+      "subject": "World map atlas with natural coastline, mountains, river and borders; area map now zooms to the kingdom you are in"
+    },
+    {
+      "hash": "ecec8fe",
+      "date": "2026-12-21",
+      "subject": "Design review: verdicts on the inspiration notes and phases; mastery rank names on the Path screen"
+    },
+    {
+      "hash": "daf00af",
+      "date": "2026-12-21",
+      "subject": "Complete Part 8 mounted heroes, continent, towns and terrain art with integration notes"
+    },
+    {
+      "hash": "add4bb6",
+      "date": "2026-12-21",
+      "subject": "Merge branch 'claude/amazing-cannon-q0p743' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy"
+    },
+    {
+      "hash": "c073982",
+      "date": "2026-12-21",
+      "subject": "Master plan: one ordered list; goals file points to it"
+    },
+    {
+      "hash": "157df49",
+      "date": "2026-12-21",
+      "subject": "Register Part 8 and 9 art: clean and slice new sprites and strips, write the manifest (114 new images)"
+    },
+    {
+      "hash": "f8b67b6",
+      "date": "2026-12-21",
+      "subject": "Wire Part 8/9 buildings, interiors, landmarks and ferry art into villages, with fallbacks"
+    },
+    {
+      "hash": "3563070",
+      "date": "2026-12-21",
+      "subject": "World map uses the painted continent with fitted markers; generated map stays as fallback"
+    },
+    {
+      "hash": "63dae0c",
+      "date": "2026-12-21",
+      "subject": "Handoff and master plan: art integration status; natal treasure plus path items"
+    },
+    {
+      "hash": "5d86def",
+      "date": "2026-12-21",
+      "subject": "Painted ground for the March from the Part 8 tile sheets"
+    },
+    {
+      "hash": "7f058b8",
+      "date": "2026-12-21",
+      "subject": "Mount badge, grazing horse and trough; handoff notes"
+    },
+    {
+      "hash": "8769d22",
+      "date": "2026-12-21",
+      "subject": "Charm slot: boss drops, equip, backpack slot, test"
+    },
+    {
+      "hash": "2e92277",
+      "date": "2026-12-21",
+      "subject": "Realm and rank aura under the hero on the area map; handoff"
+    },
+    {
+      "hash": "fa1a4c8",
+      "date": "2026-12-21",
+      "subject": "Natal weapon: bonds at level 10 and grows with the hero"
+    },
+    {
+      "hash": "ec9630d",
+      "date": "2026-12-21",
+      "subject": "Late class techniques at level 25; natal weapon excluded from loot test"
+    },
+    {
+      "hash": "2fd5ba7",
+      "date": "2026-12-21",
+      "subject": "Villagers react to realm and rank; three-slot equipment row"
+    },
+    {
+      "hash": "a65102d",
+      "date": "2026-12-21",
+      "subject": "Charm and natal effects, charm icons, natal blade beside hero, horse placement"
+    },
+    {
+      "hash": "bba5722",
+      "date": "2026-12-21",
+      "subject": "Bridge landmark: moves to nearest open cell and stays walkable"
+    },
+    {
+      "hash": "8d757ec",
+      "date": "2026-12-21",
+      "subject": "World atlas: landmark icons and fog of war; handoff"
+    },
+    {
+      "hash": "7107b45",
+      "date": "2026-12-21",
+      "subject": "March borders: blend sheet underlay fades into the neighbouring ground"
+    },
+    {
+      "hash": "ebcf1c0",
+      "date": "2026-12-21",
+      "subject": "Level-45 techniques, aura toggle, path-aware co-op charms, handoff"
+    },
+    {
+      "hash": "6785646",
+      "date": "2026-12-21",
+      "subject": "Area signature rules, Faith and Rite of Mending for Cindergard"
     }
   ]
 }
