@@ -299,7 +299,7 @@ public class CoopDungeon {
     private static long timer(Member m,String key){return m.timers.getOrDefault(key,0L);}
     private Member member(String user){return members.stream().filter(m->m.username.equals(user)).findFirst().orElseThrow(()->new IllegalArgumentException("Not a party member."));}
     private Enemy foe(int attack){Enemy e=new Enemy(enemyName(),level,enemyMaxHealth,attack,5+level,0,0,0,0);e.restoreHealth(enemyHealth);e.restoreStatuses(enemyStatuses);if(regionalBoss())e.asBoss();return e;}
-    private void resetClock(){strikeAt=0;beatDamage=0;beatAbilityHit=false;for(Member m:members){m.stance=null;m.hit=null;m.dodgeAt=0;}}
+    private void resetClock(){strikeAt=0;beatDamage=0;beatAbilityHit=false;for(Member m:members){m.stance=null;m.hit=null;m.dodgeAt=0;m.timers.remove("flow");}}
     public void act(String user,String value,long now,Random random){
         require(fighting(),"There is no fight right now.");
         Member m=member(user);int i=members.indexOf(m);value=value==null?"":value;

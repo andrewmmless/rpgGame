@@ -44,4 +44,21 @@ class FlowTest {
         assertEquals(before,g.snapshot().battle().health(),"the boss keeps its health while the shield holds");
         assertThrows(IllegalArgumentException.class,()->g.command("vigil",""),"cannot start a second fight");
     }
+    @Test void anIdleBossFightKeepsItsBrokenShieldAndUsedUltimate(){
+        Player p=new Warrior("Idle");p.setLevel(40);p.setHealth(p.getMaxHealth());
+        GameSession g=new GameSession(p,new Random(1));g.useClock(()->now);
+        g.command("vigil","");g.command("act","tick");
+        int max=((Number)act(g).get("shieldMax")).intValue();
+        g.command("act","swing");int left=((Number)act(g).get("shield")).intValue();assertTrue(left<max);
+        int flow=((Number)act(g).get("flow")).intValue();
+        now+=RealTime.STALE+5000;g.command("act","tick");
+        assertEquals(left,((Number)act(g).get("shield")).intValue(),"the shield never regenerates, even after a pause");
+        assertEquals(flow,((Number)act(g).get("flow")).intValue(),"Flow is kept after a pause");
+    }
+    @Test void aNewFightStartsWithNoLeftoverShieldOrFlow(){
+        Set<String> f=new HashSet<>(Set.of("rt:flow:3","rt:shield:5","rt:shieldInit:1","rt:ult:9","rt:strike:1","rt:cd:x:4"));
+        RealTime.restartClock(f);
+        assertEquals(Set.of("rt:flow:3","rt:shield:5","rt:shieldInit:1","rt:ult:9"),f);
+        RealTime.clear(f);assertTrue(f.isEmpty());
+    }
 }

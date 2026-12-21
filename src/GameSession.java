@@ -80,34 +80,34 @@ public final class GameSession {
             case "treasury" -> {inTown();say(SectLife.buy(value,player,claimed));player.configureBuild(claimed,cleared);}
             case "ladder" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
-                enemy=SectLife.startLadder(player,claimed);towerFloor=0;room=0;combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                enemy=SectLife.startLadder(player,claimed);towerFloor=0;room=0;combat=newFight();mode=Mode.COMBAT;
                 say(SectLife.ladderLine(claimed));say("Tournament bout: health, resource and potions are restored afterward. Dodge when the red ring closes.");
             }
             case "breakthrough" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
-                enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;combat=newFight();mode=Mode.COMBAT;
                 say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Dodge when the red ring closes.");
             }
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
             case "ferry" -> {
                 inTown();require(value!=null&&(value.equals("gullharbour")||value.equals("saltreach")),"The ferry goes to Gull Harbour or Saltreach.");
-                require(player.spendCoins(30),"The ferryman wants 30 coins.");claimed.add("ferry:used");
+                require(player.spendCoins(30),"The ferryman wants 30 coins.");
                 say("The ferry crosses the grey water to "+(value.equals("gullharbour")?"Gull Harbour":"Saltreach")+". Fare: 30 coins.");
             }
             case "cave" -> {
                 inTown();Caves.Cave cave=Caves.get(Integer.parseInt(value));require(Kingdoms.from(claimed,"ninepeaks"),"Only Nine Peaks disciples know the way.");require(Caves.open(cave,claimed,cleared),"The way is hidden. Clear "+SubArea.get(cave.route()).name()+" first.");require(!claimed.contains(Caves.key(cave.id())),"You have already taken this cave's prize.");require(player.getLevel()>=Math.max(1,cave.level()-4),"The guardian is far beyond you. Come back near level "+cave.level()+".");require(!player.isDead(),"Rest before you go in.");
                 claimed.add("rival:active:"+(100+cave.id()));claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
-                enemy=Caves.enemy(cave);combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
+                enemy=Caves.enemy(cave);combat=newFight();mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
             }
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
                 claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
-                enemy=RivalEncounters.enemy(duel);combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
+                enemy=RivalEncounters.enemy(duel);combat=newFight();mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
             }
             case "vigil" -> {
                 inTown();require(Ranks.active(claimed),"Your homeland keeps no vigil.");require(player.getLevel()>=Ranks.AT[3],"The Vigil is held for Champions (level "+Ranks.AT[3]+").");require(!claimed.contains("vigil:done"),"You have kept your Vigil.");
                 claimed.add("rival:active:200");claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
-                int lv=player.getLevel();enemy=new Enemy("Your Doubt · Vigil",lv,65+lv*8,8+lv*2,5+lv,0,0,0,0).asBoss();combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                int lv=player.getLevel();enemy=new Enemy("Your Doubt · Vigil",lv,65+lv*8,8+lv*2,5+lv,0,0,0,0).asBoss();combat=newFight();mode=Mode.COMBAT;
                 say("You kneel in the empty chapel until the candles gutter. Something that wears your face stands up.");say("The Vigil: health, resource and potions are restored afterward. No penalty for losing.");
             }
             case "upgrade_tool" -> {inTown();say(Gathering.valueOf(value).upgrade(player,claimed,cleared));}
@@ -135,7 +135,7 @@ public final class GameSession {
                 claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.remove("elite:active");
                 enemy=foe;applyDifficulty(enemy);towerFloor=0;room=0;
                 area=action.equals("bounty")?PostGame.bounty(value).area():PostGame.rematchArea(Integer.parseInt(value));
-                combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                combat=newFight();mode=Mode.COMBAT;
                 say(action.equals("bounty")?"Bounty: "+PostGame.bounty(value).text():"Rematch: "+BossPattern.lesson(enemy.getName()));
                 say("Encountered "+enemy.getName()+" (level "+enemy.getLevel()+").");
             }
@@ -153,7 +153,7 @@ public final class GameSession {
                     applyDifficulty(enemy);claimed.remove("elite:active");
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
                     RouteHazard hz=hazard();if(hz!=null){hz.startFight(claimed);if(hz==RouteHazard.SIEGE&&!enemy.isBoss()){enemy=siegeFoe(enemy);RouteHazard.set(claimed,"wave",1);}if(hz.active(enemy.isBoss()))say(hzText("title",hz.title)+": "+hzText("rule",hz.rule));}
-                    combat=new CombatEngine(player,enemy,random);if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
+                    combat=newFight();if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
                     say("Encountered "+(enemy.isElite()?"an ELITE ":"")+enemy.getName()+" (level "+enemy.getLevel()+").");
                 }
             }
@@ -234,7 +234,7 @@ public final class GameSession {
                 inTown();require(!claimed.contains("tutorial:done"),"You have already proven yourself at the gate.");require(!player.isDead(),"Rest first.");
                 claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.add("tutorial:active");
                 enemy=new Enemy("Stray Wolf",1,Math.max(40,player.getAttackPower()*6),4,1,3,6,12,12);towerFloor=0;room=0;
-                combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                combat=newFight();mode=Mode.COMBAT;
                 say(Cultivation.from(claimed)?"Elder Haneul: ‘A stray from the mountain. Show me how you fight. I will step in if it goes badly.’":"Elin: ‘A stray from the woods. Show me how you fight. I will step in if it goes badly.’");
             }
             case "train" -> {
@@ -352,7 +352,7 @@ public final class GameSession {
                 if(PostGame.active(claimed)!=null){kills++;PostGame.win(player,inventory,claimed,random).forEach(this::say);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
                     int wave=RouteHazard.value(claimed,"wave",1)+1;RouteHazard.set(claimed,"wave",wave);kills++;
-                    enemy=siegeFoe(Campaign.encounter(area,Math.max(route().minLevel(),Math.min(route().maxLevel(),player.getLevel())),false,random,0));combat=new CombatEngine(player,enemy,random);
+                    enemy=siegeFoe(Campaign.encounter(area,Math.max(route().minLevel(),Math.min(route().maxLevel(),player.getLevel())),false,random,0));combat=newFight();
                     say("Wave "+wave+" of 3: "+enemy.getName()+" climbs the barricade.");return;
                 }
                 if(hz==RouteHazard.LAMPS&&!enemy.isBoss()&&RouteHazard.value(claimed,"lamp",6)>0){int miners=RouteHazard.value(claimed,"miners",0)+1;RouteHazard.set(claimed,"miners",miners);say("A trapped miner follows your lamp out. Miners rescued: "+miners+".");}
@@ -372,12 +372,14 @@ public final class GameSession {
     /** The road's next foe is fixed before you reach it, so the creature standing on the road is the one you fight. */
     private Random foeRandom(){String p="foe:seed:";int seed=claimed.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).findFirst().orElse(0);return new Random(Objects.hash(seed,route().index(),room,kills,deaths));}
     private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
+    /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
+    private CombatEngine newFight(){RealTime.clear(claimed);return new CombatEngine(player,enemy,random);}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
         require(actionFight(),"There is no real-time fight here.");
         value=Objects.requireNonNull(value);
         long now=clock.getAsLong(),strike=RealTime.get(claimed,"strike");
-        if(strike==0||strike<now-RealTime.STALE){RealTime.clear(claimed);RealTime.set(claimed,"strike",now+RealTime.FIRST);}
+        if(strike==0||strike<now-RealTime.STALE){RealTime.restartClock(claimed);RealTime.set(claimed,"strike",now+RealTime.FIRST);}
         if(value.equals("dodge")){long d=RealTime.get(claimed,"dodge");require(d==0||now>=d+RealTime.DODGE_COOLDOWN,"Still recovering from the last dodge.");RealTime.set(claimed,"dodge",now);}
         if(enemy.isBoss()&&RealTime.get(claimed,"shieldInit")==0){RealTime.set(claimed,"shieldInit",1);RealTime.set(claimed,"shield",Math.max(1,enemy.getMaxHealth()*RealTime.SHIELD_PERCENT/100));}
         if(beats(now))return;
