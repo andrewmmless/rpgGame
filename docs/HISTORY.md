@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 197
+- commits: 198
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
@@ -18,7 +18,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -69,6 +68,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-20**: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
 - **2026-12-20**: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
 - **2026-12-20**: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
+- **2026-12-21**: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
 - **2026-12-21**: Smoother map, phone polish, fairer fights. The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.
 - **2026-12-21**: Nine Peaks welcome fixed. New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard.
 - **2026-12-21**: Road fights fixed. After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.
@@ -102,6 +102,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `c1eab5e` 2026-12-21 Handoff: house style pass, status of every open item, history entry
 - `7524aa1` 2026-12-21 Path screen: no 'Origin: undefined' for heroes without an origin; shorter Teacher line so it fits the Build panel
 - `bc923e0` 2026-12-21 Pages only from a boss's first defeat; realm aura sheet cut into its 6 rings; source PNGs left out of the jar
 - `588b4ee` 2026-12-21 House style: beautiful but cozy. Softer effects, quiet foe bar, painted Flow pips, Part 11 style guide and rework list
