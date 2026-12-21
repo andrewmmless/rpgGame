@@ -3,8 +3,15 @@
 // The coast is a noisy squircle that always contains the game's rectangular world, so every place sits on land.
 // Part of the 2D client: plain scripts, shared globals.
 const WM={W:1200,H:520,mx:.66,my:.58}; // the game world fills u in [-mx,mx], v in [-my,my] of the canvas
+/** Anchors (game column fraction to picture x): capital .234, Cindergard border .474, Nine Peaks border .579, Skyrest .967. */
 /** Where a world-pixel position lands on the atlas canvas. */
-WM.at=(wx,wy)=>({x:WM.W*(.5+WM.mx/2*((wx/(WORLD_COLS*48))*2-1)),y:WM.H*(.5+WM.my/2*((wy/(WORLD_ROWS*48))*2-1))});
+WM.IMG={W:1664,H:936,key:'map-continent'}; // the painted continent (Part 8); markers are fitted to the picture, not to world collision
+/** Where a world-pixel position lands on the atlas base: the painted map when loaded, else the generated canvas. */
+WM.at=(wx,wy)=>{const fx=wx/(WORLD_COLS*48),fy=wy/(WORLD_ROWS*48);
+  if(WM.useImg){const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const X=[0,.234,.474,.579,.967,1],U=[.03,.21,.40,.58,.90,.97];let i=0;while(i<X.length-2&&fx>X[i+1])i++;
+    const u=U[i]+(U[i+1]-U[i])*Math.max(0,Math.min(1,(fx-X[i])/(X[i+1]-X[i])));
+    return {x:WM.IMG.W*cl(u,.03,.97),y:WM.IMG.H*cl(1.56*fy-.406,.05,.94)};}
+  return {x:WM.W*(.5+WM.mx/2*(fx*2-1)),y:WM.H*(.5+WM.my/2*(fy*2-1))};};
 function wmHash(x,y){let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967295;}
 function wmNoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
   const a=wmHash(xi,yi),b=wmHash(xi+1,yi),c=wmHash(xi,yi+1),d=wmHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
@@ -57,19 +64,22 @@ function wmBuild(){
 }
 function openAtlas(ui){
   if(ui.atlas){closeAtlas(ui);return;}
-  if(!ui.textures.exists('worldmap-art'))ui.textures.addCanvas('worldmap-art',wmBuild());
+  // prefer the painted continent: load it once, then open; the generated map is the fallback if it cannot load
+  if(!WM.tried&&typeof artOk==='function'&&artOk(WM.IMG.key)){WM.tried=true;artLoad(ui,WM.IMG.key,()=>{WM.useImg=artReady(ui,WM.IMG.key);openAtlas(ui);});return;}
+  const base=WM.useImg?{W:WM.IMG.W,H:WM.IMG.H}:{W:WM.W,H:WM.H},baseKey=WM.useImg?artKey(WM.IMG.key):'worldmap-art';
+  if(!WM.useImg&&!ui.textures.exists('worldmap-art'))ui.textures.addCanvas('worldmap-art',wmBuild());
   ui.registry.set('hideHud',true);const L=ui.atlas=ui.add.container(OFFX,0).setDepth(1500),ws=ui.scene.manager.getScenes(true).find(x=>x.hero&&x.WW);
-  const sc=Math.min((W-60)/WM.W,(H+DOCK-120)/WM.H),mw=WM.W*sc,mh=WM.H*sc,ox=(W-mw)/2,oy=70;
+  const sc=Math.min((W-60)/base.W,(H+DOCK-120)/base.H),mw=base.W*sc,mh=base.H*sc,ox=(W-mw)/2,oy=70;
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x0b0710,.94).setOrigin(0).setInteractive();L.add(veil);
   const g=ui.add.graphics();L.add(g);g.lineStyle(3,0xd9a441,1).strokeRect(ox-6,oy-6,mw+12,mh+12);
-  L.add(ui.add.image(ox,oy,'worldmap-art').setOrigin(0).setScale(sc));
+  L.add(ui.add.image(ox,oy,baseKey).setOrigin(0).setScale(sc));
   const T=(x,y,s,sz,col,o={})=>{const t=ui.add.text(x,y,s,{fontFamily:UFONT,fontSize:sz+'px',fontStyle:'bold',color:col,stroke:'#000',strokeThickness:o.st??3}).setOrigin(o.ox??.5,o.oy??.5);L.add(t);return t;};
   T(W/2,26,'The World',24,'#ffd98a');T(W/2,52,'Every kingdom and region. Gold marks where you stand.',13,'#cdbfa3',{st:2});
   // places: hubs and villages from the area data, dimmed until you have walked there
   const vis=ws&&ws.visited;
   const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE}));
   for(const n of list){if(!n.label||n.x==null)continue;const p=WM.at(n.x,n.y),x=ox+p.x*sc,y=oy+p.y*sc,hub=n.kind==='capital',seen=!vis||vis.has(n.id)||hub;
-    g.fillStyle(0x1a1018,.9).fillCircle(x,y,hub?6:4);g.fillStyle(seen?0xffe08a:0x8a7a6a,1).fillCircle(x,y,hub?4:2.5);if(hub||seen)T(x,y+11,n.label,hub?13:11,seen?'#fff':'#bbb',{st:3});}
+    g.fillStyle(0x1a1018,.95).fillCircle(x,y,hub?8:6).lineStyle(1.5,0xffffff,.9).strokeCircle(x,y,hub?8:6);g.fillStyle(seen?0xffe08a:0x9a8a7a,1).fillCircle(x,y,hub?5:3.5);if(n.kind!=='gather')T(x,y+(hub?14:12),n.label,hub?14:11,seen?'#fff':'#d8cdb8',{st:3});}
   for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){const col=l[1],row=l[2];if(col==null)continue;const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
   // you are here
   let hx,hy;if(ws){const p=WM.at(ws.hero.x,ws.hero.y);hx=ox+p.x*sc;hy=oy+p.y*sc;}else{const p=WM.at((Kingdoms_home()||.2)*WORLD_COLS*48,WORLD_ROWS*24);hx=ox+p.x*sc;hy=oy+p.y*sc;}
