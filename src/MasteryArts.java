@@ -60,9 +60,10 @@ public final class MasteryArts {
     // ---- evolutions
     public static List<Ability> evolutions(PlayerClass c){List<Ability> out=new ArrayList<>();for(Evo e:EVOS)if(classOf(e.parent())==c)out.add(e.art());return out;}
     private static PlayerClass classOf(String id){
-        for(PlayerClass c:PlayerClass.values()){List<Ability> l=switch(c){case WARRIOR->AbilityBook.WARRIOR;case MAGE->AbilityBook.MAGE;case CLERIC->AbilityBook.CLERIC;case ROGUE->AbilityBook.ROGUE;};for(Ability a:l)if(a.id().equals(id))return c;}
+        for(PlayerClass c:PlayerClass.values()){for(Ability a:book(c))if(a.id().equals(id))return c;}
         return null;
     }
+    private static List<Ability> book(PlayerClass c){return switch(c){case WARRIOR->AbilityBook.WARRIOR;case MAGE->AbilityBook.MAGE;case CLERIC->AbilityBook.CLERIC;case ROGUE->AbilityBook.ROGUE;};}
     public static String parentOf(String evoId){for(Evo e:EVOS)if(e.art().id().equals(evoId))return e.parent();return null;}
     public static boolean evolved(Set<String> flags,String evoId){String p=parentOf(evoId);return p!=null&&Moves.stars(flags,p)>=EVOLVE_STARS;}
     public static boolean isEvo(String id){return parentOf(id)!=null;}
@@ -71,7 +72,7 @@ public final class MasteryArts {
         for(Evo e:EVOS)if(e.parent().equals(id)&&Moves.uses(flags,id)==EVOLVE_STARS*6)return "Mastery! "+name(id)+" evolves into "+e.art().name()+".";
         return null;
     }
-    private static String name(String id){for(PlayerClass c:PlayerClass.values()){List<Ability> l=switch(c){case WARRIOR->AbilityBook.WARRIOR;case MAGE->AbilityBook.MAGE;case CLERIC->AbilityBook.CLERIC;case ROGUE->AbilityBook.ROGUE;};for(Ability a:l)if(a.id().equals(id))return a.name();}return id;}
+    private static String name(String id){for(PlayerClass c:PlayerClass.values()){for(Ability a:book(c))if(a.id().equals(id))return a.name();}return id;}
     // ---- taught techniques
     public static boolean isTaught(String id){return TAUGHT.containsKey(id);}
     public static boolean known(Set<String> flags,String id){return flags.contains("taught:"+id);}

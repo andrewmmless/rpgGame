@@ -381,3 +381,13 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - **Co-op Flow**: swings build Flow (+1), techniques spend it, same costs as solo; pips shown in the co-op panel.
 - Tests: `MasteryArtsTest`. Prompt for the follow-up tidy pass: `docs/OPUS_TIDY_PROMPT.md`.
 - Ghost-frame bug removed from the known-bug list (user confirmed fixed).
+
+## Tidy, speed and quality-of-life pass (2026-12-21)
+Following `docs/OPUS_TIDY_PROMPT.md`. No new features.
+- **Fight state:** an idle real-time fight (12 s) restarts its timers but keeps Flow, the boss spirit shield and the used ultimate (`RealTime.restartClock`). Before, the shield refilled and the ultimate could be used again. Every fight start clears leftover real-time state (`GameSession.newFight`). Co-op Flow resets when a stage changes. Tests in `FlowTest`.
+- **Homeland region:** the first lesson, the sect ladder and breakthrough trials use the homeland's first region (`homeArea`), so Nine Peaks disciples see Cloud Gate and the valley's dodge rule. Caves and rival duels use their route's region.
+- **Map speed:** `terrain.js` paints each chunk inside one `beginDraw/endDraw` with `batchDraw` (one framebuffer bind per chunk instead of one per tile; in headless Chrome the map update fell from about 700 ms to about 3 ms whenever a chunk was painted). It also skips work when nothing new is in view. The ~6,300 backdrop props are grouped in 640 px cells and only cells near the camera are visible (`cullProps`). Server `view()` measured at about 0.4 ms, left alone.
+- **Phone and touch:** touch hints in the dock, 'Tap A' prompts, a Skip button and 'Tap: continue' in the opening, a CHARGE button in solo fights, touch fight help text, a slimmer header on short landscape screens, a 'turn sideways' hint when upright. Power aura switch in Settings.
+- **Small fixes:** HUD XP bar no longer crosses the area counter and tracker; Build screen title no longer says 'Build · None'; '1-1 techniques' wording; dead `ferry:used` flag removed; two duplicated blocks turned into helpers (`practiceFight`, `MasteryArts.book`).
+- **Art brief:** `PART-10.md` section H asks for painted map scenery to replace the code-drawn trees, rocks and reeds.
+- **Not done:** a two-browser co-op run (partner leaving mid-fight was checked by reading the code only: `leave` ends the party, a closed tab leaves the fight running for the other player); the town scene's per-frame `nextQuest()` call (cheap, left alone); headless frame times stay high because the test browser renders in software, so judge smoothness on a real machine.

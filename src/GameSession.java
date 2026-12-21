@@ -96,17 +96,17 @@ public final class GameSession {
             }
             case "cave" -> {
                 inTown();Caves.Cave cave=Caves.get(Integer.parseInt(value));require(Kingdoms.from(claimed,"ninepeaks"),"Only Nine Peaks disciples know the way.");require(Caves.open(cave,claimed,cleared),"The way is hidden. Clear "+SubArea.get(cave.route()).name()+" first.");require(!claimed.contains(Caves.key(cave.id())),"You have already taken this cave's prize.");require(player.getLevel()>=Math.max(1,cave.level()-4),"The guardian is far beyond you. Come back near level "+cave.level()+".");require(!player.isDead(),"Rest before you go in.");
-                claimed.add("rival:active:"+(100+cave.id()));claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
+                practiceFight(100+cave.id());
                 enemy=Caves.enemy(cave);area=SubArea.get(cave.route()).area();combat=newFight();mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
             }
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
-                claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
+                practiceFight(duel.id());
                 enemy=RivalEncounters.enemy(duel);area=SubArea.get(duel.route()).area();combat=newFight();mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
             }
             case "vigil" -> {
                 inTown();require(Ranks.active(claimed),"Your homeland keeps no vigil.");require(player.getLevel()>=Ranks.AT[3],"The Vigil is held for Champions (level "+Ranks.AT[3]+").");require(!claimed.contains("vigil:done"),"You have kept your Vigil.");
-                claimed.add("rival:active:200");claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
+                practiceFight(200);
                 int lv=player.getLevel();enemy=new Enemy("Your Doubt · Vigil",lv,65+lv*8,8+lv*2,5+lv,0,0,0,0).asBoss();combat=newFight();mode=Mode.COMBAT;
                 say("You kneel in the empty chapel until the candles gutter. Something that wears your face stands up.");say("The Vigil: health, resource and potions are restored afterward. No penalty for losing.");
             }
@@ -372,6 +372,8 @@ public final class GameSession {
     /** The road's next foe is fixed before you reach it, so the creature standing on the road is the one you fight. */
     private Random foeRandom(){String p="foe:seed:";int seed=claimed.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).findFirst().orElse(0);return new Random(Objects.hash(seed,route().index(),room,kills,deaths));}
     private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
+    /** A practice fight (cave, rival duel, Vigil) remembers health, resource and potions so they are restored afterward, win or lose. */
+    private void practiceFight(int id){claimed.add("rival:active:"+id);claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());}
     /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
     private CombatEngine newFight(){RealTime.clear(claimed);return new CombatEngine(player,enemy,random);}
     /** Fights that start in town (the first lesson, the ladder, trials) take place in the homeland's first region: its backdrop and its dodge rule. */

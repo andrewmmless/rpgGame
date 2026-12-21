@@ -10,6 +10,16 @@
   ],
   "highlights": [
     {
+      "title": "Smoother map, phone polish, fairer fights",
+      "commit": "HEAD",
+      "tags": [
+        "performance",
+        "mobile",
+        "fix"
+      ],
+      "text": "The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate."
+    },
+    {
       "title": "Nine Peaks welcome fixed",
       "commit": "89c426e",
       "tags": [
