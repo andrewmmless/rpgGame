@@ -14,10 +14,10 @@ This replaces the scattered queues in the other docs. When docs disagree, this w
 Real-time fights, HUD, Path screen (meditate, break through), realm names with Layer and Combat Power, mastery rank names, Cindergard ranks, touch controls, stay-signed-in fix, delete heroes, Area map and World map, Nine Peaks regions 2-4, side stories, hidden caves, full test suite passing.
 
 ## Now
-1. **Integrate the Part 8 and 9 art** (mounted heroes, terrain tiles, bridges, landmarks, buildings, interiors, continent map, UI). Register it, wire it in, test in the browser, phone check. See `docs/CLAUDE_ART_HANDOFF.md`.
+1. **Finish integrating the Part 8 and 9 art** (buildings, interiors, landmarks, mounted heroes and the painted world map are done; terrain tiles, bridges, grazing horses and the stamina bar remain) (mounted heroes, terrain tiles, bridges, landmarks, buildings, interiors, continent map, UI). Register it, wire it in, test in the browser, phone check. See `docs/CLAUDE_ART_HANDOFF.md`.
 
 ## Next (in this order)
-2. **Natal treasure:** one bonded weapon that grows with you and shows beside you. The best new idea from the notes.
+2. **Natal treasure and a small set of path items:** one bonded weapon that grows with you and shows beside you, plus one accessory slot (a charm). Items have unique effects, not just stats, and there are few of them. Nine Peaks: jade talisman and sword spirit. Cindergard (Faith path): a holy symbol, prayer beads and a relic that unlock or strengthen rites.
 3. **Realm abilities and visible power:** one new ability and one aura per realm, enemies react to higher realms, aura off switch.
 4. **The world reacts:** NPC recognition lines by realm and reputation, one far landmark per region.
 5. **Towns:** tighter streets, walls and gates, animals, townsfolk doing things, themed nooks. Cindergard capital and Cloud Gate first.

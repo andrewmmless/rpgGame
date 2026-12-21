@@ -291,3 +291,18 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - A full play-through of routes 15-23 (regions 2-4).
 - Nine Peaks mount art and level gates in the neutral lands.
 - Towns: tighter streets, more townsfolk and animals, themed nooks (Part 7 art).
+
+
+## Part 8 and 9 art integration (2026-12-21, second session)
+**Merged** `claude/amazing-cannon-q0p743` into `claude/keen-edison-zck6zy`. Ran `scripts/optimize_art.py` (needs `pip install scipy numpy pillow`; it takes about 10 minutes): all 114 new images are registered in `art-manifest.js` (822 entries).
+
+**Wired and checked in the browser**
+- **Mounted Nine Peaks heroes:** the `hero-<saber|palm|monk|hidden>-ride-gallop4/idle4` strips work through the existing riding code with no changes (checked for the mage rider; the other classes use the same path).
+- **Buildings and interiors:** `INTERIOR_FOR`, `DOOR_NAME` in `interior.js` and the `PAINT` / `PEAKS_PAINT` lists in `world-art.js` now include the new `bldg-peaks-*` and `bldg-cind-*` buildings. Only the homeland's set is preloaded in `world.js`. All 35 new interiors render with no failed requests. New buildings host no services yet (they are decorative doors); services stay on the old inn, shop and sect-hall buildings.
+- **Landmarks:** border gates, waystation, caravan camp, hermit hut, lone shrine, crossroads sign, the ferry dock and the rope bridge use the new art.
+- **World map:** `play/worldmap.js` uses the painted `map-continent` with markers fitted to the picture (piecewise anchors at the capital, both borders and Skyrest). The generated canvas map is the fallback.
+
+**Not done yet**
+- Terrain tiles and blends (`tiles/*`), bridges as walkable crossings, `life-horse-grazing`, `prop-horse-trough`, the `ui-mount-badge` and `ui-stamina-bar`, `map-continent-fog`, `ui-landmark-icons`.
+- The cloud-bridge landmark is skipped because its cell is blocked (old placement rule).
+- Door anchors for the long cloud-hall stair and warehouse ramp were not individually checked; mobile scaling of the new doors was not checked.
