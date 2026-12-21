@@ -29,7 +29,7 @@ const inPeaks=()=>game.kingdom==='ninepeaks';
 function homeScene(scene){if(inPeaks()){scene.registry.set('village','cloudgate');scene.scene.start('village');}else scene.scene.start('map');}
 function peaksQuest(){
   const a=game.ascension,c=game.cultivation,at=(label,place,detail)=>({label,town:'cloudgate',place,node:'V_cloudgate',detail});
-  if(a?.ready)return at('Face your '+a.trial+' at the Sect Hall','velder','You have '+a.insight+'/'+a.need+' Insight. No potions: defend when it gathers strength.');
+  if(a?.ready)return at('Face your '+a.trial+' at the Sect Hall','velder','You have '+a.insight+'/'+a.need+' Insight. No potions: dodge as the red ring closes.');
   if(c?.canJoin)return at('Choose a sect at the Sect Hall','velder','The sects take disciples from stage '+c.sectLevel+'.');
   if(a?.atWall)return at('Gather Insight to break through','vinn',a.insight+'/'+a.need+' Insight. Win fights and meditate at the inn after each trip.');
   if(game.gearAdvice&&(game.player?.level||1)>=3)return at(/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear','vshop',game.gearAdvice);

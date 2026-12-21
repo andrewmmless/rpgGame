@@ -60,7 +60,7 @@ class TownScene extends Phaser.Scene{
     }
     this.walk.place(this.hero);
     this.hshadow=this.add.ellipse(this.hero.x,this.hero.y+24,38,12,0x000000,.38).setDepth(9);
-    this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
+    if(!this.hero.artIdle)this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450}); // painted heroes animate themselves; a scale tween would fight their walk frames
     const camera=this.cameras.main;
     camera.setSize(CW,H).setBounds(0,0,cols*48,rows*48).centerOn(this.hero.x,this.hero.y);
     camera.startFollow(this.hero,true,.15,.15,0,70);

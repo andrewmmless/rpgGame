@@ -514,6 +514,14 @@
         "fixes"
       ],
       "text": "In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge."
+    },
+    {
+      "title": "Smoother running and readable dialogue",
+      "commit": "HEAD",
+      "tags": [
+        "fixes"
+      ],
+      "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
     }
   ],
   "next": [

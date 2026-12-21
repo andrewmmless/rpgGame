@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 87,
+    "commits": 88,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -119,6 +119,14 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Smoother running and readable dialogue",
+      "commit": "HEAD",
+      "tags": [
+        "fixes"
+      ],
+      "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -990,6 +998,11 @@
       "hash": "364cc29",
       "date": "2026-12-21",
       "subject": "Record commit hashes in history"
+    },
+    {
+      "hash": "25d2c4b",
+      "date": "2026-12-21",
+      "subject": "Fix history hashes for the co-op and Elin commits"
     }
   ]
 }

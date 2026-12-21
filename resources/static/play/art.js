@@ -78,9 +78,9 @@ function heroArt(scene,x,y,size,type){
   let lx=x,ly=y,still=0,walking=false,t=0,dust=0;
   const tick=(time,dt)=>{
     if(!img.active){scene.events.off('update',tick);return;}
-    const moved=!img.noWalk&&Math.abs(img.x-lx)+Math.abs(img.y-ly)>1;lx=img.x;ly=img.y;
+    const dist=Math.hypot(img.x-lx,img.y-ly),moved=!img.noWalk&&dist>1;lx=img.x;ly=img.y;
     if(img.playing)return;
-    if(moved){still=0;t+=dt;walking=true;
+    if(moved){still=0;t+=dt*Phaser.Math.Clamp(dist/Math.max(1,dt)*1000/275,.7,1.9);walking=true; // steps quicken when running
       if(has('walk')){const fr=Math.floor(t/120)%4;if(img.artCur!==A.walk||img.frame.name!==fr)artPose(img,A.walk,fr,h,foot);}
       else{if(img.artWalk&&img.artCur!==img.artWalk)artPose(img,img.artWalk,0,h,foot);img.setAngle(Math.sin(t/70)*3);}
       if(artReady(scene,'fx-dust-step')&&(dust+=dt)>300){dust=0;artPuff(scene,'fx-dust-step',img.x-(img.flipX?-12:12),img.y+foot-6,size*.7,img.depth-.001);}}

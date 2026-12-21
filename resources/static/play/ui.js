@@ -110,12 +110,12 @@ class UIScene extends Phaser.Scene{
     const page=Math.floor(this.cursor/pageSize),pages=Math.ceil(this.entries.length/pageSize);
     let tw=hasMenu?x0-66:W-88;
     panel(10,menuY,W-20,menuH);
-    const por=portraitFor(this.title,this.body),porS=Math.min(menuH-30,compact?96:150);let px0=37;
-    if(por&&artReady(this,por)&&menuH>110){add(this.add.image(24,menuY+15,artKey(por)).setOrigin(0).setDisplaySize(porS,porS));g.lineStyle(2,GOLD,1).strokeRect(24,menuY+15,porS,porS);px0=24+porS+14;}
+    // A small portrait sits beside the speaker's name; the text below keeps the full width of the column.
+    const por=portraitFor(this.title,this.body),porS=compact?48:66;let px0=37,porBottom=0;
+    if(por&&artReady(this,por)&&menuH>110){add(this.add.image(24,menuY+15,artKey(por)).setOrigin(0).setDisplaySize(porS,porS));g.lineStyle(2,GOLD,1).strokeRect(24,menuY+15,porS,porS);px0=24+porS+12;porBottom=menuY+15+porS;}
     else if(por&&!this.porWait){this.porWait=true;artLoad(this,por,()=>{this.porWait=false;this.draw();});}
-    tw-=px0-37;
-    const title=this.title?text(px0,menuY+20,this.title,25,GOLDS,true,{wordWrap:{width:tw}}):null;
-    const bodyY=menuY+(title?title.height+32:26);
+    const title=this.title?text(px0,menuY+20,this.title,25,GOLDS,true,{wordWrap:{width:tw-(px0-37)}}):null;
+    const bodyY=Math.max(menuY+(title?title.height+32:26),porBottom+10);px0=37;
     const selected=this.entries[this.cursor];
     const hintText=selected?.desc||(selected?.type==='field'?'Type or paste here. Press Tab to move on.':'');
     const body=text(px0,bodyY,this.body,17,CREAM,false,{
