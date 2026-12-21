@@ -59,12 +59,12 @@ class PaintedGround{
     const lay=(ox,oy,variant,a)=>{
       const X=x+ox,Y=y+oy,bx=Math.floor(X/B),by=Math.floor(Y/B),h=this.hash(bx+ox*7,by+oy*7),fx=!!(h&4),fy=!!(h&8),sx=((X%B)+B)%B,sy=((Y%B)+B)%B,v=variant>=0?variant:1+h%3;
       const im=this.stamp[name].setFrame('s'+v+'_'+(fx?B-1-sx:sx)+'_'+(fy?B-1-sy:sy)).setScale(PG.PX/32).setAlpha(a).setFlip(fx,fy);
-      rt.draw(im,px,py);};
+      rt.batchDraw(im,px,py);};
     lay(0,0,0,alpha);lay(2,2,-1,alpha*.3);
   }
   draw(rt,name,f,px,py,alpha,h){
     const im=this.stamp[name].setFrame('c'+f).setScale(PG.PX/128).setAlpha(alpha).setFlip(false,false);
-    rt.draw(im,px,py);
+    rt.batchDraw(im,px,py);
   }
   make(cx,cy){
     const n=PG.CH,tiles=[],need=new Set();
@@ -82,21 +82,25 @@ class PaintedGround{
     if(!tiles.length)return null;
     for(const name of need)if(!this.have(name))return undefined; // wait for the sheet
     const rt=this.s.add.renderTexture(cx*n*this.S,cy*n*this.S,n*PG.PX,n*PG.PX).setOrigin(0).setScale(this.S/PG.PX).setDepth(.05);
+    rt.beginDraw(); // one framebuffer bind for the whole chunk, not one per tile (each bind stalls the GPU)
     for(const [i,j,x,y,sheet,f,under,k,mix] of tiles){
       const h=this.hash(x,y),px=i*PG.PX,py=j*PG.PX;
       if(under)this.fill(rt,under,x,y,px,py,Math.min(1,(Math.min(x-PG.X0+1,PG.X1-x))/4));
       if(f<0)this.fill(rt,sheet,x,y,px,py,k);else this.draw(rt,sheet,f,px,py,k,h);
       if(mix)this.fill(rt,mix,x,y,px,py,.5);
     }
+    rt.endDraw();
     return rt;
   }
   update(){
     if(!this.ok)return;
-    const cam=this.s.cameras.main,n=PG.CH*this.S,x0=Math.floor((cam.scrollX-n)/n),x1=Math.floor((cam.scrollX+cam.width+n)/n),y0=Math.floor((cam.scrollY-n)/n),y1=Math.floor((cam.scrollY+cam.height+n)/n),keep=new Set();
-    let built=0;
+    const cam=this.s.cameras.main,n=PG.CH*this.S,x0=Math.floor((cam.scrollX-n)/n),x1=Math.floor((cam.scrollX+cam.width+n)/n),y0=Math.floor((cam.scrollY-n)/n),y1=Math.floor((cam.scrollY+cam.height+n)/n),at=x0+','+y0+','+x1+','+y1;
+    if(at===this.doneAt)return; // nothing new came into view and every chunk in view is painted
+    const keep=new Set();let built=0,missing=false;
     for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
       const k=cx+','+cy;keep.add(k);
-      if(!this.chunks.has(k)&&built<2){const rt=this.make(cx,cy);if(rt!==undefined)this.chunks.set(k,rt);built++;}}
+      if(!this.chunks.has(k)){if(built<2){const rt=this.make(cx,cy);if(rt!==undefined)this.chunks.set(k,rt);else missing=true;built++;}else missing=true;}}
+    this.doneAt=missing?'':at;
     for(const [k,rt] of this.chunks)if(!keep.has(k)){rt&&rt.destroy();this.chunks.delete(k);}
   }
   destroy(){for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}

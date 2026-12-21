@@ -8,6 +8,8 @@ function respectLines(){
   const cind=['','Knights of the Order are always welcome here.','A Knight! Take the good bench.','Paladin, the whole street is safer with you in it.','A Champion walks our road. Tell the baker, quick.','A Saint of Cindergard. Please, bless this house.'];
   return [(A?peaks:cind)[Math.min(5,t)]];
 }
+const AURA_COLOURS=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0],NO_FAST_TRAVEL=new Set(['door','folk','stone','road','vfolk','cave','ferry']);
+const PROP_CELL=640; // backdrop props are culled in cells this many world pixels wide
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);artNeed(this,['life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate',...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -120,7 +122,8 @@ class MapScene extends Phaser.Scene{
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
     this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y)||inSite(x,y)||townZone(x*S,y*S),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
-    // Cluster backdrops near wooded ridges and keep the royal roads open.
+    // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
+    this.propCells=new Map();this.propShown=new Set();this.propAt='';
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
       const col=x+rnd.between(0,1),row=y+rnd.between(0,1);
       const biome=kingdomBiome(col,row,COLS,ROWS);
@@ -131,7 +134,8 @@ class MapScene extends Phaser.Scene{
       if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180)||townZone((col+.5)*S,row*S))continue;
       const px=(col+.5)*S,py=(row+.85)*S;
       const sprite=kingdomProp(this,biome,(col+row)%2);
-      this.add.image(px,py,sprite).setOrigin(.5,1).setScale(2.4).setDepth(2);
+      const im=this.add.image(px,py,sprite).setOrigin(.5,1).setScale(2.4).setDepth(2).setVisible(false);
+      {const k=Math.floor(px/PROP_CELL)+','+Math.floor(py/PROP_CELL);(this.propCells.get(k)||this.propCells.set(k,[]).get(k)).push(im);}
       if(biome.prop!=='reed')this.walk.add(px-12,py-17,24,16);
     }
     // landmarks
@@ -166,7 +170,8 @@ class MapScene extends Phaser.Scene{
     }
 
     if(!this.hero.artIdle)this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
-    this.input.keyboard.on('keydown-V',()=>{const on=localStorage.getItem('wf-aura')==='off';localStorage.setItem('wf-aura',on?'on':'off');flash('Power aura '+(on?'on':'off')+' (V)');});
+    this.auraOff=localStorage.getItem('wf-aura')==='off';
+    this.input.keyboard.on('keydown-V',()=>{this.auraOff=!this.auraOff;localStorage.setItem('wf-aura',this.auraOff?'off':'on');flash('Power aura '+(this.auraOff?'off':'on')+' (V)');});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
@@ -298,7 +303,7 @@ class MapScene extends Phaser.Scene{
     });
     this.refreshVMarks();
     this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
-    this.counter=this.add.text(12,104,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.counter=this.add.text(12,118,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     // roaming monsters
     const KIND={WHISPERING_WOODS:'wolf',STONEFANG_CAVES:'spider',FORGOTTEN_RUINS:'skeleton',DRAGONS_SPIRE:'winged'};
     this.mobs=[];this.wn.filter(n=>n.kind==='region'&&n.open).forEach(n=>{for(let i=0;i<2;i++){const hx=n.x+rnd.between(-170,170),hy=n.y+rnd.between(60,170);
@@ -327,7 +332,7 @@ class MapScene extends Phaser.Scene{
     const txt=quest?.label||'The roads are open. Explore, hunt and uncover secrets.';
     const node=this.wn.find(n=>n.id===quest?.node);
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
-    this.trackT=this.add.text(12,128,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.trackT=this.add.text(12,142,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     this.trackT.setVisible(questsVisible);
     const toggle=visible=>this.trackT.setVisible(visible);
     this.game.events.on('questTracker',toggle);
@@ -469,8 +474,18 @@ class MapScene extends Phaser.Scene{
     this.lastBiome=biome.name;
     this.counter.setText(biome.name+'   ·   ✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
+  /** Show only the backdrop props in grid cells around the camera; runs when the camera enters a new cell. */
+  cullProps(){
+    const cam=this.cameras.main,x0=Math.floor(cam.scrollX/PROP_CELL)-1,y0=Math.floor(cam.scrollY/PROP_CELL)-1,x1=Math.floor((cam.scrollX+cam.width/cam.zoom)/PROP_CELL)+1,y1=Math.floor((cam.scrollY+cam.height/cam.zoom)/PROP_CELL)+1,at=x0+','+y0+','+x1+','+y1;
+    if(at===this.propAt)return;this.propAt=at;
+    const want=new Set();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)want.add(x+','+y);
+    for(const k of this.propShown)if(!want.has(k)){const l=this.propCells.get(k);if(l)for(const im of l)im.setVisible(false);}
+    for(const k of want)if(!this.propShown.has(k)){const l=this.propCells.get(k);if(l)for(const im of l)im.setVisible(true);}
+    this.propShown=want;
+  }
   update(time,dt){
     if(this.paintedGround)this.paintedGround.update();
+    if(this.propCells)this.cullProps();
     if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.28-.04+(warm*.06)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
@@ -518,10 +533,10 @@ class MapScene extends Phaser.Scene{
     }
     {// visible power: a soft aura under the hero that grows and warms with realm (Nine Peaks) or rank (Cindergard)
       const A=game.ascension,R=game.ranks,lv=A&&A.tierIndex!=null?A.tierIndex+(A.stage>=10?.5:0):R&&R.index!=null?R.index:0;
-      if(this.aura)this.aura.setVisible(localStorage.getItem('wf-aura')!=='off'&&lv>0);
-      if(lv>0&&localStorage.getItem('wf-aura')!=='off'){
+      if(this.aura)this.aura.setVisible(!this.auraOff&&lv>0);
+      if(lv>0&&!this.auraOff){
         if(!this.aura){this.aura=this.add.ellipse(0,0,60,22,0xffd98a,.18).setDepth(8.9).setBlendMode('ADD');}
-        const col=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0][Math.min(5,Math.floor(lv))];
+        const col=AURA_COLOURS[Math.min(5,Math.floor(lv))];
         this.aura.setFillStyle(col,.16+.04*Math.sin(time/400)).setSize(50+lv*14,18+lv*5).setPosition(this.hero.x,this.hero.y+25);
       }
     }
@@ -531,7 +546,7 @@ class MapScene extends Phaser.Scene{
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave','ferry'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!NO_FAST_TRAVEL.has(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
