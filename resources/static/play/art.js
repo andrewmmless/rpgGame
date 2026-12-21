@@ -94,10 +94,12 @@ function heroArt(scene,x,y,size,type){
   img.once('destroy',()=>scene.events.off('postupdate',tick));
   return img;
 }
+// House style is elegant but cozy: effects glow softly instead of flaring (see docs/art-packs/STYLE.md).
+const FX_SOFT=.78;
 // play an effect strip once at (x, y) and remove it
 function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
   if(!artReady(scene,n))return null;const f=ART_FILES[n],im=scene.add.image(x,y,artKey(n),0).setScale(h/f.fh).setDepth(depth??60);
-  if(opt.flip)im.setFlipX(true);if(opt.tint)im.setTint(opt.tint);if(opt.add)im.setBlendMode('ADD');if(opt.alpha)im.setAlpha(opt.alpha);
+  if(opt.flip)im.setFlipX(true);if(opt.tint)im.setTint(opt.tint);if(opt.add)im.setBlendMode('ADD');im.setAlpha(opt.alpha||(opt.add?FX_SOFT:1)); // additive art is softened so it glows rather than glares
   let i=0;const next=()=>{if(!im.active)return;i++;if(i>=f.frames){im.destroy();return;}im.setFrame(i);scene.time.delayedCall(ms,next);};scene.time.delayedCall(ms,next);
   return im;
 }

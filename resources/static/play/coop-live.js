@@ -24,8 +24,8 @@ class CoopLive{
       const pair=!!party.supportEnemy,boss=party.dungeon?.room===4||/Warden|Lich|Chieftain|Captain/.test(e.name);
       const add=(slot,en,x,kind,size)=>{const f=enemyImg(s,x,GY-size*.5,kind,size,en.name).setDepth(9);if(f.artName)f.setFlipX(true);
         f.setInteractive({useHandCursor:true}).on('pointerdown',()=>{if(pair){this.target=slot;this.paintTarget();}});
-        const name=s.add.text(x,GY-size-34,en.name,txt(15,'#ffe08a')).setOrigin(.5).setDepth(30),fb=s.add.rectangle(x,GY-size-16,132,12,0x000000,.75).setStrokeStyle(2,0xf3e6d3).setDepth(30),
-          fill=s.add.rectangle(x-64,GY-size-16,128,8,0xd9443a).setOrigin(0,.5).setDepth(31);
+        const name=s.add.text(x,GY-size-28,en.name,{fontFamily:UFONT,fontSize:'12px',color:'#efe6d8',stroke:'#1a1410',strokeThickness:3}).setOrigin(.5).setDepth(30),fb=s.add.rectangle(x,GY-size-16,96,6,0x1a1410,.6).setDepth(30),
+          fill=s.add.rectangle(x-46,GY-size-16,92,3,0xc4675a).setOrigin(0,.5).setDepth(31); // the same quiet foe bar as solo fights
         this.foes[slot]={f,name,fb,fill,x,size,home:x};if(f.artName&&artReady(s,'enemy-elite-glow')&&boss)eliteGlow(s,f);};
       if(pair){add('primary',e,600,enemyKind(e.name),boss?190:150);add('support',party.supportEnemy,790,'cultist',125);}
       else add('primary',e,720,s.dk,boss?(s.dk==='dragon'?250:230):180);
@@ -92,10 +92,10 @@ class CoopLive{
     const log=party.log||[],last=b.log[b.log.length-1],k=last===undefined?-1:log.lastIndexOf(last);log.slice(k+1).slice(-4).forEach(l=>this.lines.push(l));
     this.lines=this.lines.slice(-5);this.feed.setText(this.lines.join('\n'));
   }
-  paintTarget(){for(const [slot,fo] of Object.entries(this.foes))fo.name.setColor(slot===this.target&&this.foes.support?'#ffd778':'#ffe08a').setText((slot===this.target&&this.foes.support?'▶ ':'')+(slot==='primary'?party.enemy.name:party.supportEnemy?.name||''));}
+  paintTarget(){for(const [slot,fo] of Object.entries(this.foes))fo.name.setColor(slot===this.target&&this.foes.support?'#f0d9a8':'#efe6d8').setText((slot===this.target&&this.foes.support?'▶ ':'')+(slot==='primary'?party.enemy.name:party.supportEnemy?.name||''));}
   draw(){
     const e=party.enemy,se=party.supportEnemy;
-    const bar=(fo,en)=>{if(!fo||!en)return;fo.fill.width=128*Math.max(0,en.health)/Math.max(1,en.maxHealth);if(en.health<=0&&fo.f.alpha>.2){fo.f.setAlpha(.15);fo.name.setAlpha(.4);if(this.target==='support'&&fo===this.foes.support){this.target='primary';this.paintTarget();}}};
+    const bar=(fo,en)=>{if(!fo||!en)return;fo.fill.width=92*Math.max(0,en.health)/Math.max(1,en.maxHealth);if(en.health<=0&&fo.f.alpha>.2){fo.f.setAlpha(.15);fo.name.setAlpha(.4);if(this.target==='support'&&fo===this.foes.support){this.target='primary';this.paintTarget();}}};
     bar(this.foes.primary,e);bar(this.foes.support,se);
     party.members.forEach((m,i)=>{const h=this.heroes[i];if(!h)return;h.tag.setText(m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth);h.bar.width=72*Math.max(0,m.health)/Math.max(1,m.maxHealth);
       h.bar.setFillStyle(m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a);

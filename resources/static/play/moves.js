@@ -14,11 +14,11 @@ function moveFx(s,hero,foe,kind,role,name){
   const selfKind=kind==='heal'||kind==='guard'||kind==='focus'||kind==='stealth';
   const gfx=()=>s.add.graphics().setDepth(45);
   const fade=(o,ms,extra={})=>s.tweens.add({targets:o,alpha:0,duration:ms,onComplete:()=>o.destroy(),...extra});
-  const hit=(x,y)=>{FX.burst(s,x,y,col,Math.round(14*K),260*K);if(fin){s.cameras.main.shake(ult?320:160,ult?.012:.007);hitStop(s,ult?140:70);}};
+  const hit=(x,y)=>{FX.burst(s,x,y,col,Math.round(9*K),220*K);if(fin){s.cameras.main.shake(ult?260:140,ult?.006:.0035);hitStop(s,ult?90:50);}};
   const dir=foe.x>=hero.x?1:-1;
   const ready=n=>typeof artReady==='function'&&ART_FILES[n]&&artReady(s,n);
   if(ready(art)){
-    const tx=selfKind?hero.x:foe.x,ty=(selfKind?hero.y:foe.y)-20,H=ult?300:150*K,impact=()=>{artPuff(s,art,tx,ty,H,46,ult?70:55,{add:true,flip:dir<0&&!selfKind});hit(tx,ty);};
+    const tx=selfKind?hero.x:foe.x,ty=(selfKind?hero.y:foe.y)-20,H=ult?230:140*K,impact=()=>{artPuff(s,art,tx,ty,H,46,ult?70:55,{add:true,flip:dir<0&&!selfKind});hit(tx,ty);};
     const proj=art+'-projectile';
     if((kind==='fire'||kind==='ice')&&!fin&&ready(proj)){ // a flying bolt first, then the burst
       const f=ART_FILES[proj],b=s.add.image(hero.x+dir*30,hero.y-34,artKey(proj),0).setScale(70/f.fh).setDepth(45).setBlendMode(Phaser.BlendModes.ADD).setFlipX(dir<0);let i=0;
@@ -54,12 +54,12 @@ function moveFx(s,hero,foe,kind,role,name){
     FX.burst(s,hero.x,hero.y-20,col,12,160);
   }
   if(hero.play)hero.play(ult?'ult':fin?'heavy':(selfKind||kind==='fire'||kind==='ice'||kind==='sky'||kind==='pillar'||kind==='poison')?'cast':'attack');
-  if(ult){s.cameras.main.flash(260,255,240,200);if(FX.banner)FX.banner(name,'Ultimate');}
+  if(ult){s.cameras.main.flash(220,70,58,40);if(FX.banner)FX.banner(name,'Ultimate');}
 }
 
 /** Names of the painted effect art a fight may need (loaded with the scene, so the first technique already looks right). */
 function fxNames(){
-  const out=['fx-hit-sparks','fx-hit-crit','fx-shield-break','fx-charge-ring'];
+  const out=['fx-hit-sparks','fx-hit-crit','fx-shield-break','fx-charge-ring','ui-flow-pips'];
   for(const a of (game.abilities||[])){const k=a.kind||'slash';out.push('fx-move-'+k);
     if(a.role==='finisher'||a.role==='ultimate'){if(k==='slash')out.push('fx-move-slash-heavy');}
     if(a.role==='opener'&&(k==='fire'||k==='ice'))out.push('fx-move-'+k+'-projectile');
