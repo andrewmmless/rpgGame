@@ -136,7 +136,7 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
-    this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}this.at=null;this.near=undefined;this.target=null;
+    this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
     this.walk.place(this.hero);
     this.horse=this.add.graphics().setDepth(9.5).setVisible(false);
     this.horse.fillStyle(0x302632).fillRect(-25,1,49,18).fillRect(12,-16,14,25);
@@ -156,7 +156,8 @@ class MapScene extends Phaser.Scene{
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
-      this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;});
+      this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;
+      this.clickVillage=(this.wn.find(n=>n.kind==='village'&&Math.hypot(p.worldX-n.x,p.worldY-(n.y+30))<70)||{}).id;});
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
@@ -431,6 +432,14 @@ class MapScene extends Phaser.Scene{
       this.enterCapital();
       return;
     }
+    // Villages: walk onto one to go in. A village only "arms" once you have been away from it, so arriving back on the map never bounces you inside.
+    for(const n of this.wn){if(n.kind!=='village')continue;const d=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));
+      if(d>80){this.armed.add(n.id);continue;}
+      const clicked=this.clickVillage===n.id; // a click on the village walks as close as the path allows
+      if((d<34||clicked&&(d<60||!this.target&&d<100))&&this.armed.has(n.id)){this.clickVillage=null;this.armed.delete(n.id);
+        if(!n.open){flash(n.label+': reach this region first.');continue;}
+        if(game.mode!=='TOWN'){flash('Finish your expedition first.');continue;}
+        this.enterVillage(n);return;}}
     this.horse.setVisible(!!mounted).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
@@ -458,7 +467,15 @@ class MapScene extends Phaser.Scene{
   }
   enterCapital(){
     this.registry.set('enterKingsGate',true);
-    this.scene.start('town');
+    this.fadeTo('town');
+  }
+  enterVillage(n){
+    this.game.registry.set('village',n.vid);this.registry.set('enterVillageGate',true);
+    this.fadeTo('village');
+  }
+  fadeTo(key){
+    if(this.leaving)return;this.leaving=true;this.open=true;
+    this.cameras.main.fadeOut(220,0,0,0);this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start(key));
   }
   showPanel(n){
     const scene=this,p=$('panel');

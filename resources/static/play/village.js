@@ -81,7 +81,7 @@ class VillageScene extends TownScene{
       if(this.vid==='saltreach'){const away=(game.kingdoms||[]).filter(k=>!k.current);
         html+=away.length?'':'<p><small>Ships: none cross the sea yet. When one does, it leaves from this pier.</small></p>';
         away.forEach((k,i)=>{html+=k.unlocked?b('t-sail'+i,'Sail for '+esc(k.name)+' →',!town):'<p><small>Ships to '+esc(k.name)+': '+esc(k.locked)+'</small></p>';if(k.unlocked)binds.push(['t-sail'+i,()=>this.act('travel',k.id,'You sail for '+k.name+'.')]);});}}
-    else if(id==='vgate'){html=head('The road','back to the kingdom map','The wild lies beyond the last lamp.')+b('t-g','Leave for the map →',false);binds=[['t-g',()=>{const n=VILLAGE_NODES.find(x=>x.vid===this.vid);if(n)this.game.registry.set('resume',{k:'map',x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE+70});this.scene.start('map');}]];}
+    else if(id==='vgate'){html=head('The road','back to the kingdom map','The wild lies beyond the last lamp.')+b('t-g','Leave for the map →',false);binds=[['t-g',()=>this.leaveVillage()]];}
     p.innerHTML=html;this.registry.set('closable',true);binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});
   }
 }

@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 69
+- commits: 70
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9065
+- linesOfCode: 9097
 - testLines: 1702
 - regions: 4
 - routes: 12
@@ -83,6 +83,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `4a0635b` 2026-12-21 Real-time combat prototype for the Nine Peaks
 - `c5ca657` 2026-12-21 Art handoff: one ready-to-paste ChatGPT file per pack
 - `195810f` 2026-12-21 Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff
 - `107a2e2` 2026-12-20 Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon

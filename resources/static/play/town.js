@@ -37,7 +37,7 @@ class TownScene extends Phaser.Scene{
       this.wander(s);
     }
     this.townExtras();
-    this.hero=heroImg(this,...spawn,54).setDepth(10);
+    this.hero=heroImg(this,...spawn,54).setDepth(10);this.leaving=false;
     if(this.registry.get('waystoneArrival')===id){
       this.registry.remove('waystoneArrival');
       const stone=this.places.find(place=>place.id==='waystone');
@@ -47,6 +47,11 @@ class TownScene extends Phaser.Scene{
       this.registry.remove('enterKingsGate');
       const gate=this.places.find(place=>place.id==='gate');
       this.hero.setPosition(gate.x,gate.y-105);
+    }
+    if(this.vid && this.registry.get('enterVillageGate')){ // walked in from the map: appear just inside the gate
+      this.registry.remove('enterVillageGate');
+      const gate=this.places.find(place=>place.id==='vgate');
+      if(gate)this.hero.setPosition(gate.x,gate.y-105);
     }
     const resume=this.registry.get('resume');
     if(resume?.k===this.sys.settings.key){
@@ -131,6 +136,12 @@ class TownScene extends Phaser.Scene{
     const y=Math.floor(capital.y*WORLD_SCALE/48)*48;
     this.registry.set('resume',{k:'map',x,y:y+94});
     this.scene.start('map');
+  }
+  leaveVillage(){
+    if(this.leaving)return;this.leaving=true;this.open=true;
+    const n=VILLAGE_NODES.find(x=>x.vid===this.vid);
+    if(n)this.game.registry.set('resume',{k:'map',x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE+70});
+    this.cameras.main.fadeOut(220,0,0,0);this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start('map'));
   }
   openPack(){
     this.registry.set('resume',{k:this.sys.settings.key,x:this.hero.x,y:this.hero.y});
@@ -259,6 +270,10 @@ class TownScene extends Phaser.Scene{
         this.leaveCapital();
         return;
       }
+    }
+    if(!this.open && this.vid && this.vid!=='cloudgate'){ // villages: walk out through the gate (Cloud Gate's gate leads to the mountain roads instead)
+      const gate=this.places.find(place=>place.id==='vgate');
+      if(gate && Math.abs(this.hero.x-gate.x)<42 && this.hero.y>=gate.y+82){this.leaveVillage();return;}
     }
     this.folk.forEach(f=>{
       f.sh.setPosition(f.x,f.y+20);
