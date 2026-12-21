@@ -61,8 +61,9 @@ function artPose(img,n,frame,h,foot){
 // Painted hero. Standing: the front pose (or a side stance in fights). Moving: the 4-frame walk.
 // img.play('attack'|'dodge'|'hurt'|'death') runs a one-shot from the animation strips.
 const HERO_PLAY={cast:[[0,80],[1,90],[2,120],[3,100]],heavy:[[0,110],[1,100],[2,140],[3,120]],ult:[[0,110],[1,110],[2,120],[3,130],[4,150],[5,110]],attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
-function heroArt(scene,x,y,size,type){
-  const idle=heroArtName(type),walk=heroArtName(type,true),A=heroAnim(type),h=size*1.6,foot=size/2;
+function heroArt(scene,x,y,size,type,feet){
+  /* feet: 0 puts the feet at y (default: y is half a size above the feet) */
+  const idle=heroArtName(type),walk=heroArtName(type,true),A=heroAnim(type),h=size*1.6,foot=feet===undefined?size/2:feet;
   if(!artReady(scene,idle))return null;
   const img=scene.add.image(x,y,artKey(idle));artPose(img,idle,0,h,foot);
   const has=k=>artReady(scene,A[k]);
