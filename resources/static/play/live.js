@@ -80,6 +80,10 @@ class LiveFight{
       if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
       else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
       else if(/Spirit shield broken/.test(l)){artPuff(s,'fx-shield-break',this.foe.x,this.foe.y-30,170,46,60,{add:true});s.cameras.main.shake(180,.01);}
+      else if(/^Sword Intent!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'SWORD INTENT','#dff6ff',22);artPuff(s,'fx-move-slash',this.foe.x,this.foe.y-20,150,44,55,{add:true});}
+      else if(/^From the shadows!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'FROM THE SHADOWS','#c9a8ff',20);artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
+      else if(/^You vanish/.test(l)){this.pop(this.hero.x,this.hero.y-90,'VANISH','#c9a8ff',18);artPuff(s,'fx-move-stealth',this.hero.x,this.hero.y,120,44,55,{add:true});}
+      else if(/^Iron Body/.test(l))this.pop(this.hero.x,this.hero.y-90,'IRON BODY +1','#ffd98a',16);
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
       this.lines.push(l);}
     this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);

@@ -391,17 +391,21 @@ public final class GameSession {
         if(value.equals("swing")){
             require(now>=RealTime.get(claimed,"swing"),"Too fast.");
             boolean counter=claimed.remove("rt:open");
-            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(counter?RealTime.rule(area).counter():1));
+            double cls=RealTime.classStrike(claimed,player.getPlayerClass());
+            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(counter?RealTime.rule(area).counter():1)*cls);
             require(r.accepted(),String.join(" ",r.events()));
             if(counter)say("Counter!");
+            if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
         }else if(value.equals("charge")){
             require(now>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
             boolean counter=claimed.remove("rt:open");
-            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1));
+            double cls=RealTime.classStrike(claimed,player.getPlayerClass());
+            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1)*cls);
             require(r.accepted(),String.join(" ",r.events()));
+            RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
             say("Charged strike!");
         }else if(value.startsWith("ability:")){
@@ -471,6 +475,7 @@ public final class GameSession {
                 if(mode!=Mode.COMBAT||combat!=fight){RealTime.clear(claimed);return true;}
             }
             if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");RealTime.addFlow(claimed,1);say("Perfect dodge! Your next strike is a counter.");}
+            if(CombatEngine.damaging(planned)&&last.outcome()==CombatResult.Outcome.ACTIVE)RealTime.afterEnemyBlow(claimed,player.getPlayerClass(),evaded,evaded&&d>=strike-RealTime.PERFECT).ifPresent(this::say);
             strike+=beat;
         }
         if(strike+RealTime.GRACE<=now)strike=now+beat;

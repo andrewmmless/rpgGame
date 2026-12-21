@@ -57,6 +57,35 @@ final class RealTime {
     static void restartClock(Set<String> flags){flags.removeIf(f->f.startsWith("rt:")&&KEEP.stream().noneMatch(f::startsWith));}
     private static long left(Set<String> flags,String key,long plus,long now){long t=get(flags,key);return t==0?0:Math.max(0,t+plus-now);}
 
+    /** Nine Peaks class mechanics (docs/NINE_PEAKS_CLASSES.md). Passive and simple: they only add to plain strike-and-dodge play.
+     *  Swordsman, Sword Intent: every third clean strike in a row adds a sword-qi arc (double damage); being hit resets the count.
+     *  Assassin, Vanish: a perfect dodge hides you; the next strike from hiding hits half again as hard.
+     *  Monk, Iron Body: any dodged blow builds 1 Flow. */
+    static final int INTENT_EVERY=3;static final double INTENT_SCALE=2, VANISH_SCALE=1.5;
+    static boolean peaks(Set<String> flags){return Kingdoms.from(flags,"ninepeaks");}
+    /** The damage multiplier the class adds to this strike. */
+    static double classStrike(Set<String> flags,PlayerClass type){
+        if(!peaks(flags))return 1;
+        if(type==PlayerClass.WARRIOR&&get(flags,"intent")+1>=INTENT_EVERY)return INTENT_SCALE;
+        if(type==PlayerClass.ROGUE&&flags.contains("rt:hidden"))return VANISH_SCALE;
+        return 1;
+    }
+    /** After a strike lands: count Sword Intent, leave hiding. Returns the line to show, if any. */
+    static Optional<String> afterClassStrike(Set<String> flags,PlayerClass type,double scale){
+        if(!peaks(flags))return Optional.empty();
+        if(type==PlayerClass.WARRIOR){if(scale>=INTENT_SCALE){set(flags,"intent",0);return Optional.of("Sword Intent! A sword-qi arc cuts through.");}set(flags,"intent",get(flags,"intent")+1);}
+        if(type==PlayerClass.ROGUE&&flags.remove("rt:hidden"))return Optional.of("From the shadows!");
+        return Optional.empty();
+    }
+    /** After the foe swings a real blow: a hit breaks Sword Intent; a perfect dodge hides an Assassin; any dodge feeds a Monk's Flow. */
+    static Optional<String> afterEnemyBlow(Set<String> flags,PlayerClass type,boolean evaded,boolean perfect){
+        if(!peaks(flags))return Optional.empty();
+        if(type==PlayerClass.WARRIOR&&!evaded)set(flags,"intent",0);
+        if(type==PlayerClass.ROGUE&&perfect){flags.add("rt:hidden");return Optional.of("You vanish into the shadows.");}
+        if(type==PlayerClass.CLERIC&&evaded&&!perfect){addFlow(flags,1);return Optional.of("Iron Body: the blow feeds your Flow.");}
+        return Optional.empty();
+    }
+
     /** What the client needs to draw the fight: how long until each timer is ready. */
     static Map<String,Object> view(Set<String> flags,Enemy enemy,int round,List<Ability> abilities,long now,Area area){
         Map<String,Object> v=new LinkedHashMap<>();
@@ -77,6 +106,7 @@ final class RealTime {
         v.put("window",rule(area).window());v.put("rule",rule(area).text());
         v.put("working",flags.contains("rt:work"));
         v.put("wave",RouteHazard.value(flags,"wave",0));
+        v.put("intent",get(flags,"intent"));v.put("hidden",flags.contains("rt:hidden"));
         return v;
     }
 }
