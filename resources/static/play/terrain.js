@@ -4,11 +4,13 @@
 // Sheets are 4x4 cells of 128 px: 0-3 are plain fills; in the March road sheet 4-15 are edges and corners
 // (4-7 edge on top, bottom, left, right; 8-11 outer corners; 12-15 inner corners).
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
+function v2(n,old){return artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
 const PG={CH:16,PX:32,BLOCK:4,X0:360,X1:440,FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
-  CIND:['tiles-woods','tiles-neutral-hills','tiles-blend-cind-neutral','tiles-neutral-scrub','tiles-caves','tiles-shore','tiles-neutral-woodland'],
-  EAST:['tiles-neutral-plain','tiles-cloudfoot','tiles-jade-river','tiles-blend-sect-ridge','tiles-cloudsea-ridge'],
-  ROAD_CIND:'tiles-road-cind-dirt',ROAD_PEAKS:'tiles-road-peaks-gravel',ROAD_MARCH:'tiles-highway-dirt',WATER:'tiles-ford'};
+  // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
+  CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
+  EAST:[v2('march','tiles-neutral-plain'),v2('cloudfoot','tiles-cloudfoot'),v2('jade-gorge','tiles-jade-river'),v2('sect-stone','tiles-blend-sect-ridge'),v2('ridge','tiles-cloudsea-ridge')],
+  ROAD_CIND:'tiles-road-cind-dirt',ROAD_PEAKS:'tiles-road-peaks-gravel',ROAD_MARCH:'tiles-highway-dirt',WATER:v2('water','tiles-ford')};
 PG.SHEETS=[...PG.CIND,...PG.EAST,PG.ROAD_CIND,PG.ROAD_PEAKS,PG.ROAD_MARCH,PG.WATER];
 class PaintedGround{
   /** road(x,y): road tile. skip(x,y): keep the code ground (water, estates, town floors). biomeOf(x,y): the biome object. */
@@ -47,6 +49,7 @@ class PaintedGround{
       if(!t.has('c15')){
         for(let i=0;i<16;i++)t.add('c'+i,0,(i%4)*128,Math.floor(i/4)*128,128,128);
         for(let v=0;v<4;v++)for(let sx=0;sx<4;sx++)for(let sy=0;sy<4;sy++)t.add('s'+v+'_'+sx+'_'+sy,0,(v%4)*128+sx*32,sy*32,32,32);
+        if(/^ground-v2-/.test(name))for(let k=0;k<16;k++)for(let sx=0;sx<4;sx++)for(let sy=0;sy<4;sy++)t.add('g'+k+'_'+sx+'_'+sy,0,(k%4)*128+sx*32,Math.floor(k/4)*128+sy*32,32,32);
       }
       this.stamp[name]=sc.make.image({key:artKey(name),frame:'c0',add:false}).setOrigin(0).setScale(PG.PX/128);
     }
@@ -55,12 +58,25 @@ class PaintedGround{
   /** One tile of a fill: the world is cut into 4x4-tile blocks, each showing one fill cell (random variant and flip), so the painting reads at a larger scale and does not repeat every tile. */
   fill(rt,name,x,y,px,py,alpha){
     const B=PG.BLOCK;
+    if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (and flip) per 4x4 block is enough
+      const bx=Math.floor(x/B),by=Math.floor(y/B),h=this.hash(bx,by),fx=!!(h&16),fy=!!(h&32),sx=((x%B)+B)%B,sy=((y%B)+B)%B;
+      const im=this.stamp[name].setFrame('g'+(h%16)+'_'+(fx?B-1-sx:sx)+'_'+(fy?B-1-sy:sy)).setScale(PG.PX/32).setAlpha(alpha).setFlip(fx,fy);
+      rt.batchDraw(im,px,py);return;
+    }
     // two staggered layers: the base cell (flipped at random, so its seams match) and a second variant, offset by half a block and faint, which hides the seams
     const lay=(ox,oy,variant,a)=>{
       const X=x+ox,Y=y+oy,bx=Math.floor(X/B),by=Math.floor(Y/B),h=this.hash(bx+ox*7,by+oy*7),fx=!!(h&4),fy=!!(h&8),sx=((X%B)+B)%B,sy=((Y%B)+B)%B,v=variant>=0?variant:1+h%3;
       const im=this.stamp[name].setFrame('s'+v+'_'+(fx?B-1-sx:sx)+'_'+(fy?B-1-sy:sy)).setScale(PG.PX/32).setAlpha(a).setFlip(fx,fy);
       rt.batchDraw(im,px,py);};
     lay(0,0,0,alpha);lay(2,2,-1,alpha*.3);
+  }
+  /** Scatter decals (tufts, pebbles, leaves) for a ground: about one tile in nine carries one, never on roads, water or town floors. */
+  decalSheets(need){const m={};for(const n of need)if(/^ground-v2-/.test(n)&&!/water/.test(n)){const d='decals-'+n.slice(10);if(artOk(d)&&this.have(d))m[n]=d;}return m;}
+  scatter(rt,decals,x,y,px,py,h){
+    const sheet=this.fillSheet(x,y),d=decals[sheet];if(!d||(h%9)!==0)return;
+    const k=(h>>>5)%16,jx=((h>>>9)%24)-4,jy=((h>>>14)%24)-4;
+    const im=this.stamp[d].setFrame('c'+k).setScale(.5).setAlpha(1).setFlip(!!(h&1024),false);
+    rt.batchDraw(im,px+jx-16,py+jy-16);
   }
   draw(rt,name,f,px,py,alpha,h){
     const im=this.stamp[name].setFrame('c'+f).setScale(PG.PX/128).setAlpha(alpha).setFlip(false,false);
@@ -80,14 +96,17 @@ class PaintedGround{
       if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x)){for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){const o=this.fillSheet(x+dx,y+dy);if(o!==sheet&&(this.hash(x*3+dx,y*5+dy)&1)){mix=o;need.add(o);break;}}}
       tiles.push([i,j,x,y,sheet,f,under,k,mix]);}
     if(!tiles.length)return null;
+    for(const n of [...need])if(/^ground-v2-/.test(n)&&!/water/.test(n)&&artOk('decals-'+n.slice(10)))need.add('decals-'+n.slice(10));
     for(const name of need)if(!this.have(name))return undefined; // wait for the sheet
     const rt=this.s.add.renderTexture(cx*n*this.S,cy*n*this.S,n*PG.PX,n*PG.PX).setOrigin(0).setScale(this.S/PG.PX).setDepth(.05);
+    const decals=this.decalSheets(need);
     rt.beginDraw(); // one framebuffer bind for the whole chunk, not one per tile (each bind stalls the GPU)
     for(const [i,j,x,y,sheet,f,under,k,mix] of tiles){
       const h=this.hash(x,y),px=i*PG.PX,py=j*PG.PX;
       if(under)this.fill(rt,under,x,y,px,py,Math.min(1,(Math.min(x-PG.X0+1,PG.X1-x))/4));
       if(f<0)this.fill(rt,sheet,x,y,px,py,k);else this.draw(rt,sheet,f,px,py,k,h);
       if(mix)this.fill(rt,mix,x,y,px,py,.5);
+      else if(f<0&&k>=.99&&decals)this.scatter(rt,decals,x,y,px,py,h);
     }
     rt.endDraw();
     return rt;

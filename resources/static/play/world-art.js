@@ -156,6 +156,14 @@ function paintKingdomGround(ctx,x,y,roll,biome){
 }
 
 // Small original silhouettes share a cached pixel texture per region and variation.
+// Painted scenery strips (Part 10 H): 6 cells of 64x72 per region. A prop picks one cell by its position; until a strip is loaded the code silhouette below is used.
+const SCENERY={'The King’s Forest':'scenery-kings-forest','Stonefang Highlands':'scenery-stonefang','The Crown Estates':'scenery-crown-estates','Lanternfall Heath':'scenery-lanternfall','Ashwatch Barrens':'scenery-ashwatch','Saltreach Coast':'scenery-saltreach','The Reedwater Fens':'scenery-reedwater','Wayfarers’ March':'scenery-march','Cloudfoot Valley':'scenery-cloudfoot','Jade River Gorges':'scenery-jade-gorge','The Sect Peaks':'scenery-sect-peaks','Heaven’s Ridge':'scenery-heavens-ridge'};
+/** [textureKey, frame] for a painted prop, or null while its strip is not loaded. */
+function sceneryProp(scene,biome,col,row){
+  const n=SCENERY[biome.name];if(!n||!artReady(scene,n))return null;
+  const t=scene.textures.get(artKey(n));if(!t.has('p5'))for(let i=0;i<6;i++)t.add('p'+i,0,i*64,0,64,72);
+  return [artKey(n),'p'+(((col*7+row*13)>>1)%6+6)%6];
+}
 function kingdomProp(scene,biome,variant){
   const key='kingdom-prop-'+biome.name+'-'+variant;
   if(scene.textures.exists(key))return key;

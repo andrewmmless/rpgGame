@@ -162,7 +162,16 @@ def main():
             elif folder in ('tiles', 'portraits'):
                 webp = os.path.join(d, name + '.webp')
                 if not os.path.exists(webp) or os.path.getmtime(webp) < os.path.getmtime(path):
-                    im.convert('RGB').save(webp, 'WEBP', quality=90, method=6)
+                    # scatter decals keep their transparency; ground sheets are opaque
+                    (im.convert('RGBA') if name.startswith('decals-') else im.convert('RGB')).save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
+                    changed += 1
+                w, h = im.size
+                manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
+            elif name.startswith('scenery-'):
+                # map scenery strips: 6 cells of 64x72, kept exactly as drawn so the cells stay aligned
+                webp = os.path.join(d, name + '.webp')
+                if not os.path.exists(webp) or os.path.getmtime(webp) < os.path.getmtime(path):
+                    im.convert('RGBA').save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
                     changed += 1
                 w, h = im.size
                 manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
