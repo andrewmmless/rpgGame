@@ -60,7 +60,7 @@ function openPath(ui){
     ms.slice(0,8).forEach((m,i)=>{const col=i%2,row=Math.floor(i/2),x=60+col*((W-120)/2),yy=y+row*34;
       T(x,yy,m.name,12,PATH_COL.cream,{w:(W-120)/2-110});
       for(let s=0;s<10;s++)G.fillStyle(s<m.stars?PATH_COL.gold:0x2a2030,1).fillRect(x+(W-120)/2-104+s*9,yy+3,7,12);
-      T(x,yy+16,m.stars>=10?'Perfected':m.stars>=5?'Cheaper to use · next star in '+(Cultivation_USES-m.uses%Cultivation_USES)+' uses':(m.uses%Cultivation_USES===0&&m.uses?'':'')+'Use it in fights to master it',10,PATH_COL.mut,{b:false,st:0});});
+      T(x,yy+16,Cultivation_RANK(m.stars)+(m.stars>=10?' · perfected':' · next star in '+(Cultivation_USES-m.uses%Cultivation_USES)+' uses'),10,PATH_COL.mut,{b:false,st:0});});
   }
   const close=()=>closePath(ui);
   // actions: meditate and break through, enabled only when the server would allow them (in a town or village)
@@ -78,4 +78,6 @@ function openPath(ui){
   ui._pathKey=e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')close();};window.addEventListener('keydown',ui._pathKey);
 }
 const Cultivation_USES=4;
+/** Mastery rank from stars: Novice, Proficient, Expert, Master, Grandmaster, Transcendent. Divine is reserved for later. */
+function Cultivation_RANK(st){return ['Novice','Novice','Proficient','Proficient','Expert','Expert','Master','Master','Grandmaster','Grandmaster','Transcendent'][Math.max(0,Math.min(10,st))];}
 function closePath(ui){if(!ui.pathLayer)return;ui.pathLayer.destroy(true);ui.pathLayer=null;window.removeEventListener('keydown',ui._pathKey);}
