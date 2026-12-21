@@ -3,7 +3,7 @@
 This is the second art pass: animation, ground tiles, portraits, sects, more enemies, interface polish and combat effects.
 
 **If ChatGPT can read and push to the GitHub repo**, send it this one message:
-> Read `docs/art-packs/PART-2.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each one with its exact file name in the folder it names, then commit and push to that same branch. When you finish, list what you made and what you skipped.
+> Read `docs/art-packs/PART-2.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each one with its exact file name in the folder it names, then commit and push to that same branch. Only add new image files under `resources/static/play/art/`; do not edit or delete any other file. Pull the latest branch right before you push, and never force-push. When you finish, list what you made and what you skipped.
 
 **If ChatGPT can't reach the repo**, copy everything below the line into a new ChatGPT chat. Download the images, put them in the folders named, then push them or upload them, and tell Claude "Part 2 art is in".
 
