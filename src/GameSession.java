@@ -74,7 +74,7 @@ public final class GameSession {
             case "breakthrough" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
                 enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
-                say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Defend when it gathers strength.");
+                say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Dodge when the red ring closes.");
             }
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
             case "rival" -> {
@@ -291,7 +291,7 @@ public final class GameSession {
         if(claimed.contains("tutorial:active")&&result.outcome()!=CombatResult.Outcome.ACTIVE){
             claimed.remove("tutorial:active");mode=Mode.TOWN;enemy=null;combat=null;
             if(result.outcome()==CombatResult.Outcome.VICTORY){claimed.add("tutorial:done");if(claimed.add("training"))player.gainXp(15);say(Cultivation.from(claimed)?"Elder Haneul: ‘Strike, read the wind-up, brace, finish. Everything else is decoration.’ The Misty Stair waits beyond the village gate.":"Elin: ‘Good. Strike, read the wind-up, brace, finish. That is all fighting is.’ The commission waits at the barracks.");}
-            else{player.setHealth(Math.max(player.getHealth(),player.getMaxHealth()/2));say(Cultivation.from(claimed)?"Haneul flicks a pebble and the wolf runs. ‘Again. Defend when it gathers strength.’":"Elin drives the wolf off. ‘Again, when you are ready. Defend when it gathers strength.’ Find the lesson at the Noticeboard.");}
+            else{player.setHealth(Math.max(player.getHealth(),player.getMaxHealth()/2));say(Cultivation.from(claimed)?"Haneul flicks a pebble and the wolf runs. ‘Again. Dodge when the red ring closes.’":"Elin drives the wolf off. ‘Again, when you are ready. Dodge when the red ring closes.’ Find the lesson at the Noticeboard.");}
             return;
         }
         if(rivalActive()){
@@ -330,16 +330,15 @@ public final class GameSession {
             default -> { }
         }
     }
-    /** Real-time fights: Nine Peaks only for now. The classic "combat" command still works everywhere. */
-    private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!rivalActive()&&towerFloor==0&&PostGame.active(claimed)==null&&!claimed.contains("style:classic")&&"ninepeaks".equals(Kingdoms.current(claimed).id());}
+    /** Real-time fights everywhere: road fights, guardians, rivals, the tower, bounties and trials. The classic "combat" command still works for tests and old clients. */
+    private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
         require(actionFight(),"There is no real-time fight here.");
         value=Objects.requireNonNull(value);
         long now=clock.getAsLong(),strike=RealTime.get(claimed,"strike");
         if(strike==0||strike<now-RealTime.STALE){RealTime.clear(claimed);RealTime.set(claimed,"strike",now+RealTime.FIRST);}
         if(value.equals("dodge")){long d=RealTime.get(claimed,"dodge");require(d==0||now>=d+RealTime.DODGE_COOLDOWN,"Still recovering from the last dodge.");RealTime.set(claimed,"dodge",now);}
-        CombatResult beat=beats(now);
-        if(beat!=null&&beat.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(beat,CombatAction.ATTACK,null,false,true,null);return;}
+        if(beats(now))return;
         CombatResult r=null;int before=enemy.getHealth();
         if(value.equals("swing")){
             require(now>=RealTime.get(claimed,"swing"),"Too fast.");
@@ -366,29 +365,49 @@ public final class GameSession {
             r=combat.playerMove(CombatAction.POTION,null,1);
             require(r.accepted(),String.join(" ",r.events()));
             RealTime.set(claimed,"potion",now+RealTime.POTION);
+        }else if(value.equals("objective")){
+            // The route's task (escort, light a fire, relight a lamp...) counts at the next enemy strike, as a round of work did.
+            RouteHazard hz=hazard();
+            require(hz!=null&&hz.hasAction(),"No mission objective here.");
+            require(!player.hasStatus(StatusEffect.Kind.STUN),"You are stunned.");
+            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(!claimed.contains("rt:work"),"Already at work.");
+            claimed.add("rt:work");RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
+            if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
+            return;
         }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
         else require(value.equals("tick")||value.equals("dodge"),"Unknown action.");
         if(r==null)return;
         if(enemy.getHealth()<before)RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());
         r.events().forEach(this::say);
-        if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,null,false,true,null);
+        if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,hazard(),false,true,null);
     }
     /** Resolve every enemy strike that has landed (plus grace). A dodge just before a strike avoids it. */
-    private CombatResult beats(long now){
-        CombatResult last=null;long strike=RealTime.get(claimed,"strike"),beat=RealTime.beat(enemy);
+    /** Returns true when a strike (or the route hazard after it) ended the fight; afterResult has then run. */
+    private boolean beats(long now){
+        CombatResult last;long strike=RealTime.get(claimed,"strike"),beat=RealTime.beat(enemy);
+        RouteHazard hz=hazard();
         for(int i=0;i<6&&strike+RealTime.GRACE<=now&&combat.getOutcome()==CombatResult.Outcome.ACTIVE;i++){
             long d=RealTime.get(claimed,"dodge");
             boolean evaded=d>0&&d>=strike-RealTime.WINDOW&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
+            boolean work=claimed.remove("rt:work")&&!player.hasStatus(StatusEffect.Kind.STUN);
+            if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
             last=combat.enemyBeat(evaded,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
             RealTime.set(claimed,"dmg",0);
             last.events().forEach(this::say);
+            if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
+            if(hz!=null){
+                // A dodge counts as bracing for the hazard (rockfall, the company's wounds).
+                CombatEngine fight=combat;afterResult(last,evaded?CombatAction.DEFEND:CombatAction.ATTACK,hz,work,true,planned);
+                if(mode!=Mode.COMBAT||combat!=fight){RealTime.clear(claimed);return true;}
+            }
             if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");say("Perfect dodge! Your next strike is a counter.");}
             strike+=beat;
         }
         if(strike+RealTime.GRACE<=now)strike=now+beat;
         if(combat.getOutcome()==CombatResult.Outcome.ACTIVE)RealTime.set(claimed,"strike",strike);
-        return last;
+        return false;
     }
     private void applyDeathPenalty(){
         deaths++;int tier=penaltyTier(),percent=15+5*tier;

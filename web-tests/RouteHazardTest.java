@@ -18,7 +18,7 @@ class RouteHazardTest {
     @Test void rockfallLandsOnTheFourthRoundAndBracingHalvesIt(){
         GameSession g=at(4,PlayerClass.WARRIOR,3);
         for(int i=0;i<3;i++)g.command("combat","DEFEND");
-        assertTrue(g.snapshot().log().stream().anyMatch(l->l.contains("Rocks will fall next round")));
+        assertTrue(g.snapshot().log().stream().anyMatch(l->l.contains("Rocks will fall next")));
         g.command("combat","DEFEND");
         assertTrue(g.snapshot().log().stream().anyMatch(l->l.contains("You brace as the roof falls")));
     }

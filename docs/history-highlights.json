@@ -489,6 +489,14 @@
         "ux"
       ],
       "text": "Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley."
+    },
+    {
+      "title": "Every fight is real-time",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock."
     }
   ],
   "next": [

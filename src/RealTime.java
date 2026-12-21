@@ -1,7 +1,7 @@
 import java.util.*;
 
 /**
- * Timing for real-time fights (Nine Peaks prototype). The enemy strikes on a clock; the player swings,
+ * Timing for real-time fights, used for every fight. The enemy strikes on a clock; the player swings,
  * dodges and uses techniques whenever their own timers allow. The state lives in rt:* flags, so it
  * survives the save that follows every command. The server's clock decides everything; the client only
  * draws what the timers say.
@@ -47,6 +47,8 @@ final class RealTime {
         v.put("cooldowns",cd);
         v.put("counter",flags.contains("rt:open"));
         v.put("window",WINDOW);
+        v.put("working",flags.contains("rt:work"));
+        v.put("wave",RouteHazard.value(flags,"wave",0));
         return v;
     }
 }

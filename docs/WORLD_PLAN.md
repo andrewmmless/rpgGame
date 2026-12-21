@@ -14,7 +14,7 @@ Story stays light: short scenes that set the mood, never a chapter you have to f
 Everything is original: names, characters, art and rules. We borrow broad genre ideas (sects, realms, breakthroughs, holy orders, gates), never a specific series' characters, names or signature systems.
 
 ## 2. What every kingdom shares (already built)
-- Levels 1–60 (the engine allows up to 100), the turn-based combat engine, wind-up and defend reading, abilities and cooldowns.
+- Levels 1–60 (the engine allows up to 100), the combat engine (now played in real time: wind-ups read and dodged), abilities and cooldowns.
 - Gear, rarities, upgrades, the forge, gathering and crafting.
 - Routes of 5 stops with a hazard per route, region bosses with their own mechanics, bounties and rematches.
 - Co-op dungeons, villages with residents, side requests, the quest tracker.

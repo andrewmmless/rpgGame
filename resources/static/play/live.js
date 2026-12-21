@@ -24,8 +24,10 @@ class LiveFight{
     this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
     this.lines=[];
+    this.foeKey=LiveFight.key();
+    this.hz=s.add.text(s.cameras.main.width-14,64,'',{align:'right',fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',backgroundColor:'#1a120cdd',padding:{x:10,y:6},stroke:'#000',strokeThickness:2,lineSpacing:3}).setOrigin(1,0).setScrollFactor(0).setDepth(60);
     const kb=s.input.keyboard;
-    kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());
+    kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
     s.input.mouse&&s.input.mouse.disableContextMenu();
     s.input.on('pointerdown',p=>{if(p.y>H)return;if(p.rightButtonDown())this.dodge();else this.strike();});
     s.registry.set('noNav',true);s.registry.set('coHotbar',true);s.registry.set('hint','');
@@ -50,6 +52,7 @@ class LiveFight{
     this.sync((t0+performance.now())/2);
     this.react(before);
     if(game.mode!=='COMBAT'){this.end();return;}
+    if(LiveFight.key()!==this.foeKey){this.over=true;this.s.scene.restart();return;} // a new foe stepped in (siege waves)
     const q=this.queue;this.queue=null;if(q)this.send(q);
   }
   react(b){
@@ -91,6 +94,12 @@ class LiveFight{
     else{this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));}
     FX.sfx('step');this.send('dodge');
   }
+  /** The route's task (escort the wagons, light a signal fire...): resolves at the next enemy strike. */
+  work(){
+    const mo=game.missionObjective;if(!mo||this.over)return;const now=performance.now();
+    if(now<this.swingAt-40||game.action?.working){FX.sfx('deny');return;}
+    this.swingAt=now+1000;FX.burst(this.s,this.hero.x,this.hero.y-20,0x9ad8ff,18,240);FX.sfx('click');this.send('objective');
+  }
   tech(i){
     const a=this.abil[i];if(!a||this.over)return;const now=performance.now();
     if(now<(this.cd[a.id]||0)||now<this.swingAt-40||game.player.resource<a.cost){FX.sfx('deny');return;}
@@ -101,11 +110,12 @@ class LiveFight{
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
     p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>Space strike · Shift dodge as the red ring closes · 1–'+this.abil.length+' techniques</p>'+
+      (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
     this.abil.forEach((a,i)=>{$('lf-'+i).onclick=()=>this.tech(i);});
     const pb=$('lf-p');if(pb)pb.onclick=()=>{if(performance.now()>=this.potionAt)this.send('potion');};
-    $('lf-f').onclick=()=>this.send('flee');
+    $('lf-f').onclick=()=>this.send('flee');const ob=$('lf-o');if(ob)ob.onclick=()=>this.work();
     this.refreshPanel();
   }
   refreshPanel(){
@@ -113,6 +123,8 @@ class LiveFight{
     this.abil.forEach((a,i)=>{const el=$('lf-'+i);if(!el)return;const left=Math.max(0,(this.cd[a.id]||0)-now);
       const label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost);if(el.textContent!==label)el.textContent=label;
       const dis=left>0||game.player.resource<a.cost;if(el.disabled!==dis)el.disabled=dis;});
+    const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';if(this.hz.text!==t)this.hz.setText(t).setVisible(!!t);
+    const ob=$('lf-o');if(ob){const dis=!!game.action?.working||now<this.swingAt-40;if(ob.disabled!==dis)ob.disabled=dis;}
     const pb=$('lf-p');if(pb){const label='Potion ('+game.player.potions+')';if(pb.textContent!==label)pb.textContent=label;const dis=!game.player.potions||game.player.health>=game.player.maxHealth;if(pb.disabled!==dis)pb.disabled=dis;}
   }
   drawBar(){const e=game.enemy;if(!e)return;this.bar.width=112*Math.max(0,e.health)/Math.max(1,e.maxHealth);}
@@ -148,8 +160,9 @@ class LiveFight{
     // Ask the server to resolve a strike just after it lands, and check in now and then.
     if(!this.busy&&(now>=this.tickAt||now-this.lastSend>1200)){this.tickAt=now+700;this.send('tick');}
   }
+  static key(){const e=game.enemy||{};return e.name+'|'+e.maxHealth+'|'+(game.action?.wave||0);}
   end(){
-    this.over=true;const s=this.s;this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    this.over=true;const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
     $('panel').innerHTML='';s.registry.set('coHotbar',false);
     if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');if(this.hero.play&&artReady(s,heroAnim(game.player.type).hurt))this.hero.play('death');else s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
     FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);this.foe.pose&&this.foe.pose(3);this.hero.stance='front';

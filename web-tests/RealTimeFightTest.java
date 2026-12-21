@@ -1,7 +1,7 @@
 import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
-/** Real-time fights in the Nine Peaks: the enemy strikes on a clock; you swing, dodge and use techniques. */
+/** Real-time fights (every kingdom): the enemy strikes on a clock; you swing, dodge and use techniques. */
 class RealTimeFightTest {
     long now=1_000_000;
     GameSession disciple(PlayerClass type,int seed){GameSession g=NinePeaksTest.disciple(type,seed);g.useClock(()->now);return g;}
@@ -38,9 +38,9 @@ class RealTimeFightTest {
         @SuppressWarnings("unchecked") Map<String,Long> cd=(Map<String,Long>)act(g).get("cooldowns");
         assertTrue(cd.get(a.id())>=RealTime.MIN_COOLDOWN,"cooldowns count in milliseconds");
         g.command("combat","ATTACK");assertEquals("COMBAT",g.snapshot().mode(),"classic commands still resolve a round");
-        GameSession c=new GameSession(PlayerClass.WARRIOR.create("C"),new Random(3));c.command("tutorial","");
-        assertNull(c.view().get("action"),"Cindergard keeps turn-based fights");
-        assertThrows(IllegalArgumentException.class,()->c.command("act","swing"));
+        GameSession c=new GameSession(PlayerClass.WARRIOR.create("C"),new Random(3));c.useClock(()->now);c.command("tutorial","");
+        assertNotNull(c.view().get("action"),"Cindergard fights are real-time too");
+        c.command("act","tick");c.command("act","swing");
     }
 
     /** A player bot. skill is the chance it dodges a dangerous strike in time; the rest of the time it swings through. */
@@ -50,7 +50,9 @@ class RealTimeFightTest {
             Map<String,Object> a=act(g);if(a==null)return;
             Player p=g.player();long strikeIn=ms(a,"strikeIn");boolean trial=g.snapshot().claimed().contains("asc:duel");
             boolean done=false;
-            if(Boolean.TRUE.equals(a.get("dangerous"))&&strikeIn<=150&&strikeIn>100&&ms(a,"dodgeIn")==0&&r.nextDouble()<skill)done=tryAct(g,"dodge");
+            String hz=HazardBot.choice(g,p);
+            if(hz!=null&&hz.equals("combat:OBJECTIVE")&&!Boolean.TRUE.equals(a.get("working"))&&ms(a,"swingIn")==0)done=tryAct(g,"objective");
+            if(!done&&Boolean.TRUE.equals(a.get("dangerous"))&&strikeIn<=150&&strikeIn>100&&ms(a,"dodgeIn")==0&&r.nextDouble()<skill)done=tryAct(g,"dodge");
             if(!done&&!trial&&p.getHealth()<p.getMaxHealth()*.35&&p.getPotions()>0&&ms(a,"potionIn")==0)done=tryAct(g,"potion");
             if(!done&&ms(a,"swingIn")==0){
                 @SuppressWarnings("unchecked") Map<String,Long> cd=(Map<String,Long>)a.get("cooldowns");
@@ -84,6 +86,35 @@ class RealTimeFightTest {
             }
             System.out.println("real-time "+type+": runs "+runs+", deaths "+deaths+", level "+g.player().getLevel()+", "+NinePeaksTest.asc(g).get("title"));
             assertTrue(runs<=8,type+" took "+runs+" runs");assertTrue(deaths<=2,type+" died "+deaths+" times");
+        }
+    }
+
+    @Test void cindergardRoadsPlayInRealTimeWithTheirHazards(){
+        for(PlayerClass type:PlayerClass.values()){
+            GameSession g=new GameSession(type.create("K"),new Random(40+type.ordinal()));g.useClock(()->now);Random r=new Random(type.ordinal());
+            g.command("tutorial","");fight(g,.8,r);assertTrue(g.snapshot().claimed().contains("tutorial:done"),type+" tutorial");
+            int runs=0,deaths=0;
+            for(SubArea route:SubArea.ALL.stream().filter(x->x.area().getKingdom().equals("cindergard")).toList()){
+                while(!route.complete(g.snapshot().claimed(),g.snapshot().cleared())&&runs<80){
+                    runs++;
+                    if(g.snapshot().mode().equals("DEFEAT")){deaths++;g.command("recover","");}
+                    if(!g.snapshot().mode().equals("TOWN"))g.command("town","");
+                    g.command("rest","");
+                    g.command("adventure",route.area().name()+":"+route.index());
+                    for(int s=0;s<300;s++){String m=g.snapshot().mode();
+                        if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))break;
+                        switch(m){case "TRAIL"->g.command("continue","");case "OBJECTIVE"->g.command("objective","");case "SHRINE"->g.command("spring","");
+                            default->{assertNotNull(act(g),"every road fight is real-time");fight(g,.8,r);}}
+                    }
+                }
+                assertTrue(route.complete(g.snapshot().claimed(),g.snapshot().cleared()),type+" never cleared "+route.name());
+            }
+            if(!g.snapshot().mode().equals("TOWN"))g.command("town","");
+            g.command("rest","");g.command("rival","0");assertNotNull(act(g),"rival duels are real-time");fight(g,.8,r);assertEquals("TOWN",g.snapshot().mode());
+            g.command("rest","");g.command("tower","");g.command("continue","");
+            if(g.snapshot().mode().equals("COMBAT")){assertNotNull(act(g),"tower floors are real-time");fight(g,.8,r);}
+            System.out.println("real-time Cindergard "+type+": runs "+runs+", deaths "+deaths+", level "+g.player().getLevel());
+            assertTrue(deaths<=6,type+" died "+deaths+" times");
         }
     }
 

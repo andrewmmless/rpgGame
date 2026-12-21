@@ -210,3 +210,10 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Dialogue shows portraits. The opening uses the painted dialog box, and the status panel shows the hero portrait and a realm badge. Skill buttons sit in hotbar slots, and sect/manual icons come from their sheets. Towns have the minimap frame, an animated quest marker, and Nine Peaks villagers and sect disciples in the crowd. The canvas uses the painted arrow cursor.
 - New Cloudfoot Valley enemies: Mountain Bear, Fox Spirit, Stone Guardian Lion and Black Wind Archer.
 - Not used yet: `tiles-overworld` (the world map is still the 8 px canvas) and the hand cursor.
+
+## Real-time fights everywhere (2026-12-21)
+
+- `GameSession.actionFight()` is true for every fight now: Cindergard roads and guardians, the opening tutorial, rival duels, the Endless Tower, bounties, rematches and trials. Only a `style:classic` flag (nothing sets it) or the co-op dungeon (`CoopDungeon`, party turns) still use the turn-based screen. The classic `combat` command still works, so the older tests keep running.
+- Route hazards tick on each enemy strike (`beats()` calls `afterResult` with the hazard after every strike). A dodge counts as Defend for the hazard (rockfall, the company's wounds).
+- The hazard's task is the new `act objective` command (E key or the panel button). It locks swings for a second and counts at the next strike, like a round of work did. The action view adds `working` and `wave`. The client restarts the route scene when a siege wave brings a new foe.
+- `RealTimeFightTest.cindergardRoadsPlayInRealTimeWithTheirHazards` runs a skilled bot through all 12 Cindergard routes, a rival duel and a tower floor for every class. A bot that never dodges dies in most fights (checked by hand: about 25 deaths in 30 runs).

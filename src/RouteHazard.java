@@ -6,14 +6,14 @@ public enum RouteHazard {
     SIGNAL_FIRES("Signal fires","Search twice in a fight to light the watch fires. Once they burn, the watch's archers hit the enemy every round.","Light a signal fire",true),
     BLIGHT("Blighted ground","The grove burns you for 2% of your maximum health each round. Cleansing the ward stops it for three rounds.","Cleanse the ward",true),
     LAMPS("Failing lamps","Each fight's lamp lasts 6 rounds. Win before it fails and a trapped miner follows you out. In the dark, enemies hit 25% harder. Relighting adds 3 rounds.","Relight the lamp",false),
-    ROCKFALL("Collapsing shaft","Every fourth round the roof falls for 15% of your maximum health. The shaft groans the round before: Defend to halve it.","",true),
+    ROCKFALL("Collapsing shaft","Every fourth round the roof falls for 15% of your maximum health. The shaft groans the round before: dodge or Defend to halve it.","",true),
     WAR_DRUMS("War drums","The drums make the enemy 5% stronger every round, up to 30%. Silencing them resets the bonus. The Chieftain fights without them.","Silence the drums",false),
     HOLD_LINE("Hold the colonnade","The dead hit 20% harder, but you only have to hold: survive 6 rounds and the families are through. Guiding them counts as an extra round.","Guide the families",false),
     FLOOD("Rising water","The water rises every other round. You lose 1% of your maximum health per level, up to 4. Opening a sluice drains it. It also drains between fights.","Open a sluice",true),
     RITUAL("Ritual braziers","Braziers ward the enemy: it takes half damage until you douse one in that fight.","Douse a brazier",true),
     THIN_AIR("Thin air","You recover only half the usual resource between rounds up here. Defending recovers twice as much. Camp supplies restore 10 resource.","Share camp supplies",true),
     SIEGE("Siege","Each stop is a wave of three weaker attackers. Bracing the barricade guards you for two rounds.","Brace the barricade",false),
-    COMPANY("The company fights with you","Elin and Tessa strike every round. Each Heavy strike you do not Defend wounds one of them; after three wounds they fall back. Rallying heals a wound.","Rally the company",true);
+    COMPANY("The company fights with you","Elin and Tessa strike every round. Each Heavy strike you do not dodge or Defend wounds one of them; after three wounds they fall back. Rallying heals a wound.","Rally the company",true);
 
     public final String title,rule,action;
     /** False when the hazard leaves the guardian fight alone. */
@@ -77,8 +77,8 @@ public enum RouteHazard {
                 else if(lamp==0&&!flags.contains("mission:hz_dark_told")){flags.add("mission:hz_dark_told");events.add("Your lamp gutters out. In the dark the enemy hits harder.");}
                 else if(lamp==2)events.add("The lamp is burning low.");}
             case ROCKFALL -> {
-                if(roundsDone%4==0){boolean braced=p.hasStatus(StatusEffect.Kind.GUARD);int hurt=pct(p.getMaxHealth(),braced?7:15);events.add((braced?"You brace as the roof falls: ":"The roof comes down on you: ")+p.receiveDamage(hurt,DamageType.TRUE)+" damage.");}
-                else if(roundsDone%4==3)events.add("The shaft groans. Rocks will fall next round: Defend.");
+                if(roundsDone%4==0){boolean braced=p.hasStatus(StatusEffect.Kind.GUARD)||action==CombatAction.DEFEND;int hurt=pct(p.getMaxHealth(),braced?7:15);events.add((braced?"You brace as the roof falls: ":"The roof comes down on you: ")+p.receiveDamage(hurt,DamageType.TRUE)+" damage.");}
+                else if(roundsDone%4==3)events.add("The shaft groans. Rocks will fall next: dodge.");
                 if(worked)events.add("You search the shaft office while the dust settles.");}
             case WAR_DRUMS -> {if(worked){set(flags,"drums",0);events.add("You silence the drums. The enemy's fury drains away.");}
                 else{int drums=Math.min(6,value(flags,"drums",0)+1);set(flags,"drums",drums);if(drums%2==0)events.add("The drums beat faster. The enemy is "+(drums*5)+"% stronger.");}}
@@ -109,7 +109,7 @@ public enum RouteHazard {
             case SIGNAL_FIRES -> Math.min(2,value(flags,"worked",0))+"/2 signal fires lit";
             case BLIGHT -> value(flags,"clean",0)>0?"Ground cleansed for "+value(flags,"clean",0)+" rounds":"Ground burning: 2% health a round";
             case LAMPS -> value(flags,"lamp",6)==0?"Dark: enemy hits 25% harder":"Lamp: "+value(flags,"lamp",6)+" rounds left";
-            case ROCKFALL -> roundsDone%4==3?"Rocks fall next round: Defend":"Rocks fall in "+(4-roundsDone%4)+" rounds";
+            case ROCKFALL -> roundsDone%4==3?"Rocks fall next: dodge":"Rocks fall in "+(4-roundsDone%4)+" rounds";
             case WAR_DRUMS -> "Drums: enemy +"+(value(flags,"drums",0)*5)+"%";
             case HOLD_LINE -> boss?"":"Held "+Math.min(6,value(flags,"held",0))+"/6 rounds";
             case FLOOD -> "Water level "+value(flags,"water",0)+"/4";
