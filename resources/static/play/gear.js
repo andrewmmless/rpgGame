@@ -206,13 +206,13 @@ class PackScene extends Phaser.Scene{
     this.sel=sel;
     // equipped slots
     ['WEAPON','ARMOUR','CHARM'].forEach((slot,i)=>{
-      const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=12+i*(Math.min(292,(W-24)/3)),y=62;
-      this.add.rectangle(x,y,Math.min(280,(W-24)/3-12),92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
-      this.add.text(x+100,y+10,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
-      if(row){this.add.rectangle(x+48,y+46,70,70,0x14100e).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+48,y+46,60,row.item);
-        this.add.text(x+96,y+30,row.item.name,{fontFamily:'Georgia',fontSize:'17px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:176}});
-        this.add.text(x+96,y+66,'+'+row.item.power+' '+(slot==='WEAPON'?'attack':slot==='CHARM'?'attack and defence':'armour'),{fontFamily:'Georgia',fontSize:'14px',color:'#f3e6d3'});}
-      else this.add.text(x+96,y+40,'Nothing equipped',{fontFamily:'Georgia',fontSize:'16px',color:'#776a5a'});
+      const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=12+i*146,y=62;
+      this.add.rectangle(x,y,138,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+      this.add.text(x+8,y+4,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
+      if(row){this.add.rectangle(x+36,y+46,56,56,0x14100e).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+36,y+46,48,row.item);
+        this.add.text(x+68,y+22,row.item.name,{fontFamily:'Georgia',fontSize:'13px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:68}});
+        this.add.text(x+68,y+70,'+'+row.item.power+' '+(slot==='WEAPON'?'atk':slot==='CHARM'?'atk/def':'def'),{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3'});}
+      else this.add.text(x+12,y+44,'Nothing',{fontFamily:'Georgia',fontSize:'14px',color:'#776a5a'});
     });
     // grid
     const cols=6,step=92,gx=24,gy=176;this.tiles=[];

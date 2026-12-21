@@ -1,5 +1,13 @@
 // The kingdom map scene.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+// The world notices your strength: villagers add a line once your realm or rank is high. Few lines, plain words.
+function respectLines(){
+  const A=game.ascension,R=game.ranks,t=A?A.tierIndex||0:R?R.index||0:0;
+  if(t<1)return [];
+  const peaks=['','Another cultivator passes. Walk lightly near the fields.','Your breath is deep. You walk like someone who has broken through.','Even the dogs go quiet around you, honoured one.','We tell children about people like you.','The mountain itself leans when you walk by, senior.'];
+  const cind=['','Knights of the Order are always welcome here.','A Knight! Take the good bench.','Paladin, the whole street is safer with you in it.','A Champion walks our road. Tell the baker, quick.','A Saint of Cindergard. Please, bless this house.'];
+  return [(A?peaks:cind)[Math.min(5,t)]];
+}
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);artNeed(this,[...PG.SHEETS,'life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate',...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -604,7 +612,7 @@ class MapScene extends Phaser.Scene{
         catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
         this.refreshVMarks();this.vfolkTalk(f);};
       return;}
-    const all=[...(typeof echoLines==='function'?echoLines(f.vid,f.nm):[]),...f.lines],line=all[f.talk++%all.length];FX.sfx('coin');
+    const all=[...respectLines(),...(typeof echoLines==='function'?echoLines(f.vid,f.nm):[]),...f.lines],line=all[f.talk++%all.length];FX.sfx('coin');
     p.innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';
   }
   // waystone on the open map: attune here, then travel free between attuned towns

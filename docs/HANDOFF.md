@@ -325,3 +325,6 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 
 ### Realm techniques (2026-12-21)
 `BuildAbilities.late`: one new technique per class at level 25 (Sundering Blow, Starfall, Judgement, Deathblossom), open to both kingdoms (Nine Peaks late Qi Condensation, Cindergard Paladin). Cooldown 5, cost 28-30, 3.0-3.4x. It joins the normal four-slot loadout. Bots still pass the full suite; no new sim was written for it, so check the late-game difficulty band. The natal weapon is not loot, so `RouteRewardTest` now ignores it.
+
+### World reacts to strength, first step (2026-12-21)
+`respectLines()` in `world.js`: village folk add one line about your realm (Nine Peaks) or rank (Cindergard) from tier 1 up. Backpack equipment row now fits three slots beside the detail panel (checked in browser). Charm icon is a filler sword frame.
