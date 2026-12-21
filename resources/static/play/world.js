@@ -269,10 +269,15 @@ class MapScene extends Phaser.Scene{
       this.pois.push(site);
     }
     // continent landmarks: borders, waystation, camps, shrines and the sights of each Nine Peaks region (painted art where it exists)
-    for(const [lid,col,row,art,h,title,text] of EAST_LANDMARKS){
-      const lx=col*S,ly=row*S;
-      if(this.walk.blocked(lx,ly)||inEstate(col,row))continue;
-      if(art&&artReady(this,art)){const im=artStand(this,lx,ly+10,art,h);if(im){im.setDepth(3.2);this.add.ellipse(lx,ly+8,Math.min(120,im.displayWidth*.8),14,0x000000,.22).setDepth(3.1);this.walk.add(lx-im.displayWidth*.3,ly-14,im.displayWidth*.6,22);}}
+    for(const [lid,col0,row0,art,h,title,text] of EAST_LANDMARKS){
+      let col=col0,row=row0;
+      if(this.walk.blocked(col*S,row*S)){ // a landmark on a blocked cell moves to the nearest open one instead of vanishing
+        let hit=null;for(let r=1;r<=8&&!hit;r++)for(let dy=-r;dy<=r&&!hit;dy++)for(let dx=-r;dx<=r&&!hit;dx++)
+          if(Math.max(Math.abs(dx),Math.abs(dy))===r&&!this.walk.blocked((col0+dx)*S,(row0+dy)*S)&&!inEstate(col0+dx,row0+dy))hit=[col0+dx,row0+dy];
+        if(!hit)continue;[col,row]=hit;}
+      const lx=col*S,ly=row*S,walkable=/^bridge-/.test(art||'');
+      if(inEstate(col,row))continue;
+      if(art&&artReady(this,art)){const im=artStand(this,lx,ly+10,art,h);if(im){im.setDepth(3.2);this.add.ellipse(lx,ly+8,Math.min(120,im.displayWidth*.8),14,0x000000,.22).setDepth(3.1);if(!walkable)this.walk.add(lx-im.displayWidth*.3,ly-14,im.displayWidth*.6,22);}}
       const o={id:'east-'+lid,kind:'poi',x:lx,y:ly-30,title,text,label:found.has('east-'+lid)?'Re-read: '+title:'Look closer: '+title};
       o.g=this.add.circle(lx,ly+4,17,0xffe08a,.32).setDepth(4);o.s=this.add.image(lx,ly+4,'atlas-secret').setScale(1.8).setDepth(5);
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:1.8,to:2.4},alpha:.6,yoyo:true,repeat:-1,duration:1000});
