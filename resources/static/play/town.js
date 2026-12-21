@@ -383,10 +383,10 @@ class TownScene extends Phaser.Scene{
         html+='<p>Hearthglen is waiting on its grain wagons. Find Elder Marl at the village green.</p>'+b('t-hearthglen','Mark Hearthglen on the map',false,false);
         binds.push(['t-hearthglen',()=>{
           this.registry.set('roadDestination','V_hearthglen');
-          const gate=this.places.find(place=>place.id==='gate');
+          const gate=(this.places||[]).find(place=>place.id==='gate');
           this.game.events.emit('uiClose');
-          this.target={x:gate.x,y:gate.y+70};
-          flash('Follow the avenue to King’s Gate.');
+          if(gate){this.target={x:gate.x,y:gate.y+70};flash('Follow the avenue to King’s Gate.');}
+          else flash('Hearthglen is marked on your map. Take the road east from the capital.');
         }]);
       }
       }

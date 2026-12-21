@@ -14,8 +14,12 @@ const DOOR_NAME={'bldg-inn':'the inn','bldg-shop':'the shop','bldg-smithy':'the 
 const VILLAGE_SERVICE={'bldg-inn':'vinn','bldg-shop':'vshop','bldg-chapel':'velder'};
 const SERVICE_KEY={vinn:'inn',vshop:'shop',velder:'elder'};
 // Villages are part of the open map: you walk up to a building and go in. The old separate village screen is no longer entered by walking onto the village.
-const OPEN_VILLAGES=true;
-const doorLabel=art=>DOOR_NAME[art]||'a house';
+const OPEN_VILLAGES=true,OPEN_CAPITAL=true;
+// The capital's buildings and the service each one hosts (same panels the capital town scene opened).
+const CAPITAL_SERVICE={'bldg-keep':'barracks','bldg-inn':'inn','bldg-shop':'market','bldg-smithy':'forge','bldg-cathedral':'guild-estate','bldg-house-b':'stable','bldg-house-c':'lodge'};
+const CAPITAL_WHO={barracks:'Captain Elin',inn:'Mara, innkeeper',market:'Nell, herbalist',forge:'Iven, blacksmith','guild-estate':'Guild steward',stable:'The stablemaster',lodge:'Lodge host'};
+const CAPITAL_DOOR_NAME={'bldg-house-b':'the stable','bldg-house-c':'the lodge'};
+const doorLabel=(art,cap)=>(cap&&CAPITAL_DOOR_NAME[art])||DOOR_NAME[art]||'a house';
 class InteriorScene extends Phaser.Scene{
   constructor(){super('interior');}
   preload(){kload(this);const d=this.registry.get('door')||{};if(d.int)artNeed(this,[d.int]);}
@@ -32,18 +36,22 @@ class InteriorScene extends Phaser.Scene{
     this.hshadow=this.add.ellipse(W/2,H-38+24,36,12,0x000000,.38).setDepth(9);
     this.hero=heroImg(this,W/2,H-60,60).setDepth(10);
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
-    this.leaving=false;
-    this.vid=d.vid||null;this.V=d.vid?VILLAGES[d.vid]:null;this.svc=d.svc&&this.V&&this.V[SERVICE_KEY[d.svc]]?d.svc:null;
-    if(this.svc){const sv=this.V[SERVICE_KEY[this.svc]];this.counter={x:W/2,y:this.floor.y0+16};
-      this.glow=this.add.ellipse(this.counter.x,this.counter.y+8,90,22,0xffe08a,.35).setDepth(2);this.tweens.add({targets:this.glow,alpha:.12,yoyo:true,repeat:-1,duration:700});
-      this.add.text(this.counter.x,this.counter.y-34,'✦ '+sv.who,{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);}
-    setupInteract(this,()=>{if(this.nearCounter()){this.openNow();this.near=this.svc;this.showPanel(this.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
-    this.refreshHint=()=>this.registry.set('hint',this.nearCounter()?'Talk to '+this.V[SERVICE_KEY[this.svc]].who:this.nearDoor()?'Leave':'');
+    this.leaving=false;this.places=[];
+    this.vid=d.vid||null;this.V=d.vid?VILLAGES[d.vid]:null;this.svc=d.svc&&(d.cap||(this.V&&this.V[SERVICE_KEY[d.svc]]))?d.svc:null;
+    // counters: the main service, plus the noticeboard in the keep's guild hall
+    this.counters=[];
+    if(this.svc)this.counters.push({svc:this.svc,x:W/2,y:this.floor.y0+16,who:d.cap?CAPITAL_WHO[this.svc]:this.V[SERVICE_KEY[this.svc]].who});
+    if(d.cap&&this.svc==='barracks'){this.counters[0].x=W*.58;this.counters.push({svc:'board',x:W*.3,y:this.floor.y0+16,who:'The noticeboard'});}
+    this.counters.forEach(c=>{
+      c.glow=this.add.ellipse(c.x,c.y+8,90,22,0xffe08a,.35).setDepth(2);this.tweens.add({targets:c.glow,alpha:.12,yoyo:true,repeat:-1,duration:700});
+      this.add.text(c.x,c.y-34,'✦ '+c.who,{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);});
+    setupInteract(this,()=>{const c=this.nearCounter();if(c){this.openNow();this.near=c.svc;this.showPanel(c.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
+    this.refreshHint=()=>this.registry.set('hint',this.nearCounter()?'Talk to '+this.nearCounter().who:this.nearDoor()?'Leave':'');
     cam.fadeIn(250,0,0,0);
     this.registry.set('noNav',true);
     this.events.once('shutdown',()=>this.registry.set('noNav',false));
   }
-  nearCounter(){return !!this.svc&&Math.hypot(this.hero.x-this.counter.x,this.hero.y-this.counter.y-24)<110;}
+  nearCounter(){return (this.counters||[]).find(c=>Math.hypot(this.hero.x-c.x,this.hero.y-c.y-24)<95)||null;}
   nearDoor(){return this.hero.y>H-70&&Math.abs(this.hero.x-W/2)<90;}
   leave(){
     if(this.leaving)return;this.leaving=true;
@@ -58,6 +66,6 @@ class InteriorScene extends Phaser.Scene{
       this.hero.x=Phaser.Math.Clamp(this.hero.x+dx/n*v,f.x0,f.x1);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy/n*v,f.y0,f.y1);
       if(dx)this.hero.setFlipX(dx<0);}
     this.hshadow.setPosition(this.hero.x,this.hero.y+22);
-    const near=(this.nearCounter()?2:0)+(this.nearDoor()?1:0);if(near!==this._near){this._near=near;this.refreshHint();}
+    const nc=this.nearCounter(),near=(nc?nc.svc:'')+(this.nearDoor()?'|door':'');if(near!==this._near){this._near=near;this.refreshHint();}
   }
 }

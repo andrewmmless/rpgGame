@@ -390,7 +390,7 @@ function drawKingdomEntrance(scene,node,base){
   };
   // Painted buildings stand in place of the drawn manors when their art is loaded (the drawn ones are the fallback).
   const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel'];
-  const CAPITAL_PAINT=['bldg-keep','bldg-house-a','bldg-house-b','bldg-cathedral','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy'];
+  const CAPITAL_PAINT=['bldg-keep','bldg-cathedral','bldg-inn','bldg-shop','bldg-smithy','bldg-house-b','bldg-house-c'];
   let manorN=0;
   const manor=(x,y,w,h,roof,wall)=>{
     const list=node.kind==='capital'?CAPITAL_PAINT:PAINT,art=list[manorN++%list.length];
@@ -398,7 +398,7 @@ function drawKingdomEntrance(scene,node,base){
       const f=ART_FILES[art],dw=Math.min(Math.max(w*1.3,100),340);
       scene.add.image(node.x+x+w/2,base+y+6,artKey(art)).setOrigin(.5,1).setDepth(3.2).setScale(dw/f.w);
       solid(x,y-22,w,22);
-      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art),town:node.label,vid:node.kind==='village'?node.vid:null,svc:node.kind==='village'?VILLAGE_SERVICE[art]||null:null,label:'Go into '+doorLabel(art)});
+      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art,node.kind==='capital'),town:node.label,vid:node.kind==='village'?node.vid:null,cap:node.kind==='capital',svc:node.kind==='village'?VILLAGE_SERVICE[art]||null:node.kind==='capital'?CAPITAL_SERVICE[art]||null:null,label:'Go into '+doorLabel(art,node.kind==='capital')});
       return;
     }
     masonry(x,y-h,w,h,wall);
@@ -444,7 +444,8 @@ function drawKingdomEntrance(scene,node,base){
     masonry(-550,-248,270,65);masonry(280,-248,270,65);
     // The rear city represents the interior scene. Block its footprint while
     // leaving the front courtyard and the threshold's north/south lane open.
-    solid(-636,-951,1272,800);
+    // The compound is open inside now: only its outer wall blocks, and the gate gap in the south wall lets you in.
+    solid(-636,-951,1272,34);solid(-636,-951,40,800);solid(596,-951,40,800);solid(-636,-196,303,46);solid(333,-196,303,46);
     solid(-547,-152,217,130);solid(330,-152,217,130);
     return;
   }

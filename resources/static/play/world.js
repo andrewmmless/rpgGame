@@ -312,7 +312,7 @@ class MapScene extends Phaser.Scene{
     $('start-host').onclick=begin(()=>openCoopMenu(this));
     $('start-story').onclick=begin(()=>{
       this.registry.set('guideToCaptain',true);
-      this.enterCapital();
+      if(OPEN_CAPITAL)flash('Walk into the keep and speak to Captain Elin to begin.');else this.enterCapital();
     });
   }
   queueTips(){
@@ -430,7 +430,7 @@ class MapScene extends Phaser.Scene{
       this.reveal();}
     const gate=this.capitalGate;
     if(game.mode==='TOWN' && Math.abs(this.hero.x-gate.x)<gate.halfWidth &&
-        this.hero.y+24<=gate.y+6 && this.hero.y+24>=gate.y-48){
+        this.hero.y+24<=gate.y+6 && this.hero.y+24>=gate.y-48 && !OPEN_CAPITAL){
       this.enterCapital();
       return;
     }
@@ -482,7 +482,7 @@ class MapScene extends Phaser.Scene{
   }
   enterDoor(n){
     if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}
-    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,vid:n.vid,svc:n.svc,from:{k:'map',x:this.hero.x,y:this.hero.y}});
+    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,vid:n.vid,svc:n.svc,cap:n.cap,from:{k:'map',x:this.hero.x,y:this.hero.y}});
     this.cameras.main.fadeOut(180,0,0,0);this.time.delayedCall(190,()=>this.scene.start('interior'));
   }
   showPanel(n){
@@ -509,7 +509,7 @@ class MapScene extends Phaser.Scene{
     const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
-      p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: inn, forge, market and guild.</p><button id="go-town">${inTown?'Enter the capital':'Resume expedition →'}</button>`;
+      p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: walk up to the inn, forge, market, keep or guild house and press Enter to go in.</p><button id="go-town" ${inTown?'style="background:#4a3320"':''}>${inTown?'Classic capital view':'Resume expedition →'}</button>`;
       $('go-town').onclick=()=>{if(inTown)scene.enterCapital();else go(scene);};
     }else if(n.kind==='village'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
