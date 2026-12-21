@@ -60,7 +60,7 @@ class PaintedGround{
       const X=x+ox,Y=y+oy,bx=Math.floor(X/B),by=Math.floor(Y/B),h=this.hash(bx+ox*7,by+oy*7),fx=!!(h&4),fy=!!(h&8),sx=((X%B)+B)%B,sy=((Y%B)+B)%B,v=variant>=0?variant:1+h%3;
       const im=this.stamp[name].setFrame('s'+v+'_'+(fx?B-1-sx:sx)+'_'+(fy?B-1-sy:sy)).setScale(PG.PX/32).setAlpha(a).setFlip(fx,fy);
       rt.draw(im,px,py);};
-    lay(0,0,0,alpha);lay(2,2,-1,alpha*.38);
+    lay(0,0,0,alpha);lay(2,2,-1,alpha*.3);
   }
   draw(rt,name,f,px,py,alpha,h){
     const im=this.stamp[name].setFrame('c'+f).setScale(PG.PX/128).setAlpha(alpha).setFlip(false,false);

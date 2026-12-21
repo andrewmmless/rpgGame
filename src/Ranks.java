@@ -30,11 +30,13 @@ public final class Ranks {
         CoopDungeon.require(order(flags)==null,"You already swore an oath.");
         flags.add("order:"+id);return "You swear to the Order of the "+(id.equals("dawn")?"Dawn":id.equals("shield")?"Shield":"Lance")+".";
     }
+    public static void addFaith(Set<String> flags,int n){setFaith(flags,faith(flags)+n);}
+    public static boolean vigilDone(Set<String> flags){return flags.contains("vigil:done");}
     /** Rite of Mending: spend Faith to restore all health and resource. No random failure. */
     public static String rite(Player p,Set<String> flags){
         CoopDungeon.require(active(flags),"Your homeland teaches no rites.");
         CoopDungeon.require(faith(flags)>=riteCost(flags),"A rite needs "+riteCost(flags)+" Faith. Earn it in battle.");
-        setFaith(flags,faith(flags)-riteCost(flags));p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
+        setFaith(flags,faith(flags)-riteCost(flags));p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());if(vigilDone(flags))p.clearStatuses();
         return "Rite of Mending: your wounds close and your strength returns. Faith left: "+faith(flags)+".";
     }
     /** Origin: one small permanent gift, chosen once. hardy = defence, keen = attack, swift = a wider dodge window. */
@@ -57,7 +59,7 @@ public final class Ranks {
     public static Map<String,Object> view(Player p,Set<String> flags){
         if(!active(flags))return null;
         int i=index(p.getLevel());Map<String,Object> m=new LinkedHashMap<>();
-        m.put("faith",faith(flags));m.put("riteCost",riteCost(flags));m.put("order",Objects.toString(order(flags),""));m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
+        m.put("faith",faith(flags));m.put("vigil",vigilDone(flags));m.put("riteCost",riteCost(flags));m.put("order",Objects.toString(order(flags),""));m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
         m.put("next",i+1<NAMES.size()?NAMES.get(i+1):"");m.put("nextLevel",i+1<AT.length?AT[i+1]:0);
         return m;
     }

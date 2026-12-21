@@ -103,6 +103,12 @@ public final class GameSession {
                 claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
                 enemy=RivalEncounters.enemy(duel);combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
             }
+            case "vigil" -> {
+                inTown();require(Ranks.active(claimed),"Your homeland keeps no vigil.");require(player.getLevel()>=Ranks.AT[3],"The Vigil is held for Champions (level "+Ranks.AT[3]+").");require(!claimed.contains("vigil:done"),"You have kept your Vigil.");
+                claimed.add("rival:active:200");claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
+                int lv=player.getLevel();enemy=new Enemy("Your Doubt · Vigil",lv,65+lv*8,8+lv*2,5+lv,0,0,0,0).asBoss();combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                say("You kneel in the empty chapel until the candles gutter. Something that wears your face stands up.");say("The Vigil: health, resource and potions are restored afterward. No penalty for losing.");
+            }
             case "upgrade_tool" -> {inTown();say(Gathering.valueOf(value).upgrade(player,claimed,cleared));}
             case "survey" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a site.");say(Gathering.valueOf(parts[0]).gather(Integer.parseInt(parts[1]),player,claimed,cleared,random,true));}
             case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));}
@@ -323,7 +329,8 @@ public final class GameSession {
         if(rivalActive()){
             if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active"),hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
                 claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
-                if(index>=100){Caves.Cave cv=Caves.get(index-100);
+                if(index==200){if(won){claimed.add("vigil:done");Ranks.addFaith(claimed,10);player.addCoins(300);say("The doubt kneels and fades. Faith +10, 300 coins. Your Rite of Mending now also clears every ailment.");}else say("The candles relight. Rest, and kneel again when you are ready. Nothing was lost.");}
+                else if(index>=100){Caves.Cave cv=Caves.get(index-100);
                     if(won){claimed.add(Caves.key(cv.id()));claimed.add("np:manual:"+cv.manual());int coins=120+cv.id()*160;player.addCoins(coins);say(cv.victory());say("Manual found: "+Cultivation.manual(cv.manual()).name()+". "+Cultivation.manual(cv.manual()).text()+" (+"+coins+" coins)");}
                     else say("The cave pushes you out into the light. Your health, resource and potions are restored; nothing was lost.");
                 }else
@@ -371,6 +378,7 @@ public final class GameSession {
         long now=clock.getAsLong(),strike=RealTime.get(claimed,"strike");
         if(strike==0||strike<now-RealTime.STALE){RealTime.clear(claimed);RealTime.set(claimed,"strike",now+RealTime.FIRST);}
         if(value.equals("dodge")){long d=RealTime.get(claimed,"dodge");require(d==0||now>=d+RealTime.DODGE_COOLDOWN,"Still recovering from the last dodge.");RealTime.set(claimed,"dodge",now);}
+        if(enemy.isBoss()&&RealTime.get(claimed,"shieldInit")==0){RealTime.set(claimed,"shieldInit",1);RealTime.set(claimed,"shield",Math.max(1,enemy.getMaxHealth()*RealTime.SHIELD_PERCENT/100));}
         if(beats(now))return;
         CombatResult r=null;int before=enemy.getHealth();
         if(value.equals("swing")){
@@ -381,6 +389,14 @@ public final class GameSession {
             if(counter)say("Counter!");
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
+        }else if(value.equals("charge")){
+            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
+            boolean counter=claimed.remove("rt:open");
+            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1));
+            require(r.accepted(),String.join(" ",r.events()));
+            RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
+            say("Charged strike!");
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
             Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
@@ -416,6 +432,13 @@ public final class GameSession {
         }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
         else require(value.equals("tick")||value.equals("dodge"),"Unknown action.");
         if(r==null)return;
+        {int sh=RealTime.shield(claimed),dealt=before-enemy.getHealth();
+            if(sh>0&&dealt>0&&enemy.isBoss()&&enemy.getHealth()>0){
+                boolean heavy=value.equals("charge")||(value.startsWith("ability:")&&!Moves.of(value.substring(8)).role().equals("opener"));
+                int absorbed=Math.min(sh,heavy?dealt*2:dealt),give=Math.min(dealt,heavy?(absorbed+1)/2:absorbed);
+                RealTime.set(claimed,"shield",sh-absorbed);enemy.heal(give);
+                if(sh-absorbed==0){say("Spirit shield broken! "+enemy.getName()+" staggers.");RealTime.addFlow(claimed,1);RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+700);}
+            }}
         if(enemy.getHealth()<before)RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());
         r.events().forEach(this::say);
         if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,hazard(),false,true,null);

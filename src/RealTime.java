@@ -37,6 +37,11 @@ final class RealTime {
     }
     /** Flow: strikes build up to FLOW_MAX pips; techniques spend them. A perfect dodge and a counter give extra. An ultimate takes a full bar and can be used once per fight. */
     static final int FLOW_MAX=3;
+    /** A charged strike: costs 1 Flow, hits three times as hard as a swing, and locks you a little longer. */
+    static final double CHARGE_SCALE=.2*3;static final long CHARGE_LOCK=900;
+    /** Boss spiritual shield: this share of max health must be broken first; finishers and ultimates break it twice as fast; it never regenerates. */
+    static final int SHIELD_PERCENT=20;
+    static int shield(Set<String> flags){return (int)get(flags,"shield");}
     static int flow(Set<String> flags){return (int)get(flags,"flow");}
     static void addFlow(Set<String> flags,int n){set(flags,"flow",Math.max(0,Math.min(FLOW_MAX,flow(flags)+n)));}
     static long beat(Enemy e){return e.isBoss()?BOSS_BEAT:BEAT;}
@@ -57,7 +62,7 @@ final class RealTime {
         v.put("strikeIn",strike==0?FIRST:Math.max(0,strike-now));
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
-        v.put("flow",flow(flags));v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
+        v.put("flow",flow(flags));v.put("shield",shield(flags));v.put("shieldMax",enemy.isBoss()?Math.max(1,enemy.getMaxHealth()*SHIELD_PERCENT/100):0);v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
         v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));

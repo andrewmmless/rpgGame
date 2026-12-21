@@ -363,3 +363,11 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - **Hotbar** shows Flow cost as pips under each technique; a technique is dimmed until you have the Flow.
 - **Natal blades**: one more floating blade at each second realm or rank (up to 4).
 - **Still not built:** tighter towns (needs a layout pass: tighter streets, walls and gates, townsfolk at work, themed nooks; start with the Cindergard capital and Cloud Gate), trading, elements, boss spiritual shields, charged strikes, Flow in co-op, the Vigil trial, seamless ground variants (Part 10).
+
+### Charged strike, boss spirit shield, Vigil (2026-12-21)
+- **Charged strike** (key C, command `charge`): costs 1 Flow, three times a swing, ~0.4 s gathering ring on the client. Simple-is-never-worse: plain strike and dodge still clear everything.
+- **Boss spirit shield** (`RealTime.SHIELD_PERCENT` = 20% of max health): damage goes to the shield first and the boss keeps its health; finishers, ultimates and charged strikes break it twice as fast; it never regenerates; breaking it staggers the boss (+0.7 s before its next strike) and gives +1 Flow. Shown as "SPIRIT SHIELD n%" above the boss.
+- **The Vigil** (Cindergard, Champion, level 40, `vigil` command): a boss fight against "Your Doubt", no penalty for losing. Win: Faith +10, 300 coins, and the Rite of Mending also clears ailments. Button on the Path screen.
+- Tests: `FlowTest` (charge, shield, vigil).
+- Ground: a third blending layer made the painting washed-out grey, so I removed it. Seams will be solved with the Part 10 variants.
+- Not built: Flow in co-op, trading, elements, tighter towns, mastery that unlocks new attacks, teacher NPCs and sect libraries.

@@ -24,12 +24,13 @@ class LiveFight{
     this.heavy=s.add.text(0,0,'',txt(18,'#ff6b4a')).setOrigin(.5).setDepth(43);
     this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.flowTxt=s.add.text(0,0,'',txt(16,'#ffd24a')).setOrigin(.5).setDepth(43);
+    this.shTxt=s.add.text(0,0,'',txt(13,'#9ad8ff')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
     this.lines=[];
     this.foeKey=LiveFight.key();
     this.hz=s.add.text(s.cameras.main.width-14,64,'',{align:'right',fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',backgroundColor:'#1a120cdd',padding:{x:10,y:6},stroke:'#000',strokeThickness:2,lineSpacing:3}).setOrigin(1,0).setScrollFactor(0).setDepth(60);
     const kb=s.input.keyboard;
-    kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
+    kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-C',()=>this.charge());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
     const ts=()=>this.strike(),td=()=>this.dodge();s.game.events.on('touchStrike',ts);s.game.events.on('touchDodge',td);s.events.once('shutdown',()=>{s.game.events.off('touchStrike',ts);s.game.events.off('touchDodge',td);});
     s.input.mouse&&s.input.mouse.disableContextMenu();
     s.input.on('pointerdown',p=>{if(p.y>H||TouchPad.on(p))return;if(p.rightButtonDown())this.dodge();else this.strike();});
@@ -86,6 +87,16 @@ class LiveFight{
     this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
   gap(){return Math.max(game.enemy.boss?130:110,this.foe.displayWidth*.5+45);}
   near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
+  /** Charged strike (C): a short gathering ring, then one heavy blow that costs a Flow pip. */
+  charge(){
+    if(this.over||this.charging)return;const now=performance.now();if(now<this.swingAt-40)return;
+    if((game.action?.flow||0)<1){FX.sfx('deny');flash('A charged strike needs 1 Flow.');return;}
+    if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
+    this.charging=true;this.swingAt=now+1400;
+    const ring=this.s.add.circle(this.hero.x,this.hero.y-20,60,0xffd24a,0).setStrokeStyle(4,0xffd24a).setDepth(45);
+    this.s.tweens.add({targets:ring,scale:.2,alpha:.9,duration:420,onComplete:()=>{ring.destroy();this.charging=false;if(this.over)return;
+      moveFx(this.s,this.hero,this.foe,'slash','finisher','');this.hero.play&&this.hero.play('attack');FX.sfx('hit');this.swingAt=performance.now()+900;this.send('charge');}});
+  }
   strike(){
     if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
     if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
@@ -123,7 +134,7 @@ class LiveFight{
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
-    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>Space strike · Shift dodge as the red ring closes · 1–'+this.abil.length+' techniques</p>'+
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>Space strike · C charged strike · Shift dodge as the red ring closes · 1–'+this.abil.length+' techniques</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
@@ -169,6 +180,7 @@ class LiveFight{
     this.heavy.setText(tellOn&&this.next==='HEAVY'?'HEAVY':'').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
+    {const sh=game.action?.shield||0,sm=game.action?.shieldMax||0,t=sm&&sh>0?'◈ SPIRIT SHIELD '+Math.ceil(100*sh/sm)+'%':'';if(this.shTxt.text!==t)this.shTxt.setText(t);this.shTxt.setPosition(this.foe.x,this.foe.y-this.foe.displayHeight-20);}
     {const f=game.action?.flow||0,mx=game.action?.flowMax||3,t='◆'.repeat(f)+'◇'.repeat(mx-f);if(this.flowTxt.text!==t){this.flowTxt.setText(t);if(f>(this.lastFlow||0))this.s.tweens.add({targets:this.flowTxt,scale:{from:1.5,to:1},duration:160});this.lastFlow=f;}this.flowTxt.setPosition(this.hero.x,this.hero.y+44).setColor(f>=mx?'#fff2a0':'#ffd24a');}
     const top=this.foe.y-(game.enemy.boss?100:62);
     this.name.setPosition(this.foe.x,top-18);this.barBg.setPosition(this.foe.x,top);this.bar.setPosition(this.foe.x-56,top);

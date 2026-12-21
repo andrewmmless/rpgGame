@@ -81,6 +81,12 @@ function openPath(ui){
     const t=T(cx,by+20,'Rite of Mending · '+R.riteCost+' Faith',16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':!town?'Go to a town or village':'Need '+R.riteCost+' Faith',11,'#ff9a7a',{ox:.5,b:false,st:0});
     if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'rite','','Rite of Mending. You are restored.');openPath(ui);});
   }
+  if(!A&&game.ranks&&game.ranks.faith!=null&&game.player.level>=40&&!game.ranks.vigil){// the Vigil: a mild boss fight against your own doubt
+    const on=game.mode==='TOWN',cx=W/2-190,by=H+DOCK-118;
+    G.fillStyle(on?0x4a3a6a:0x2a2030,1).fillRoundedRect(cx-110,by,220,40,10).lineStyle(2,on?PATH_COL.gold:0x5a4630,1).strokeRoundedRect(cx-110,by,220,40,10);
+    const t=T(cx,by+20,'Begin the Vigil',16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'No penalty for losing':'Go to a town or village',11,'#ff9a7a',{ox:.5,b:false,st:0});
+    if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'vigil','','You kneel in the empty chapel.');});
+  }
   if(!A&&game.ranks&&game.ranks.faith!=null&&game.player.level>=10){// order: one oath at Knight rank
     const R=game.ranks,ON={dawn:'Dawn',shield:'Shield',lance:'Lance'},OT={dawn:'+1 Faith per win',shield:'rites cost 6',lance:'heal 2% per win'};
     if(R.order)T(W/2,H+DOCK-196,'Order of the '+ON[R.order]+' ('+OT[R.order]+')',13,'#bfe6ff',{ox:.5});
