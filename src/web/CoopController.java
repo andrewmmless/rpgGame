@@ -42,7 +42,7 @@ public class CoopController {
             case "rescue" -> p.rescue(user,System.currentTimeMillis());
             case "end_rescue" -> p.endRescue(System.currentTimeMillis());
             case "cover" -> p.cover(body.round(),System.currentTimeMillis(),new Random());
-            case "leave" -> {if(CoopDungeon.LIVE.contains(p.state)){p.state="ABANDONED";p.say("A player left. The party returned to town.");}jdbc.update("DELETE FROM hearthglen.rpg_coop_members WHERE username=? AND party_id=?",user,id);}
+            case "leave" -> {p.leave(user);jdbc.update("DELETE FROM hearthglen.rpg_coop_members WHERE username=? AND party_id=?",user,id);}
             default -> throw new IllegalArgumentException("Unknown party action.");
         }
         if(CoopDungeon.RUNNING.contains(before)&&!CoopDungeon.RUNNING.contains(p.state)){finish(p);if(p.state.equals("VICTORY"))social.completed(p);}
@@ -65,7 +65,7 @@ public class CoopController {
             if(won&&!party.bridgewatch()&&new Random().nextInt(100)<35)reward=Equipment.charm(new Random(),itemLevel,Kingdoms.from(member.original.claimed(),"ninepeaks"));
             int used=Math.min(3,member.original.player().potions())-member.potions;
             if(won&&social.infirmary(party)){Player healed=member.player();healed.heal(Math.max(1,healed.getMaxHealth()*15/100));member.store(healed);party.say("The guild infirmary tends "+healed.getName()+" after victory.");}
-            game.returnFromCoop(member.restoredHealth(),member.restoredResource(),used,party.xpReward(),party.coinReward(),reward,won);
+            game.returnFromCoop(party.homeHealth(member),member.restoredResource(),used,party.xpReward(),party.coinReward(),reward,won);
             int bonus=won&&route!=null?game.completeCoopStory(route.index()):0;
             if(won)party.rewards.add(new CoopDungeon.Reward(member.original.player().name(),party.xpReward()+bonus,party.coinReward(),reward,stored.inventory().size()>=30?reward.value():0));
             jdbc.update("UPDATE hearthglen.rpg_saves SET payload=?,version=version+1 WHERE username=?",json.writeValueAsString(game.snapshot()),member.username);games.scores(member.username,game,null);

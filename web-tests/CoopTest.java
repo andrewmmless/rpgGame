@@ -23,4 +23,16 @@ class CoopTest {
         p.cover(0,60000,new Random(1));assertEquals(1,p.round);assertTrue(p.members.stream().allMatch(m->m.action==null));
         assertThrows(IllegalArgumentException.class,()->p.choose("a",0,"ATTACK",60001,new Random(1)));
     }
+    @Test void leavingMidFightEndsTheRunAndNeverPunishesThePartnerWhoStayed(){
+        CoopDungeon p=downed();/* a is down, waiting for b; then b walks out */
+        p.leave("b");assertEquals("ABANDONED",p.state);assertFalse(CoopDungeon.RUNNING.contains(p.state));
+        assertEquals("b",p.leftBy);assertTrue(p.homeHealth(p.members.get(0))>=1,"the downed partner who stayed goes home on their feet");
+        p.members.get(1).health=0;assertEquals(0,p.homeHealth(p.members.get(1)),"the one who left gets no such protection");
+        var mapper=tools.jackson.databind.json.JsonMapper.builder().build();CoopDungeon restored=mapper.readValue(mapper.writeValueAsString(p),CoopDungeon.class);
+        assertEquals("b",restored.leftBy);assertEquals("ABANDONED",restored.state);
+    }
+    @Test void leavingTheLobbyOrAFinishedRunChangesNothing(){
+        CoopDungeon p=new CoopDungeon();p.add("a",new GameSession(new Warrior("A"),new Random(1)).snapshot());p.leave("a");assertEquals("ABANDONED",p.state);
+        CoopDungeon q=downed();q.endRescue(q.deadline+1);assertEquals("DEFEAT",q.state);q.leave("b");assertEquals("DEFEAT",q.state);assertNull(q.leftBy);
+    }
 }

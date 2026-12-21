@@ -3,6 +3,12 @@ import java.util.*;
 /** A persisted two-player encounter. No UI or network dependencies. */
 public class CoopDungeon {
     public String state="LOBBY",leader;
+    /** Who walked out of a live run (null if nobody). */
+    public String leftBy;
+    /** A player leaves. A live run ends for both; the one who stayed is never punished for it. */
+    public void leave(String user){if(LIVE.contains(state)){state="ABANDONED";leftBy=user;say("A player left. The party returned to town.");}}
+    /** Health a member goes home with: a partner who stayed in an abandoned run comes home on their feet, with no death penalty. */
+    public int homeHealth(Member m){int h=m.restoredHealth();return "ABANDONED".equals(state)&&leftBy!=null&&!leftBy.equals(m.username)?Math.max(1,h):h;}
     public Integer storyRoute;
     public String contractId="ROOTBOUND";
     public DungeonContract contract(){return DungeonContract.get(contractId);}
