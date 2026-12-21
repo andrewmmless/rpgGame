@@ -14,7 +14,11 @@
   </dependencies>
   <build>
     <sourceDirectory>src</sourceDirectory><testSourceDirectory>web-tests</testSourceDirectory>
-    <resources><resource><directory>resources</directory></resource></resources>
+    <!-- art source PNGs stay in the repo but not in the jar: the game loads the WebP copies (only the Kenney sheets and cursors are PNG at runtime) -->
+    <resources>
+      <resource><directory>resources</directory><excludes><exclude>static/play/art/**/*.png</exclude></excludes></resource>
+      <resource><directory>resources</directory><includes><include>static/play/art/kenney/*.png</include><include>static/play/art/ui/cursor-*.png</include></includes></resource>
+    </resources>
     <plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>RpgApplication</mainClass></configuration></plugin></plugins>
   </build>
 </project>

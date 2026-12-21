@@ -47,9 +47,15 @@ class MasteryArtsTest {
     }
     @Test void bossesSometimesLeaveAPageUntilEverythingIsKnown(){
         Player p=PlayerClass.ROGUE.create("Pg");p.setLevel(20);Set<String> f=new HashSet<>();int found=0;Random r=new Random(3);
-        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,true,r)!=null)found++;
+        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,true,"Boss "+i,r)!=null)found++;
         assertEquals(2,found,"two pages exist for a rogue of the Peaks");
         assertTrue(MasteryArts.known(f,"taught_needle")&&MasteryArts.known(f,"taught_shadow"));
-        assertNull(MasteryArts.findPage(PlayerClass.ROGUE.create("Lo"),new HashSet<>(),true,new Random(1)),"no pages below the teaching level");
+        assertNull(MasteryArts.findPage(PlayerClass.ROGUE.create("Lo"),new HashSet<>(),true,"Boss",new Random(1)),"no pages below the teaching level");
+    }
+    @Test void rematchesNeverDropPagesSoTheTeacherStillMatters(){
+        Player p=PlayerClass.ROGUE.create("Re");p.setLevel(20);Set<String> f=new HashSet<>();Random r=new Random(5);int found=0;
+        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,true,"Mist Wolf",r)!=null)found++;
+        assertTrue(found<=1,"one boss can leave at most one page, on its first defeat");
+        assertTrue(MasteryArts.taughtFor(PlayerClass.ROGUE,true).stream().anyMatch(a->!MasteryArts.known(f,a.id())),"the teacher still has something to teach");
     }
 }

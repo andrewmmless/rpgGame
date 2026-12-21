@@ -82,7 +82,8 @@ def key_magenta(im):
 
 # sheets of equal frames in one row: name -> number of frames
 STRIPS = {'ui-quest-marker': 4, 'ui-telegraph-ring': 2, 'ui-hotbar-slot': 2, 'ui-cursor': 2, 'ui-damage-digits': 10,
-          'sect-emblems': 4, 'manual-icons': 8, 'realm-badges': 6, 'npc-peaks-villagers': 8}
+          'sect-emblems': 4, 'manual-icons': 8, 'realm-badges': 6, 'npc-peaks-villagers': 8,
+          'fx-realm-auras': 6}
 # Part 10 strips with their exact cell counts (see docs/art-packs/PART-10.md)
 STRIPS.update({'fx-move-slash': 6, 'fx-move-slash-heavy': 8, 'fx-move-bash': 6, 'fx-move-fire': 6, 'fx-move-fire-projectile': 4,
                'fx-move-ice': 6, 'fx-move-ice-projectile': 4, 'fx-move-sky': 8, 'fx-move-pillar': 6, 'fx-move-blades': 8,

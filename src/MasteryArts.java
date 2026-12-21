@@ -89,9 +89,10 @@ public final class MasteryArts {
         p.spendCoins(cost);flags.add("taught:"+id);
         return "Learned "+a.name()+". Choose it in Build, Loadout.";
     }
-    /** About one boss in four leaves a page of a technique you don't know yet. Returns a line, or null. */
-    public static String findPage(Player p,Set<String> flags,boolean peaks,Random r){
-        if(p.getLevel()<TEACH_LEVEL||r.nextInt(100)>=25)return null;
+    /** About one boss in four leaves a page of a technique you don't know yet, only the first time that boss falls
+     *  (rematches never drop pages, so farming can't replace the teacher). Returns a line, or null. */
+    public static String findPage(Player p,Set<String> flags,boolean peaks,String boss,Random r){
+        if(p.getLevel()<TEACH_LEVEL||boss==null||!flags.add("pagecheck:"+boss)||r.nextInt(100)>=25)return null;
         List<Ability> pool=new ArrayList<>();for(Ability a:taughtFor(p.getPlayerClass(),peaks))if(!known(flags,a.id()))pool.add(a);
         if(pool.isEmpty())return null;Ability a=pool.get(r.nextInt(pool.size()));flags.add("taught:"+a.id());
         return "A page of "+(peaks?"a master's manual":"a drill-yard text")+" survives the fight: you learn "+a.name()+". Choose it in Build, Loadout.";

@@ -302,7 +302,7 @@ const SCREENS={
     (b.specialisations||[]).forEach((sp,i)=>{h+=BTN('p'+i,(b.specialisation===sp.name?'● ':'○ ')+sp.name,{dis:!town||!b.canSpecialise||b.specialisation===sp.name,desc:sp.description+(b.canSpecialise?'':' Clear the Woods to unlock specialisations.')});binds.push(['p'+i,()=>sact(scene,'specialise',sp.id,'Path chosen.')]);});
     // Techniques: teacher, loadout (all optional; the default set is already complete)
     const tl=game.teachings||[];
-    if(tl.length&&game.player.level>=(game.teachLevel||12)){h+='<p>Teacher: optional extra techniques for a custom loadout.</p>';
+    if(tl.length&&game.player.level>=(game.teachLevel||12)){h+='<p>Teacher: optional extra techniques for a custom loadout. A boss beaten for the first time sometimes leaves a page that teaches one for free.</p>';
       tl.forEach((t,i)=>{h+=BTN('t'+i,(t.known?'✓ ':'')+t.name+(t.known?'':' · '+t.price+' coins'),{dis:!town||t.known||game.player.coins<t.price,desc:t.role+' · '+t.cost+' resource. '+(t.known?'Known. Add it in the loadout below.':'Learn it from your teacher, or find it as a page after a boss.')});binds.push(['t'+i,()=>sact(scene,'learn',t.id,'Technique learned.')]);});}
     const ab=(b.abilities||[]).filter(a=>a.unlocked);
     if(ab.length>4){scene._lo=scene._lo||new Set(b.loadout||[]);
