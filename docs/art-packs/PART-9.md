@@ -1,6 +1,6 @@
 # Wayfarer art, Part 9: what the open continent still needs
 
-Part 8 was audited against what the game now does (towns on the open map, every building enterable, one continent). Part 8 itself was trimmed to what gets used. This pack adds what is missing: the Nine Peaks town buildings that Part 8 had no outside or inside for, and a few more interiors. 21 images, nothing repeated from Parts 7 or 8.
+Part 8 was audited against what the game now does (towns on the open map, every building enterable, one continent). Part 8 itself was trimmed to what gets used. This pack adds what is missing: the Nine Peaks town buildings that Part 8 had no outside or inside for, and a few more interiors. 18 images, nothing repeated from Parts 7 or 8.
 
 **If ChatGPT can read and push to the repo**, send it:
 > Read `docs/art-packs/PART-9.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each into the folder named. Only add new image files. Pull the latest branch right before you push, and never force-push. Then list what you made and what you skipped.
