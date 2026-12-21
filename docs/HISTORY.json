@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 94,
+    "commits": 95,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Sect life in the Nine Peaks",
-      "commit": "HEAD",
-      "tags": [
-        "ninepeaks",
-        "cultivation"
-      ],
-      "text": "Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -479,6 +470,16 @@
       ],
       "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Sect life in the Nine Peaks",
+      "commit": "8acdd63",
+      "tags": [
+        "ninepeaks",
+        "cultivation"
+      ],
+      "text": "Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist.",
+      "date": "2026-12-21"
     },
     {
       "title": "A title screen for the whole world",
@@ -1063,6 +1064,11 @@
       "hash": "556e0ff",
       "date": "2026-12-21",
       "subject": "History: record title screen commit"
+    },
+    {
+      "hash": "8acdd63",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks sect life: missions, merit, treasury, pills, ladder"
     }
   ]
 }
