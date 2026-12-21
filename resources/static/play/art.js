@@ -7,7 +7,9 @@ const artOk=n=>!!(typeof ART_FILES!=='undefined'&&ART_FILES[n]);
 const artReady=(scene,n)=>artOk(n)&&scene.textures.exists(artKey(n));
 // queue images in a scene's preload()
 // animation strips (frames in ART_FILES) load as sprite sheets
-function artQueue(scene,n){const f=ART_FILES[n];if(f.frames)scene.load.spritesheet(artKey(n),f.src,{frameWidth:f.fw,frameHeight:f.fh});else scene.load.image(artKey(n),f.src);}
+function artQueue(scene,n){const f=ART_FILES[n];if(f.frames)scene.load.spritesheet(artKey(n),f.src,{frameWidth:f.fw,frameHeight:f.fh});else if(/^life-/.test(n))scene.load.spritesheet(artKey(n),f.src,{frameWidth:Math.floor(f.w/4),frameHeight:f.h});else scene.load.image(artKey(n),f.src);}
+// a looping 4-frame life strip (animals, townsfolk at work). h: height on screen, feet on y.
+function lifeStrip(scene,x,y,n,h,ms=240,flip=false){if(!artReady(scene,n))return null;const f=ART_FILES[n],fw=Math.floor(f.w/4),s=h/f.h;const sp=scene.add.sprite(x,y,artKey(n),0).setOrigin(.5,1).setScale(s).setFlipX(flip);let i=0;const t=scene.time.addEvent({delay:ms,loop:true,callback:()=>{if(!sp.active){t.remove();return;}i=(i+1)%4;sp.setFrame(i);}});return sp;}
 function artNeed(scene,names){for(const n of [].concat(names))if(n&&artOk(n)&&!scene.textures.exists(artKey(n)))artQueue(scene,n);}
 // load images after create(); calls done() once they are all there
 function artLoad(scene,names,done){

@@ -497,6 +497,18 @@ function drawKingdomEntrance(scene,node,base){
     manor(-224,-269,137,82,roof,wall);
     manor(96,-283,143,94,roof,wall);
     manor(-75,-358,150,85,roof,wall);
+    {// street furniture and life from Part 7, placed on the crossroads and verges
+      const prop=(n,x,y,h,sw)=>{if(!artReady(scene,n))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
+      const life=(n,x,y,h,flip)=>{const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
+      prop('prop-cind-fountain',0,-228,96,50);
+      prop('prop-cind-lamppost',-62,-70,84);prop('prop-cind-lamppost',62,-70,84);prop('prop-cind-lamppost',-62,-300,84);prop('prop-cind-lamppost',62,-300,84);
+      prop('prop-cind-bench',-150,-226,46);prop('prop-cind-bench',150,-226,46,40);
+      prop('prop-barrels',-175,-122,54,30);prop('prop-crates',190,-130,54,30);
+      prop('prop-flowerpots',-98,-12,44);prop('prop-cind-signpost',96,-12,56);
+      prop('prop-cind-cart',-300,-30,60,50);
+      life('life-chickens',-250,-60,34);life('life-cat',130,-100,28,true);life('life-dog',-30,-110,34);
+      life('life-cind-children',40,-190,46);life('life-cind-sweeper',-120,-175,64);life('life-pigeons',0,-195,24);
+    }
     if(node.vid==='hearthglen'){
       for(let row=0;row<6;row++){
         box(0x785738,-310,-211+row*9,63,5);
