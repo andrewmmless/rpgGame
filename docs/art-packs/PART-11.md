@@ -91,3 +91,11 @@ The big motifs (heather bushes, boulders, ferns, blossoms) should come as **sepa
 ## H. Soft borders between regions
 For each pair of neighbouring grounds: **ONE 512x128 strip** that blends ground A (top) into ground B (bottom) over the full height with a ragged, natural edge (tufts and stones crossing over), seamless left to right:
 - **ground-v3-border-woods-highland-rock.png**, **...-highland-rock-heath**, **...-heath-march**, **...-march-cloudfoot**, **...-cloudfoot-jade-gorge**, **...-jade-gorge-sect-stone**, **...-sect-stone-ridge**, **...-crown-grass-highland-rock**, **...-woods-crown-grass**, **...-heath-barrens**, **...-barrens-march**, **...-coast-woods**, **...-crown-grass-fens**, **...-fens-barrens**, **...-coast-crown-grass**, **...-fens-march**, **...-coast-fens**.
+
+## I. Shore edges (redo)
+The current `ground-v2-shore-edges.png` can't be used: its shoreline runs across cell borders, so the cut tiles don't meet. Please redo it as **ground-v3-shore.png**, 512 x 512, a 4 x 4 grid of 128 px cells where **every cell stands alone**: wherever a cell's border is water it is water all along that border, and wherever it is sand it is sand all along it.
+- Row 1: four plain wet-sand fills.
+- Row 2: straight edges, water on the top, right, bottom and left in turn (sand fills the rest).
+- Row 3: outer corners, water filling the top-left, top-right, bottom-right and bottom-left in turn: a curved bank, sand meeting the cell edges only on the two sides away from the corner.
+- Row 4: inner corners, a small bite of water in the top-left, top-right, bottom-right and bottom-left corner only.
+Soft wet sand with a thin foam line, the same water colour as `ground-v2-water.png`. No shells larger than a fingertip.

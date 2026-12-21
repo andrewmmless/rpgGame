@@ -50,6 +50,9 @@ Read `CLAUDE.md`, `docs/MASTER_PLAN.md`, the last sections of `docs/HANDOFF.md` 
 - [x] 12 Rites sim (`docs/design-sims/RitesSim.java`): plain careful 100%, attack-only 0%, rites shorten wins by 0 to 25% and never flip a result. Techniques and shield sim (`docs/design-sims/TechniquesSim.java`): default, evolved, taught and both kits all win 100% careful and 0% attack-only, shield on or off, at levels 20/40/55; techniques shorten wins by 0 to 2 turns (at most 10 to 5 for a level 20 Cleric); the 20% shield adds 0 to 2 turns.
 - [x] 13 Pages now drop only on a boss's first defeat, so rematches can't replace the teacher (test added).
 - [~] 14 The server jar no longer packs the 286 MB of source PNGs (383 MB to 86 MB). Gzip was already on (phaser 1.2 MB to 317 KB on the wire). Art was already loaded per scene; the one waste was the title screen waiting for all of the hero's fight strips (about 380 KB) that it never shows. It now draws first and fetches them in the background, so the first screen needs about 0.75 MB instead of 1.1 MB. Not done: resizing the heaviest art.
+- [x] 6 (rest) Bridges are not needed: the map keeps water away from roads by design. The shore sheet can't be used (its shoreline crosses cell borders); a clean redo is asked for in Part 11, section I.
+- [x] 11 (rest) Leaving mid-fight: the run ends for both, and a partner who stayed (even downed) goes home on their feet with no death penalty (`CoopDungeon.leave/homeHealth`, tests in `CoopTest`).
+- [x] 14 (rest) The 13 ground sheets were stored lossless: re-encoded at the art's usual quality, 5.85 MB down to 1.48 MB, no new seams.
 - [ ] 15 Re-profile: not done here. Headless Chromium renders in software (about 230 ms a frame), so frame times from this box mean nothing; judge on a real phone and desktop.
 - [ ] 16-19 Roadmap: not started.
 - 20 Still the user's call.
