@@ -25,14 +25,14 @@ function artLoad(scene,names,done){
 function artFit(img,n,h,maxW){const f=ART_FILES[n];let w=h*f.w/f.h;if(maxW&&w>maxW){h=h*maxW/w;w=maxW;}img.setDisplaySize(w,h);return img;}
 
 // ----- scene backdrops -----
-const ROUTE_BG={'The Misty Stair':'bg-misty-stair','The Bamboo Sea':'bg-bamboo-sea','Black Wind Pass':'bg-black-wind-pass','Blighted Grove':'bg-blighted-grove','The Drowned Archive':'bg-drowned-archive',"The Wyrm's Hollow":'bg-wyrms-hollow'};
-const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate'};
+const ROUTE_BG={'The Rope Bridges':'bg-rope-bridges','Venom Marsh':'bg-venom-marsh','Dragon Gate Falls':'bg-dragon-gate-falls','Thousand Sword Forest':'bg-thousand-sword-forest','The Bell Tower Stair':'bg-bell-tower-stair','Crimson Lotus Temple':'bg-crimson-lotus-temple','Cloudsea Ridge':'bg-cloudsea-ridge','The Ruined Immortal Palace':'bg-immortal-palace','Heaven\u2019s Pillar':'bg-heavens-pillar','The Misty Stair':'bg-misty-stair','The Bamboo Sea':'bg-bamboo-sea','Black Wind Pass':'bg-black-wind-pass','Blighted Grove':'bg-blighted-grove','The Drowned Archive':'bg-drowned-archive',"The Wyrm's Hollow":'bg-wyrms-hollow'};
+const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate',JADE_RIVER_GORGES:'bg-reedwater',SECT_PEAKS:'bg-bellrest',HEAVENS_RIDGE:'bg-skyrest'};
 function backdropName(){
   const e=game.enemy||{},r=game.route||{};
   if(/Heart Demon/i.test(e.name||''))return 'bg-heart-demon';
   if(ROUTE_BG[r.name])return ROUTE_BG[r.name];
   if(/Ashwing|Wyrm/i.test(e.name||''))return 'bg-wyrms-hollow';
-  if(inPeaks())return game.area==='CLOUDFOOT_VALLEY'&&r.name?'bg-misty-stair':'bg-cloud-gate';
+  if(inPeaks())return game.area==='CLOUDFOOT_VALLEY'&&r.name?'bg-misty-stair':(AREA_BG[game.area]||'bg-cloud-gate');
   return AREA_BG[game.area]||'bg-whispering-woods';
 }
 // cover a box with a painting; x0..x1 by y0..y1. Returns the image or null.
@@ -104,6 +104,11 @@ function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
 
 // ----- enemies and bosses: by name first, then by kind -----
 const ENEMY_ART=[
+  [/Admiral Mok/i,'boss-admiral-mok'],[/Cliff Ape Matriarch/i,'boss-cliff-ape-matriarch'],[/Marsh Toad Elder/i,'boss-marsh-toad-elder'],[/Sword Puppet General/i,'boss-sword-puppet-general'],[/Fallen Abbot/i,'boss-fallen-abbot'],
+  [/Ashen Moon Envoy/i,'boss-ashen-moon-envoy'],[/Ashen Moon Sovereign/i,'boss-ashen-moon-sovereign'],[/Thunder Roc/i,'boss-thunder-roc'],[/Celestial Guardian/i,'boss-celestial-guardian'],[/Old Jade Carp/i,'boss-old-jade-carp'],[/Stone Arhat/i,'boss-stone-arhat'],[/Mirror Self/i,'boss-mirror-self'],
+  [/Pirate Harpooner/i,'enemy-pirate-harpooner'],[/River Pirate/i,'enemy-river-pirate'],[/Jade Water Serpent/i,'enemy-jade-serpent'],[/Marsh Toad/i,'enemy-marsh-toad'],[/Venom Moth/i,'enemy-venom-moths'],[/Cliff Ape/i,'enemy-cliff-ape'],
+  [/Ashen Moon Cultist/i,'enemy-ashen-moon-cultist'],[/Moon Assassin/i,'enemy-moon-assassin'],[/Sword Puppet/i,'enemy-sword-puppet'],[/Hungry Ghost/i,'enemy-hungry-ghost'],[/Corrupted Monk/i,'enemy-corrupted-monk'],[/Lotus Thrall/i,'enemy-lotus-thrall'],
+  [/Thunder Hawk/i,'enemy-thunder-hawk'],[/Cloud Spirit/i,'enemy-cloud-spirit'],[/Palace Sentinel/i,'enemy-palace-sentinel'],[/Demon Tiger/i,'enemy-demon-tiger'],[/Ashen Moon Elite/i,'enemy-ashen-moon-elite'],[/Elder Fox/i,'enemy-elder-fox'],
   [/Mountain Bear/i,'enemy-mountain-bear'],[/Fox Spirit/i,'enemy-fox-spirit'],[/Guardian Lion/i,'enemy-stone-guardian-lion'],[/Archer/i,'enemy-bandit-archer'],
   [/Heart Demon/i,'boss-heart-demon'],[/Black Wind Bandit King/i,'boss-black-wind-king'],[/Bamboo Sea Bandit Captain/i,'boss-bamboo-captain'],[/Mist Wolf/i,'boss-mist-wolf'],
   [/Bamboo Boar/i,'enemy-bamboo-boar'],[/Black Wind Bandit/i,'enemy-black-wind-bandit'],[/Cliff Spider/i,'enemy-cliff-spider'],[/Mountain Wolf/i,'enemy-mountain-wolf'],[/Rogue Disciple/i,'enemy-rogue-disciple'],

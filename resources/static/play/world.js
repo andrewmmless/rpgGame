@@ -163,7 +163,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads();return;}this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -514,12 +514,13 @@ class MapScene extends Phaser.Scene{
     try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx('level');}
     catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
     if(game.mode!=='TOWN'){go(this);return;}
-    this.peaksRoads();
+    this.peaksRoads(this.roadGate);
   }
-  peaksRoads(){
+  peaksRoads(gate){
+    gate=this.roadGate=gate||this.roadGate||{area:'CLOUDFOOT_VALLEY',title:'Cloudfoot Valley'};
     const p=$('panel'),town=game.mode==='TOWN';this.registry.set('closable',true);
-    const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks');
-    let html='<h2>The mountain roads <small style="font-weight:normal;opacity:.7">· Cloudfoot Valley</small></h2><p>Mist on the stair, wind in the bamboo, drums in the pass.</p>';
+    const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks'&&r.area===gate.area);
+    let html=`<h2>The roads <small style="font-weight:normal;opacity:.7">· ${esc(gate.title)}</small></h2><p>${esc(gate.blurb||'Mist on the stair, wind in the bamboo, drums in the pass.')}</p>`;
     if(!routes.length)html+='<p><small>The roads of this kingdom open to Nine Peaks heroes.</small></p>';
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#4a3320"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;

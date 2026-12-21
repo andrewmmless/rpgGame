@@ -15,8 +15,11 @@ public enum Area {
     STONEFANG_CAVES("cindergard", "Stonefang Caves", 16, 30),
     FORGOTTEN_RUINS("cindergard", "Forgotten Ruins", 31, 45),
     DRAGONS_SPIRE("cindergard", "Dragon's Spire", 46, 60),
-    // The Nine Peaks: home region only so far.
-    CLOUDFOOT_VALLEY("ninepeaks", "Cloudfoot Valley", 1, 15);
+    // The Nine Peaks: Cloudfoot Valley, then the river, the sect mountains and the high ridge.
+    CLOUDFOOT_VALLEY("ninepeaks", "Cloudfoot Valley", 1, 15),
+    JADE_RIVER_GORGES("ninepeaks", "Jade River Gorges", 16, 30),
+    SECT_PEAKS("ninepeaks", "The Sect Peaks", 31, 45),
+    HEAVENS_RIDGE("ninepeaks", "Heaven's Ridge", 46, 60);
 
     private final String kingdom;
 

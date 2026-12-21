@@ -1,7 +1,7 @@
 {
   "id": "ninepeaks",
   "kingdom": "The Nine Peaks",
-  "about": "Martial cultivation kingdom. Home region Cloudfoot Valley (levels 1-15) with the Cloud Gate village; clearing it opens the road to the shared lands (Stonefang Caves).",
+  "about": "Martial cultivation kingdom. Four regions: Cloudfoot Valley (levels 1-15), the Jade River Gorges (16-30), the Sect Peaks (31-45) and Heaven's Ridge (46-60). Clearing the home region opens the road to the shared lands.",
   "unlockedBy": null,
   "joinsRoute": 3,
   "harbour": "Couriers take the mountain road west from Cloud Gate to Cindergard.",
@@ -41,6 +41,60 @@
       "gearPrefix": "Cloudfoot",
       "gatheringArea": "",
       "bossMaterial": "Black Wind token"
+    },
+    {
+      "area": "JADE_RIVER_GORGES",
+      "subtitle": "Rope bridges, poison mist and the Red Eel pirates",
+      "story": "The Red Eel pirates have closed the Jade River, and a poison bloom spreads from the marsh. Everyone blames Hundred Venoms Valley, but someone is framing them.",
+      "boss": "Admiral Mok of the Red Eel",
+      "quest": "Open the Jade River and find who framed the Venoms.",
+      "enemies": [
+        "River Pirate",
+        "Pirate Harpooner",
+        "Jade Water Serpent",
+        "Marsh Toad",
+        "Venom Moth Swarm",
+        "Cliff Ape"
+      ],
+      "gearPrefix": "Gorge",
+      "gatheringArea": "",
+      "bossMaterial": "Red Eel flag"
+    },
+    {
+      "area": "SECT_PEAKS",
+      "subtitle": "The four sect mountains at conclave",
+      "story": "The sects meet once a generation, and the Ashen Moon strikes while they are all in one place. Your own sect sends you to help the others.",
+      "boss": "The Ashen Moon Envoy",
+      "quest": "Defend the sect conclave.",
+      "enemies": [
+        "Ashen Moon Cultist",
+        "Moon Assassin",
+        "Sword Puppet",
+        "Hungry Ghost",
+        "Corrupted Monk",
+        "Lotus Thrall"
+      ],
+      "gearPrefix": "Sect",
+      "gatheringArea": "",
+      "bossMaterial": "Envoy’s moon seal"
+    },
+    {
+      "area": "HEAVENS_RIDGE",
+      "subtitle": "Above the clouds, where the first cultivators lived",
+      "story": "Wind, lightning and floating stone surround the ruined Immortal Palace. The Ashen Moon Sovereign means to break its seal and become a demon immortal.",
+      "boss": "The Ashen Moon Sovereign",
+      "quest": "Stop the Sovereign at Heaven’s Pillar.",
+      "enemies": [
+        "Thunder Hawk",
+        "Cloud Spirit",
+        "Palace Sentinel",
+        "Demon Tiger",
+        "Ashen Moon Elite",
+        "Elder Fox Spirit"
+      ],
+      "gearPrefix": "Ridge",
+      "gatheringArea": "",
+      "bossMaterial": "Sovereign’s moon crown"
     }
   ],
   "routes": [
@@ -97,6 +151,168 @@
         "rule": "The drums make the bandits 5% stronger every round, up to 30%. Silencing them resets the bonus. The Bandit King fights without them.",
         "action": "Silence the drums"
       }
+    },
+    {
+      "index": 15,
+      "area": "JADE_RIVER_GORGES",
+      "name": "The Rope Bridges",
+      "minLevel": 16,
+      "maxLevel": 20,
+      "captain": "Ferryman Bo",
+      "mission": "Cross the gorge with the river-traders",
+      "opening": "‘The pirates cut the lower ferries, so the traders use the old rope bridges. Walk with them, and do not look down.’",
+      "ending": "The last trader steps onto the far bank and laughs with relief. Bo hands you a cup of river tea. ‘Down is where the fish are. Up is for people like you.’",
+      "guardian": "Cliff Ape Matriarch",
+      "hazard": "ROCKFALL",
+      "hazardText": {
+        "title": "Swaying bridges",
+        "rule": "Every fourth round the bridge bucks for 15% of your maximum health. It creaks the round before: dodge or Defend to halve it.",
+        "action": ""
+      }
+    },
+    {
+      "index": 16,
+      "area": "JADE_RIVER_GORGES",
+      "name": "Venom Marsh",
+      "minLevel": 21,
+      "maxLevel": 25,
+      "captain": "Herbalist Mae",
+      "mission": "Find who is feeding the poison bloom",
+      "opening": "‘The Venoms are blamed, but their healers are the ones dying of it. Walk the marsh, light the incense, and bring me whatever is making the mist.’",
+      "ending": "The mist thins as the last burner catches. Mae holds up a stained scrap of red cloth. ‘Not Venoms. Pirates. Now we know.’",
+      "guardian": "Marsh Toad Elder",
+      "hazard": "BLIGHT",
+      "hazardText": {
+        "title": "Poison mist",
+        "rule": "The mist burns you for 2% of your maximum health each round. Lighting an incense burner pushes it back for three rounds.",
+        "action": "Light an incense burner"
+      }
+    },
+    {
+      "index": 17,
+      "area": "JADE_RIVER_GORGES",
+      "name": "Dragon Gate Falls",
+      "minLevel": 26,
+      "maxLevel": 30,
+      "captain": "Admiral’s Daughter Lin",
+      "mission": "Break the Red Eel at the falls",
+      "opening": "‘My father runs the Red Eel. I cannot stop him. You can, if you reach the falls before the river rises. Take the pirates’ barge. I will say you stole it.’",
+      "ending": "The Admiral’s serpent sinks beneath the falls. The river opens, and traders cheer from both banks. Lin looks at the water for a long time. ‘He taught me to swim here.’",
+      "guardian": "Admiral Mok of the Red Eel",
+      "hazard": "FLOOD",
+      "hazardText": {
+        "title": "Rising river",
+        "rule": "The river rises every other round. You lose 1% of your maximum health per level, up to 4. Opening a sluice gate drains it. It also drains between fights.",
+        "action": "Open a sluice gate"
+      }
+    },
+    {
+      "index": 18,
+      "area": "SECT_PEAKS",
+      "name": "Thousand Sword Forest",
+      "minLevel": 31,
+      "maxLevel": 35,
+      "captain": "Sister Hwa of Azure Crane",
+      "mission": "Hold the formation",
+      "opening": "‘The Ashen Moon sends puppets of blade and silk against the conclave. My sisters hold a sword formation, and it must not break. Stand with us.’",
+      "ending": "The last puppet falls and the swords drop together, a thousand quiet notes. Hwa bows. ‘The Crane remembers you.’",
+      "guardian": "Sword Puppet General",
+      "hazard": "HOLD_LINE",
+      "hazardText": {
+        "title": "Hold the sword formation",
+        "rule": "The enemy hits 20% harder, but you only have to hold: survive 6 rounds and the formation is safe. Guiding the sisters counts as an extra round.",
+        "action": "Guide the sisters"
+      }
+    },
+    {
+      "index": 19,
+      "area": "SECT_PEAKS",
+      "name": "The Bell Tower Stair",
+      "minLevel": 36,
+      "maxLevel": 40,
+      "captain": "Abbot Jun of Iron Bell",
+      "mission": "Keep the bells ringing",
+      "opening": "‘The bells keep hungry ghosts from the monastery. Someone is stopping them. Climb the stair and ring each one before the lamp-light fades.’",
+      "ending": "The last bell sounds and the ghosts bow their heads and fade. Jun lowers his hands. ‘The Fallen Abbot was my teacher. Thank you for letting him rest.’",
+      "guardian": "The Fallen Abbot",
+      "hazard": "LAMPS",
+      "hazardText": {
+        "title": "The bells",
+        "rule": "Each fight’s bell light lasts 6 rounds. Win before it fails and a trapped novice follows you out. In the dark, enemies hit 25% harder. Ringing a bell adds 3 rounds.",
+        "action": "Ring a bell"
+      }
+    },
+    {
+      "index": 20,
+      "area": "SECT_PEAKS",
+      "name": "Crimson Lotus Temple",
+      "minLevel": 41,
+      "maxLevel": 45,
+      "captain": "Novice Reya",
+      "mission": "Stop the blood rite",
+      "opening": "‘The Lotus mistress is not herself. The Envoy has her. The braziers hold the rite together. Douse one, and the Envoy bleeds.’",
+      "ending": "The Envoy’s moon seal cracks. Reya catches the falling mistress. ‘The Ashen Moon is coming up the mountain. Go. Please.’",
+      "guardian": "The Ashen Moon Envoy",
+      "hazard": "RITUAL",
+      "hazardText": {
+        "title": "The blood rite",
+        "rule": "Braziers ward the enemy: it takes half damage until you douse one in that fight.",
+        "action": "Douse a brazier"
+      }
+    },
+    {
+      "index": 21,
+      "area": "HEAVENS_RIDGE",
+      "name": "Cloudsea Ridge",
+      "minLevel": 46,
+      "maxLevel": 50,
+      "captain": "Hermit Chang",
+      "mission": "Cross the thin air",
+      "opening": "‘Few go above the cloud line. The air thins, and your qi with it. Breathe slowly, share what you carry, and keep the Thunder Roc away from my tea garden.’",
+      "ending": "The Roc screams once and flies off into the lightning. Chang nods. ‘You breathe well. Better than my last student.’",
+      "guardian": "Thunder Roc",
+      "hazard": "THIN_AIR",
+      "hazardText": {
+        "title": "Thin qi",
+        "rule": "You recover only half the usual resource between rounds up here. Defending recovers twice as much. Camp supplies restore 10 resource.",
+        "action": "Share camp supplies"
+      }
+    },
+    {
+      "index": 22,
+      "area": "HEAVENS_RIDGE",
+      "name": "The Ruined Immortal Palace",
+      "minLevel": 51,
+      "maxLevel": 55,
+      "captain": "Hermit Chang",
+      "mission": "Break through the palace wards",
+      "opening": "‘The Immortal Palace remembers its seal. Its sentinels will come in waves. Brace behind the broken pillars, and push through.’",
+      "ending": "The last sentinel kneels and goes still. The doors of the palace stand open. Chang looks at the gold light inside and does not speak.",
+      "guardian": "The Celestial Guardian",
+      "hazard": "SIEGE",
+      "hazardText": {
+        "title": "Palace wards",
+        "rule": "Each stop is a wave of three weaker attackers. Bracing behind a pillar guards you for two rounds.",
+        "action": "Brace behind a pillar"
+      }
+    },
+    {
+      "index": 23,
+      "area": "HEAVENS_RIDGE",
+      "name": "Heaven’s Pillar",
+      "minLevel": 56,
+      "maxLevel": 60,
+      "captain": "Elder Haneul",
+      "mission": "Stop the Ashen Moon Sovereign",
+      "opening": "‘The four elders come. The Sovereign is at the top. Climb, and we climb with you. Do not let the Moon open the seal.’",
+      "ending": "The Sovereign’s crown shatters and the seal holds. The four elders lower their weapons together. Haneul sets a hand on your shoulder. ‘Rest. You carried the mountain.’",
+      "guardian": "The Ashen Moon Sovereign",
+      "hazard": "COMPANY",
+      "hazardText": {
+        "title": "The elders fight with you",
+        "rule": "The elders strike every round. Each Heavy strike you do not dodge or Defend wounds one of them; after three wounds they fall back. Rallying heals a wound.",
+        "action": "Rally the elders"
+      }
     }
   ],
   "chapters": [],
@@ -116,6 +332,51 @@
       "route": 14,
       "waystation": "From the ridge you can see the bandit camp and the valley families' empty fields. Haneul hands you a cup of tea and says nothing.",
       "guardian": "The Bandit King laughs. ‘The mountain sends a child?’ Then he stops laughing."
+    },
+    {
+      "route": 15,
+      "waystation": "Halfway across the rope bridge a trader whispers that the pirates sell the rope to both sides.",
+      "guardian": "A cliff ape the size of an ox drops onto the bridge. The ropes sing."
+    },
+    {
+      "route": 16,
+      "waystation": "Mae has left a bundle of cloth masks at the marsh edge and a note: ‘Breathe through it. Not through your mouth. Through the cloth.’",
+      "guardian": "A toad as big as a cart rises out of the green mist and opens its eyes."
+    },
+    {
+      "route": 17,
+      "waystation": "You see the falls from the barge. Lin watches the water, not you.",
+      "guardian": "The Admiral rides a river serpent out of the spray. ‘My daughter chose well. Pity.’"
+    },
+    {
+      "route": 18,
+      "waystation": "The sisters hold the line in silence, swords raised. Their eyes never leave you.",
+      "guardian": "A puppet general in silk armour unsheathes a sword as long as a door."
+    },
+    {
+      "route": 19,
+      "waystation": "Each bell has a name carved on it. Someone has recently scratched out the last one.",
+      "guardian": "A monk in tattered robes turns from the final bell. His eyes are black. ‘I rang it once. I will ring it again.’"
+    },
+    {
+      "route": 20,
+      "waystation": "Reya presses a lotus petal into your hand. ‘For luck. Or so my mistress said, before.’",
+      "guardian": "The Envoy descends the temple stair in a cloak of moons. ‘You are late. Or perhaps early.’"
+    },
+    {
+      "route": 21,
+      "waystation": "A hermit’s tea garden hangs on the cliff edge. The cups are warm. No one is there.",
+      "guardian": "A roc the colour of storm clouds drops out of the lightning."
+    },
+    {
+      "route": 22,
+      "waystation": "The palace doors are open a crack. Light the colour of old gold leaks out.",
+      "guardian": "A tall figure of gold and stone turns its head. ‘Not yet,’ it says. Then it moves."
+    },
+    {
+      "route": 23,
+      "waystation": "The four elders arrive at once: crane, bell, lotus and venom. They do not speak. They do not need to.",
+      "guardian": "At the summit, the Sovereign sits on the seal. ‘A child, a few old men, and a mountain. Very well.’"
     }
   ],
   "bounties": [],
