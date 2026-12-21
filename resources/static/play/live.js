@@ -10,7 +10,7 @@ class LiveFight{
     this.trial=!!game.ascension?.inTrial;
     s.tweens.killTweensOf(this.foe);if(s.foeMark)s.foeMark.destroy();if(s.foeShadow)s.foeShadow.destroy();
     this.foe.clearTint();
-    this.shadow=s.add.ellipse(this.foe.x,this.foe.y+40,game.enemy.boss?110:64,14,0x000000,.35).setDepth(7);
+    this.shadow=s.add.ellipse(this.foe.x,this.foe.y+40,Math.max(game.enemy.boss?110:64,this.foe.displayWidth*.6),14,0x000000,.35).setDepth(7);
     const txt=(size,color)=>({fontFamily:UFONT,fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:5});
     this.name=s.add.text(0,0,(game.enemy.boss?'☠ ':'')+game.enemy.name,txt(15,'#ffe08a')).setOrigin(.5).setDepth(42);
     this.barBg=s.add.rectangle(0,0,116,12,0x000000,.75).setStrokeStyle(2,0xf3e6d3).setDepth(41);
@@ -67,7 +67,8 @@ class LiveFight{
   }
   pop(x,y,t,color,size=26){const o=this.s.add.text(x,y,t,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(70);
     this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
-  near(){return Math.abs(this.hero.x-this.foe.x)<140&&Math.abs(this.hero.y-this.foe.y)<90;}
+  gap(){return Math.max(game.enemy.boss?110:95,this.foe.displayWidth*.5+20);}
+  near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
   strike(){
     if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
     if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
@@ -117,7 +118,7 @@ class LiveFight{
     s.hshadow.setPosition(this.hero.x,this.hero.y+26);
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
-    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(game.enemy.boss?110:95),ty=this.hero.y-4;
+    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*this.gap(),ty=this.hero.y-4;
       this.foe.x+=Phaser.Math.Clamp(tx-this.foe.x,-1,1)*Math.min(Math.abs(tx-this.foe.x),95*dt/1000);
       this.foe.y+=Phaser.Math.Clamp(ty-this.foe.y,-1,1)*Math.min(Math.abs(ty-this.foe.y),70*dt/1000);}
     this.foe.setFlipX(side>0);

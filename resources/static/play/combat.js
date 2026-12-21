@@ -55,6 +55,7 @@ class CombatScene extends Phaser.Scene{
     if(this.kind==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
     if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});
     kload(this);
+    artNeed(this,[backdropName(),enemyArtName(game.enemy.name,this.kind)]);
   }
   float(x,y,text,color){
     const t=this.add.text(x,y,text,{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(20);
@@ -69,19 +70,26 @@ class CombatScene extends Phaser.Scene{
     if(prevVal!==undefined&&prevVal!==val)this.tweens.add({targets:fill,width:pct(val),duration:700,delay:250});
     this.add.text(x+w,y-31,Math.max(0,val)+' / '+max,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(1,0);
   }
+  // the painted place behind the fight, darkened at the edges so the fighters read first
+  paintedBackdrop(){
+    const n=backdropName(),bg=artCover(this,n,-OFFX,0,W+OFFX,H,{depth:-6});if(!bg)return false;
+    const key='cb-shade-'+CW;if(!this.textures.exists(key)){const c=this.textures.createCanvas(key,CW,H),x=c.getContext(),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,CW,H);c.refresh();}
+    this.add.image(-OFFX,0,key).setOrigin(0).setDepth(-5);
+    return true;
+  }
   create(){
     const e=game.enemy,p=game.player,kind=this.kind,arena=arenaOf(kind);
     FX.enter(this,'combat',{woodland:'leaves',cavern:'dust',spire:'embers',ruins:'dust'}[arena]);
     let prev=this.registry.get('prevCombat');this.registry.remove('prevCombat');if(prev&&prev.name!==e.name)prev=null;
     if(!prev)beastNote(e,false);
-    fightBackdrop(this,arena);
+    if(!this.paintedBackdrop())fightBackdrop(this,arena);
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
-    const enemy=this.enemySprite=enemyImg(this,660,big?330:300,kind,big?270:230);
+    const enemy=this.enemySprite=enemyImg(this,660,big?330:300,kind,big?270:230,e.name);
     this.tweens.add({targets:enemy,y:enemy.y-8,yoyo:true,repeat:-1,duration:1400,ease:'Sine.easeInOut'});
     // hero
-    const hero=this.heroSprite=heroImg(this,220,420,150);
+    const hero=this.heroSprite=heroImg(this,220,420,150);hero.noWalk=true;
     this.tweens.add({targets:hero,y:hero.y-6,yoyo:true,repeat:-1,duration:600,ease:'Sine.easeInOut'});
     // HUD
     this.add.text(W-30,22,(e.boss?'☠ ':e.elite?'★ Elite ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:e.elite?'#ffd24a':'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);

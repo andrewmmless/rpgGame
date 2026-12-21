@@ -19,19 +19,20 @@ class OpeningScene extends Phaser.Scene{
     g.fillStyle(0x24463c,1).fillRect(W/2-150,288,300,16);g.fillTriangle(W/2-170,292,W/2-150,282,W/2-150,300);g.fillTriangle(W/2+170,292,W/2+150,282,W/2+150,300);
     g.fillStyle(0xb8392a,1).fillRect(W/2-110,318,220,10);g.fillStyle(0xe8d08a,1).fillRect(W/2-34,304,68,14);
   }
-  preload(){kload(this);}
+  preload(){kload(this);artNeed(this,inPeaks()?['bg-cloud-gate','npc-elder-haneul']:['bg-crown-district','npc-captain-elin']);}
   create(){
     FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
-    const peaks=inPeaks(),g=this.add.graphics();
-    if(peaks)this.peaksBackdrop(g);
+    const peaks=inPeaks(),g=this.add.graphics(),painted=artCover(this,peaks?'bg-cloud-gate':'bg-crown-district',-OFFX,0,W+OFFX,H);
+    if(painted)this.add.rectangle(W/2,H/2,W+2*OFFX,H,0x000000,.15);
+    else if(peaks)this.peaksBackdrop(g);
     else{g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
       g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
       for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
       this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}}
-    const elin=this.add.image(W/2+70,470,'kd',peaks?86:85).setDisplaySize(52,52).setDepth(6);
-    this.add.text(elin.x,elin.y-36,peaks?'Elder Haneul':'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
-    this.hero=heroImg(this,W/2-10,H+30,52).setDepth(6);
-    this.tweens.add({targets:this.hero,y:480,duration:1800,ease:'Sine.easeOut'});
+    const elinArt=painted&&artStand(this,W/2+95,540,peaks?'npc-elder-haneul':'npc-captain-elin',150),elin=elinArt?elinArt.setDepth(6):this.add.image(W/2+70,470,'kd',peaks?86:85).setDisplaySize(52,52).setDepth(6);
+    this.add.text(elin.x,elinArt?elin.y-156:elin.y-36,peaks?'Elder Haneul':'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
+    this.hero=heroImg(this,W/2-10,H+30,painted?94:52).setDepth(6);
+    this.tweens.add({targets:this.hero,y:painted?465:480,duration:1800,ease:'Sine.easeOut'});
     this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
     this.say=this.add.text(W/2,H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:740},align:'center'}).setOrigin(.5).setDepth(21);
     this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);

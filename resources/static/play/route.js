@@ -56,7 +56,16 @@ async function run(scene,action,value){
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
 class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
-  preload(){kload(this);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[backdropName(),game.enemy&&game.mode==='COMBAT'?enemyArtName(game.enemy.name,enemyKind(game.enemy.name)):null,game.route?.guardian?enemyArtName(game.route.guardian,enemyKind(game.route.guardian)):null]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  // the painted region behind the road: mirrored copies side by side, scrolling slower than the road
+  paintSky(bottom,WW){
+    const n=backdropName();if(!artReady(this,n))return false;
+    const f=ART_FILES[n],sc=bottom/f.h,tw=f.w*sc,par=.35,need=(WW-CW)*par+CW;
+    for(let i=0,x=0;x<need;i++,x+=tw)this.add.image(x,bottom,artKey(n)).setOrigin(0,1).setScale(sc).setFlipX(i%2===1).setScrollFactor(par,1).setDepth(1);
+    const key='rt-fade-'+CW;if(!this.textures.exists(key)){const c=this.textures.createCanvas(key,CW,60),x=c.getContext(),g=x.createLinearGradient(0,0,0,60);g.addColorStop(0,'rgba(20,16,14,0)');g.addColorStop(1,'rgba(20,16,14,.55)');x.fillStyle=g;x.fillRect(0,0,CW,60);c.refresh();}
+    this.add.image(0,bottom-60,key).setOrigin(0).setScrollFactor(0,1).setDepth(1);
+    return true;
+  }
   create(){
     const route=game.route||{},room=Math.min(game.room||0,4),live=game.mode==='COMBAT'&&!!game.action,area=live&&!game.route?.name&&inPeaks()?'CLOUDFOOT_VALLEY':game.area||(inPeaks()?'CLOUDFOOT_VALLEY':'WHISPERING_WOODS'),shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
     const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
@@ -76,9 +85,11 @@ class RouteScene extends Phaser.Scene{
       else if(area==='STONEFANG_CAVES'){if(y<2)tile(x,y,40,0,'kd',0x8a8698);else{const r=rnd.frac();this.add.rectangle(x*S+S/2,y*S+S/2,S,S,r<.3?0x2c2934:r<.6?0x322e3a:0x38343f).setDepth(0);if(r<.35)this.add.rectangle(x*S+rnd.between(6,40),y*S+rnd.between(6,40),rnd.between(3,7),3,0x4a4654).setDepth(0);}} // dark slate cave floor, rock wall above
       else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
     }
+    const painted=this.paintSky(ROAD0*S+2,WW);
     for(let i=0;i<260;i++){
       const x=rnd.between(0,COLS-1),y=rnd.between(0,rows-2);
       if(y>=ROAD0-1&&y<=ROAD1)continue;
+      if(painted&&y<ROAD0)continue;
       if(xs.some(sx=>Math.abs(sx-x*S)<110&&y>=ROAD0-3&&y<=ROAD1+3))continue;
       const k=rnd.between(0,3);
       if(area==='WHISPERING_WOODS'){tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);}
@@ -108,7 +119,7 @@ class RouteScene extends Phaser.Scene{
       const boss=live&&i===room?!!game.enemy.boss:i===4,kind=live&&i===room?enemyKind(game.enemy.name):boss?enemyKind(route.guardian||''):BIOME.kind;
       if(boss){ // gate
         for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
-        const g=this.add.graphics().setDepth(4);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
+        const g=this.add.graphics().setDepth(4);if(painted)g.setAlpha(0);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
         this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
       }
       if(i===room&&game.mode==='OBJECTIVE'){
@@ -116,7 +127,7 @@ class RouteScene extends Phaser.Scene{
         this.tweens.add({targets:prop,scale:1.18,yoyo:true,repeat:-1,duration:700});this.add.text(sx,y-62,esc2?'Supply wagon':'Hostile ward',{fontFamily:UFONT,fontSize:'16px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(9);
       }else if(i===room&&(game.mode==='COMPLETE'||game.mode==='DEFEAT')){}
       else if(i===room){
-        const sp=enemyImg(this,sx,y,kind,boss?150:92).setDepth(8);sp.setFlipX(true);this.foe=sp;
+        const sp=enemyImg(this,sx,y,kind,boss?150:92,live&&i===room?game.enemy.name:boss?route.guardian:null).setDepth(8);sp.setFlipX(true);this.foe=sp;
         this.foeShadow=this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
         this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:900,ease:'Sine.easeInOut'});
         const ex=this.foeMark=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});
