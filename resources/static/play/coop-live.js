@@ -51,7 +51,7 @@ class CoopLive{
     s.registry.set('coHotbar',true);
     this.sync(performance.now());this.panel();this.draw();
     s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});
-    s.events.on('update',this.tick,this);s.events.once('shutdown',()=>s.events.off('update',this.tick,this));
+    s.events.on('update',this.tick,this);s.events.once('shutdown',()=>{this.over=true;s.events.off('update',this.tick,this);});
     if(party.dungeon?.room===4&&!this.hz)FX.banner(party.enemy.name,'Dodge as the red ring closes. One of you works the task while the other covers.');
     this.send('tick');
   }
@@ -63,10 +63,17 @@ class CoopLive{
     if(this.busy){if(v==='dodge'||!this.queue||this.queue==='tick')this.queue=v;return;}
     this.busy=true;this.lastSend=performance.now();const t0=this.lastSend;
     const before={eh:party.enemy?.health,sh:party.supportEnemy?.health,hp:party.members.map(m=>m.health),log:(party.log||[]).slice()};
-    try{party=await api('/api/coop/move',{id:party.id,round:party.round,action:'act',value:v});}
-    catch(e){if(!/Too fast|not ready|Still|recovering|already have|Nothing left|no fight right now|You are down/i.test(e.message))flash(e.message);try{await loadParty();}catch(_){}}
+    const previous=party;
+    let result;
+    try{result=await api('/api/coop/move',{id:party.id,round:party.round,action:'act',value:v});}
+    catch(e){
+      if(this.over)return;
+      if(!/Too fast|not ready|Still|recovering|already have|Nothing left|no fight right now|You are down/i.test(e.message))flash(e.message);
+      try{result=await api('/api/coop');}catch(_){this.queue=null;return;}
+    }
     finally{this.busy=false;}
-    if(this.over||!this.s.scene.isActive())return;
+    if(this.over||!this.s.scene.isActive()||party!==previous)return;
+    party=result;
     if(!party.joined||CoopLive.sig()!==this.sig){this.over=true;this.s.refresh();return;}
     this.sync((t0+performance.now())/2);this.react(before,v);this.draw();
     const q=this.queue;this.queue=null;if(q)this.send(q);

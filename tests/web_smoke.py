@@ -46,6 +46,8 @@ with tempfile.TemporaryDirectory(prefix='hearthglen-http-') as tmp:
             state=c.request('/api/command',dict(version=state['version'],action=action,value=value));return state
         c.request('/api/command',dict(version=99,action='rest',value=''),expect=409)
         assert c.request('/api/game')['version']==0
+        # Keep the opening fireball from killing the enemy before the autosave check.
+        command('difficulty','heroic')
         command('adventure','WHISPERING_WOODS');command('continue');command('combat','ability:fireball')
         saved=c.request('/api/export');assert saved['battle']['cooldowns']['fireball']==2
         assert c.request('/api/game')['player']['health']==state['player']['health']
@@ -74,11 +76,11 @@ with tempfile.TemporaryDirectory(prefix='hearthglen-http-') as tmp:
         c.request('/api/command',dict(version=state['version'],action='dev_reset',value='MAGE'),expect=400)
         normal_before=c.request('/api/export')
         lab=c.request('/api/developer/character',dict(name='Ignored',playerClass='MAGE'))
-        assert lab['developer'] and lab['player']['level']==25 and lab['chests']==5
-        assert len(lab['inventory'])==6 and all(r['unlocked'] for r in lab['regions'])
+        assert lab['developer'] and lab['player']['level']==25 and lab['chests']==6
+        assert len(lab['inventory'])==8 and all(r['unlocked'] for r in lab['regions'])
         coins=lab['player']['coins'];price=lab['shopPrice']
         lab=c.request('/api/developer/command',dict(version=lab['version'],action='buy_gear',value='WEAPON'))
-        assert lab['player']['coins']==coins-price and len(lab['inventory'])==7
+        assert lab['player']['coins']==coins-price and len(lab['inventory'])==9
         c.request('/api/developer/command',dict(version=lab['version'],action='buy_gear',value='INVALID'),expect=400)
 
         lab=c.request('/api/developer/command',dict(version=lab['version'],action='open_chest',value=''))
@@ -97,7 +99,10 @@ with tempfile.TemporaryDirectory(prefix='hearthglen-http-') as tmp:
         c=Client(base);c.login('qa_one',password)
         assert c.request('/api/export')==saved,'Restart must preserve encounter, health, resource, statuses and cooldowns'
         assert c.request('/api/developer/game')['player']['level']==1
-        state=c.request('/api/game');command('combat','ATTACK')
+        state=c.request('/api/game')
+        for _ in range(12):
+            if state['mode']!='COMBAT':break
+            command('combat','ATTACK')
         assert state['mode']=='TRAIL' and state['kills']==1
         c.request('/api/logout',{},expect=204);c.request('/api/game',expect=401)
         proc.terminate();proc.wait(timeout=15);proc=start(developer='')

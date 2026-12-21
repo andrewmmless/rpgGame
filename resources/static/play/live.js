@@ -8,6 +8,7 @@ class LiveFight{
   constructor(s){
     this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
     this.trial=!!game.ascension?.inTrial;
+    beastNote(game.enemy,false);
     s.tweens.killTweensOf(this.foe);if(s.foeMark)s.foeMark.destroy();if(s.foeShadow)s.foeShadow.destroy();
     this.foe.clearTint();this.foeHurt=0;this.foeHit=0;
     this.glow=game.enemy.elite?eliteGlow(s,this.foe):null;
@@ -31,7 +32,7 @@ class LiveFight{
     s.input.mouse&&s.input.mouse.disableContextMenu();
     s.input.on('pointerdown',p=>{if(p.y>H)return;if(p.rightButtonDown())this.dodge();else this.strike();});
     s.registry.set('noNav',true);s.registry.set('coHotbar',true);s.registry.set('hint','');
-    s.events.once('shutdown',()=>{s.registry.set('coHotbar',false);s.registry.set('noNav',false);});
+    s.events.once('shutdown',()=>{this.over=true;s.registry.set('coHotbar',false);s.registry.set('noNav',false);});
     this.sync(performance.now());this.panel();this.drawBar();
     s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});
     if(game.enemy.boss)FX.banner(game.enemy.name,this.trial?'No potions. Dodge as the red ring closes.':'Dodge as the red ring closes. Strike in the openings.');
@@ -46,9 +47,15 @@ class LiveFight{
     this.busy=true;this.lastSend=performance.now();
     const before={eh:game.enemy?.health,ph:game.player.health,log:(game.log||[]).slice()};
     const t0=performance.now();
-    try{game=await api('/api/command',{version:game.version,action:'act',value:v});}
-    catch(e){if(!/Too fast|not ready|Still|recovering|resource/i.test(e.message))flash(e.message);try{game=await api('/api/game');}catch(e2){}}
+    const previous=game;
+    let result;
+    try{result=await api('/api/command',{version:game.version,action:'act',value:v});}
+    catch(e){if(this.over)return;if(!/Too fast|not ready|Still|recovering|resource/i.test(e.message))flash(e.message);try{result=await api('/api/game');}catch(e2){this.queue=null;this.tickAt=performance.now()+1000;return;}}
     finally{this.busy=false;}
+    if(this.over||previous!==game)return;
+    game=result;
+    if(game.kills>previous.kills)beastNote(previous.enemy,true);
+    if(v==='flee'&&game.mode==='TOWN'&&game.kills===previous.kills){this.over=true;go(this.s);return;}
     this.sync((t0+performance.now())/2);
     this.react(before);
     if(game.mode!=='COMBAT'){this.end();return;}
@@ -134,7 +141,8 @@ class LiveFight{
     if(this.over)return;
     const s=this.s,k=s.keys,now=performance.now();
     const dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
-    if(dx||dy){s.walk.advance(s,dx,dy,260*dt/1000);if(dx)this.hero.setFlipX(dx<0);}
+    // A lunge or dodge owns x until it finishes. Vertical steering stays available.
+    if((dx&&!this.htw)||dy)s.walk.advance(s,this.htw?0:dx,dy,260*dt/1000);
     s.hshadow.setPosition(this.hero.x,this.hero.y+26);
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.

@@ -77,8 +77,8 @@ function heroArt(scene,x,y,size,type){
   };
   let lx=x,ly=y,still=0,walking=false,t=0,dust=0;
   const tick=(time,dt)=>{
-    if(!img.active){scene.events.off('update',tick);return;}
-    const dist=Math.hypot(img.x-lx,img.y-ly),moved=!img.noWalk&&dist>1;lx=img.x;ly=img.y;
+    if(!img.active){scene.events.off('postupdate',tick);return;}
+    const dist=Math.hypot(img.x-lx,img.y-ly),moved=!img.noWalk&&dist>0.01;lx=img.x;ly=img.y;
     if(img.playing)return;
     if(moved){still=0;t+=dt*Phaser.Math.Clamp(dist/Math.max(1,dt)*1000/275,.7,1.9);walking=true; // steps quicken when running
       if(has('walk')){const fr=Math.floor(t/120)%4;if(img.artCur!==A.walk||img.frame.name!==fr)artPose(img,A.walk,fr,h,foot);}
@@ -86,8 +86,10 @@ function heroArt(scene,x,y,size,type){
       if(artReady(scene,'fx-dust-step')&&(dust+=dt)>300){dust=0;artPuff(scene,'fx-dust-step',img.x-(img.flipX?-12:12),img.y+foot-6,size*.7,img.depth-.001);}}
     else if(walking&&(still+=dt)>140){walking=false;img.rest();}
   };
-  scene.events.on('update',tick);
-  img.once('destroy',()=>scene.events.off('update',tick));
+  // Scene.update moves the hero after Phaser emits 'update'. Pick the pose
+  // from this frame's final position, before the camera renders it.
+  scene.events.on('postupdate',tick);
+  img.once('destroy',()=>scene.events.off('postupdate',tick));
   return img;
 }
 // play an effect strip once at (x, y) and remove it

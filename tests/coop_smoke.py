@@ -37,7 +37,14 @@ with tempfile.TemporaryDirectory(prefix='wayfarer-coop-') as tmp:
         restored=b.request('/api/coop');assert restored['round']==saved['round'] and restored['members'][0]['ready'],'Pending turn must survive restart'
         party=move(b,restored,'choose','ability:fireball')
         from concurrent.futures import ThreadPoolExecutor
-        for _ in range(35):
+        for _ in range(70):
+            if party['state']=='CHOICE':
+                party=move(a,party,'path','shrine')
+                continue
+            if party['state']=='HAZARD':
+                move(a,party,'choose','OBJECTIVE')
+                party=move(b,party,'choose','OBJECTIVE')
+                continue
             if party['state']!='BATTLE':break
             pa,pb=a.request('/api/coop'),b.request('/api/coop')
             def choose(view):

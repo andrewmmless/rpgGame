@@ -440,10 +440,24 @@ class DungeonScene extends Phaser.Scene{
     // Refresh while waiting on the other player; restart the scene only when something changed.
     const sig=()=>[party.state,party.round,(party.members||[]).map(m=>m.ready+':'+m.health).join(','),(party.members||[]).length].join('|');
     const start=sig();
-    this.pollTimer=this.time.addEvent({delay:2000,loop:true,callback:async()=>{
-      if(this.sending||this.leaving)return;
-      try{const p=await api('/api/coop');if(this.sending||this.leaving||!this.scene.isActive())return;if(!p.joined){party={joined:false};game=await api('/api/game');this.scene.start('town');return;}
-        const before=start;party=p;if(sig()!==before){this.scene.restart();}}catch(e){}}});
+    let pending=false;
+    const timer=this.pollTimer=this.time.addEvent({delay:2000,loop:true,callback:async()=>{
+      if(pending||this.sending||this.leaving)return;
+      pending=true;
+      const previous=party;
+      const current=()=>this.pollTimer===timer&&this.scene.isActive()&&!this.sending&&!this.leaving&&party===previous;
+      try{
+        const p=await api('/api/coop');
+        if(!current())return;
+        if(!p.joined){
+          const saved=await api('/api/game');
+          if(!current())return;
+          party=p;game=saved;this.scene.start('town');return;
+        }
+        party=p;if(sig()!==start)this.scene.restart();
+      }catch(e){/* Retry at the next poll. */}finally{pending=false;}
+    }});
+    this.events.once('shutdown',()=>{if(this.pollTimer===timer)this.pollTimer=null;});
   }
 }
 

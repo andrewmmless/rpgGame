@@ -2,6 +2,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 class WorldProgressionTest {
+    @Test void roadMarkersMatchActualEncountersAfterReload() {
+        GameSave base=new GameSession(new Warrior("Scout"),new Random(1)).snapshot();
+        for(SubArea road:SubArea.ALL)for(int room=0;room<=4;room++){
+            Set<String> flags=Set.of("route:active:"+road.index(),"foe:seed:731");
+            GameSave stop=new GameSave(base.schemaVersion(),base.player(),"TRAIL",road.area(),room,
+                2,0,0,0,base.cleared(),flags,base.inventory(),base.equipped(),base.log(),null);
+            Object marker=GameSession.restore(stop,new Random(42)).view().get("nextEnemy");
+            GameSession reloaded=GameSession.restore(stop,new Random(99));
+            reloaded.command("continue","");
+            if(room==2){
+                assertNull(marker);
+                assertEquals("SHRINE",reloaded.snapshot().mode());
+            }else{
+                assertEquals(reloaded.snapshot().battle().name(),marker,road.name()+" stop "+(room+1));
+            }
+        }
+    }
+
     @Test void storyClearsUnlockRoutesWhileLevelsCannotBypassThem() {
         Player high=new Mage("High");high.setLevel(100);
         GameSession locked=new GameSession(high,new Random(1));
