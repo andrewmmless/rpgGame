@@ -35,4 +35,18 @@ class CharmTest {
         assertThrows(RuntimeException.class,()->h.command("upgrade","natal"));
         assertTrue(Equipment.natalPower(40)>Equipment.natalPower(10));
     }
+
+    @Test void charmEffectsAndTheNatalViewPower(){
+        Warrior w=new Warrior("Fx");w.setLevel(30);
+        GameSave save=new GameSession(w,new Random(1)).snapshot();
+        Equipment sp=new Equipment("sp","Sword-spirit pendant",Equipment.Slot.CHARM,Equipment.Rarity.RARE,10,8,0);
+        Equipment natal=Equipment.natal(PlayerClass.WARRIOR,true,10);
+        GameSave s2=new GameSave(1,save.player(),"TOWN",save.area(),0,0,0,0,0,save.cleared(),save.claimed(),List.of(sp,natal),Map.of(),List.of(),null);
+        GameSession g=GameSession.restore(s2,new Random(1));
+        int atk=g.player().getAttackPower();g.command("equip","sp");
+        assertEquals(atk+4+2,g.player().getAttackPower());
+        for(var row:(List<?>)g.view().get("inventory")){var m=(Map<?,?>)row;var it=(Equipment)m.get("item");
+            if(it.natal())assertEquals(Equipment.natalPower(30),it.power());}
+        assertTrue(Equipment.charm(new Random(1),10,true).effectDescription().length()>10);
+    }
 }

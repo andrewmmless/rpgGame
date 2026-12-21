@@ -22,7 +22,17 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
         return new Equipment("natal",(peaks?"Spirit-bound ":"Oath-bound ")+word,Slot.WEAPON,Rarity.EPIC,level,natalPower(level),0,WeaponAttribute.NONE);
     }
     public boolean crownArmour(){return slot==Slot.ARMOUR&&rarity==Rarity.LEGENDARY&&name.equals("Crownfire plate");}
-    public String effectDescription(){return crownArmour()?"Ember bulwark: while guarded, take 15% less incoming non-true damage and recover 2 resource per hit. Unguarded, take 10% more non-true damage.":attribute.description();}
+    public String effectDescription(){
+        if(natal())return "Bonded: its power grows with your level. Heals 2% of your health after each victory.";
+        if(slot==Slot.CHARM)return switch(name){
+            case "Jade talisman" -> "Jade focus: +1 Insight on every boss victory.";
+            case "Sword-spirit pendant" -> "Sword spirit: +2 attack.";
+            case "Cloudglass bead" -> "Cloud luck: a 20% chance of a potion after a victory.";
+            case "Holy symbol" -> "Blessing: heal 5% of your health after each victory.";
+            case "Prayer beads" -> "Offering: bonus coins after each victory.";
+            case "Saint's relic" -> "Relic light: heal 3% after a victory, 10% after a boss.";
+            default -> "A charm.";};
+        return crownArmour()?"Ember bulwark: while guarded, take 15% less incoming non-true damage and recover 2 resource per hit. Unguarded, take 10% more non-true damage.":attribute.description();}
     /** A charm adds half its power to attack and half to defence. Found on bosses; one slot, a few named pieces per kingdom. */
     public static final String[] PEAKS_CHARMS={"Jade talisman","Sword-spirit pendant","Cloudglass bead"},CIND_CHARMS={"Holy symbol","Prayer beads","Saint's relic"};
     public static Equipment charm(Random random,int level,boolean peaks){

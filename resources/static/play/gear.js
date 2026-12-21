@@ -8,7 +8,11 @@ function gearShape(item){
   return /dagger|whisperfang/i.test(name)?'daggers':/staff/i.test(name)?'staff':/mace|sceptre/i.test(name)?'mace':/sword|edge|dawnbringer/i.test(name)?'sword':({MAGE:'staff',CLERIC:'mace',ROGUE:'daggers',WARRIOR:'sword'}[game.player.type]||'sword');
 }
 const GEAR_FRAME={sword:104,daggers:103,staff:130,mace:117,coat:101,mail:102,plate:102,charm:131};
-function gearImg(scene,x,y,size,item){return scene.add.image(x,y,'kd',GEAR_FRAME[gearShape(item)]||104).setDisplaySize(size,size);}
+const CHARM_ICON={'Jade talisman':'icon-items-gem','Cloudglass bead':'icon-items-gem','Sword-spirit pendant':'icon-items-amulet','Holy symbol':'icon-items-amulet','Prayer beads':'icon-items-ring',"Saint's relic":'icon-items-ring'};
+function gearImg(scene,x,y,size,item){
+  const ic=item.slot==='CHARM'&&CHARM_ICON[item.name];
+  if(ic&&artReady(scene,ic))return artFit(scene.add.image(x,y,artKey(ic)),ic,size,size);
+  return scene.add.image(x,y,'kd',GEAR_FRAME[gearShape(item)]||104).setDisplaySize(size,size);}
 const rarityNum=r=>Phaser.Display.Color.HexStringToColor(RARITY_COL[r]||RARITY_COL.COMMON).color;
 const prettyName=v=>String(v||'').toLowerCase().replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 
@@ -193,7 +197,7 @@ class GuildRoomScene extends Phaser.Scene{
 class PackScene extends Phaser.Scene{
   constructor(){super('pack');}
   preload(){
-    kload(this);
+    kload(this);artNeed(this,[...new Set(Object.values(CHARM_ICON))]);
   }
   create(){
     FX.enter(this,'pack');

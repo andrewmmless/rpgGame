@@ -504,6 +504,11 @@ class MapScene extends Phaser.Scene{
       this.horse.setVisible(!!mounted&&!ok).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
     }
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
+    {// natal weapon: a small bonded blade floats beside the hero while it is equipped
+      const nat=(game.inventory||[]).some(r=>r.equipped&&r.item.id==='natal');
+      if(nat&&!this.natalImg&&this.textures.exists('kd')){this.natalImg=this.add.image(0,0,'kd',104).setDisplaySize(22,22).setDepth(10.3).setAlpha(.9);}
+      if(this.natalImg){this.natalImg.setVisible(nat);if(nat){const a=time/500;this.natalImg.setPosition(this.hero.x+(this.hero.flipX?18:-18),this.hero.y-8+Math.sin(a)*4).setAngle(Math.sin(a)*12+45);}}
+    }
     {// visible power: a soft aura under the hero that grows and warms with realm (Nine Peaks) or rank (Cindergard)
       const A=game.ascension,R=game.ranks,lv=A&&A.tierIndex!=null?A.tierIndex+(A.stage>=10?.5:0):R&&R.index!=null?R.index:0;
       if(lv>0){

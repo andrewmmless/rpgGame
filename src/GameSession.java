@@ -276,7 +276,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -488,6 +488,22 @@ public final class GameSession {
         else {inventory.add(item);if(claimed.contains("mission:ledger"))claimed.add("mission:loot:"+item.id());say("Found "+item.rarity().name().toLowerCase(Locale.ROOT)+" "+item.name()+". Equip it when you return to town.");}
     }
     /** At level 10 every hero bonds one weapon. It grows with them (Equipment.natalPower) and is kept out of the pack limit and the shop. */
+    private Equipment wornCharm(){return inventory.stream().filter(i->i.slot()==Equipment.Slot.CHARM&&i.id().equals(equipped.get(Equipment.Slot.CHARM))).findFirst().orElse(null);}
+    /** Charm and natal-weapon effects after a victory. Small on purpose. */
+    private void itemEffects(boolean boss){
+        if(player.isDead())return;
+        boolean natal=inventory.stream().anyMatch(i->i.natal()&&i.id().equals(equipped.get(Equipment.Slot.WEAPON)));
+        if(natal)player.heal(Math.max(1,player.getMaxHealth()*2/100));
+        Equipment c=wornCharm();if(c==null)return;
+        switch(c.name()){
+            case "Jade talisman" -> {if(boss)Ascension.addInsight(claimed,1);}
+            case "Cloudglass bead" -> {if(random.nextInt(100)<20){player.setPotions(player.getPotions()+1);say("Your bead glints: you find a potion.");}}
+            case "Holy symbol" -> player.heal(Math.max(1,player.getMaxHealth()*5/100));
+            case "Prayer beads" -> {int coins=1+player.getLevel()/4;player.addCoins(coins);}
+            case "Saint's relic" -> player.heal(Math.max(1,player.getMaxHealth()*(boss?10:3)/100));
+            default -> {}
+        }
+    }
     private void bondNatal(){
         if(player.getLevel()<10||claimed.contains("natal:bonded"))return;
         claimed.add("natal:bonded");
@@ -497,7 +513,7 @@ public final class GameSession {
     private void applyEquipment() {
         int weapon=0,armour=0;player.equipAttribute(WeaponAttribute.NONE);
         for(Equipment item:inventory)if(item.id().equals(equipped.get(item.slot()))) {
-            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.natal()?Equipment.natalPower(player.getLevel()):item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2;armour+=item.power()-item.power()/2;}else armour+=item.power();
+            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.natal()?Equipment.natalPower(player.getLevel()):item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2+(item.name().equals("Sword-spirit pendant")?2:0);armour+=item.power()-item.power()/2;}else armour+=item.power();
         }
         player.equipBonuses(weapon,armour);player.equipCrownArmour(inventory.stream().anyMatch(e->e.crownArmour()&&e.id().equals(equipped.get(Equipment.Slot.ARMOUR))));
     }
@@ -567,7 +583,7 @@ public final class GameSession {
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
         view.put("kills",kills);view.put("deaths",deaths);view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
         view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",20+shopLevel()*6);view.put("shopLevel",shopLevel());
-        view.put("inventory",inventory.stream().map(i->Map.of("item",i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
+        view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
