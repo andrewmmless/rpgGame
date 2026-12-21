@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 95
+- commits: 98
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9933
+- linesOfCode: 9940
 - testLines: 1915
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Road fights fixed. After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -93,6 +94,9 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `a81093e` 2026-12-21 Part 3 art: add the game HUD pieces
+- `6aeddac` 2026-12-21 Plan the full Nine Peaks island and its art packs (Parts 3-6)
+- `f26f0a0` 2026-12-21 History: record sect life commit
 - `8acdd63` 2026-12-21 Nine Peaks sect life: missions, merit, treasury, pills, ladder
 - `556e0ff` 2026-12-21 History: record title screen commit
 - `9cf5cf6` 2026-12-21 Neutral title screen covering the whole world

@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 95,
+    "commits": 98,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9933,
+    "linesOfCode": 9940,
     "testLines": 1915,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Road fights fixed",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "fix"
+      ],
+      "text": "After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1069,6 +1078,21 @@
       "hash": "8acdd63",
       "date": "2026-12-21",
       "subject": "Nine Peaks sect life: missions, merit, treasury, pills, ladder"
+    },
+    {
+      "hash": "f26f0a0",
+      "date": "2026-12-21",
+      "subject": "History: record sect life commit"
+    },
+    {
+      "hash": "6aeddac",
+      "date": "2026-12-21",
+      "subject": "Plan the full Nine Peaks island and its art packs (Parts 3-6)"
+    },
+    {
+      "hash": "a81093e",
+      "date": "2026-12-21",
+      "subject": "Part 3 art: add the game HUD pieces"
     }
   ]
 }

@@ -40,7 +40,7 @@ class DungeonScene extends Phaser.Scene{
     this.registry.set('dsig','');this.scene.restart();
   }
   create(){
-    this.sending=false;
+    this.sending=false;this.live=null; // a restarted scene keeps old fields
     this.registry.set('coHotbar',false);
     this.events.once('shutdown',()=>this.registry.set('coHotbar',false));
     this.followers=[];this.wave=null;this.sv=null;this.meSprite=null;this.foe=null;this.supportFoe=null;
@@ -75,7 +75,7 @@ class DungeonScene extends Phaser.Scene{
     const px=Math.abs(sv.x-280)<80?100:280;
     (party.members||[]).forEach((m,i)=>{
       const x=m.you?sv.x:px,h=this.add.image(x,m.you?sv.y:GY,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96).setDepth(10);
-      if(m.you){this.meSprite=h;this.sv=sv;}else this.tweens.add({targets:h,scaleY:h.scaleY*1.04,yoyo:true,repeat:-1,duration:600+i*150});
+      if(m.you){this.meSprite=h;this.sv=sv;}else if(!h.artIdle)this.tweens.add({targets:h,scaleY:h.scaleY*1.04,yoyo:true,repeat:-1,duration:600+i*150}); // painted heroes animate themselves
       const tag=this.add.text(0,0,m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.ready?' ✓':''),{fontFamily:'Georgia',fontSize:'13px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
       const bar=this.add.rectangle(0,0,74,7,0x000000,.7).setStrokeStyle(1,0xf3e6d3).setDepth(11),fill=this.add.rectangle(0,0,72,5,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5).setDepth(12);
       fill.scaleX=Math.max(0,m.health/m.maxHealth);

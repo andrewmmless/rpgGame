@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Road fights fixed",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "fix"
+      ],
+      "text": "After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight."
+    },
+    {
       "title": "Sect life in the Nine Peaks",
       "commit": "8acdd63",
       "tags": [

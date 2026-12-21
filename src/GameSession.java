@@ -128,7 +128,7 @@ public final class GameSession {
                 require(mode==Mode.TRAIL,"You cannot advance right now.");
                 if(room==2) { mode=Mode.SHRINE; Chapters.Beat beat=route()==null?null:Chapters.beat(route().index()); if(beat!=null)say(beat.waystation()); say("A spring bubbles beside an abandoned supply cache. Choose one before moving on."); }
                 else {
-                    enemy=route()==null?Campaign.encounter(area,player.getLevel(),room==4,random,towerFloor):route().encounter(room,player.getLevel(),random);
+                    enemy=route()==null?Campaign.encounter(area,player.getLevel(),room==4,random,towerFloor):route().encounter(room,player.getLevel(),foeRandom());
                     if(room==4&&towerFloor==0&&route()!=null&&Chapters.beat(route().index())!=null)say(Chapters.beat(route().index()).guardian());if(room==4&&!BossPattern.lesson(enemy.getName()).isEmpty())say(BossPattern.lesson(enemy.getName()));
                     applyDifficulty(enemy);claimed.remove("elite:active");
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
@@ -343,6 +343,9 @@ public final class GameSession {
         }
     }
     /** Real-time fights everywhere: road fights, guardians, rivals, the tower, bounties and trials. The classic "combat" command still works for tests and old clients. */
+    /** The road's next foe is fixed before you reach it, so the creature standing on the road is the one you fight. */
+    private Random foeRandom(){return new Random(Objects.hash(player.getName(),route().index(),room,kills,deaths));}
+    private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
         require(actionFight(),"There is no real-time fight here.");
@@ -546,6 +549,7 @@ public final class GameSession {
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
         if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong()));
+        view.put("nextEnemy",nextFoe());
         if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
         return view;
     }

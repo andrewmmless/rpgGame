@@ -235,3 +235,38 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Tests: `SectLifeTest`.
 - Not built yet: a second Nine Peaks region past level 15 (it needs painted art first), hidden caves.
 
+
+## Cloud to local handoff (2026-12-21)
+
+**Fixed in the last cloud commit:**
+- **Frozen after a route win:** `RouteScene` kept the finished `LiveFight` across the scene restart, so `update()` fed the dead fight and the hero could not move. `create()` now clears `this.live`, and the dungeon scene does the same.
+- **Teleporting in fights:** the strike lunge, a yoyo tween, snapped the hero back over a dodge slide. `LiveFight.slide()` now runs one hero slide at a time, and there is no lunge mid-dodge.
+- **The road creature is the real enemy:** the server seeds the next road foe (`GameSession.foeRandom`) and sends `nextEnemy`. `route.js` draws and preloads it.
+- **Dungeon partners flickering:** the breathing tween no longer runs on painted partner heroes.
+
+**Check first on local:**
+- Run the full `./mvnw -q test`. Seeding the road foe changes which enemies the bots meet.
+- Play the Misty Stair by hand: enter, fight while dodging, win, and walk to stop 2.
+- The browser check passed through the waystation. The bot only stopped there because the panel buttons are drawn in the dock.
+
+**Queue, in the order the user asked for:**
+1. **Game-style fight HUD.**
+   - On screen: HP, resource, potions, technique bar and enemy health.
+   - The bottom text box should show only for talking and menus.
+   - Art: Part 3 section I.
+2. **Towns: tighter layouts.**
+   - Narrow streets and side alleys, fewer open squares.
+   - Proper roads with kerbs, town walls and gates, fences.
+   - More life: animals and townsfolk doing things.
+   - Themed nooks to explore.
+   - Art: `docs/art-packs/PART-7.md`.
+3. **Later: enter most buildings.** Interiors are in Part 7 section G.
+4. **Running ghost:** the user still sees a raised "ghost" frame while running. Foot lines match in every strip, and presence already filters you out. Next suspect: the walk strip frames vs the idle image when `img.rest()` fires between steps.
+5. **Nine Peaks build-out:** follow `docs/NINE_PEAKS_PLAN.md`. Hidden caves first, then Region 2 once Part 4 art lands.
+
+**Art packs for ChatGPT:**
+- `docs/art-packs/PART-3.md` to `PART-7.md`.
+- Each tells ChatGPT the folders and file names.
+- Send them in order.
+
+**Deploys:** push main and rework with the user's OK. Render deploys `rework`.

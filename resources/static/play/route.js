@@ -56,7 +56,7 @@ async function run(scene,action,value){
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
 class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
-  preload(){kload(this);artNeed(this,[backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup','ui-telegraph-ring','ui-damage-digits']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.nextEnemy?enemyArtAll(game.nextEnemy,enemyKind(game.nextEnemy)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup','ui-telegraph-ring','ui-damage-digits']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   // the painted region behind the road: mirrored copies side by side, scrolling slower than the road
   paintSky(bottom,WW){
     const n=backdropName();if(!artReady(this,n))return false;
@@ -81,6 +81,7 @@ class RouteScene extends Phaser.Scene{
     this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
     this.walk = new WalkSpace(60, ROAD0*S+30, xs[room]-70, (ROAD1+1)*S+50);
     this.foe = null;
+    this.live = null; // a restarted scene keeps its fields: drop the finished fight, or update() keeps feeding it and the hero cannot move
     this.open = false;
     FX.enter(this,'route',null);
     const rnd=new Phaser.Math.RandomDataGenerator(['road'+(route.name||area)]);
@@ -125,7 +126,7 @@ class RouteScene extends Phaser.Scene{
         if(i===room&&!shrine)this.stopObj=null;
         return;
       }
-      const boss=live&&i===room?!!game.enemy.boss:i===4,kind=live&&i===room?enemyKind(game.enemy.name):boss?enemyKind(route.guardian||''):BIOME.kind;
+      const boss=live&&i===room?!!game.enemy.boss:i===4,next=!live&&i===room&&!boss?game.nextEnemy:null,kind=live&&i===room?enemyKind(game.enemy.name):boss?enemyKind(route.guardian||''):next?enemyKind(next):BIOME.kind;
       if(boss){ // gate
         for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
         const g=this.add.graphics().setDepth(4);if(painted)g.setAlpha(0);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
@@ -136,7 +137,7 @@ class RouteScene extends Phaser.Scene{
         this.tweens.add({targets:prop,scale:1.18,yoyo:true,repeat:-1,duration:700});this.add.text(sx,y-62,esc2?'Supply wagon':'Hostile ward',{fontFamily:UFONT,fontSize:'16px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(9);
       }else if(i===room&&(game.mode==='COMPLETE'||game.mode==='DEFEAT')){}
       else if(i===room){
-        const sp=enemyImg(this,sx,y,kind,boss?150:92,live&&i===room?game.enemy.name:boss?route.guardian:null).setDepth(8);sp.setFlipX(true);this.foe=sp;
+        const sp=enemyImg(this,sx,y,kind,boss?150:92,live&&i===room?game.enemy.name:boss?route.guardian:next).setDepth(8);sp.setFlipX(true);this.foe=sp;
         this.foeShadow=this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
         this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:900,ease:'Sine.easeInOut'});
         const ex=this.foeMark=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});

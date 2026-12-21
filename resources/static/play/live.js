@@ -81,15 +81,17 @@ class LiveFight{
     if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
     if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
-    this.s.tweens.add({targets:this.hero,x:this.hero.x+dir*22,duration:70,yoyo:true});this.hero.play&&this.hero.play('attack');
+    if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
     const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
     FX.sfx('hit');this.swingAt=now+500;this.send('swing');
   }
+  /** Slide the hero along x. Only one slide runs at a time, so a lunge can never snap a dodge back (that looked like teleporting). */
+  slide(x,ms,back){if(this.htw){this.htw.stop();this.htw=null;}this.htw=this.s.tweens.add({targets:this.hero,x,duration:ms,yoyo:back,ease:back?'Linear':'Quad.easeOut',onComplete:()=>{this.htw=null;}});}
   dodge(){
     if(this.over)return;const now=performance.now();if(now<this.dodgeAt)return;this.dodgeAt=now+650;
     const dir=this.foe.x>this.hero.x?-1:1,b=this.s.walk.bounds;
-    this.s.tweens.add({targets:this.hero,x:Phaser.Math.Clamp(this.hero.x+dir*80,b.left,b.right),duration:160,ease:'Quad.easeOut'});
+    this.slide(Phaser.Math.Clamp(this.hero.x+dir*80,b.left,b.right),160,false);
     if(this.hero.play&&artReady(this.s,'fx-dodge-trail')){this.hero.play('dodge');artPuff(this.s,'fx-dodge-trail',this.hero.x,this.hero.y,this.hero.displayHeight*.9,this.hero.depth-.01,50,{flip:dir<0,tint:0x9ad8ff,alpha:.55});}
     else{this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));}
     FX.sfx('step');this.send('dodge');
