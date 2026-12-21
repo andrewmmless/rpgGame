@@ -52,3 +52,24 @@ The Cindergard Faith path is the next one to build. It uses the same server clas
 - Keep the bonus per tier small (+4%) and put the real power in techniques and mastery, so a stage-1 hero of a high realm never trivialises content.
 - Insight need grows 25, 35, 45, 55, 65. Check it against fights per trip in `docs/design-sims/`.
 - Any new trial must be run through a sim like `HeartDemonSim.java` for all four classes before shipping.
+
+## Co-op loot: rolled for your path, tradeable across paths
+
+- **Today:** weapons already follow your class (`Equipment.drop` picks the weapon name by class); armour and co-op rewards are generic, and nothing follows your homeland.
+- **Decision:** every co-op reward is rolled per player from *that player's* homeland and class. A holy knight gets Faith-linked gear and rites; a Nine Peaks disciple gets manuals, pills and qi gear. Two heroes in one dungeon see different drops.
+- **Shared drops:** a small share of each clear is "neutral" (materials, potions, coins, cosmetics) so partners still have something in common.
+- **Trading:** a bound-or-tradeable flag on every item. Neutral items trade freely. Path items trade only for the same path's items or for coins, so manuals never leak into the wrong kingdom and an economy exists later. Build trading after path-aware drops, not before.
+
+## Every area plays differently
+
+Each region gets one **signature rule** that changes how you fight, on top of its art and enemies. Examples to build, one per region:
+
+| Region | Rule |
+|---|---|
+| Cloudfoot Valley | Open road fights, dodge timing is the whole lesson |
+| Jade River Gorges | Water: currents push you; fight on rafts and ledges |
+| Sect Peaks | Duels: one strong rival at a time, stances and counters |
+| Heaven's Ridge | Altitude: wind and thin air drain resource; fights climb upward |
+| Cindergard roads | Party and holy aura: stand in light to heal |
+
+The route hazards system (`RouteHazard`) is the hook: a region picks its hazard and rule in its kingdom data, so a new area is data first.
