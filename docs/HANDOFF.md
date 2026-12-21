@@ -306,3 +306,7 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Terrain tiles and blends (`tiles/*`), bridges as walkable crossings, `life-horse-grazing`, `prop-horse-trough`, the `ui-mount-badge` and `ui-stamina-bar`, `map-continent-fog`, `ui-landmark-icons`.
 - The cloud-bridge landmark is skipped because its cell is blocked (old placement rule).
 - Door anchors for the long cloud-hall stair and warehouse ramp were not individually checked; mobile scaling of the new doors was not checked.
+
+### Painted March ground (2026-12-21)
+`play/terrain.js` (`PaintedGround`) paints the neutral March (cols 360–440) from the Part 8 tile sheets (`tiles-neutral-plain` fills, `tiles-highway-dirt` roads with grass edges). It draws 16×16-tile chunks into render textures near the camera and destroys them when they leave, so nothing large is built up front. Water, estates, town footprints and camp sites keep the code ground. Edges fade over 8 tiles into the neighbouring kingdoms. Browser check: renders, no page errors. Edge-frame indices (4–15) were assigned from the sheet layout and eyeballed only; check road corners up close.
+Still not wired from Part 8/9: other tile sheets (kingdom blends), walkable bridges (the cloud bridge's cell is `walk.blocked`), grazing horse, trough, mount badge, stamina bar, map fog, landmark icons.

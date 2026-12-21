@@ -2,7 +2,7 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,['bldg-gate',...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[...PG.SHEETS,'bldg-gate',...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -111,6 +111,7 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
+    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>water.has(x+','+y)||inEstate(x,y)||inSite(x,y)||townZone(x*S,y*S),S);
     // Cluster backdrops near wooded ridges and keep the royal roads open.
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
       const col=x+rnd.between(0,1),row=y+rnd.between(0,1);
@@ -455,6 +456,7 @@ class MapScene extends Phaser.Scene{
     this.counter.setText(biome.name+'   ·   ✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
   update(time,dt){
+    if(this.paintedGround)this.paintedGround.update();
     if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.28-.04+(warm*.06)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
