@@ -83,7 +83,18 @@ def key_magenta(im):
 # sheets of equal frames in one row: name -> number of frames
 STRIPS = {'ui-quest-marker': 4, 'ui-telegraph-ring': 2, 'ui-hotbar-slot': 2, 'ui-cursor': 2, 'ui-damage-digits': 10,
           'sect-emblems': 4, 'manual-icons': 8, 'realm-badges': 6, 'npc-peaks-villagers': 8}
+# Part 10 strips with their exact cell counts (see docs/art-packs/PART-10.md)
+STRIPS.update({'fx-move-slash': 6, 'fx-move-slash-heavy': 8, 'fx-move-bash': 6, 'fx-move-fire': 6, 'fx-move-fire-projectile': 4,
+               'fx-move-ice': 6, 'fx-move-ice-projectile': 4, 'fx-move-sky': 8, 'fx-move-pillar': 6, 'fx-move-blades': 8,
+               'fx-move-heal': 6, 'fx-move-guard': 6, 'fx-move-focus': 6, 'fx-move-stealth': 6, 'fx-move-poison': 6,
+               'fx-ult-mountain-falls': 10, 'fx-ult-heavens-ruin': 10, 'fx-ult-dawn-verdict': 10, 'fx-ult-unseen-hundred': 10,
+               'fx-hit-sparks': 5, 'fx-hit-crit': 6, 'fx-shield-break': 8, 'fx-charge-ring': 6,
+               'natal-blade': 4, 'natal-staff': 4, 'natal-mace': 4, 'natal-daggers': 4, 'ui-flow-pips': 2})
 def strip_frames(name):
+    if name in STRIPS:
+        return STRIPS[name]
+    if name.endswith('ult6') and name.startswith('hero-'):
+        return 6
     if name.endswith('4') and ('-anim' in name or name.startswith('hero-')):
         return 4
     if name.startswith('fx-'):

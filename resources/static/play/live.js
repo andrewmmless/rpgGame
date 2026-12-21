@@ -76,7 +76,8 @@ class LiveFight{
     const fresh=log.slice(old.length?k:Math.max(0,log.length-2)).filter(l=>!/^Hit for \d+\.$/.test(l));
     for(const l of fresh){
       if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
-      else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});}
+      else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
+      else if(/Spirit shield broken/.test(l)){artPuff(s,'fx-shield-break',this.foe.x,this.foe.y-30,170,46,60,{add:true});s.cameras.main.shake(180,.01);}
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
       this.lines.push(l);}
     this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);
@@ -94,8 +95,9 @@ class LiveFight{
     if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
     this.charging=true;this.swingAt=now+1400;
     const ring=this.s.add.circle(this.hero.x,this.hero.y-20,60,0xffd24a,0).setStrokeStyle(4,0xffd24a).setDepth(45);
+    if(artReady(this.s,'fx-charge-ring')){ring.setStrokeStyle(0);artPuff(this.s,'fx-charge-ring',this.hero.x,this.hero.y-20,150,44,70,{add:true});}
     this.s.tweens.add({targets:ring,scale:.2,alpha:.9,duration:420,onComplete:()=>{ring.destroy();this.charging=false;if(this.over)return;
-      moveFx(this.s,this.hero,this.foe,'slash','finisher','');this.hero.play&&this.hero.play('attack');FX.sfx('hit');this.swingAt=performance.now()+900;this.send('charge');}});
+      moveFx(this.s,this.hero,this.foe,'slash','finisher','');FX.sfx('hit');this.swingAt=performance.now()+900;this.send('charge');}});
   }
   strike(){
     if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;

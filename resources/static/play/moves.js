@@ -9,12 +9,23 @@ function hitStop(s,ms){if(!s.time||s.__stop)return;s.__stop=true;const ts=s.time
 function moveFx(s,hero,foe,kind,role,name){
   if(!s||!hero||!foe)return;
   const col=MOVE_COL[kind]||0xffe6a0,ult=role==='ultimate',fin=role==='finisher'||ult,K=ult?2:fin?1.4:1;
-  const art='fx-move-'+kind;
+  const slug=(name||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+  const art=ult&&ART_FILES['fx-ult-'+slug]?'fx-ult-'+slug:fin&&kind==='slash'&&ART_FILES['fx-move-slash-heavy']?'fx-move-slash-heavy':'fx-move-'+kind;
+  const selfKind=kind==='heal'||kind==='guard'||kind==='focus'||kind==='stealth';
   const gfx=()=>s.add.graphics().setDepth(45);
   const fade=(o,ms,extra={})=>s.tweens.add({targets:o,alpha:0,duration:ms,onComplete:()=>o.destroy(),...extra});
   const hit=(x,y)=>{FX.burst(s,x,y,col,Math.round(14*K),260*K);if(fin){s.cameras.main.shake(ult?320:160,ult?.012:.007);hitStop(s,ult?140:70);}};
   const dir=foe.x>=hero.x?1:-1;
-  if(typeof artReady==='function'&&ART_FILES[art]&&artReady(s,art)){artPuff(s,art,foe.x,foe.y-20,150*K,46,60,{add:true,flip:dir<0});hit(foe.x,foe.y);}
+  const ready=n=>typeof artReady==='function'&&ART_FILES[n]&&artReady(s,n);
+  if(ready(art)){
+    const tx=selfKind?hero.x:foe.x,ty=(selfKind?hero.y:foe.y)-20,H=ult?300:150*K,impact=()=>{artPuff(s,art,tx,ty,H,46,ult?70:55,{add:true,flip:dir<0&&!selfKind});hit(tx,ty);};
+    const proj=art+'-projectile';
+    if((kind==='fire'||kind==='ice')&&!fin&&ready(proj)){ // a flying bolt first, then the burst
+      const f=ART_FILES[proj],b=s.add.image(hero.x+dir*30,hero.y-34,artKey(proj),0).setScale(70/f.fh).setDepth(45).setBlendMode(Phaser.BlendModes.ADD).setFlipX(dir<0);let i=0;
+      const ev=s.time.addEvent({delay:70,loop:true,callback:()=>{i=(i+1)%f.frames;b.active&&b.setFrame(i);}});
+      s.tweens.add({targets:b,x:foe.x,y:foe.y-30,duration:240,ease:'Quad.easeIn',onComplete:()=>{ev.remove();b.destroy();impact();}});
+    }else impact();
+  }
   else if(kind==='slash'||kind==='bash'){
     // a crescent across the foe, thicker for a finisher
     const g=gfx(),cx=foe.x,cy=foe.y-30,r=46*K;g.lineStyle(7*K,col,1).beginPath().arc(cx,cy,r,dir>0?-1.9:-1.24,dir>0?-0.3:-2.84,false).strokePath();
@@ -42,5 +53,16 @@ function moveFx(s,hero,foe,kind,role,name){
     s.tweens.add({targets:ring,scale:kind==='guard'?4:3,alpha:0,duration:480,onComplete:()=>ring.destroy()});
     FX.burst(s,hero.x,hero.y-20,col,12,160);
   }
+  if(hero.play)hero.play(ult?'ult':fin?'heavy':(selfKind||kind==='fire'||kind==='ice'||kind==='sky'||kind==='pillar'||kind==='poison')?'cast':'attack');
   if(ult){s.cameras.main.flash(260,255,240,200);if(FX.banner)FX.banner(name,'Ultimate');}
+}
+
+/** Names of the painted effect art a fight may need (loaded with the scene, so the first technique already looks right). */
+function fxNames(){
+  const out=['fx-hit-sparks','fx-hit-crit','fx-shield-break','fx-charge-ring'];
+  for(const a of (game.abilities||[])){const k=a.kind||'slash';out.push('fx-move-'+k);
+    if(a.role==='finisher'||a.role==='ultimate'){if(k==='slash')out.push('fx-move-slash-heavy');}
+    if(a.role==='opener'&&(k==='fire'||k==='ice'))out.push('fx-move-'+k+'-projectile');
+    if(a.role==='ultimate'){const slug=(a.name||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');out.push('fx-ult-'+slug);}}
+  return out;
 }

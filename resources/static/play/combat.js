@@ -55,7 +55,7 @@ class CombatScene extends Phaser.Scene{
     if(this.kind==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
     if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});
     kload(this);
-    artNeed(this,[backdropName(),...enemyArtAll(game.enemy.name,this.kind),'fx-counter',...(game.enemy.elite?['enemy-elite-glow']:[])]);
+    artNeed(this,[...fxNames(),backdropName(),...enemyArtAll(game.enemy.name,this.kind),'fx-counter',...(game.enemy.elite?['enemy-elite-glow']:[])]);
   }
   float(x,y,text,color){
     const t=this.add.text(x,y,text,{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(20);

@@ -56,39 +56,39 @@
 "ch": 164
 },
 "fx-charge-ring.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 181,
 "fh": 183,
-"cx": 0.514,
+"cx": 0.5,
 "ch": 179
 },
 "fx-hit-crit.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 156,
 "fh": 186,
-"cx": 0.542,
+"cx": 0.49,
 "ch": 182
 },
 "fx-hit-sparks.png": {
-"frames": 4,
-"fw": 240,
+"frames": 5,
+"fw": 141,
 "fh": 136,
-"cx": 0.4,
+"cx": 0.433,
 "ch": 78
 },
 "fx-move-bash.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 166,
 "fh": 146,
-"cx": 0.613,
+"cx": 0.482,
 "ch": 78
 },
 "fx-move-blades.png": {
-"frames": 4,
-"fw": 331,
+"frames": 8,
+"fw": 140,
 "fh": 192,
-"cx": 0.5,
-"ch": 192
+"cx": 0.504,
+"ch": 191
 },
 "fx-move-fire-projectile.png": {
 "frames": 4,
@@ -98,32 +98,32 @@
 "ch": 74
 },
 "fx-move-fire.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 167,
 "fh": 151,
-"cx": 0.538,
-"ch": 80
+"cx": 0.269,
+"ch": 50
 },
 "fx-move-focus.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 178,
 "fh": 165,
-"cx": 0.526,
+"cx": 0.5,
 "ch": 161
 },
 "fx-move-guard.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 174,
 "fh": 183,
-"cx": 0.536,
-"ch": 161
+"cx": 0.5,
+"ch": 138
 },
 "fx-move-heal.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 156,
 "fh": 161,
-"cx": 0.566,
-"ch": 156
+"cx": 0.503,
+"ch": 154
 },
 "fx-move-ice-projectile.png": {
 "frames": 4,
@@ -133,87 +133,115 @@
 "ch": 56
 },
 "fx-move-ice.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 167,
 "fh": 151,
-"cx": 0.556,
-"ch": 80
+"cx": 0.383,
+"ch": 48
 },
 "fx-move-pillar.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 168,
 "fh": 185,
-"cx": 0.538,
+"cx": 0.497,
 "ch": 183
 },
 "fx-move-poison.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 169,
 "fh": 151,
-"cx": 0.616,
-"ch": 106
+"cx": 0.512,
+"ch": 45
 },
 "fx-move-sky.png": {
-"frames": 4,
-"fw": 352,
+"frames": 8,
+"fw": 167,
 "fh": 189,
-"cx": 0.511,
+"cx": 0.554,
 "ch": 175
 },
 "fx-move-slash-heavy.png": {
-"frames": 4,
-"fw": 380,
+"frames": 8,
+"fw": 192,
 "fh": 156,
-"cx": 0.497,
-"ch": 90
+"cx": 0.495,
+"ch": 81
 },
 "fx-move-slash.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 184,
 "fh": 153,
-"cx": 0.5,
-"ch": 75
+"cx": 0.307,
+"ch": 63
 },
 "fx-move-stealth.png": {
-"frames": 4,
-"fw": 288,
+"frames": 6,
+"fw": 187,
 "fh": 175,
-"cx": 0.512,
+"cx": 0.505,
 "ch": 171
 },
 "fx-shield-break.png": {
-"frames": 4,
-"fw": 373,
+"frames": 8,
+"fw": 188,
 "fh": 182,
-"cx": 0.491,
+"cx": 0.5,
 "ch": 153
 },
 "fx-ult-dawn-verdict.png": {
-"frames": 4,
-"fw": 960,
+"frames": 10,
+"fw": 356,
 "fh": 184,
-"cx": 0.508,
+"cx": 0.5,
 "ch": 182
 },
 "fx-ult-heavens-ruin.png": {
-"frames": 4,
-"fw": 960,
+"frames": 10,
+"fw": 351,
 "fh": 180,
-"cx": 0.521,
+"cx": 0.524,
 "ch": 176
 },
 "fx-ult-mountain-falls.png": {
-"frames": 4,
-"fw": 960,
+"frames": 10,
+"fw": 359,
 "fh": 192,
-"cx": 0.508,
-"ch": 180
+"cx": 0.499,
+"ch": 178
 },
 "fx-ult-unseen-hundred.png": {
-"frames": 4,
-"fw": 960,
+"frames": 10,
+"fw": 384,
 "fh": 192,
-"cx": 0.547,
-"ch": 180
+"cx": 0.595,
+"ch": 155
+},
+"natal-blade.png": {
+"frames": 4,
+"fw": 92,
+"fh": 93,
+"cx": 0.5,
+"ch": 60
+},
+"natal-daggers.png": {
+"frames": 4,
+"fw": 92,
+"fh": 93,
+"cx": 0.5,
+"ch": 59
+},
+"natal-mace.png": {
+"frames": 4,
+"fw": 92,
+"fh": 93,
+"cx": 0.505,
+"ch": 62
+},
+"natal-staff.png": {
+"frames": 4,
+"fw": 92,
+"fh": 93,
+"cx": 0.505,
+"ch": 62
 }
 }

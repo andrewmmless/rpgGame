@@ -49,7 +49,7 @@ function heroArtName(type,walk,home){
   const set=HERO_ART[(home?home==='ninepeaks':inPeaks())?'peaks':'cinder'],t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=set[t]||set.WARRIOR;
   return 'hero-'+b+(walk?'-walk':'');
 }
-const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4'};};
+const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4',cast:'hero-'+b+'-cast4',heavy:'hero-'+b+'-heavy4',ult:'hero-'+b+'-ult6'};};
 const heroArtAll=type=>[heroArtName(type),heroArtName(type,true),...Object.values(heroAnim(type))];
 // Show one picture (or one frame of a strip) with the feet on the same spot. h: body height on screen; foot: feet below y.
 function artPose(img,n,frame,h,foot){
@@ -60,7 +60,7 @@ function artPose(img,n,frame,h,foot){
 }
 // Painted hero. Standing: the front pose (or a side stance in fights). Moving: the 4-frame walk.
 // img.play('attack'|'dodge'|'hurt'|'death') runs a one-shot from the animation strips.
-const HERO_PLAY={attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
+const HERO_PLAY={cast:[[0,80],[1,90],[2,120],[3,100]],heavy:[[0,110],[1,100],[2,140],[3,120]],ult:[[0,110],[1,110],[2,120],[3,130],[4,150],[5,110]],attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
 function heroArt(scene,x,y,size,type){
   const idle=heroArtName(type),walk=heroArtName(type,true),A=heroAnim(type),h=size*1.6,foot=size/2;
   if(!artReady(scene,idle))return null;
