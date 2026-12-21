@@ -33,7 +33,9 @@ class RealTimeFightTest {
     @Test void abilitiesUseSecondsAndClassicCommandsStillWork(){
         GameSession g=disciple(PlayerClass.MAGE,2);g.command("tutorial","");g.command("act","tick");
         Ability a=g.player().getAvailableAbilities().get(0);
-        g.command("act","ability:"+a.id());
+        assertThrows(IllegalArgumentException.class,()->g.command("act","ability:"+a.id()),"a technique needs Flow first");
+        g.command("act","swing");now+=RealTime.SWING;assertEquals(1,((Number)act(g).get("flow")).intValue(),"a landed swing builds one Flow");
+        g.command("act","ability:"+a.id());assertEquals(0,((Number)act(g).get("flow")).intValue(),"the technique spent it");
         assertTrue(ms(act(g),"swingIn")>0);
         @SuppressWarnings("unchecked") Map<String,Long> cd=(Map<String,Long>)act(g).get("cooldowns");
         assertTrue(cd.get(a.id())>=RealTime.MIN_COOLDOWN,"cooldowns count in milliseconds");
@@ -56,7 +58,7 @@ class RealTimeFightTest {
             if(!done&&!trial&&p.getHealth()<p.getMaxHealth()*.35&&p.getPotions()>0&&ms(a,"potionIn")==0)done=tryAct(g,"potion");
             if(!done&&ms(a,"swingIn")==0){
                 @SuppressWarnings("unchecked") Map<String,Long> cd=(Map<String,Long>)a.get("cooldowns");
-                for(Ability ab:p.getAvailableAbilities())if(!done&&cd.getOrDefault(ab.id(),0L)==0&&ab.cost()<=p.getResource()&&ab.unlockLevel()<=p.getLevel()&&!ab.id().contains("focus"))done=tryAct(g,"ability:"+ab.id());
+                for(Ability ab:p.getAvailableAbilities())if(!done&&cd.getOrDefault(ab.id(),0L)==0&&ab.cost()<=p.getResource()&&ab.unlockLevel()<=p.getLevel()&&!ab.id().contains("focus")&&((Number)a.get("flow")).intValue()>=Moves.flowCost(ab))done=tryAct(g,"ability:"+ab.id());
                 if(!done)done=tryAct(g,"swing");
             }
             now+=50;if(!done)tryAct(g,"tick");

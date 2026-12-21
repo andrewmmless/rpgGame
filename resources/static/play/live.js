@@ -23,6 +23,7 @@ class LiveFight{
     this.ring=s.add.circle(0,0,90).setStrokeStyle(4,0xff5a3a).setDepth(39).setVisible(false);
     this.heavy=s.add.text(0,0,'',txt(18,'#ff6b4a')).setOrigin(.5).setDepth(43);
     this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
+    this.flowTxt=s.add.text(0,0,'',txt(16,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
     this.lines=[];
     this.foeKey=LiveFight.key();
@@ -112,8 +113,11 @@ class LiveFight{
   }
   tech(i){
     const a=this.abil[i];if(!a||this.over)return;const now=performance.now();
+    const fl=game.action?.flow||0,need=a.flowCost||0;
+    if(a.role==='ultimate'&&game.action?.ultUsed){FX.sfx('deny');flash(a.name+' can only be used once per fight.');return;}
+    if(fl<need){FX.sfx('deny');flash('Build Flow with strikes first ('+need+' needed).');return;}
     if(now<(this.cd[a.id]||0)||now<this.swingAt-40||game.player.resource<a.cost){FX.sfx('deny');return;}
-    FX.burst(this.s,this.foe.x,this.foe.y,FX.spellColor?FX.spellColor('ability:'+a.id):0xffd24a,22,280);FX.sfx('spell');
+    moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');
     this.swingAt=now+1000;this.send('ability:'+a.id);
   }
   panel(){
@@ -131,8 +135,8 @@ class LiveFight{
   refreshPanel(){
     if(this.over)return;const now=performance.now();
     this.abil.forEach((a,i)=>{const el=$('lf-'+i);if(!el)return;const left=Math.max(0,(this.cd[a.id]||0)-now);
-      const label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost);if(el.textContent!==label)el.textContent=label;
-      const dis=left>0||game.player.resource<a.cost;if(el.disabled!==dis)el.disabled=dis;});
+      const fl=game.action?.flow||0,pips='◆'.repeat(a.flowCost||0),label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost+' '+pips);if(el.textContent!==label)el.textContent=label;
+      const dis=left>0||game.player.resource<a.cost||fl<(a.flowCost||0)||(a.role==='ultimate'&&!!game.action?.ultUsed);if(el.disabled!==dis)el.disabled=dis;});
     const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';const rl=game.action?.rule;const t2=t||(rl?rl:'');if(this.hz.text!==t2)this.hz.setText(t2).setVisible(!!t2);
     const ob=$('lf-o');if(ob){const dis=!!game.action?.working||now<this.swingAt-40;if(ob.disabled!==dis)ob.disabled=dis;}
     const pb=$('lf-p');if(pb){const label='Potion ('+game.player.potions+')';if(pb.textContent!==label)pb.textContent=label;const dis=!game.player.potions||game.player.health>=game.player.maxHealth;if(pb.disabled!==dis)pb.disabled=dis;}
@@ -165,6 +169,7 @@ class LiveFight{
     this.heavy.setText(tellOn&&this.next==='HEAVY'?'HEAVY':'').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
+    {const f=game.action?.flow||0,mx=game.action?.flowMax||3,t='◆'.repeat(f)+'◇'.repeat(mx-f);if(this.flowTxt.text!==t){this.flowTxt.setText(t);if(f>(this.lastFlow||0))this.s.tweens.add({targets:this.flowTxt,scale:{from:1.5,to:1},duration:160});this.lastFlow=f;}this.flowTxt.setPosition(this.hero.x,this.hero.y+44).setColor(f>=mx?'#fff2a0':'#ffd24a');}
     const top=this.foe.y-(game.enemy.boss?100:62);
     this.name.setPosition(this.foe.x,top-18);this.barBg.setPosition(this.foe.x,top);this.bar.setPosition(this.foe.x-56,top);
     this.shadow.setPosition(this.foe.x,this.foe.y+40);

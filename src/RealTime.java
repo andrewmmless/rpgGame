@@ -35,6 +35,10 @@ final class RealTime {
             case HEAVENS_RIDGE -> new Rule(380,COUNTER+.8,"Thin air: almost no slack, large counters.");
         };
     }
+    /** Flow: strikes build up to FLOW_MAX pips; techniques spend them. A perfect dodge and a counter give extra. An ultimate takes a full bar and can be used once per fight. */
+    static final int FLOW_MAX=3;
+    static int flow(Set<String> flags){return (int)get(flags,"flow");}
+    static void addFlow(Set<String> flags,int n){set(flags,"flow",Math.max(0,Math.min(FLOW_MAX,flow(flags)+n)));}
     static long beat(Enemy e){return e.isBoss()?BOSS_BEAT:BEAT;}
     static long get(Set<String> flags,String key){
         String p="rt:"+key+":";
@@ -53,6 +57,7 @@ final class RealTime {
         v.put("strikeIn",strike==0?FIRST:Math.max(0,strike-now));
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
+        v.put("flow",flow(flags));v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
         v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));

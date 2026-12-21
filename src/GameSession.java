@@ -379,14 +379,19 @@ public final class GameSession {
             require(r.accepted(),String.join(" ",r.events()));
             if(counter)say("Counter!");
             RealTime.set(claimed,"swing",now+RealTime.SWING);
+            if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
             Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
             require(a!=null,"Unknown technique.");
             require(now>=RealTime.get(claimed,"cd:"+id),a.name()+" is not ready.");
             require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            int fc=Moves.flowCost(a);boolean ult=Moves.of(id).role().equals("ultimate");
+            require(RealTime.flow(claimed)>=fc,"Build Flow with strikes first ("+fc+" needed).");
+            require(!ult||RealTime.get(claimed,"ult")==0,a.name()+" can only be used once per fight.");
             r=combat.playerMove(CombatAction.ABILITY,id,1);
             require(r.accepted(),String.join(" ",r.events()));
+            RealTime.addFlow(claimed,-fc);if(ult)RealTime.set(claimed,"ult",now);
             RealTime.set(claimed,"cd:"+id,now+Math.max(RealTime.MIN_COOLDOWN,a.cooldown()*RealTime.beat(enemy)));
             RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
             if(enemy.getHealth()<before)claimed.add("rt:abhit");
@@ -434,7 +439,7 @@ public final class GameSession {
                 CombatEngine fight=combat;afterResult(last,evaded?CombatAction.DEFEND:CombatAction.ATTACK,hz,work,true,planned);
                 if(mode!=Mode.COMBAT||combat!=fight){RealTime.clear(claimed);return true;}
             }
-            if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");say("Perfect dodge! Your next strike is a counter.");}
+            if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");RealTime.addFlow(claimed,1);say("Perfect dodge! Your next strike is a counter.");}
             strike+=beat;
         }
         if(strike+RealTime.GRACE<=now)strike=now+beat;
@@ -589,7 +594,7 @@ public final class GameSession {
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
-        view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
+        view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"flowCost",Moves.flowCost(a),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
         if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area));
         view.put("nextEnemy",nextFoe());
         if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
