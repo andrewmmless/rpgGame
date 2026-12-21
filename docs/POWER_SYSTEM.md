@@ -73,3 +73,20 @@ Each region gets one **signature rule** that changes how you fight, on top of it
 | Cindergard roads | Party and holy aura: stand in light to heal |
 
 The route hazards system (`RouteHazard`) is the hook: a region picks its hazard and rule in its kingdom data, so a new area is data first.
+
+## Design north star: it has to be fun
+
+Borrow mechanics and feelings from many games, never names, characters, maps or whole systems (no recreations). Each borrowed idea gets reworked into Wayfarer's own lore and kingdoms, with a one-line "what's ours" note.
+
+| Good part | Fits here | What's ours |
+|---|---|---|
+| Gathering, crafting and fighting all level and matter | Gathering and crafting ranks tied to each kingdom's path | Ranks use each kingdom's own words and tools |
+| Readable real-time combat: telegraphs, dodge windows, counters | Built. Add a stance or weapon-art layer | Qi and Faith techniques, not generic skills |
+| Realms, walls and trials | Nine Peaks, shown on the Path screen | Heart Demon, sects and manuals |
+| Class identity with a signature mechanic | One verb per kingdom path | Faith auras, qi techniques, runes, bonds, formulas |
+| Companions and bonds | The Wilds | Our own creatures and totems |
+| Regions with their own rules | One signature rule per region | Water, duels, altitude, holy light |
+| Loot that fits your build, plus trading | Path-aware co-op drops, then trading | Path items trade only within their path |
+| Hidden caves, shrines, secrets | Caves built; add themed town nooks | Guardian fights and new manuals |
+
+Fun checks for every feature: is it clear in five seconds, does it give a reward within a minute, does it change how I play (not only my numbers), and can I fail without losing hours.
