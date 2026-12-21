@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Cindergard techniques get Sacred Flame names",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "cindergard"
+      ],
+      "text": "Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more."
+    },
+    {
       "title": "Co-op dungeons get painted",
       "commit": "e0c987b",
       "tags": [

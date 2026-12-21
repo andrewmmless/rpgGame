@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 204,
+    "commits": 218,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 11561,
-    "testLines": 2323,
+    "linesOfCode": 11591,
+    "testLines": 2355,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Cindergard techniques get Sacred Flame names",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "cindergard"
+      ],
+      "text": "Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1713,6 +1722,76 @@
       "hash": "e0c987b",
       "date": "2026-12-21",
       "subject": "History: painted co-op dungeons"
+    },
+    {
+      "hash": "0aa168a",
+      "date": "2026-12-21",
+      "subject": "History: real hash for painted co-op dungeons"
+    },
+    {
+      "hash": "768c1dc",
+      "date": "2026-12-21",
+      "subject": "Sim: evolved and taught techniques and the boss spirit shield stay sidegrades"
+    },
+    {
+      "hash": "e21042f",
+      "date": "2026-12-21",
+      "subject": "Title screen draws before the hero's fight strips load"
+    },
+    {
+      "hash": "f3e7488",
+      "date": "2026-12-21",
+      "subject": "Co-op fights: painted Flow pips under your hero, as in solo fights"
+    },
+    {
+      "hash": "1f441a7",
+      "date": "2026-12-21",
+      "subject": "Handoff: co-op art, technique sims, title loading"
+    },
+    {
+      "hash": "4bea498",
+      "date": "2026-12-21",
+      "subject": "Plan: per-kingdom classes, Nine Peaks then the Wilds"
+    },
+    {
+      "hash": "677faaf",
+      "date": "2026-12-21",
+      "subject": "Plan: the Academy is a shared city"
+    },
+    {
+      "hash": "d62594b",
+      "date": "2026-12-21",
+      "subject": "Design draft: three Nine Peaks classes"
+    },
+    {
+      "hash": "ca069be",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks classes: four, plain names, automatic move-over"
+    },
+    {
+      "hash": "338148f",
+      "date": "2026-12-21",
+      "subject": "Name rework proposal per kingdom"
+    },
+    {
+      "hash": "12bd7e3",
+      "date": "2026-12-21",
+      "subject": "Names: full Cindergard technique rework"
+    },
+    {
+      "hash": "4c943f1",
+      "date": "2026-12-21",
+      "subject": "Names: Cindergard techniques built around the Sacred Flame"
+    },
+    {
+      "hash": "8a9e219",
+      "date": "2026-12-21",
+      "subject": "Cindergard techniques renamed around the Sacred Flame"
+    },
+    {
+      "hash": "4646856",
+      "date": "2026-12-21",
+      "subject": "Plan: classes per kingdom, the Academy, the Wilds; art Part 12"
     }
   ]
 }

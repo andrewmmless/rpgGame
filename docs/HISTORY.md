@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 204
+- commits: 218
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 11561
-- testLines: 2323
+- linesOfCode: 11591
+- testLines: 2355
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -103,6 +104,20 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `4646856` 2026-12-21 Plan: classes per kingdom, the Academy, the Wilds; art Part 12
+- `8a9e219` 2026-12-21 Cindergard techniques renamed around the Sacred Flame
+- `4c943f1` 2026-12-21 Names: Cindergard techniques built around the Sacred Flame
+- `12bd7e3` 2026-12-21 Names: full Cindergard technique rework
+- `338148f` 2026-12-21 Name rework proposal per kingdom
+- `ca069be` 2026-12-21 Nine Peaks classes: four, plain names, automatic move-over
+- `d62594b` 2026-12-21 Design draft: three Nine Peaks classes
+- `677faaf` 2026-12-21 Plan: the Academy is a shared city
+- `4bea498` 2026-12-21 Plan: per-kingdom classes, Nine Peaks then the Wilds
+- `1f441a7` 2026-12-21 Handoff: co-op art, technique sims, title loading
+- `f3e7488` 2026-12-21 Co-op fights: painted Flow pips under your hero, as in solo fights
+- `e21042f` 2026-12-21 Title screen draws before the hero's fight strips load
+- `768c1dc` 2026-12-21 Sim: evolved and taught techniques and the boss spirit shield stay sidegrades
+- `0aa168a` 2026-12-21 History: real hash for painted co-op dungeons
 - `e0c987b` 2026-12-21 History: painted co-op dungeons
 - `a005396` 2026-12-21 Co-op: painted heroes between fights and on the rescue screen
 - `c07f767` 2026-12-21 Co-op dungeon: painted region backdrop and art, steady strike clock, room track clear of the hero frame
