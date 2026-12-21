@@ -330,7 +330,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   }
 
   // Cloud Gate: a grand Sect pavilion crowns the Sect Stair, with training posts in the yard.
-  if(id==='cloudgate'){building(60,14,16,null,true);homes.pop();reserve(58,4,20,14);for(const [x,y] of [[112,46],[122,46],[112,56],[122,56]])building(x,y,4,null);}
+  if(id==='cloudgate'){building(60,14,16,null,true);homes.pop();reserve(58,4,20,14);for(const [x,y] of [[112,46],[122,46],[112,56],[122,56]])building(x,y,4,x===112&&y===46?['vyard','Training Yard']:null);}
   // Service courtyards, coach squares and the river are kept clear of house lots.
   reserve(cx-13,cy-7,30,15);
   for(const [,x,y] of plan.wards) reserve(x-4,y-2,8,6);

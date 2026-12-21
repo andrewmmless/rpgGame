@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 93,
+    "commits": 94,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9759,
-    "testLines": 1831,
+    "linesOfCode": 9933,
+    "testLines": 1915,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Sect life in the Nine Peaks",
+      "commit": "HEAD",
+      "tags": [
+        "ninepeaks",
+        "cultivation"
+      ],
+      "text": "Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1049,6 +1058,11 @@
       "hash": "9cf5cf6",
       "date": "2026-12-21",
       "subject": "Neutral title screen covering the whole world"
+    },
+    {
+      "hash": "556e0ff",
+      "date": "2026-12-21",
+      "subject": "History: record title screen commit"
     }
   ]
 }

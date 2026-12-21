@@ -41,7 +41,23 @@ class VillageScene extends TownScene{
       else if(C.sect)html+='<p><small>Sect: '+esc(C.sect.name)+' · technique: '+esc(C.sect.technique)+'</small></p>';
       else html+='<p><small>The sects take disciples from stage '+C.sectLevel+'.</small></p>';
       (C.manuals||[]).forEach(m=>{html+='<p><small>'+esc(m.name)+' · '+'★'.repeat(m.stars)+'☆'.repeat(10-m.stars)+'</small></p>';});
+      if(C.sect){const L=C.life||{},t=L.task;html+=b('t-tasks','Sect missions'+(t?' · '+esc(t.name)+' '+t.progress+'/'+t.wins:''),false,false)+b('t-tre','Sect treasury · '+(L.merit||0)+' merit',false,false);
+        binds.push(['t-tasks',()=>this.showPanel('vtasks')],['t-tre',()=>this.showPanel('vtreasury')]);}
       binds.push(['t-bt',()=>this.act('breakthrough','','')]);}
+    else if(id==='vtasks'){const L=C.life||{},t=L.task;
+      html=head('Sect missions',V.elder.who,t?t.name+': '+t.progress+'/'+t.wins+' fights won.':'Pick one mission. Win the fights on its road, then report back.');
+      if(t&&t.progress>=t.wins){html+=b('t-turn','Report: '+esc(t.name),!town);binds.push(['t-turn',()=>this.act('sect_turnin','','Mission reported.')]);}
+      (L.tasks||[]).forEach((x,i)=>{html+=b('t-task'+i,esc(x.name)+' · '+x.merit+' merit, '+x.coins+' coins',!!t||!x.open||!town,false).replace('<button ','<button data-desc="'+esc(x.open?x.text:'Clear the road before it first.')+'" ');binds.push(['t-task'+i,()=>this.act('sect_task',x.id,'Mission accepted: '+x.name+'.')]);});
+      html+=b('t-back','← Sect Hall',false,false);binds.push(['t-back',()=>this.showPanel('velder')]);}
+    else if(id==='vtreasury'){const L=C.life||{};
+      html=head('Sect treasury','Steward Oh','Merit, not coin. Merit: '+(L.merit||0)+'. Highlight an item to read it.');
+      (L.wares||[]).forEach((x,i)=>{html+=b('t-w'+i,esc(x.name)+' · '+x.merit+(x.owned?' · ✓':''),x.owned||(L.merit||0)<x.merit||!town,false).replace('<button ','<button data-desc="'+esc(x.text)+'" ');binds.push(['t-w'+i,()=>this.act('treasury',x.id,x.name+'.')]);});
+      html+=b('t-back','← Sect Hall',false,false);binds.push(['t-back',()=>this.showPanel('velder')]);}
+    else if(id==='vyard'){const D=(C.life||{}).ladder||{};
+      html=head('Training Yard','Old Master Lim',D.champion?'Champion of the yard. Exhibition bouts keep you honest.':'Five bouts, five sects. Win them in order. Nobody dies on my sand.');
+      html+='<p><small>Rounds won: '+(D.won||0)+'/'+(D.rounds||5)+' · Next: '+esc(D.next||'')+'. Health and potions are given back after each bout.</small></p>';
+      html+=b('t-lad',(D.champion?'Exhibition bout':'Step onto the sand')+' →',!D.open||!town);if(!D.open)html+='<p><small>The yard takes fighters from stage 5.</small></p>';
+      binds.push(['t-lad',()=>this.act('ladder','','')]);}
     else if(id==='vgate'){
       const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks');
       html=head('The mountain roads','Cloudfoot Valley','Mist on the stair, wind in the bamboo, drums in the pass.');
@@ -54,7 +70,7 @@ class VillageScene extends TownScene{
     p.innerHTML=html;this.registry.set('closable',true);binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});return true;
   }
   showPanel(id){
-    if(typeof id!=='string'||!['vinn','vshop','velder','vgate'].includes(id))return super.showPanel(id);
+    if(typeof id!=='string'||!['vinn','vshop','velder','vgate','vtasks','vtreasury','vyard'].includes(id))return super.showPanel(id);
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN',V=this.V;
     const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;

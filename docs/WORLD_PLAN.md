@@ -131,7 +131,7 @@ Levels 1–60 stay underneath, so all of the existing balance still applies. Eac
    Playtest, then build the rest.
 2. **Cindergard holy rework:** names, Vows and Radiance.
 3. **Shared lands for everyone:** make the Caves, Ruins and Spire read as neutral frontier, with story steps that do not assume a Cindergard origin.
-4. **Nine Peaks beyond the home region:** realms 2–6, spirit pills, the tournament ladder, hidden caves.
+4. **Nine Peaks beyond the home region:** realms 2–6, hidden caves, a second region. Built: sect missions, merit, the sect treasury with spirit pills, three more manuals and the Training Yard tournament ladder.
 
 ## 9. Open questions for the user
 - The cultivation kingdom's name ("The Nine Peaks" is a placeholder).

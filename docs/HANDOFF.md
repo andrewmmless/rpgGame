@@ -225,3 +225,13 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - `liveView` adds the strike timer, the next strike's targets, heavy/sweep, your own timers and both partners' stances (`party.live`).
 - The client is `play/coop-live.js`. The dungeon scene builds it for BATTLE and HAZARD rooms and restarts only when the room, stage or enemy changes. Space or click strikes, Shift dodges, W jumps, E works the task, and 2–6 are Defend, Protect, Mend, Potion and the task.
 - The turn-based `choose` and `cover` commands still work, so the older co-op tests keep running. `CoopRealTimeTest` covers the clock, dodges and stances, and runs bot pairs through every contract and a story route.
+
+## Nine Peaks sect life (2026-12-21)
+
+- `SectLife.java`: after joining a sect, disciples take **sect missions** (one at a time; win N fights on a valley road, counted in `GameSession.afterVictory`), earn **merit**, and spend it at the **sect treasury**: Spirit Recovery Pill (+2 potions), Qi Gathering Pill (+4 Insight, once per trip like meditation), Foundation Pill (next Heart Demon has 15% less health, used by `Ascension.startTrial`), and two manuals (Iron Root Stance, Falling Leaf Blade).
+- **Tournament ladder** in the Training Yard (from stage 5, any disciple): five bouts against disciples of each sect, scaled to you. Health, resource and potions come back after each bout, win or lose. First wins pay merit and coins; the champion gets the Heaven-Splitting Fist manual; later bouts are exhibitions (+5 merit).
+- Commands: `sect_task <id>`, `sect_turnin`, `treasury <id>`, `ladder`. View: `cultivation.life`.
+- Client: Sect Hall has "Sect missions" and "Sect treasury" buttons (`vtasks`, `vtreasury` panels); one training post in the yard is the `vyard` service. Item text shows on highlight (`data-desc`).
+- Tests: `SectLifeTest`.
+- Not built yet: a second Nine Peaks region past level 15 (it needs painted art first), hidden caves.
+

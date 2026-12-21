@@ -20,7 +20,10 @@ public final class Cultivation {
     public record Manual(String id,String name,String text,int route){}
     public static final List<Manual> MANUALS=List.of(
         new Manual("cloud_steps","Seven Steps of the Drifting Cloud","Footwork: guard for two enemy turns and recover resource.",12),
-        new Manual("azure_wave","Azure Wave Palm","A palm strike that grows stronger with mastery.",13));
+        new Manual("azure_wave","Azure Wave Palm","A palm strike that grows stronger with mastery.",13),
+        new Manual("iron_root","Iron Root Stance","A rooted strike that stuns the enemy. From the sect treasury.",-1),
+        new Manual("falling_leaf","Falling Leaf Blade","Cuts that keep bleeding. From the sect treasury.",-1),
+        new Manual("heaven_fist","Heaven-Splitting Fist","One enormous blow. The Training Yard champion's prize.",-1));
 
     public static boolean from(Set<String> flags){return Kingdoms.from(flags,KINGDOM);}
     public static Sect sect(Set<String> flags){return SECTS.stream().filter(s->flags.contains("np:sect:"+s.id())).findFirst().orElse(null);}
@@ -67,16 +70,23 @@ public final class Cultivation {
             out.add(new Ability("art_cloud_steps","Drifting Cloud Steps",st>=5?6:10,st>=10?3:4,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("cloud_steps",StatusEffect.Kind.GUARD,0,3));u.restoreResource(restore);e.add("Drifting Cloud Steps: guard for two enemy turns, recover "+restore+" resource.");}));}
         if(flags.contains("np:manual:azure_wave")){int st=stars(flags,"azure_wave");
             out.add(Ability.strike("art_azure_wave","Azure Wave Palm",st>=5?10:14,st>=10?1:2,1.5+0.06*st,DamageType.PHYSICAL,null));}
+        if(flags.contains("np:manual:iron_root")){int st=stars(flags,"iron_root");
+            out.add(Ability.strike("art_iron_root","Iron Root Stance",st>=5?10:14,st>=10?3:4,1.1+0.04*st,DamageType.PHYSICAL,StatusEffect.Kind.STUN));}
+        if(flags.contains("np:manual:falling_leaf")){int st=stars(flags,"falling_leaf");
+            out.add(Ability.strike("art_falling_leaf","Falling Leaf Blade",st>=5?9:12,st>=10?1:2,1.2+0.05*st,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME));}
+        if(flags.contains("np:manual:heaven_fist")){int st=stars(flags,"heaven_fist");
+            out.add(Ability.strike("art_heaven_fist","Heaven-Splitting Fist",st>=5?16:20,st>=10?3:4,2.2+0.05*st,DamageType.PHYSICAL,null));}
         return out;
     }
 
-    public static Map<String,Object> view(Player p,Set<String> flags){
+    public static Map<String,Object> view(Player p,Set<String> flags,Set<String> cleared){
         if(!from(flags))return null;
         Map<String,Object> m=new LinkedHashMap<>();Sect s=sect(flags);
         m.put("sect",s==null?null:Map.of("id",s.id(),"name",s.name(),"technique",s.technique()));
         m.put("canJoin",s==null&&p.getLevel()>=SECT_LEVEL);m.put("sectLevel",SECT_LEVEL);
         m.put("sects",SECTS.stream().map(x->Map.of("id",x.id(),"name",x.name(),"style",x.style(),"technique",x.technique(),"text",x.text())).toList());
         m.put("manuals",MANUALS.stream().filter(x->flags.contains("np:manual:"+x.id())).map(x->Map.of("id",x.id(),"name",x.name(),"text",x.text(),"stars",stars(flags,x.id()),"uses",uses(flags,x.id()))).toList());
+        m.put("life",SectLife.view(p,flags,cleared));
         return m;
     }
 }

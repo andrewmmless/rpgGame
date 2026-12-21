@@ -71,6 +71,14 @@ public final class GameSession {
             case "travel" -> {inTown();say(Kingdoms.travel(value,claimed,cleared));}
             case "meditate" -> {inTown();say(Ascension.meditate(player,claimed));}
             case "sect" -> {inTown();say(Cultivation.joinSect(value,player,claimed));}
+            case "sect_task" -> {inTown();say(SectLife.accept(value,claimed,cleared));}
+            case "sect_turnin" -> {inTown();say(SectLife.turnIn(player,claimed));}
+            case "treasury" -> {inTown();say(SectLife.buy(value,player,claimed));player.configureBuild(claimed,cleared);}
+            case "ladder" -> {
+                inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
+                enemy=SectLife.startLadder(player,claimed);towerFloor=0;room=0;combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
+                say(SectLife.ladderLine(claimed));say("Tournament bout: health, resource and potions are restored afterward. Dodge when the red ring closes.");
+            }
             case "breakthrough" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
                 enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;
@@ -98,7 +106,7 @@ public final class GameSession {
                 require(path.area()==target&&path.unlocked(claimed,cleared),"Complete the preceding story route first.");
                 require(!player.isDead(),"Rest before departing.");
                 claimed.removeIf(f->f.startsWith("route:active:"));claimed.add("route:active:"+index);
-                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
+                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
             }
@@ -257,7 +265,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -292,6 +300,10 @@ public final class GameSession {
             claimed.remove("tutorial:active");mode=Mode.TOWN;enemy=null;combat=null;
             if(result.outcome()==CombatResult.Outcome.VICTORY){claimed.add("tutorial:done");if(claimed.add("training"))player.gainXp(15);say(Cultivation.from(claimed)?"Elder Haneul: ‘Strike, read the wind-up, brace, finish. Everything else is decoration.’ The Misty Stair waits beyond the village gate.":"Elin: ‘Good. Strike, read the wind-up, brace, finish. That is all fighting is.’ The commission waits at the barracks.");}
             else{player.setHealth(Math.max(player.getHealth(),player.getMaxHealth()/2));say(Cultivation.from(claimed)?"Haneul flicks a pebble and the wolf runs. ‘Again. Dodge when the red ring closes.’":"Elin drives the wolf off. ‘Again, when you are ready. Dodge when the red ring closes.’ Find the lesson at the Noticeboard.");}
+            return;
+        }
+        if(SectLife.ladderActive(claimed)){
+            if(result.outcome()!=CombatResult.Outcome.ACTIVE){mode=Mode.TOWN;enemy=null;combat=null;SectLife.endLadder(player,claimed,result.outcome()==CombatResult.Outcome.VICTORY).forEach(this::say);player.configureBuild(claimed,cleared);}
             return;
         }
         if(rivalActive()){
@@ -522,7 +534,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
+        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

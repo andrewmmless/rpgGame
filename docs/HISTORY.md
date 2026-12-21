@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 93
+- commits: 94
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9759
-- testLines: 1831
+- linesOfCode: 9933
+- testLines: 1915
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Sect life in the Nine Peaks. Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -92,6 +93,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `556e0ff` 2026-12-21 History: record title screen commit
 - `9cf5cf6` 2026-12-21 Neutral title screen covering the whole world
 - `91299d7` 2026-12-21 History: record Cloud Gate commit
 - `f5457d4` 2026-12-21 Expand Cloud Gate to the scale of the capital

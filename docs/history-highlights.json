@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Sect life in the Nine Peaks",
+      "commit": "HEAD",
+      "tags": [
+        "ninepeaks",
+        "cultivation"
+      ],
+      "text": "Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist."
+    },
+    {
       "title": "A title screen for the whole world",
       "commit": "9cf5cf6",
       "tags": [

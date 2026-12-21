@@ -57,7 +57,7 @@ public final class Ascension {
         CoopDungeon.require(!p.isDead(),"Rest first.");
         p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
         flags.add("asc:duel");
-        boolean first=broken(flags)==0;double hp=first?FIRST_HEALTH:LATER_HEALTH,atk=first?FIRST_ATTACK:LATER_ATTACK;
+        boolean first=broken(flags)==0;double hp=(first?FIRST_HEALTH:LATER_HEALTH)*SectLife.trialHealth(flags),atk=first?FIRST_ATTACK:LATER_ATTACK;
         int level=p.getLevel();
         return new Enemy(a.trial(),level,(int)(p.getMaxHealth()*hp),(int)(p.getAttackPower()*atk),4+level,0,0,0,0).asBoss();
     }
