@@ -2,11 +2,14 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class TitleScene extends Phaser.Scene{
   constructor(){super('title');}
-  preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,'title-key-art');this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     worldIcons(this);
     const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
+    const key=artCover(this,'title-key-art',-OFFX,0,W+OFFX,H);
+    if(key){key.setDepth(0);this.add.rectangle(W/2,140,CW,280,0x0a0610,.35).setDepth(0);}
+    else{
     this.add.rectangle(W/2,H/2,CW,H,0x1b2a45);this.add.rectangle(W/2,H*.55,CW,H*.5,0x2a3c5e,.8);
     for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(-OFFX,W+OFFX),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
     const moon=this.add.circle(740,110,46,0xfff2c0,.95);this.tweens.add({targets:moon,scale:{from:1,to:1.05},yoyo:true,repeat:-1,duration:2500});
@@ -14,13 +17,13 @@ class TitleScene extends Phaser.Scene{
     [[1,6,'red'],[6,7,'grey'],[11,6,'red'],[15,7,'grey']].forEach(([x,y,c])=>{const roof=c==='red'?[[52,53,54,55],[64,65,66,67]]:[[48,49,50,51],[60,61,62,63]],wall=c==='red'?[[72,73,73,75],[84,85,84,86]]:[[76,77,77,79],[88,89,88,91]];
       [...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(x+rx,y+ry,f,2).setTint(0x8f9cc8)));});
     [[0,9],[5,9],[10,9],[14,9],[18,9]].forEach(([x,y],i)=>{tile(x,y,i%2?3:4,3).setTint(0x7a88b4);tile(x,y+1,i%2?15:16,3).setTint(0x7a88b4);});
-    this.add.rectangle(W/2,H*.62,W,170,0x0a1020,.0);
+    this.add.rectangle(W/2,H*.62,W,170,0x0a1020,.0);}
     this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#2a1408'}).setOrigin(.5);
     const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#ffd98a',stroke:'#7a3a12',strokeThickness:8}).setOrigin(.5);
     this.tweens.add({targets:ti,y:136,yoyo:true,repeat:-1,duration:1800,ease:'Sine.easeInOut'});
     this.add.text(W/2,200,'Chronicles of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
     this.add.text(W/2,236,'By oath. By steel. Together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
-    this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
+    this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10).setVisible(!key);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
     this.mode='login';this.panelFor();
   }
   panelFor(err){
@@ -43,11 +46,11 @@ class TitleScene extends Phaser.Scene{
 // Character creation: pick a name and a class with the four heroes on stage.
 class CreateScene extends Phaser.Scene{
   constructor(){super('create');}
-  preload(){kload(this);}
+  preload(){kload(this);artNeed(this,['bg-two-lands',...['WARRIOR','MAGE','CLERIC','ROGUE'].flatMap(k=>[heroArtName(k,false,'cindergard'),heroArtName(k,false,'ninepeaks')])]);}
   create(){
     FX.enter(this,'town','leaves');
     this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
-    for(let x=-Math.ceil(OFFX/48)*48;x<W+OFFX;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
+    if(!artCover(this,'bg-two-lands',-OFFX,0,W+OFFX,H,{depth:0}))for(let x=-Math.ceil(OFFX/48)*48;x<W+OFFX;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
     this.add.rectangle(W/2,H/2,CW,H,0x120a1a,.45);
     this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
@@ -78,6 +81,7 @@ class CreateScene extends Phaser.Scene{
     this.describe();this.panelFor();FX.sfx('click');
   }
   pickHome(h){const ne=$('c-name');if(ne)this.nameVal=ne.value;this.home=h;
+    this.sprites.forEach((s,i)=>{const n=heroArtName(this.classes[i][0],false,h);if(s.artIdle&&artReady(this,n)){s.artIdle=n;s.setTexture(artKey(n));artFit(s,n,s.artH);}});
     this.homeCards.forEach(c=>{const on=c.id===h;c.card.setFillStyle(on?0x3a2440:0x1a1020,.9).setStrokeStyle(on?4:2,c.col,on?1:.45);c.t.setAlpha(on?1:.6);c.sub.setAlpha(on?1:.6);});
     this.describe();this.panelFor();FX.sfx('click');}
   describe(){const h=this.homes.find(x=>x[0]===this.home)||this.homes[0],c=this.classes.find(x=>x[0]===this.cls);

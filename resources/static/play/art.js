@@ -41,8 +41,8 @@ function artCover(scene,n,x0,y0,x1,y1,opt={}){
 
 // ----- heroes -----
 const HERO_ART={peaks:{WARRIOR:'saber',MAGE:'palm',CLERIC:'monk',ROGUE:'hidden'},cinder:{WARRIOR:'holy-knight',MAGE:'flamebinder',CLERIC:'priest',ROGUE:'inquisitor'}};
-function heroArtName(type,walk){
-  const t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=HERO_ART[inPeaks()?'peaks':'cinder'][t]||HERO_ART[inPeaks()?'peaks':'cinder'].WARRIOR;
+function heroArtName(type,walk,home){
+  const set=HERO_ART[(home?home==='ninepeaks':inPeaks())?'peaks':'cinder'],t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=set[t]||set.WARRIOR;
   return 'hero-'+b+(walk?'-walk':'');
 }
 const heroArtAll=type=>[heroArtName(type),heroArtName(type,true)];
@@ -121,3 +121,20 @@ function folkImg(scene,x,y,i,name){
 }
 // depth by the feet, so people walk behind buildings and in front of them
 const ySort=(img,feet)=>img.setDepth(10+(img.y+(feet||0))/10000);
+
+// ----- icons for menu buttons: by the button's words -----
+const ICON_ALIAS=[[/^attack\b|^strike\b/,'icon-items-sword'],[/^defend|^brace|^guard\b/,'icon-warrior-guard'],[/potion|drink/,'icon-items-red-potion'],[/^run\b|^flee/,'icon-rogue-evade'],
+  [/death ?mark/,'icon-rogue-deathmark'],[/smoke/,'icon-rogue-smoke-bomb'],[/judg/,'icon-cleric-judgement'],[/arcane focus|^focus/,'icon-mage-focus'],[/meditat|breath/,'icon-cultivation-meditation-lotus'],
+  [/breakthrough|break through/,'icon-cultivation-breakthrough-crack'],[/heart demon/,'icon-cultivation-heart-demon-mask'],[/sect\b|manual/,'icon-cultivation-sect-seal'],[/palm/,'icon-cultivation-azure-wave-palm'],
+  [/iron bell|bulwark|barrier/,'icon-cultivation-iron-bell-body'],[/cloud step|steps/,'icon-cultivation-drifting-cloud-steps'],[/crane/,'icon-cultivation-crane-descends'],[/slash|saber/,'icon-warrior-cleave'],
+  [/heal|light\b/,'icon-cleric-holy-light'],[/fire|flame|ember/,'icon-mage-fireball'],[/frost|ice/,'icon-mage-frostbolt'],[/poison|venom/,'icon-rogue-poison-blade'],[/shop|buy|sell|merchant/,'icon-items-gem'],
+  [/gear|equip|armou?r/,'icon-items-plate-armour'],[/pack|inventory|bag/,'icon-items-scroll'],[/rest\b|inn\b|tea/,'icon-items-herb']];
+const iconCache={};
+function iconFor(label){
+  if(typeof ART_FILES==='undefined')return null;
+  const t=String(label||'').split('·')[0].replace(/\b\d+[a-z]*\b/gi,' ').replace(/[^a-z ]/gi,' ').trim().replace(/\s+/g,' ').toLowerCase();if(!t)return null;
+  if(t in iconCache)return iconCache[t];
+  const slug=t.replace(/\s+/g,'-');let n=Object.keys(ART_FILES).find(k=>/^icon-(warrior|mage|cleric|rogue|cultivation)-/.test(k)&&k.endsWith('-'+slug))||null;
+  if(!n)for(const [re,k] of ICON_ALIAS)if(re.test(t)&&artOk(k)){n=k;break;}
+  return iconCache[t]=n;
+}

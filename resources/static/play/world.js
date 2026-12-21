@@ -2,7 +2,7 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,['town-icon-village','town-icon-harbour']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -128,6 +128,7 @@ class MapScene extends Phaser.Scene{
       const base=Math.floor(n.y/S)*S;
       drawKingdomEntrance(this,n,base);
       if(n.kind==='capital')this.capitalGate=royalGate(this,n.x,base);
+      if(n.kind==='village')artStand(this,n.x,base-30,n.id==='V_saltreach'?'town-icon-harbour':'town-icon-village',130)?.setDepth(4); // the settlement, painted above its gate
       this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
         fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4
       }).setOrigin(.5,0).setDepth(6);

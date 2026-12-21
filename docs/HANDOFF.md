@@ -190,3 +190,13 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - **Client:** `play/live.js` (`LiveFight`), hosted by `RouteScene` when `game.action` is present. It shows the telegraph ring, HP bar, damage pops and a technique hotbar in the dock (`coHotbar`).
 - **Tests:** `web-tests/RealTimeFightTest.java` uses a fake clock. It checks timing, dodges, counters and cooldowns; a bot with 80% dodges clears the valley with every class; on the Heart Demon, dodging wins 12/12 and mashing 3/12.
 - **Known limits:** route hazards are off in real-time fights. Each action is one saved command, about 2–3 writes a second during a fight. The client is trusted to be in range when it swings.
+
+## Painted art wired in (2026-12-21)
+- `scripts/optimize_art.py` cleans ChatGPT's sprites in place (magenta fringe, strays from neighbouring atlas cells, padding), writes a WebP beside every image and regenerates `play/art-manifest.js`. Run it again after new art lands; it skips files it has done (`.clean2` marker per folder). Originals stay in `art/_atlases/`.
+- `play/art.js` is the registry. Scenes queue what they show with `artNeed` in preload or `artLoad` later. When an image is missing, the old tile art is used.
+- Heroes: `heroImg` uses the homeland and class art (`HERO_ART`), with the walk pose and a step sway while moving. Its feet sit where the old sprite's feet were.
+- Enemies: `enemyImg(..., name)` picks by name first (`ENEMY_ART`), then by kind. Painted enemies face left, and `setFlipX(true)` still means "face left".
+- Backdrops: `backdropName()` picks by route, then by area, with the Heart Demon trial as a special case. The classic fight covers the screen with it. Road fights show it as a slow parallax band above the road. Both openings use it too.
+- Towns: `buildingArtName` paints over the old building lots. Collision is unchanged. The King's Gate and Cloud Gate use gate art, and Ashwatch tents stay drawn. Buildings, folk and the hero sort by depth (`ySort`).
+- Also done: title key art, `bg-two-lands` and homeland hero art in the class picker, town icons above village gates on the world map, and dock button icons by label (`iconFor`).
+- Not used yet: `loading-*`, `map-*` overview art, props, status and rarity icons. Part 2 (animation, tiles, portraits) is still to come.

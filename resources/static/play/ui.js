@@ -117,6 +117,8 @@ class UIScene extends Phaser.Scene{
     });
     if(!hasMenu)return;
 
+    {const need=this.entries.map(e=>e.type==='field'?null:iconFor(e.label)).filter(n=>n&&!artReady(this,n));
+     if(need.length&&!this.iconWait){this.iconWait=true;artLoad(this,need,()=>{this.iconWait=false;this.draw();});}}
     const cw=Math.floor((W-x0-28)/cols),ch=Math.floor((menuH-32)/4);
     const panelX=x0-10;
     g.fillStyle(0x130e19,1).fillRoundedRect(panelX,menuY+13,W-panelX-19,menuH-26,11);
@@ -138,9 +140,11 @@ class UIScene extends Phaser.Scene{
         const value=e.el.type==='password'?'•'.repeat(e.el.value.length):e.el.value;
         label=e.label+(value?' · '+value:'')+(sel&&Math.floor(Date.now()/500)%2===0?' |':'');
       }
+      const icon=e.type==='field'?null:iconFor(e.label);let iconW=0;
+      if(icon&&artReady(this,icon)){iconW=Math.min(bh-6,40);add(this.add.image(x+bw-6-iconW/2,yy+bh/2,artKey(icon)).setDisplaySize(iconW,iconW).setAlpha(e.disabled?.4:1));iconW+=6;}
       const padding=shortcut?35:13;
       text(x+padding,yy+bh/2,label,cols===3?16:17,e.disabled?'#9b899e':sel?GOLDS:CREAM,sel,
-        {wordWrap:{width:bw-padding-10, useAdvanced:true},maxLines:2,lineSpacing:2}).setOrigin(0,.5);
+        {wordWrap:{width:bw-padding-10-iconW, useAdvanced:true},maxLines:2,lineSpacing:2}).setOrigin(0,.5);
       const z=add(this.add.zone(x,yy,bw,bh).setOrigin(0).setInteractive({useHandCursor:true}));
       z.on('pointerover',()=>{if(this.cursor!==idx){this.cursor=idx;this.draw();}});
       z.on('pointerdown',()=>this.choose(idx));

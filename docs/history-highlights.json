@@ -473,6 +473,14 @@
         "ux"
       ],
       "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
+    },
+    {
+      "title": "Painted art in both homelands",
+      "commit": "HEAD",
+      "tags": [
+        "ux"
+      ],
+      "text": "Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons."
     }
   ],
   "next": [

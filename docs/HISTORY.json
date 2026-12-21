@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 71,
+    "commits": 77,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9097,
+    "linesOfCode": 9288,
     "testLines": 1702,
     "regions": 4,
     "routes": 12,
@@ -119,6 +119,14 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Painted art in both homelands",
+      "commit": "HEAD",
+      "tags": [
+        "ux"
+      ],
+      "text": "Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -864,6 +872,36 @@
       "hash": "1e76aa0",
       "date": "2026-12-21",
       "subject": "Walk into villages and out through their gates"
+    },
+    {
+      "hash": "aa24aa5",
+      "date": "2026-12-21",
+      "subject": "History: real-time combat and walk-in villages"
+    },
+    {
+      "hash": "7fa8763",
+      "date": "2026-12-21",
+      "subject": "Art handoff Part 2: animation, tiles, portraits, sects, UI and combat effects"
+    },
+    {
+      "hash": "46e173d",
+      "date": "2026-12-21",
+      "subject": "Art Part 2: only add art files, pull before pushing, never force-push"
+    },
+    {
+      "hash": "2a5a81f",
+      "date": "2026-12-20",
+      "subject": "Add Wayfarer artwork and integration handoff"
+    },
+    {
+      "hash": "6b4951c",
+      "date": "2026-12-21",
+      "subject": "Wire in the painted art: fights, roads, openings, heroes and enemies"
+    },
+    {
+      "hash": "f55f547",
+      "date": "2026-12-21",
+      "subject": "Painted buildings, gates and townsfolk in every town"
     }
   ]
 }

@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 71
+- commits: 77
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9097
+- linesOfCode: 9288
 - testLines: 1702
 - regions: 4
 - routes: 12
@@ -30,6 +30,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
 - ****: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
+- ****: Painted art in both homelands. Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -84,6 +85,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `f55f547` 2026-12-21 Painted buildings, gates and townsfolk in every town
+- `6b4951c` 2026-12-21 Wire in the painted art: fights, roads, openings, heroes and enemies
+- `2a5a81f` 2026-12-20 Add Wayfarer artwork and integration handoff
+- `46e173d` 2026-12-21 Art Part 2: only add art files, pull before pushing, never force-push
+- `7fa8763` 2026-12-21 Art handoff Part 2: animation, tiles, portraits, sects, UI and combat effects
+- `aa24aa5` 2026-12-21 History: real-time combat and walk-in villages
 - `1e76aa0` 2026-12-21 Walk into villages and out through their gates
 - `4a0635b` 2026-12-21 Real-time combat prototype for the Nine Peaks
 - `c5ca657` 2026-12-21 Art handoff: one ready-to-paste ChatGPT file per pack
