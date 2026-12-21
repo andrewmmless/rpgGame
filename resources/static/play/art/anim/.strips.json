@@ -754,5 +754,61 @@
 "fh": 182,
 "cx": 0.527,
 "ch": 176
+},
+"hero-hidden-ride-gallop4.png": {
+"frames": 4,
+"fw": 224,
+"fh": 184,
+"cx": 0.5,
+"ch": 180
+},
+"hero-hidden-ride-idle4.png": {
+"frames": 4,
+"fw": 189,
+"fh": 184,
+"cx": 0.503,
+"ch": 180
+},
+"hero-monk-ride-gallop4.png": {
+"frames": 4,
+"fw": 224,
+"fh": 184,
+"cx": 0.498,
+"ch": 180
+},
+"hero-monk-ride-idle4.png": {
+"frames": 4,
+"fw": 196,
+"fh": 184,
+"cx": 0.5,
+"ch": 180
+},
+"hero-palm-ride-gallop4.png": {
+"frames": 4,
+"fw": 224,
+"fh": 184,
+"cx": 0.5,
+"ch": 180
+},
+"hero-palm-ride-idle4.png": {
+"frames": 4,
+"fw": 197,
+"fh": 184,
+"cx": 0.503,
+"ch": 180
+},
+"hero-saber-ride-gallop4.png": {
+"frames": 4,
+"fw": 212,
+"fh": 184,
+"cx": 0.493,
+"ch": 173
+},
+"hero-saber-ride-idle4.png": {
+"frames": 4,
+"fw": 205,
+"fh": 184,
+"cx": 0.5,
+"ch": 180
 }
 }
