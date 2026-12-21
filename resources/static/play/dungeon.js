@@ -9,6 +9,7 @@ class DungeonScene extends Phaser.Scene{
   preload(){
     kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
+    if(party.live&&party.members)artNeed(this,[...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow']);
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){
@@ -53,6 +54,8 @@ class DungeonScene extends Phaser.Scene{
       this.add.text(x,62,n,{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
       if(i<3)this.add.rectangle(x+95,38,110,4,done?0x4f8f4a:0x555555);});}
     if(st==='LOBBY')return this.lobby();
+    if((st==='BATTLE'||st==='HAZARD')&&party.live&&party.live.strikeIn!==undefined){ // real-time fight: see coop-live.js
+      const sv=this.registry.get('side')||{x:150,y:this.GY,vy:0};this.sv=sv;this.live=new CoopLive(this);return;}
     if(st==='BATTLE'||st==='HAZARD'){
       const partner=party.members.find(member=>!member.you);
       const actionNames={RALLY:'Rally',ATTACK:'Attack',DEFEND:'Defend',PROTECT:'Protect',MEND:'Mend',POTION:'Potion',OBJECTIVE:st==='HAZARD'?'Disarm':'Objective'};
@@ -302,11 +305,11 @@ class DungeonScene extends Phaser.Scene{
     s.x=Phaser.Math.Clamp(s.x+dx*260*h,40,W-40);if(dx)this.meSprite.setFlipX(dx<0);
     const ground=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.y<=p.y+2&&s.y+s.vy*h+0>=p.y-1&&s.vy>=0);
     const floor=ground?ground.y:GY,onFloor=s.y>=floor-1&&s.vy>=0;
-    if(onFloor&&(k.up.isDown||k.w.isDown||k.space.isDown)){s.vy=-640;FX.sfx('click');}
+    if(onFloor&&(k.up.isDown||k.w.isDown||k.space.isDown&&!this.noSpaceJump)){s.vy=-640;FX.sfx('click');}
     s.vy+=1900*h;s.y+=s.vy*h;
     const fl=this.plats.find(p=>s.x>p.x-10&&s.x<p.x+p.w*48+10&&s.vy>=0&&s.y>=p.y&&s.y-s.vy*h<=p.y+4);
     const top=fl?fl.y:GY;if(s.y>=top){s.y=top;s.vy=0;}
-    this.meSprite.setPosition(s.x,s.y);this.registry.set('side',s);if(this.wave)this.tickWave();
+    this.meSprite.setPosition(s.x,s.y-(this.meFoot||0));this.registry.set('side',s);if(this.wave)this.tickWave();
     const up=s.y<GY-20&&s.vy===0,txt=up?'On the ledge: you dodge single hits (if your partner stays down),\nbut hit weaker and cannot disarm.':'Jump onto a ledge to dodge single hits — but your partner must stay on the ground.';
     if(this.hint&&this.hint.text!==txt)this.hint.setText(txt);
   }
@@ -409,7 +412,7 @@ class DungeonScene extends Phaser.Scene{
     (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
     const pan=$('panel'),ready=(party.members||[]).length===2;
-    pan.innerHTML='<div><p>One move each per round. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#4a3320">Leave party</button></div>';
+    pan.innerHTML='<div><p>Fight together in real time. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#4a3320">Leave party</button></div>';
     $('d-copy').onclick=async()=>{
       const code=String(party.id).toUpperCase();
       try{await navigator.clipboard.writeText(code);flash('Party code copied.');}

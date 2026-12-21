@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 83,
+    "commits": 84,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9468,
-    "testLines": 1733,
+    "linesOfCode": 9747,
+    "testLines": 1831,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -119,6 +119,15 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Real-time co-op dungeon",
+      "commit": "HEAD",
+      "tags": [
+        "co-op",
+        "gameplay"
+      ],
+      "text": "Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -951,6 +960,11 @@
       "hash": "875e673",
       "date": "2026-12-21",
       "subject": "Make every fight real-time, with route hazards on the clock"
+    },
+    {
+      "hash": "150352d",
+      "date": "2026-12-21",
+      "subject": "Record real-time commit hash in history"
     }
   ]
 }

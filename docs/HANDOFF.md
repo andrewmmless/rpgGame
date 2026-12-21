@@ -217,3 +217,11 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Route hazards tick on each enemy strike (`beats()` calls `afterResult` with the hazard after every strike). A dodge counts as Defend for the hazard (rockfall, the company's wounds).
 - The hazard's task is the new `act objective` command (E key or the panel button). It locks swings for a second and counts at the next strike, like a round of work did. The action view adds `working` and `wave`. The client restarts the route scene when a siege wave brings a new foe.
 - `RealTimeFightTest.cindergardRoadsPlayInRealTimeWithTheirHazards` runs a skilled bot through all 12 Cindergard routes, a rival duel and a tower floor for every class. A bot that never dodges dies in most fights (checked by hand: about 25 deaths in 30 runs).
+
+## Real-time co-op dungeon (2026-12-21)
+
+- `CoopDungeon.act(user,value,now,random)` runs co-op fights on a clock: the enemy strikes every `BEAT` (2 s), and each strike runs one round of the old `resolve()`. Defend, Protect and the task (`objective`) are stances held for the next strike. Swings, techniques, Mend, potions and Rally land at once (`applyNow`). A dodge just before a strike counts as jumping it, for any hit now. `high:1`/`high:0` tells the server when you stand on a ledge.
+- Combos use each partner's last hit since the previous strike. Boss counters see the damage dealt since the last strike.
+- `liveView` adds the strike timer, the next strike's targets, heavy/sweep, your own timers and both partners' stances (`party.live`).
+- The client is `play/coop-live.js`. The dungeon scene builds it for BATTLE and HAZARD rooms and restarts only when the room, stage or enemy changes. Space or click strikes, Shift dodges, W jumps, E works the task, and 2–6 are Defend, Protect, Mend, Potion and the task.
+- The turn-based `choose` and `cover` commands still work, so the older co-op tests keep running. `CoopRealTimeTest` covers the clock, dodges and stances, and runs bot pairs through every contract and a story route.

@@ -497,6 +497,15 @@
         "gameplay"
       ],
       "text": "Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock."
+    },
+    {
+      "title": "Real-time co-op dungeon",
+      "commit": "HEAD",
+      "tags": [
+        "co-op",
+        "gameplay"
+      ],
+      "text": "Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work."
     }
   ],
   "next": [
