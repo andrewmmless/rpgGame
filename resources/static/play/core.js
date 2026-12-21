@@ -24,7 +24,22 @@ let me=null,bootScene=null; // set by boot.js
 const timberline = () => game.routes?.find(route => route.index === 0);
 const timberlineRestored = () => !!timberline()?.complete;
 
+// Homelands: Nine Peaks disciples live in Cloud Gate village instead of on the Cindergard map.
+const inPeaks=()=>game.kingdom==='ninepeaks';
+function homeScene(scene){if(inPeaks()){scene.registry.set('village','cloudgate');scene.scene.start('village');}else scene.scene.start('map');}
+function peaksQuest(){
+  const a=game.ascension,c=game.cultivation,at=(label,place,detail)=>({label,town:'cloudgate',place,node:'V_cloudgate',detail});
+  if(a?.ready)return at('Face your '+a.trial+' at the Sect Hall','velder','You have '+a.insight+'/'+a.need+' Insight. No potions: defend when it gathers strength.');
+  if(c?.canJoin)return at('Choose a sect at the Sect Hall','velder','The sects take disciples from stage '+c.sectLevel+'.');
+  if(a?.atWall)return at('Gather Insight to break through','vinn',a.insight+'/'+a.need+' Insight. Win fights and meditate at the inn after each trip.');
+  if(game.gearAdvice&&(game.player?.level||1)>=3)return at(/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear','vshop',game.gearAdvice);
+  const route=(game.routes||[]).find(r=>r.kingdom==='ninepeaks'&&r.unlocked&&!r.complete);
+  if(route)return at(route.name,'vgate',route.mission);
+  return at('The road west is open','vgate','Cloudfoot is safe. Travel to Cindergard and the shared lands from the village gate.');
+}
+
 function nextQuest(){
+  if(inPeaks())return peaksQuest();
   const story=game.story;
   if(game.storyDecision?.available)
     return {label:'Decide Cedric’s sealed order',town:'capital',place:'barracks',node:'CAPITAL',detail:game.storyDecision.title};
@@ -33,7 +48,7 @@ function nextQuest(){
   const ready=(game.sideStories||[]).find(q=>q.accepted&&!q.complete&&q.progress>=q.amount);
   if(ready){const vid=Object.keys(VILLAGES).find(k=>VILLAGES[k].name===ready.village)||'hearthglen';return {label:'Return to '+ready.giver+' in '+ready.village,town:vid,place:'velder',node:'V_'+vid,detail:ready.title};}
   if(game.gearAdvice&&(game.player?.level||1)>=3)return {label:/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear',town:'capital',place:'forge',node:'CAPITAL',detail:game.gearAdvice};
-  const route=game.routes?.find(r=>r.unlocked&&!r.complete);
+  const route=game.routes?.find(r=>r.kingdom!=='ninepeaks'&&r.unlocked&&!r.complete);
   if(!route){const pg=game.postGame;if(pg?.unlocked&&pg.left>0&&[...(pg.bounties||[]),...(pg.rematches||[])].some(b=>!b.done))return {label:'Take a bounty at the Noticeboard',town:'capital',place:'board',node:'CAPITAL',detail:'Bounties and boss rematches for the Dragonbane.'};return null;}
   if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
   return {label:route.name,node:route.area,detail:route.mission};
@@ -97,6 +112,7 @@ const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};
 const heroFrame=type=>HERO_FRAME[type]||96;
 function heroImg(scene,x,y,size,type){return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
 function enemyImg(scene,x,y,kind,size){
+  if(kind==='mirror')return scene.add.image(x,y,'kd',heroFrame(game.player.type)).setDisplaySize(size,size).setTint(0xb03a5a).setFlipX(true); // the Heart Demon wears your face
   if(kind==='warden')return scene.add.image(x,y,wardenArt(scene)).setDisplaySize(size,size);
   if(kind==='cultist')return scene.add.image(x,y,cultistArt(scene)).setDisplaySize(size,size);
   if(kind==='dragon')return scene.add.image(x,y,'enemy-dragon').setDisplaySize(size*1.5,size*.85);

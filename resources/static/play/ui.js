@@ -79,7 +79,7 @@ class UIScene extends Phaser.Scene{
       const pl=game&&game.player;
       panel(10,y0,W-20,h);
       if(pl){
-        text(34,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  Lv '+pl.level,20,GOLDS,true);
+        const asc=game.ascension;text(34,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  '+(asc?asc.title+(asc.atWall?' · Insight '+asc.insight+'/'+asc.need:''):'Lv '+pl.level),20,GOLDS,true);
         add(this.add.image(W-262,y0+28,'atlas-coin').setScale(2.3));
         text(W-248,y0+17,pl.coins+' coins',17,CREAM,false);
         add(this.add.image(W-138,y0+28,'atlas-potion').setScale(2.3));

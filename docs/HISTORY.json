@@ -8,14 +8,14 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-20",
+  "generated": "2026-12-21",
   "stats": {
-    "commits": 64,
-    "activeDays": 3,
+    "commits": 68,
+    "activeDays": 4,
     "firstCommit": "2026-12-16",
-    "lastCommit": "2026-12-20",
-    "linesOfCode": 8390,
-    "testLines": 1465,
+    "lastCommit": "2026-12-21",
+    "linesOfCode": 8743,
+    "testLines": 1598,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -119,14 +119,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Ready for more than one kingdom",
-      "commit": "HEAD",
-      "tags": [
-        "tech"
-      ],
-      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -469,6 +461,25 @@
       ],
       "text": "Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Ready for more than one kingdom",
+      "commit": "579938e",
+      "tags": [
+        "tech"
+      ],
+      "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
+      "date": "2026-12-20"
+    },
+    {
+      "title": "The Nine Peaks: a second homeland",
+      "commit": "98d9f5b",
+      "tags": [
+        "gameplay",
+        "story"
+      ],
+      "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.",
+      "date": "2026-12-21"
     }
   ],
   "next": [
@@ -800,6 +811,26 @@
       "hash": "0ad7411",
       "date": "2026-12-20",
       "subject": "Split the 2D client into scene files and a Cindergard content file"
+    },
+    {
+      "hash": "579938e",
+      "date": "2026-12-20",
+      "subject": "Make the game hold more than one kingdom"
+    },
+    {
+      "hash": "90b2a5c",
+      "date": "2026-12-20",
+      "subject": "Add the world plan: holy Cindergard, a cultivation kingdom, starting anywhere"
+    },
+    {
+      "hash": "107a2e2",
+      "date": "2026-12-20",
+      "subject": "Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon"
+    },
+    {
+      "hash": "98d9f5b",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff"
     }
   ]
 }

@@ -5,22 +5,41 @@
 // ---------- Opening: Captain Elin at the King's Gate, then a guided first fight ----------
 class OpeningScene extends Phaser.Scene{
   constructor(){super('opening');}
+  /** Misty peaks at dawn and a red sect gate for Nine Peaks disciples. */
+  peaksBackdrop(g){
+    g.fillGradientStyle(0x1d2b3a,0x1d2b3a,0xd9a88a,0xd9a88a,1);g.fillRect(-OFFX,0,W+2*OFFX,380);
+    const peak=(x,h,w,c)=>this.add.triangle(x,380,0,0,w/2,-h,w,0,c).setOrigin(0,0);
+    for(let i=0;i<9;i++)peak(-OFFX+i*((W+2*OFFX)/8)-60,170+((i*53)%120),260,0x4a5a6a);
+    for(let i=0;i<7;i++)peak(-OFFX+i*((W+2*OFFX)/6)-40,90+((i*41)%70),220,0x2f3d48);
+    g.fillStyle(0xffffff,.18).fillRect(-OFFX,300,W+2*OFFX,40);g.fillStyle(0xffffff,.12).fillRect(-OFFX,340,W+2*OFFX,30);
+    g.fillStyle(0x4f6a4a,1).fillRect(-OFFX,380,W+2*OFFX,H-380);g.fillStyle(0xa8a08c,1).fillRect(W/2-55,380,110,H-380);
+    for(let y=392;y<H;y+=22)g.fillStyle(0x8f8774,1).fillRect(W/2-55,y,110,3);
+    // the sect gate: two red pillars and a curved tile roof
+    g.fillStyle(0xb8392a,1).fillRect(W/2-120,300,18,110).fillRect(W/2+102,300,18,110);
+    g.fillStyle(0x24463c,1).fillRect(W/2-150,288,300,16);g.fillTriangle(W/2-170,292,W/2-150,282,W/2-150,300);g.fillTriangle(W/2+170,292,W/2+150,282,W/2+150,300);
+    g.fillStyle(0xb8392a,1).fillRect(W/2-110,318,220,10);g.fillStyle(0xe8d08a,1).fillRect(W/2-34,304,68,14);
+  }
   preload(){kload(this);}
   create(){
     FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
-    const g=this.add.graphics();g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
-    g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
-    for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
-    this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}
-    const elin=this.add.image(W/2+70,470,'kd',85).setDisplaySize(52,52).setDepth(6);
-    this.add.text(elin.x,elin.y-36,'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
+    const peaks=inPeaks(),g=this.add.graphics();
+    if(peaks)this.peaksBackdrop(g);
+    else{g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
+      g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
+      for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
+      this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}}
+    const elin=this.add.image(W/2+70,470,'kd',peaks?86:85).setDisplaySize(52,52).setDepth(6);
+    this.add.text(elin.x,elin.y-36,peaks?'Elder Haneul':'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
     this.hero=heroImg(this,W/2-10,H+30,52).setDepth(6);
     this.tweens.add({targets:this.hero,y:480,duration:1800,ease:'Sine.easeOut'});
     this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
     this.say=this.add.text(W/2,H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:740},align:'center'}).setOrigin(.5).setDepth(21);
     this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
     const n=game.player.name||'recruit';
-    this.lines=['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
+    this.lines=peaks?['The Nine Peaks. Nine sects on nine mountains, and a valley of people who carry their rice.',
+      'Haneul: ‘You are '+n+'? No talent, they told me. No family name, no manual, no master.’',
+      'Haneul: ‘Good. Talent makes people lazy. Here you climb realm by realm, and every wall you break is your own.’',
+      'Haneul: ‘Before I let you on the Misty Stair, show me how you fight.’']:['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
       'Elin: ‘You are '+n+'? Captain Elin Ward, frontier company. Welcome to the King\u2019s Gate.’',
       'Elin: ‘Grain wagons are stranded on Old Timberline. A watch has gone silent. Someone took the ward-stones.’',
       'Elin: ‘I need people who come back. Before I hand you a commission, show me how you fight.’'];
@@ -32,8 +51,8 @@ class OpeningScene extends Phaser.Scene{
   next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){this.say.setText(this.lines[this.i]);FX.sfx('click');return;}this.finish(true);}
   async finish(fight){
     if(this.leaving)return;this.leaving=true;try{localStorage.setItem(introKey(),'1');}catch(e){}
-    if(fight){this.say.setText('A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
-    this.scene.start('map');
+    if(fight){this.say.setText(inPeaks()?'A stray mountain wolf slips out of the mist by the gate…':'A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
+    homeScene(this);
   }
 }
 

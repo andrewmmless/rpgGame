@@ -174,3 +174,12 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
   - `app.js` stays because it still holds the Developer Lab and character deletion.
   - Safari was not tested (only Chromium is available here).
   - The Caves route background uses tinted grass.
+
+## The Nine Peaks slice (2026-12-20)
+- **Homelands:** character creation picks Cindergard or The Nine Peaks (`homeland` in the create POST; flags `origin:<id>` and `kingdom:current:<id>`, none = Cindergard). Kingdom data: `resources/kingdoms/ninepeaks.json`; client town data: `play/kingdoms/ninepeaks.js`.
+- **Nine Peaks:** hub Cloud Gate (village scene `cloudgate`), region Cloudfoot Valley, routes 12–14 (Misty Stair, Bamboo Sea, Black Wind Pass). Clearing it opens travel and joins Cindergard at route 3 (the Caves).
+- **Ascension** (`src/Ascension.java`, generic for every kingdom with an `ascension` block): a wall every 10 levels. Insight comes from fights (+1), bosses (+3) and meditation (+3, once per trip). The Heart Demon trial is a no-potion duel against a copy of you. Win: next realm and +4% stats. Loss: lose 30% of Insight.
+- **Cultivation** (`src/Cultivation.java`): four sects from stage 5 and two manuals (route 12 and route 13 rewards); mastery stars from use.
+- **Tests:** `web-tests/NinePeaksTest.java`, where a bot plays every class through the region and its first breakthrough. A browser bot also cleared routes 12–14 with no console errors.
+- **Art:** `docs/ART_ASSETS.md` → "ChatGPT art handoff" lists every planned image with exact file names. Drop folders are under `resources/static/play/art/` (`ninepeaks`, `cindergard`, `combat`, `ui`, `world`). Wire in whatever appears there; anything missing keeps the current art.
+- **Next:** walk-in town gates (no Confirm) and town-shaped overworld icons; the Cindergard holy rework using Ascension; real Cloud Gate buildings once art arrives.

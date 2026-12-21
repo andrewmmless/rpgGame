@@ -443,11 +443,20 @@
     },
     {
       "title": "Ready for more than one kingdom",
-      "commit": "HEAD",
+      "commit": "579938e",
       "tags": [
         "tech"
       ],
       "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed."
+    },
+    {
+      "title": "The Nine Peaks: a second homeland",
+      "commit": "98d9f5b",
+      "tags": [
+        "gameplay",
+        "story"
+      ],
+      "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use."
     }
   ],
   "next": [

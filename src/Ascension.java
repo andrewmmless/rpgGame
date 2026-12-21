@@ -89,7 +89,7 @@ public final class Ascension {
         m.put("title",tierName(flags,p.getLevel()));m.put("broken",broken(flags));
         m.put("insight",insight(flags));m.put("need",need(flags));m.put("atWall",atWall(p,flags));
         m.put("ready",atWall(p,flags)&&insight(flags)>=need(flags));m.put("trial",a.trial());m.put("wallText",a.wall());
-        m.put("meditated",flags.contains("asc:meditated"));
+        m.put("meditated",flags.contains("asc:meditated"));m.put("inTrial",flags.contains("asc:duel"));
         m.put("next",broken(flags)>=5?"":a.tiers().get(Math.min(5,broken(flags)+1)));
         return m;
     }

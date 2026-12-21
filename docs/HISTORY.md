@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 64
-- activeDays: 3
+- commits: 68
+- activeDays: 4
 - firstCommit: 2026-12-16
-- lastCommit: 2026-12-20
-- linesOfCode: 8390
-- testLines: 1465
+- lastCommit: 2026-12-21
+- linesOfCode: 8743
+- testLines: 1598
 - regions: 4
 - routes: 12
 - classes: 4
@@ -30,7 +30,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
 - ****: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -68,6 +67,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-20**: A real first fifteen minutes. New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.
 - **2026-12-20**: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
 - **2026-12-20**: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
+- **2026-12-20**: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
+- **2026-12-21**: The Nine Peaks: a second homeland. New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.
 
 ## Up next
 
@@ -81,6 +82,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `98d9f5b` 2026-12-21 Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff
+- `107a2e2` 2026-12-20 Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon
+- `90b2a5c` 2026-12-20 Add the world plan: holy Cindergard, a cultivation kingdom, starting anywhere
+- `579938e` 2026-12-20 Make the game hold more than one kingdom
 - `0ad7411` 2026-12-20 Split the 2D client into scene files and a Cindergard content file
 - `28f2489` 2026-12-20 Move Cindergard story content into resources/kingdoms/cindergard.json
 - `3eab661` 2026-12-20 Polish interface: readable route HUD card, whole-sentence banners, corner buttons above menus, fight bars clear of dock

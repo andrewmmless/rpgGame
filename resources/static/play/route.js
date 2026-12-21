@@ -6,7 +6,7 @@ let lastLevel=1; // set by boot.js
 function go(scene){
   if(game.player.level>lastLevel){FX.sfx('level');FX.banner('LEVEL UP!','You reached level '+game.player.level);}
   lastLevel=game.player.level;
-  if(game.mode==='TOWN')scene.scene.start('map');
+  if(game.mode==='TOWN')homeScene(scene);
   else if(game.mode==='COMBAT')scene.scene.start('combat');
   else if(TRAIL_MODES.includes(game.mode))scene.scene.start('route');
   else location.href='/?classic=1';
@@ -66,13 +66,14 @@ class RouteScene extends Phaser.Scene{
     this.open = false;
     FX.enter(this,'route',null);
     const rnd=new Phaser.Math.RandomDataGenerator(['road'+(route.name||area)]);
-    const BIOME={WHISPERING_WOODS:{tint:0xffffff,ov:0x0c1a0c,oa:.08,spark:0xcfe88a,kind:'wolf'},STONEFANG_CAVES:{tint:0x9a98b4,ov:0x120c1c,oa:.3,spark:0xffb870,kind:'spider'},FORGOTTEN_RUINS:{tint:0xb4b8a4,ov:0x0c1620,oa:.28,spark:0x9ad8ff,kind:'skeleton'},DRAGONS_SPIRE:{tint:0xc29a9a,ov:0x240c10,oa:.34,spark:0xff9a4a,kind:'winged'}}[area]||{tint:0xffffff,ov:0,oa:0,spark:0xffffff,kind:'wolf'};
+    const BIOME={WHISPERING_WOODS:{tint:0xffffff,ov:0x0c1a0c,oa:.08,spark:0xcfe88a,kind:'wolf'},STONEFANG_CAVES:{tint:0x9a98b4,ov:0x120c1c,oa:.3,spark:0xffb870,kind:'spider'},FORGOTTEN_RUINS:{tint:0xb4b8a4,ov:0x0c1620,oa:.28,spark:0x9ad8ff,kind:'skeleton'},DRAGONS_SPIRE:{tint:0xc29a9a,ov:0x240c10,oa:.34,spark:0xff9a4a,kind:'winged'},CLOUDFOOT_VALLEY:{tint:0xc8dcd0,ov:0x1c2a3a,oa:.12,spark:0xffffff,kind:'wolf'}}[area]||{tint:0xffffff,ov:0,oa:0,spark:0xffffff,kind:'wolf'};
     this.biome=BIOME;
     const tile = sceneryTiles(this, 0, BIOME.tint);
     const rows=Math.ceil(WH/S);
     for(let y=0;y<rows;y++)for(let x=0;x<COLS;x++){
       const road=y>=ROAD0&&y<=ROAD1,edge=road&&(y===ROAD0||y===ROAD1);
       if(road)tile(x,y,edge?(y===ROAD0?13:37):(rnd.frac()<.18?39+rnd.between(0,3):25),0);
+      else if(area==='STONEFANG_CAVES'){if(y<2)tile(x,y,40,0,'kd',0x8a8698);else{const r=rnd.frac();this.add.rectangle(x*S+S/2,y*S+S/2,S,S,r<.3?0x2c2934:r<.6?0x322e3a:0x38343f).setDepth(0);if(r<.35)this.add.rectangle(x*S+rnd.between(6,40),y*S+rnd.between(6,40),rnd.between(3,7),3,0x4a4654).setDepth(0);}} // dark slate cave floor, rock wall above
       else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
     }
     for(let i=0;i<260;i++){
@@ -81,11 +82,13 @@ class RouteScene extends Phaser.Scene{
       if(xs.some(sx=>Math.abs(sx-x*S)<110&&y>=ROAD0-3&&y<=ROAD1+3))continue;
       const k=rnd.between(0,3);
       if(area==='WHISPERING_WOODS'){tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);}
-      else if(area==='STONEFANG_CAVES'){tile(x,y,43,2);if(k===0)tile(x+1,y,43,2);}
+      else if(area==='STONEFANG_CAVES'){if(y<2)continue;const g=this.add.graphics().setDepth(2),bx=x*S+24,by=y*S+30,w=18+k*6;g.fillStyle(0x000000,.35).fillEllipse(bx+4,by+12,w*1.6,10);g.fillStyle(0x5a5666).fillEllipse(bx,by,w*1.5,w);g.fillStyle(0x76728a).fillEllipse(bx-w*.2,by-w*.2,w*.8,w*.45);}
+      else if(area==='CLOUDFOOT_VALLEY'){if(k<2){tile(x,y,k?27:28,2,'kt',0x5f7f78);}else{tile(x,y,43,2,'kt',0xb0b4bc);}}
       else if(area==='FORGOTTEN_RUINS'){tile(x,y,k%2?64:65,2,'kd',0xb8c4b0);if(k===0)tile(x,y-1,64,2,'kd',0xb8c4b0);}
       else{tile(x,y,43,2);if(k<2)tile(x+1,y,k?27:28,2,'kt',0x9a6a6a);}
     }
     this.add.rectangle(WW/2,WH/2,WW,WH,BIOME.ov,BIOME.oa).setDepth(30);
+    if(area==='CLOUDFOOT_VALLEY')for(let i=0;i<6;i++)this.add.rectangle(WW/2,80+i*110,WW,26,0xffffff,.07+.03*(i%2)).setDepth(31); // mountain mist
     // start sign: walk here and press Enter to return to town
     this.signX=150;this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
     this.add.text(this.signX,ROAD0*S-22,'Back to camp',{fontFamily:UFONT,fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(5);

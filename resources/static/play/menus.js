@@ -51,33 +51,51 @@ class CreateScene extends Phaser.Scene{
     this.add.rectangle(W/2,H/2,CW,H,0x120a1a,.45);
     this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
-    this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];
+    this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];this.home='cindergard';
+    // Homelands: where you start and which power system grows with you.
+    this.homes=[['cindergard','Cindergard','The Holy Kingdom','Knights, saints and a dragon. Story routes, bosses and gear.',0xe8a35a],
+                ['ninepeaks','The Nine Peaks','Martial cultivation','Train through realms, break through walls, join a sect, master manuals.',0x7fd6c4]];
+    this.paths={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Saber path',MAGE:'Palm and qi arts',CLERIC:'Monk path',ROGUE:'Hidden weapons'}};
+    this.pathText={ninepeaks:{WARRIOR:'Heavy saber forms. Iron body.',MAGE:'Qi blasts and palm strikes.',CLERIC:'Healing breath. Diamond fists.',ROGUE:'Needles, poison and light feet.'}};
+    this.homeCards=this.homes.map(([id,name,tag,desc,col],i)=>{const x=W/2+(i?190:-190),y=148;
+      const card=this.add.rectangle(x,y,350,74,0x1a1020,.88).setStrokeStyle(3,col).setInteractive({useHandCursor:true});card.on('pointerdown',()=>this.pickHome(id));
+      const t=this.add.text(x,y-14,name,{fontFamily:UFONT,fontSize:'22px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+      const sub=this.add.text(x,y+14,tag,{fontFamily:UFONT,fontSize:'15px',color:'#'+col.toString(16),stroke:'#000',strokeThickness:3}).setOrigin(.5);
+      return {id,card,t,sub,col};});
     this.classes.forEach(([k,n],i)=>{
       const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
       const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
       const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
       this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
     });
-    this.glow=this.add.text(W/2,200,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
-    this.pick('WARRIOR');
+    this.glow=this.add.text(W/2,250,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
+    this.pick('WARRIOR');this.pickHome('cindergard');
   }
   pick(k){
     const ne=$('c-name');if(ne)this.nameVal=ne.value;
     this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;s.setScale(on?(110/16)*1.2:110/16).setAlpha(on?1:.55);
       this.plates[i].setFillStyle(on?0xe8a35a:0x6b4f3a);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
-    this.glow.setText(this.classes.find(c=>c[0]===k)[2]);this.panelFor();FX.sfx('click');
+    this.describe();this.panelFor();FX.sfx('click');
   }
+  pickHome(h){const ne=$('c-name');if(ne)this.nameVal=ne.value;this.home=h;
+    this.homeCards.forEach(c=>{const on=c.id===h;c.card.setFillStyle(on?0x3a2440:0x1a1020,.9).setStrokeStyle(on?4:2,c.col,on?1:.45);c.t.setAlpha(on?1:.6);c.sub.setAlpha(on?1:.6);});
+    this.describe();this.panelFor();FX.sfx('click');}
+  describe(){const h=this.homes.find(x=>x[0]===this.home)||this.homes[0],c=this.classes.find(x=>x[0]===this.cls);
+    this.glow.setText(this.paths[this.home][this.cls]+' · '+((this.pathText[this.home]||{})[this.cls]||c[2])+'\n'+h[3]);}
   panelFor(){
-    $('panel').innerHTML=`<h2>Create your hero</h2><p>Type a name, choose a class (Warrior, Mage, Cleric or Rogue), then begin. Kingdom promotions follow story victories.</p>`+
+    const home=this.home||'cindergard';
+    $('panel').innerHTML=`<h2>Create your hero</h2><p>Name your hero, choose a homeland and a class. Your homeland sets where you start and your power system; your class sets how you fight.</p>`+
       `<input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+
+      this.homes.map(([id,n])=>`<button id="h-${id}">${id===home?'● ':'○ '}${n}</button>`).join('')+
       this.classes.map(([k,n,d])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+
-      `<button id="c-go">Enter crown service →</button>`;
+      `<button id="c-go">${home==='ninepeaks'?'Climb to Cloud Gate →':'Enter crown service →'}</button>`;
+    this.homes.forEach(([id])=>$('h-'+id).onclick=()=>{this.nameVal=$('c-name').value;this.pickHome(id);});
     $('c-name').oninput=e=>this.nameVal=e.target.value;
     this.classes.forEach(([k])=>$('c-'+k).onclick=()=>{this.nameVal=$('c-name').value;this.pick(k);});
     $('c-go').onclick=async()=>{
       const name=$('c-name').value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
       $('c-go').disabled=true;
-      try{await rawPost('/api/character',{name,playerClass:this.cls,generation:game.generation});FX.sfx('level');location.reload();}
+      try{await rawPost('/api/character',{name,playerClass:this.cls,homeland:this.home||'cindergard',generation:game.generation});FX.sfx('level');location.reload();}
       catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
   }
 }

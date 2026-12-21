@@ -298,7 +298,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   }
   const gateX=port?width-6:cx, gateRow=port?cy:height-4;
   arch(gateX,gateRow);
-  place(royal?'gate':'vgate',royal?'King’s Gate':'Kingdom road',gateX,gateRow+1);
+  place(royal?'gate':'vgate',royal?'King’s Gate':(plan.gateName||'Kingdom road'),gateX,gateRow+1);
   reserve(gateX-4,gateRow-6,8,8);
 
   // Essential stops are clustered around the same arrival square in every town.

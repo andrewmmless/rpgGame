@@ -3,7 +3,7 @@
 class VillageScene extends TownScene{
   constructor(){super('village');}
   create(){
-    const V=this.V=VILLAGES[this.game.registry.get('village')]||VILLAGES.hearthglen;this.vid=this.game.registry.get('village')||'hearthglen';
+    const home=inPeaks()?'cloudgate':'hearthglen',vid=this.game.registry.get('village')||home;const V=this.V=VILLAGES[vid]||VILLAGES[home];this.vid=VILLAGES[vid]?vid:home;
     super.create();this.refreshMarks();
   }
   sideFor(f){return (game.sideStories||[]).find(q=>q.giver===f?.nm&&q.village===this.V.name);}
@@ -13,7 +13,7 @@ class VillageScene extends TownScene{
       f.mark=this.add.text(f.x,f.y-50,ready?'?':'!',{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:ready?'#7bff9a':'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(12);
       this.tweens.add({targets:f.mark,scale:1.15,yoyo:true,repeat:-1,duration:500});});
   }
-  async act(action,value,msg){await super.act(action,value,msg);if(this.sys.isActive())this.refreshMarks();}
+  async act(action,value,msg){await super.act(action,value,msg);if(action==='travel'&&game.mode==='TOWN'){this.registry.remove('village');homeScene(this);return;}if(this.sys.isActive())this.refreshMarks();}
   markVisited(){try{const k='wf-villages-'+(game.player.name||'x'),s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(!s.has(this.vid)){s.add(this.vid);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}}
   talk(f){const q=this.sideFor(f);if(q&&!(q.complete&&echoLines(this.vid,f.nm).length&&f.talk%2)){if(q.complete)f.talk++;this.sideTalk(f,q);return;}const all=[...echoLines(this.vid,f.nm),...f.lines],line=all[f.talk++%all.length];FX.sfx('coin');$('panel').innerHTML='<h2>'+esc(f.nm)+'</h2><p>“'+esc(line)+'”</p>';this.registry.set('closable',true);}
   sideTalk(f,q){
@@ -26,12 +26,40 @@ class VillageScene extends TownScene{
     p.innerHTML=html;this.registry.set('closable',true);
     const ok=$('sq-ok');if(ok)ok.onclick=()=>this.act(q.accepted?'side_turnin':'side_accept',q.id,q.accepted?q.title+' complete!':'Request accepted: '+q.title);
   }
+  /** Cloud Gate: meditation at the teahouse, the Sect Hall, and the mountain roads at the gate. Returns true when handled. */
+  peaksPanel(id,b,head,town){
+    const p=$('panel'),V=this.V,A=game.ascension||{},C=game.cultivation||{},pl=game.player;let html='',binds=[];
+    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
+      html=head(V.inn.label,V.inn.who,V.inn.line)+'<p><small>Insight '+A.insight+'/'+A.need+(A.meditated?' · You have meditated since your last trip.':' · Meditate once after each trip: +3 Insight and a full recovery.')+'</small></p>'+
+        b('t-med','Meditate · +3 Insight',A.meditated||!town)+b('t-rest','Rest · Free',full||!town,false);
+      binds=[['t-med',()=>this.act('meditate','','You meditate. +3 Insight.')],['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested.')]];}
+    else if(id==='velder'){
+      html=head(V.elder.label,V.elder.who,A.ready?'Your qi is pressing on the wall. Sit. Face yourself.':A.atWall?A.wallText:V.elder.line);
+      html+='<p><strong>'+esc(A.title||'')+'</strong> · Insight '+A.insight+'/'+A.need+(A.next?' · Next realm: '+esc(A.next):'')+'</p>';
+      if(A.atWall)html+=b('t-bt','Face your '+esc(A.trial)+' →',!A.ready||!town);
+      if(C.canJoin){html+='<p><small>Choose your sect. It is for life.</small></p>';C.sects.forEach((x,i)=>{html+=b('t-sect'+i,esc(x.name)+' · '+esc(x.technique),!town,false);binds.push(['t-sect'+i,()=>this.act('sect',x.id,'You join the '+x.name+'.')]);});}
+      else if(C.sect)html+='<p><small>Sect: '+esc(C.sect.name)+' · technique: '+esc(C.sect.technique)+'</small></p>';
+      else html+='<p><small>The sects take disciples from stage '+C.sectLevel+'.</small></p>';
+      (C.manuals||[]).forEach(m=>{html+='<p><small>'+esc(m.name)+' · '+'★'.repeat(m.stars)+'☆'.repeat(10-m.stars)+'</small></p>';});
+      binds.push(['t-bt',()=>this.act('breakthrough','','')]);}
+    else if(id==='vgate'){
+      const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks');
+      html=head('The mountain roads','Cloudfoot Valley','Mist on the stair, wind in the bamboo, drums in the pass.');
+      routes.forEach(r=>{html+=b('t-r'+r.index,(r.complete?'Patrol: ':'')+esc(r.name)+' · Lv '+r.minLevel+'–'+r.maxLevel,!r.unlocked||!town,!r.complete);
+        if(r.unlocked)binds.push(['t-r'+r.index,()=>this.act('adventure',r.area+':'+r.index,'You set out for '+r.name+'.')]);});
+      const away=(game.kingdoms||[]).filter(k=>!k.current);
+      away.forEach((k,i)=>{if(k.unlocked){html+=b('t-k'+i,'Travel to '+esc(k.name)+' →',!town,false);binds.push(['t-k'+i,()=>this.act('travel',k.id,'You set out for '+k.name+'.')]);}
+        else html+='<p><small>'+esc(k.name)+': '+esc(k.locked)+'</small></p>';});}
+    else return false;
+    p.innerHTML=html;this.registry.set('closable',true);binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});return true;
+  }
   showPanel(id){
     if(typeof id!=='string'||!['vinn','vshop','velder','vgate'].includes(id))return super.showPanel(id);
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN',V=this.V;
     const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;
     let html='',binds=[];
+    if(this.vid==='cloudgate'&&this.peaksPanel(id,b,head,town))return;
     if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')]];}
     else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()]];}
