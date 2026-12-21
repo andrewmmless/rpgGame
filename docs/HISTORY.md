@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 91
+- commits: 92
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9755
+- linesOfCode: 9759
 - testLines: 1831
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: A title screen for the whole world. The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -91,6 +92,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `91299d7` 2026-12-21 History: record Cloud Gate commit
 - `f5457d4` 2026-12-21 Expand Cloud Gate to the scale of the capital
 - `cba4407` 2026-12-21 Record commit hash in history
 - `5848bfc` 2026-12-21 Fix hero size flicker while moving and keep dialogue text on screen

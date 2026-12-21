@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "A title screen for the whole world",
+      "commit": "HEAD",
+      "tags": [
+        "ui",
+        "world"
+      ],
+      "text": "The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches."
+    },
+    {
       "title": "Cloud Gate grows into a real town",
       "commit": "f5457d4",
       "tags": [

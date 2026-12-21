@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 91,
+    "commits": 92,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9755,
+    "linesOfCode": 9759,
     "testLines": 1831,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "A title screen for the whole world",
+      "commit": "HEAD",
+      "tags": [
+        "ui",
+        "world"
+      ],
+      "text": "The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1029,6 +1038,11 @@
       "hash": "f5457d4",
       "date": "2026-12-21",
       "subject": "Expand Cloud Gate to the scale of the capital"
+    },
+    {
+      "hash": "91299d7",
+      "date": "2026-12-21",
+      "subject": "History: record Cloud Gate commit"
     }
   ]
 }

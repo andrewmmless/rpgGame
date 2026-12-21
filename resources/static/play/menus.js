@@ -2,13 +2,13 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class TitleScene extends Phaser.Scene{
   constructor(){super('title');}
-  preload(){kload(this);artNeed(this,'title-key-art');this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,'bg-two-lands');this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     worldIcons(this);
     const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
-    const key=artCover(this,'title-key-art',-OFFX,0,W+OFFX,H);
-    if(key){key.setDepth(0);this.add.rectangle(W/2,140,CW,280,0x0a0610,.35).setDepth(0);}
+    const key=artCover(this,'bg-two-lands',-OFFX,0,W+OFFX,H);
+    if(key){key.setDepth(0);this.add.rectangle(W/2,130,CW,260,0x0a0610,.35).setDepth(0);for(let i=0;i<12;i++)this.add.rectangle(W/2,265+i*10,CW,10,0x0a0610,.35*(1-(i+1)/13)).setDepth(0);}
     else{
     this.add.rectangle(W/2,H/2,CW,H,0x1b2a45);this.add.rectangle(W/2,H*.55,CW,H*.5,0x2a3c5e,.8);
     for(let i=0;i<40;i++)this.add.circle(Phaser.Math.Between(-OFFX,W+OFFX),Phaser.Math.Between(0,300),Phaser.Math.Between(1,2),0xffffff,Phaser.Math.FloatBetween(.3,.9));
@@ -21,8 +21,12 @@ class TitleScene extends Phaser.Scene{
     this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#2a1408'}).setOrigin(.5);
     const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#ffd98a',stroke:'#7a3a12',strokeThickness:8}).setOrigin(.5);
     this.tweens.add({targets:ti,y:136,yoyo:true,repeat:-1,duration:1800,ease:'Sine.easeInOut'});
-    this.add.text(W/2,200,'Chronicles of Cindergard',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
-    this.add.text(W/2,236,'By oath. By steel. Together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    this.add.text(W/2,200,'One world. Many kingdoms.',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    this.add.text(W/2,236,'Choose a homeland. Walk any road. Fight together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    // The lands you can call home, side by side: no single kingdom owns the title.
+    [['Cindergard','The Holy Kingdom','#e8a35a'],['The Nine Peaks','Martial cultivation','#7fd6c4']].forEach(([n,d,c],i)=>{const x=W/2+(i?150:-150);
+      this.add.text(x,282,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:c,stroke:'#000',strokeThickness:5}).setOrigin(.5);
+      this.add.text(x,306,d,{fontFamily:UFONT,fontSize:'13px',color:'#e6dccb',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10).setVisible(!key);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
     this.mode='login';this.panelFor();
   }
