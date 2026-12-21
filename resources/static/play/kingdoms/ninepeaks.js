@@ -21,3 +21,19 @@ VILLAGES.cloudgate={name:'Cloud Gate',sub:'The town at the foot of the Nine Peak
         ['Old Master Lim',['I was Peak once. Now I sweep the stair, and the stair is harder.','Breathe from the belly, child. The chest is for shouting.']],
         ['Rice Seller Ha',['The porters eat more than the disciples, and they complain less.','Black Wind bandits took two carts last moon. The sects say they are busy.']]],
   secrets:[['A cracked training post','Thousands of palm prints, one on top of another. The newest one is small, a child\'s.'],['The stair\'s three hundred and first step','A step that is not on any count. Someone has carved a crane into it.'],['An old master\'s tea bowl','Left on the Sect Stair with tea still in it. It is warm.'],['A carp with a scar','It surfaces when you lean over the pond, looks at you a long while, then sinks.'],['A name scratched into the gate','Under a hundred newer names: Haneul, aged nine. The letters are clumsy.']]};
+
+// Villages of the Nine Peaks regions beyond Cloudfoot Valley. They stand on the continent map; their routes and enemies come with the region content.
+const mkPeaksVillage=(name,sub,inn,shop,elder)=>({name,sub,region:null,pos:[50,50],tint:0xd8e4d0,trees:.06,roof:'teal',dusk:.1,inn,shop,elder,folk:[],secrets:[]});
+VILLAGES.reedwater=mkPeaksVillage('Reedwater','A ferry town in the Jade River Gorges',
+  {label:'Heron Tea Stall',who:'Auntie Wen, tea seller',line:'Hot tea, a mat by the water and no questions. The ferrymen sleep here between crossings.'},
+  {label:'Ferry Goods',who:'Boatwright Lan',line:'Rope, lamp oil, bandages and a few blades. Whatever the river has not taken.'},
+  {label:'Ferry Office',who:'Ferry Warden Shu',line:'Gorge roads are not ready for travellers yet. The river is still being surveyed.'});
+VILLAGES.bellrest=mkPeaksVillage('Bellrest','A pilgrim town under the Sect Peaks',
+  {label:'Pilgrim Rest',who:'Keeper Mo, innkeeper',line:'Beds for pilgrims, soup for everyone. The bell rings at dawn and nobody sleeps through it.'},
+  {label:'Pilgrim Provisions',who:'Merchant Ri',line:'Pills, talismans and good boots for the stair.'},
+  {label:'Bell Hall',who:'Warden Jae',line:'The sects keep their own roads. Come back once the way up is opened.'});
+VILLAGES.skyrest=mkPeaksVillage('Skyrest','A cloud-ridge hamlet above the mists',
+  {label:'Cloud Hostel',who:'Hostel-keeper Seo',line:'Thin air, thick blankets. Rest here before the ridge.'},
+  {label:'Ridge Supplies',who:'Trader Ahn',line:'Rope, furs and what warmth a coin can buy.'},
+  {label:'Wind Shrine',who:'Priestess Hwa',line:'The wind remembers every traveller. Say a word before you climb.'});
+const PEAKS_VIDS=['cloudgate','reedwater','bellrest','skyrest'];

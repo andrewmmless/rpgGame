@@ -2,7 +2,7 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,[...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -257,6 +257,17 @@ class MapScene extends Phaser.Scene{
       if(found.has(site.id))this.markFound(site);
       this.pois.push(site);
     }
+    // continent landmarks: borders, waystation, camps, shrines and the sights of each Nine Peaks region (painted art where it exists)
+    for(const [lid,col,row,art,h,title,text] of EAST_LANDMARKS){
+      const lx=col*S,ly=row*S;
+      if(this.walk.blocked(lx,ly)||inEstate(col,row))continue;
+      if(art&&artReady(this,art)){const im=artStand(this,lx,ly+10,art,h);if(im){im.setDepth(3.2);this.add.ellipse(lx,ly+8,Math.min(120,im.displayWidth*.8),14,0x000000,.22).setDepth(3.1);this.walk.add(lx-im.displayWidth*.3,ly-14,im.displayWidth*.6,22);}}
+      const o={id:'east-'+lid,kind:'poi',x:lx,y:ly-30,title,text,label:found.has('east-'+lid)?'Re-read: '+title:'Look closer: '+title};
+      o.g=this.add.circle(lx,ly+4,17,0xffe08a,.32).setDepth(4);o.s=this.add.image(lx,ly+4,'atlas-secret').setScale(1.8).setDepth(5);
+      o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:1.8,to:2.4},alpha:.6,yoyo:true,repeat:-1,duration:1000});
+      if(found.has(o.id))this.markFound(o);
+      this.pois.push(o);
+    }
     this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
     this.counter=this.add.text(12,104,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     // roaming monsters
@@ -416,6 +427,8 @@ class MapScene extends Phaser.Scene{
     g.fillStyle(0xffffff,1).fillCircle(ox+this.hero.x*sc,10+this.hero.y*sc,3);
     const total=Math.ceil(this.WW/64)*Math.ceil(this.WH/64);
     const biome=kingdomBiome(this.hero.x/48,this.hero.y/48,WORLD_COLS,WORLD_ROWS);
+    if(this.lastBiome&&this.lastBiome!==biome.name){flash(EAST_BIOME_NOTE[biome.name]||('Entering '+biome.name));}
+    this.lastBiome=biome.name;
     this.counter.setText(biome.name+'   ·   ✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
   update(time,dt){
@@ -535,7 +548,7 @@ class MapScene extends Phaser.Scene{
       $('go-town').onclick=()=>{if(inTown)scene.enterCapital();else go(scene);};
     }else if(n.kind==='village'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
-      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p>Walk up to any building and press Enter to go in.</p><button id="go-vil" ${inTown?'':'disabled'} style="background:#4a3320">Classic village view</button>${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
+      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p>Walk up to any building and press Enter to go in.</p>${TOWNS[n.vid]?`<button id="go-vil" ${inTown?'':'disabled'} style="background:#4a3320">Classic village view</button>`:''}${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;if($('go-vil'))$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
     }else if(n.kind==='gather'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{
