@@ -415,3 +415,19 @@ Following `docs/OPUS_TIDY_PROMPT.md`. No new features.
 - **Code side of the style:** additive effect art at 78% (`FX_SOFT`, `art.js`); smaller ultimates, a gentler shake, hit-stop and flash (`moves.js`); a slim foe bar and soft name in solo and co-op (`live.js`, `coop-live.js`). Still loud and only fixable with new art: the gold-framed icons, the skull enemy HUD bar, the magenta wind-up vortex, the starburst crit.
 - **Fixes:** CSP and versioned art caching; ground lattice and borders; painted Flow pips; realm-aura sheet re-cut; pages only on a boss's first defeat; jar without source PNGs (86 MB); "Origin: undefined" on the Path screen.
 - **Open:** see the status list in `docs/OPUS_HANDOFF_2.md` (towns, co-op two-browser run, sims, phone and Nine Peaks browser runs, lazy art, re-profile, roadmap, the server cause of the `origin` value).
+
+## Co-op art, sims and loading (2026-12-21, later)
+- **Co-op dungeon looks like the rest of the game now.**
+  - The co-op view sends `area`. `dungeon.js` draws that region's painted backdrop (dimmed) in place of the old tile cave, torches, grass and mushrooms. Ledges are plain stone shelves; Part 11 asks for a painted ledge (`ui-ledge-stone`).
+  - Heroes, foes and backdrop preload whenever there is a party, so they no longer fall back to placeholder sprites after a reload. `heroArt(..., feet)` can now stand a hero with its feet at y.
+  - The room track moved right of the hero frame.
+  - Painted Flow pips show under your hero.
+- **Co-op timing bug fixed.** The 2-second poll used to replace `party` mid-fight, which threw away the fight's own answers and froze the strike clock. It now stands down during a live fight.
+- **Sims:** `docs/design-sims/TechniquesSim.java` covers evolved and taught techniques and the 20% Spirit Shield. Every kit wins 100% with careful play and 0% with attack-only, and techniques only shorten fights (0 to 2 turns, at most 10 to 5).
+- **Loading:** the title screen no longer waits for about 380 KB of hero fight strips. It draws first and fetches them in the background.
+- **Still open:** see the status list in `docs/OPUS_HANDOFF_2.md`.
+  - Shore-edge autotile and bridges.
+  - Tighter towns (needs a layout plan and a machine that renders towns).
+  - Re-profiling on real hardware.
+  - Roadmap items 16 to 19.
+  - The user's decisions (item 20).
