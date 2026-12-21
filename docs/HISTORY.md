@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 198
+- commits: 203
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 11555
-- testLines: 2320
+- linesOfCode: 11561
+- testLines: 2323
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -102,6 +103,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `a005396` 2026-12-21 Co-op: painted heroes between fights and on the rescue screen
+- `c07f767` 2026-12-21 Co-op dungeon: painted region backdrop and art, steady strike clock, room track clear of the hero frame
+- `d40a6fd` 2026-12-21 Rites balance sim (sidegrades confirmed); Path screen hints at least 13 px on phones; handoff status
+- `9dab475` 2026-12-21 Origin choice works again: the hero's origin gets its own view key (the homeland overwrote it); Nine Peaks heroes keep their picture on the creation screen
+- `4c000c5` 2026-12-21 History: real hash for the cozy-look entry
 - `c1eab5e` 2026-12-21 Handoff: house style pass, status of every open item, history entry
 - `7524aa1` 2026-12-21 Path screen: no 'Origin: undefined' for heroes without an origin; shorter Teacher line so it fits the Build panel
 - `bc923e0` 2026-12-21 Pages only from a boss's first defeat; realm aura sheet cut into its 6 rings; source PNGs left out of the jar

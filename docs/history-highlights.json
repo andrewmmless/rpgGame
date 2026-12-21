@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Co-op dungeons get painted",
+      "commit": "HEAD",
+      "tags": [
+        "co-op",
+        "art"
+      ],
+      "text": "Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh."
+    },
+    {
       "title": "A calmer, cozier look in fights",
       "commit": "c1eab5e",
       "tags": [

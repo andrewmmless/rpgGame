@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 198,
+    "commits": 203,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 11555,
-    "testLines": 2320,
+    "linesOfCode": 11561,
+    "testLines": 2323,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Co-op dungeons get painted",
+      "commit": "HEAD",
+      "tags": [
+        "co-op",
+        "art"
+      ],
+      "text": "Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1673,6 +1682,31 @@
       "hash": "c1eab5e",
       "date": "2026-12-21",
       "subject": "Handoff: house style pass, status of every open item, history entry"
+    },
+    {
+      "hash": "4c000c5",
+      "date": "2026-12-21",
+      "subject": "History: real hash for the cozy-look entry"
+    },
+    {
+      "hash": "9dab475",
+      "date": "2026-12-21",
+      "subject": "Origin choice works again: the hero's origin gets its own view key (the homeland overwrote it); Nine Peaks heroes keep their picture on the creation screen"
+    },
+    {
+      "hash": "d40a6fd",
+      "date": "2026-12-21",
+      "subject": "Rites balance sim (sidegrades confirmed); Path screen hints at least 13 px on phones; handoff status"
+    },
+    {
+      "hash": "c07f767",
+      "date": "2026-12-21",
+      "subject": "Co-op dungeon: painted region backdrop and art, steady strike clock, room track clear of the hero frame"
+    },
+    {
+      "hash": "a005396",
+      "date": "2026-12-21",
+      "subject": "Co-op: painted heroes between fights and on the rescue screen"
     }
   ]
 }
