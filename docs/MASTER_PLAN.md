@@ -42,3 +42,5 @@ None open. Open questions: keep the name "The Nine Peaks"? Which kingdoms are 3 
 - The Wilds is kingdom 3.
 - The Academy is a shared city, not a homeland: every hero visits it for co-op, trading and cross-kingdom teachers. No classes or ladder of its own.
 - Gate Lands: proposed as the shared endgame. Not decided yet.
+- Full plan for the classes, the Academy, the Wilds and the Gate Lands: `docs/NEW_AREAS.md` (Nine Peaks classes in `docs/NINE_PEAKS_CLASSES.md`). Art: Part 11 (rework) then Part 12 (new).
+- Cindergard classes: Holy Knight, Flamebinder, Priest, Inquisitor (existing art). Cindergard techniques renamed around the Sacred Flame (applied).

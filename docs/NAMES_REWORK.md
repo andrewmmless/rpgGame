@@ -1,6 +1,6 @@
 # Name rework proposal (2026-12-21)
 
-Nothing here is applied yet. Display names only: art file names and save data keys stay the same, so renaming is cheap and safe.
+**Applied:** the Cindergard techniques (Dec 2026; Nine Peaks heroes keep the older names, `src/MoveNames.java`). Everything else here is still a proposal. Display names only: art file names and save data keys stay the same, so renaming is cheap and safe.
 
 ## Rules
 - **Cindergard (holy kingdom):** plain old-English and church words. Ember, hearth, bell, oath, saint. Enemies are local folklore, not stock fantasy (fewer orcs and liches, more brigands, the risen dead and oathbreakers).

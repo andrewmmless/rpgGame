@@ -36,6 +36,8 @@ The big painted backdrops (bamboo sea, cloud gate, misty stair, harbours, Cinder
 ## Per kingdom
 - **Cindergard (holy kingdom):** cream limestone, slate-blue roofs, warm candlelight, oak and brass, autumn leaves. The sun sigil appears only on official buildings and banners, not on every barrel and crate.
 - **The Nine Peaks (martial kingdom):** ink-wash mountains, mist, pale jade, grey slate, weathered wood, rice paper. Red is an accent for one gate or one lantern per scene, not the base colour. Plum blossom sparingly. Sect power is shown through calm discipline (a straight back, a still blade), not glowing auras.
+- **The Academy (shared city):** warm sandstone, green copper roofs, ivy, dark oak, brass lamps; calm and scholarly, owned by no kingdom.
+- **The Wilds:** moss green, bark brown, river blue, fur cream, birch white, golden grass, one campfire-orange accent; log lodges and carved totems. The Rot is a sickly grey-violet, used sparingly.
 - **Monsters and bosses** may be stranger and darker, but use the same muted palette: menace comes from shape and size, not neon.
 
 ## Effects in code
