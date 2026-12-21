@@ -52,6 +52,8 @@ class MapScene extends Phaser.Scene{
       const base=Math.floor(n.y/S)*S;
       return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
     });
+    // villages are big districts now: keep trees, pools and wild events out of their whole footprint (pixel coordinates)
+    const townZone=(px,py)=>wn.some(n=>n.kind==='village'&&Math.abs(px-n.x)<700&&py>n.y-800&&py<n.y+140);
     const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
     const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
     const ctx=ground.getContext(),sheet=this.textures.get('kt').getSourceImage();
@@ -68,7 +70,7 @@ class MapScene extends Phaser.Scene{
         const u=(x-mx)/rx,v=(y-my)/ry;
         const shoreline=1+.16*Math.sin(u*8+my)+.10*Math.cos(v*6+mx);
         if(u*u+v*v>shoreline||inSite(x,y)||inEstate(x,y))continue;
-        if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180))continue;
+        if(wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<180)||townZone(x*S,y*S))continue;
         if([-1,0,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d))))continue;
         water.add(x+','+y);
         this.walk.add(x*S,y*S,S,S);
@@ -117,7 +119,7 @@ class MapScene extends Phaser.Scene{
       if(rnd.frac()>biome.density*(grove>.4?2.7:.45))continue;
       const onRoad=[-1,0,1].some(d=>road.has((col+d)+','+row));
       if(onRoad||water.has(col+','+row)||inSite(col,row)||inEstate(col,row))continue;
-      if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180))continue;
+      if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180)||townZone((col+.5)*S,row*S))continue;
       const px=(col+.5)*S,py=(row+.85)*S;
       const sprite=kingdomProp(this,biome,(col+row)%2);
       this.add.image(px,py,sprite).setOrigin(.5,1).setScale(2.4).setDepth(2);
@@ -226,7 +228,7 @@ class MapScene extends Phaser.Scene{
       const [rx,ry]=rnd.pick(roads).split(',').map(Number);
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
-      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700&&y>n.y-800&&y<n.y+140)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
