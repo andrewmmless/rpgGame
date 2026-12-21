@@ -334,3 +334,10 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - Art checked in browser: all 8 mounted hero strips; grazing horse and trough (moved to the village's east side, shown in Cindergard and Nine Peaks villages); village door anchors for the cloud hall stair and warehouse ramp sit on the building foot; the cloud bridge landmark now moves to the nearest open cell and stays walkable (bridge landmarks add no collision).
 - World atlas: painted landmark icons for towns and landmarks (strip order: town, village, inn, shrine, gate, bridge, ruin, camp), and a parchment fog over places you have not visited.
 - Decided against: the kingdom blend tile sheets. They are irregular rectangular patches, not clean autotiles, and the March edge already fades smoothly into the neighbouring ground. The three unused bridge pieces (`bridge-peaks-arch`, `bridge-stone-long`, `bridge-wood-plank`) and the stamina bar remain unwired.
+
+### Items 1 and 10-20 pass (2026-12-21)
+- Blend sheets are now used: near each March border the neighbour's ground (row 0 of `tiles-blend-cind-neutral` / `tiles-blend-peaks-neutral`) fades in under the March ground over 12 tiles. Edge and corner cells of those sheets are still unused.
+- Realm techniques: a second class technique at level 45 (Mountain Falls, Heaven's Ruin, Dawn Verdict, Unseen Hundred). Aura can be switched off with V (saved in the browser).
+- Co-op loot follows the path: about a third of victories give each member a charm of their own kingdom (`CoopController.finish`). Trading is not built.
+- Full suite passes (exit 0).
+- NOT done, needs design before code: tighter towns, a signature rule per region, the Cindergard Faith path (turning Cindergard into a walled ladder would break its bot sims, so it needs its own plan), origins/physique/elements, trading, enemies reacting to realm. The running ghost frame still needs a live repro. The three spare bridge pieces are unplaced.

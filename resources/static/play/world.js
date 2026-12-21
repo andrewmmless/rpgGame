@@ -166,6 +166,7 @@ class MapScene extends Phaser.Scene{
     }
 
     if(!this.hero.artIdle)this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
+    this.input.keyboard.on('keydown-V',()=>{const on=localStorage.getItem('wf-aura')==='off';localStorage.setItem('wf-aura',on?'on':'off');flash('Power aura '+(on?'on':'off')+' (V)');});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
@@ -516,7 +517,8 @@ class MapScene extends Phaser.Scene{
     }
     {// visible power: a soft aura under the hero that grows and warms with realm (Nine Peaks) or rank (Cindergard)
       const A=game.ascension,R=game.ranks,lv=A&&A.tierIndex!=null?A.tierIndex+(A.stage>=10?.5:0):R&&R.index!=null?R.index:0;
-      if(lv>0){
+      if(this.aura)this.aura.setVisible(localStorage.getItem('wf-aura')!=='off'&&lv>0);
+      if(lv>0&&localStorage.getItem('wf-aura')!=='off'){
         if(!this.aura){this.aura=this.add.ellipse(0,0,60,22,0xffd98a,.18).setDepth(8.9).setBlendMode('ADD');}
         const col=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0][Math.min(5,Math.floor(lv))];
         this.aura.setFillStyle(col,.16+.04*Math.sin(time/400)).setSize(50+lv*14,18+lv*5).setPosition(this.hero.x,this.hero.y+25);

@@ -49,4 +49,12 @@ class CharmTest {
             if(it.natal())assertEquals(Equipment.natalPower(30),it.power());}
         assertTrue(Equipment.charm(new Random(1),10,true).effectDescription().length()>10);
     }
+
+    @Test void lateTechniquesUnlockAtTwentyFiveAndFortyFiveForEveryClass(){
+        for(PlayerClass t:PlayerClass.values()){
+            var all=BuildAbilities.forClass(t);
+            assertEquals(1,all.stream().filter(a->a.unlockLevel()==25).count(),t.name());
+            assertEquals(1,all.stream().filter(a->a.unlockLevel()==45).count(),t.name());
+        }
+    }
 }
