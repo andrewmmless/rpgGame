@@ -63,7 +63,18 @@ function openPath(ui){
       T(x,yy+16,m.stars>=10?'Perfected':m.stars>=5?'Cheaper to use · next star in '+(Cultivation_USES-m.uses%Cultivation_USES)+' uses':(m.uses%Cultivation_USES===0&&m.uses?'':'')+'Use it in fights to master it',10,PATH_COL.mut,{b:false,st:0});});
   }
   const close=()=>closePath(ui);
-  const bt=T(W/2,H+DOCK-50,'Close  (Esc)',16,'#ffd98a',{ox:.5,oy:.5});bt.setInteractive({useHandCursor:true}).on('pointerdown',close);veil.on('pointerdown',()=>{});
+  // actions: meditate and break through, enabled only when the server would allow them (in a town or village)
+  if(A){
+    const town=game.mode==='TOWN',world=()=>ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui'),by=H+DOCK-118;
+    const btn=(cx,w,label,on,why,fn)=>{
+      G.fillStyle(on?0x2f6f5a:0x2a2030,1).fillRoundedRect(cx-w/2,by,w,40,10).lineStyle(2,on?PATH_COL.gold:0x5a4630,1).strokeRoundedRect(cx-w/2,by,w,40,10);
+      const t=T(cx,by+20,label,16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':why,11,'#ff9a7a',{ox:.5,b:false,st:0});
+      if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',fn);};
+    const run=async(action,msg,reopen)=>{const sc=world();closePath(ui);if(sc)await sact(sc,action,'',msg);else{try{game=await api('/api/command',{version:game.version,action,value:''});flash(typeof msg==='function'?msg():msg);}catch(e){flash(e.message);}}if(reopen)openPath(ui);};
+    btn(W/2-130,230,'Meditate · +3 Insight',town&&!A.meditated,A.meditated?'Already meditated this trip':'Go to a town or village',()=>run('meditate','You meditate. +3 Insight. Health and resource restored.',true));
+    btn(W/2+130,230,'Break Through',town&&A.ready,!A.atWall?'Reach the Peak (Layer 9)':A.insight<A.need?'Need '+A.need+' '+(A.resource||'Insight'):'Go to a town or village',()=>run('breakthrough','Your '+A.trial+' rises to meet you.',false));
+  }
+  const bt=T(W/2,H+DOCK-40,'Close  (Esc)',16,'#ffd98a',{ox:.5,oy:.5});bt.setInteractive({useHandCursor:true}).on('pointerdown',close);veil.on('pointerdown',()=>{});
   ui._pathKey=e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')close();};window.addEventListener('keydown',ui._pathKey);
 }
 const Cultivation_USES=4;
