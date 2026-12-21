@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 178
+- commits: 179
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
@@ -18,7 +18,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: Smoother map, phone polish, fairer fights. The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -69,6 +68,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-20**: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
 - **2026-12-20**: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
 - **2026-12-20**: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
+- **2026-12-21**: Smoother map, phone polish, fairer fights. The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.
 - **2026-12-21**: Nine Peaks welcome fixed. New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard.
 - **2026-12-21**: Road fights fixed. After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.
 - **2026-12-21**: Sect life in the Nine Peaks. Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist.
@@ -101,6 +101,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0f0c2f1` 2026-12-21 Tidy pass docs and two small dedupes
 - `04aa499` 2026-12-21 First fights fit the homeland; touch Charge button and touch fight hints; aura switch in Settings; Part 10 map scenery brief
 - `0db8f2b` 2026-12-21 Phone and touch polish: touch hints, a Skip button in the opening, compact header sideways, a turn-sideways hint
 - `297132c` 2026-12-21 Faster world map: batch each ground chunk into one draw, cull off-screen props, skip idle work

@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 178,
+    "commits": 179,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -21,16 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Smoother map, phone polish, fairer fights",
-      "commit": "HEAD",
-      "tags": [
-        "performance",
-        "mobile",
-        "fix"
-      ],
-      "text": "The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -480,6 +470,17 @@
       ],
       "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Smoother map, phone polish, fairer fights",
+      "commit": "0f0c2f1",
+      "tags": [
+        "performance",
+        "mobile",
+        "fix"
+      ],
+      "text": "The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.",
+      "date": "2026-12-21"
     },
     {
       "title": "Nine Peaks welcome fixed",
@@ -1562,6 +1563,11 @@
       "hash": "04aa499",
       "date": "2026-12-21",
       "subject": "First fights fit the homeland; touch Charge button and touch fight hints; aura switch in Settings; Part 10 map scenery brief"
+    },
+    {
+      "hash": "0f0c2f1",
+      "date": "2026-12-21",
+      "subject": "Tidy pass docs and two small dedupes"
     }
   ]
 }
