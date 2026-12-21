@@ -13,7 +13,7 @@ function openPath(ui){
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x000000,.72).setOrigin(0).setInteractive();L.addAt(veil,0);
   G.fillStyle(PATH_COL.bg,.98).fillRoundedRect(24,16,W-48,H+DOCK-32,14).lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(24,16,W-48,H+DOCK-32,14);
   T(W/2,26,A?'The Cultivation Path':'The Order\'s Path',22,'#ffd98a',{ox:.5});
-  T(W/2,54,pl.name+' · '+String(pl.type||'').toLowerCase()+(A?' · '+A.title:' · Level '+pl.level),14,PATH_COL.cream,{ox:.5,b:false});
+  T(W/2,54,pl.name+' · '+classLabel(pl.type)+(A?' · '+A.title:' · Level '+pl.level),14,PATH_COL.cream,{ox:.5,b:false});
   const bar=(x,y,w,h,r,c1,c2)=>{G.fillStyle(0x0b0710,1).fillRoundedRect(x,y,w,h,h/2).lineStyle(1,0x5a4630,1).strokeRoundedRect(x,y,w,h,h/2);
     const f=Math.max(0,Math.min(1,r));if(f>0.01){G.fillGradientStyle(c1,c1,c2,c2,1).fillRoundedRect(x+1,y+1,(w-2)*f,h-2,(h-2)/2);}};
   let y=88;

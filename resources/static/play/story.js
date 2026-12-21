@@ -125,7 +125,7 @@ class EndingScene extends Phaser.Scene{
     if(this.done)return;this.done=true;FX.sfx('victory');
     this.children.removeAll();const g=this.add.graphics();g.fillStyle(0x0d0a0c,1).fillRect(-OFFX,0,W+2*OFFX,H);
     const p=game.player,arch=(game.storyArchive||[]).length,helped=(game.sideStories||[]).filter(q=>q.complete).length;
-    const lines=['WAYFARER','Chronicles of Cindergard','',p.name+', '+(p.rank||'')+(p.title?' · '+p.title:''),'Level '+p.level+' '+String(p.type||'').toLowerCase(),
+    const lines=['WAYFARER','Chronicles of Cindergard','',p.name+', '+(p.rank||'')+(p.title?' · '+p.title:''),'Level '+p.level+' '+classLabel(p.type),
       helped+' side stories finished · '+(game.kills||0)+' foes defeated · '+(game.deaths||0)+' falls','','— The company —','Captain Elin Ward','Tessa Reed','Cedric Ashford','Keeper Rowan Flint','',
       '— Made with —','Java and Spring Boot','Phaser 3','Pixel art: Tiny Town and Tiny Dungeon by Kenney (CC0)','','Thank you for playing.','','The roads of Cindergard are open.','Past the sea, other kingdoms wait.'];
     const t=this.add.text(W/2,H+20,lines.join('\n'),{fontFamily:UFONT,fontSize:'22px',color:'#f3e6d3',align:'center',lineSpacing:10}).setOrigin(.5,0);

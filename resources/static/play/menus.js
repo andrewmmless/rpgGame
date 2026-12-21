@@ -63,8 +63,8 @@ class CreateScene extends Phaser.Scene{
     // Homelands: where you start and which power system grows with you.
     this.homes=[['cindergard','Cindergard','The Holy Kingdom','Knights, saints and a dragon. Story routes, bosses and gear.',0xe8a35a],
                 ['ninepeaks','The Nine Peaks','Martial cultivation','Train through realms, break through walls, join a sect, master manuals.',0x7fd6c4]];
-    this.paths={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Saber path',MAGE:'Palm and qi arts',CLERIC:'Monk path',ROGUE:'Hidden weapons'}};
-    this.pathText={ninepeaks:{WARRIOR:'Heavy saber forms. Iron body.',MAGE:'Qi blasts and palm strikes.',CLERIC:'Healing breath. Diamond fists.',ROGUE:'Needles, poison and light feet.'}};
+    this.paths={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'}};
+    this.pathText={ninepeaks:{WARRIOR:'Sword qi and flying swords.',MAGE:'Talismans, seals and thunder.',CLERIC:'Iron body, palm and breath.',ROGUE:'Shadow steps, needles and poison.'}};
     this.homeCards=this.homes.map(([id,name,tag,desc,col],i)=>{const x=W/2+(i?190:-190),y=148;
       const card=this.add.rectangle(x,y,350,74,0x1a1020,.88).setStrokeStyle(3,col).setInteractive({useHandCursor:true});card.on('pointerdown',()=>this.pickHome(id));
       const t=this.add.text(x,y-14,name,{fontFamily:UFONT,fontSize:'22px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);

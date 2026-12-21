@@ -127,3 +127,6 @@ function enemyImg(scene,x,y,kind,size,name){
 
 // ---------- In-canvas dialogue box + menu (Pokemon style). Mirrors the hidden #panel DOM. ----------
 const DOCK=170,UFONT="'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif";
+/* Each kingdom names the four classes its own way (docs/NEW_AREAS.md). */
+const CLASS_NAMES={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'}};
+function classLabel(type,home){const t=String(type||'').toUpperCase();return (CLASS_NAMES[home||(typeof game!=='undefined'&&game&&game.origin)]||{})[t]||t.charAt(0)+t.slice(1).toLowerCase();}
