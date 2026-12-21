@@ -45,9 +45,9 @@ Read `CLAUDE.md`, `docs/MASTER_PLAN.md`, the last sections of `docs/HANDOFF.md` 
 - [x] 7 Every move kind and all four ultimates fired and screenshotted per class: all draw correctly (script: scratchpad `fxsweep.js`, copy it into `web-tests/` if wanted).
 - [x] 8 Optimizer: `fx-realm-auras` was cut as 4 half-rings; re-cut as 6 rings (bc923e0). Other edge contacts are by design (pillars and the falling sword start above the frame).
 - [ ] 9 Tighter towns: not started.
-- [~] 10 Browser check, Cindergard desktop: creation (3 steps), Build and Path all draw, no console errors. Bugs found and fixed: "Origin: undefined" on the Path screen (the view's `origin` key reached the client as the homeland id, cause on the server still unknown: client now ignores anything but hardy/keen/swift); the Teacher line overflowed the Build panel. NOT done: Nine Peaks and phone runs (script: scratchpad `d10.js <home> <desk|phone>`).
+- [x] 10 Browser check, both kingdoms, desktop and phone (`d10.js`): all draw, no console errors. Also fixed: the origin chooser never showed (the homeland id overwrote `origin` in the view; now `heroOrigin`), the Nine Peaks Warrior showed as the Cindergard knight on the creation screen, and phone hint text is at least 13 px on the Path screen. Earlier note, Cindergard desktop: creation (3 steps), Build and Path all draw, no console errors. Bugs found and fixed: "Origin: undefined" on the Path screen (the view's `origin` key reached the client as the homeland id, cause on the server still unknown: client now ignores anything but hardy/keen/swift); the Teacher line overflowed the Build panel. NOT done: Nine Peaks and phone runs (script: scratchpad `d10.js <home> <desk|phone>`).
 - [ ] 11 Two-browser co-op: not done.
-- [ ] 12 Balance sims: not done.
+- [~] 12 Rites sim done (`docs/design-sims/RitesSim.java`): plain careful 100%, attack-only 0%, rites shorten wins by 0 to 25% and never flip a result. Not simulated yet: evolved and taught techniques, late-boss spirit shields.
 - [x] 13 Pages now drop only on a boss's first defeat, so rematches can't replace the teacher (test added).
 - [~] 14 The server jar no longer packs the 286 MB of source PNGs (383 MB to 86 MB). Gzip was already on (phaser 1.2 MB to 317 KB on the wire). Lazy-loading art not done.
 - [ ] 15 Re-profile: not done.

@@ -7,7 +7,8 @@ const PATH_COL={bg:0x130e19,gold:0xd9a441,cream:'#f3e6d3',mut:'#a89a86',jade:0x7
 function openPath(ui){
   if(ui.pathLayer){closePath(ui);return;}
   const pl=game.player,A=game.ascension,C=game.cultivation,L=ui.pathLayer=ui.add.container(OFFX,0).setDepth(1500);
-  const T=(x,y,s,sz,col,o={})=>{const t=ui.add.text(x,y,s,{fontFamily:UFONT,fontSize:sz+'px',fontStyle:o.b===false?'normal':'bold',color:col,stroke:'#000',strokeThickness:o.st??2,wordWrap:o.w?{width:o.w}:undefined,align:o.al}).setOrigin(o.ox??0,o.oy??0);L.add(t);return t;};
+  const touch=typeof TouchPad!=='undefined'&&TouchPad.supported();
+  const T=(x,y,s,sz,col,o={})=>{if(touch)sz=Math.max(sz,13);/* phones: no hint smaller than 13 px */const t=ui.add.text(x,y,s,{fontFamily:UFONT,fontSize:sz+'px',fontStyle:o.b===false?'normal':'bold',color:col,stroke:'#000',strokeThickness:o.st??2,wordWrap:o.w?{width:o.w}:undefined,align:o.al}).setOrigin(o.ox??0,o.oy??0);L.add(t);return t;};
   const G=ui.add.graphics();L.add(G);
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x000000,.72).setOrigin(0).setInteractive();L.addAt(veil,0);
   G.fillStyle(PATH_COL.bg,.98).fillRoundedRect(24,16,W-48,H+DOCK-32,14).lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(24,16,W-48,H+DOCK-32,14);
