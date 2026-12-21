@@ -11,21 +11,18 @@ This replaces the scattered queues in the other docs. When docs disagree, this w
 - **Every area has checks.** See "Checks and balances" in `CLAUDE.md`.
 
 ## Done
-Real-time fights, HUD, Path screen (meditate, break through), realm names with Layer and Combat Power, mastery rank names, Cindergard ranks, touch controls, stay-signed-in fix, delete heroes, Area map and World map, Nine Peaks regions 2-4, side stories, hidden caves, full test suite passing.
+Real-time fights with Flow, charged strikes, ultimates and boss spirit shields; technique mastery, evolutions and teachers; HUD and touch controls; Path screen, realms and Cindergard ranks; Faith, Rite of Mending, Orders and the Vigil; origins; charm slot and the natal weapon; realm techniques at 25 and 45 and the power aura; one signature rule per region; path-aware co-op loot; the continent with Nine Peaks regions 2-4, side stories, hidden caves, landmarks and the ferry; walk-in buildings and interiors; the tidy, speed and phone pass (2026-12-21).
 
 ## Now
-1. **Map scenery and ground art (Part 10, sections F and H):** seamless ground variants and painted trees, rocks and reeds replace the last code-drawn map art. Waiting on ChatGPT.
-2. **Towns:** tighter streets, walls and gates, animals, townsfolk at work, themed nooks. Cindergard capital and Cloud Gate first.
+1. **Part 10 art (waiting on ChatGPT):** technique effects, ultimates, hero attack strips, natal weapon stages, seamless ground variants (F) and painted map scenery (H). Wire each part in as it lands.
+2. **Towns that feel real:** tighter streets, walls and gates, animals, townsfolk at work, themed nooks. Cindergard capital and Cloud Gate first. Needs a layout plan before code.
 
 ## Next (in this order)
-2. ~~Natal treasure~~ (done: charm slot and natal weapon). **Natal treasure and a small set of path items:** one bonded weapon that grows with you and shows beside you, plus one accessory slot (a charm). Items have unique effects, not just stats, and there are few of them. Nine Peaks: jade talisman and sword spirit. Cindergard (Faith path): a holy symbol, prayer beads and a relic that unlock or strengthen rites.
-3. **Realm abilities and visible power:** one new ability and one aura per realm, enemies react to higher realms, aura off switch.
-4. **The world reacts:** NPC recognition lines by realm and reputation, one far landmark per region.
-5. **Towns:** tighter streets, walls and gates, animals, townsfolk doing things, themed nooks. Cindergard capital and Cloud Gate first.
-6. **Each area plays differently:** one signature rule per region.
-7. **Path-aware co-op loot,** then trading.
-8. **Cindergard Faith path** (parity), with its own genre.
-9. **Choices:** a few origins, one physique, a few elements.
+3. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder in the browser, both kingdoms, phone included.
+4. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
+5. **Cindergard Faith path, second half:** more rites, so Faith feels like its own genre.
+6. **Trading between players.**
+7. **Choices:** one physique and a few elements (origins are done).
 
 ## Later
 Technique grades, artifacts, alchemy and refinement, sect management, orthodox or demonic reputation, companions, secret realms, Sacred Domain realms, new kingdoms (Gate Lands, Wilds, Academy), estates.
@@ -34,7 +31,7 @@ Technique grades, artifacts, alchemy and refinement, sect management, orthodox o
 Full NPC life simulation, reincarnation, daily timers and energy gates, a 2^n power curve.
 
 ## Known issues
-Running "ghost" frame in towns (next suspect `img.rest()` in `heroArt`). Open questions: keep the name "The Nine Peaks"? Which kingdoms are 3 and 4?
+None open. Open questions: keep the name "The Nine Peaks"? Which kingdoms are 3 and 4?
 
 ## Reference docs
 `docs/POWER_SYSTEM.md` (power design), `docs/CULTIVATION_V2.md` (cultivation rules), `docs/DESIGN_REVIEW.md` (verdicts on the inspiration notes), `docs/HANDOFF.md` (what changed, session by session).
