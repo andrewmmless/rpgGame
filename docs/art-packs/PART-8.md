@@ -5,7 +5,7 @@ Right now a mounted hero is the normal walk cycle with a flat dark shape under i
 1. **Riding a horse:** real mounted art, the rider and the horse drawn together as one figure with a proper gallop (section A, 16 images).
 2. **One big continent:** the kingdoms stop being separate screens and become one connected world, with neutral zones between them, towns standing in the open map, and every building enterable. Sections B to H are everything that needs: neutral-zone ground and blends, highways and bridges, border landmarks, more town buildings and doors, the interiors still missing after Part 7, the continent map and mount extras.
 
-About 125 images in all. Part 7 (streets, walls, fences, props, townsfolk, first interiors) is a separate pack that must be done too; do not repeat anything from it here.
+About 139 images in all. Part 7 (streets, walls, fences, props, townsfolk, first interiors) is a separate pack that must be done too; do not repeat anything from it here.
 
 **If ChatGPT can read and push to the GitHub repo**, send it this one message:
 > Read `docs/art-packs/PART-8.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each one with its exact file name in the folder it names, then commit and push to that same branch. Only add new image files under `resources/static/play/art/`; do not edit or delete any other file. Pull the latest branch right before you push, and never force-push. When you finish, list what you made and what you skipped.
@@ -201,5 +201,22 @@ Each is ONE horizontal strip of **2 frames**, same size and ground line: closed,
 - **prop-horse-trough.png** (ninepeaks): "a stone horse trough with water and a hay bundle"
 - **prop-saddle-rack.png** (ninepeaks): "a wooden saddle rack with a saddle and bridle"
 - **life-horse-grazing.png** (ninepeaks): "ONE horizontal strip of 4 frames: a tied horse grazing, looping"
+
+### I. Gaps found when wiring the open continent → `resources/static/play/art/ninepeaks/`
+Interiors only (same rules as section F). These cover buildings every Nine Peaks town needs and Part 7 did not draw.
+- **int-peaks-shop.png**: "a Nine Peaks general store: shelves of goods, a counter with an abacus, hanging lanterns"
+- **int-peaks-guild.png**: "a Nine Peaks adventurers' hall: a notice board, a long counter, banners, a sword rack"
+- **int-peaks-warehouse.png**: "a Nine Peaks warehouse: stacked crates, rice sacks, a ladder, a lantern"
+- **int-peaks-barracks.png**: "a Nine Peaks garrison hall: bunks, spear racks, a map table, a red banner"
+- **int-peaks-inn-rooms.png**: "a Nine Peaks inn upstairs: a corridor of paper-screen rooms, one open to show a bed"
+- **int-peaks-harbour-tavern.png**: "a river-harbour tavern: low tables, nets on the wall, a barrel counter, lanterns"
+- **int-peaks-mountain-shrine.png**: "a small mountain shrine room: an offering table, incense, a stone lantern, cloud mural"
+- **int-peaks-cloud-hall.png**: "a high cloud-ridge hall: open pillars, a view of clouds, a gong, cushions"
+- **int-cind-cottage.png**: "a small Cindergard cottage: a bed, a hearth, a table with two chairs, herbs on beams"
+- **int-cind-terrace.png**: "a narrow Cindergard townhouse room: a stair, a desk, a bookshelf, a window"
+- **int-cind-stable-loft.png**: "a Cindergard hayloft: hay bales, a rope, a window over the yard"
+- **int-neutral-ferry-house.png**: "a neutral river ferry house: ropes, a bell, a bench, a map of the crossing"
+- **int-neutral-shrine-ruin.png**: "a ruined roadside shrine inside: broken pillars, moss, a faint glowing altar"
+- **int-neutral-smuggler-cellar.png**: "a smuggler's cellar: barrels, a hidden hatch, a lantern, crates of goods"
 
 Start with the first image now.

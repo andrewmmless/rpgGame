@@ -163,7 +163,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -450,7 +450,7 @@ class MapScene extends Phaser.Scene{
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&best.kind!=='door'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
@@ -479,6 +479,18 @@ class MapScene extends Phaser.Scene{
   fadeTo(key){
     if(this.leaving)return;this.leaving=true;this.open=true;
     this.cameras.main.fadeOut(220,0,0,0);this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start(key));
+  }
+  // waystone on the open map: attune here, then travel free between attuned towns
+  mapStone(n){
+    const key='wf-waystones-'+game.player.name,id=n.sid;let un=new Set();
+    try{un=new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch(e){}
+    const p=$('panel'),scene=this;this.registry.set('closable',true);
+    const dest=this.wn.filter(w=>(w.kind==='capital'||w.kind==='village')&&w.open&&(w.vid||'capital')!==id&&un.has(w.vid||'capital'));
+    const linked=un.has(id);
+    p.innerHTML='<h2>Waystone</h2><p>'+(linked?(dest.length?'Choose a town. Travel is free.':'Visit another town and attune its waystone to travel there.'):'Attune here to unlock free travel between linked towns.')+'</p>'+
+      (linked?dest.map((w,i)=>`<button id="ws${i}">${esc(w.label)}</button>`).join(''):'<button id="ws-link">Attune waystone</button>');
+    if(!linked){$('ws-link').onclick=()=>{un.add(id);try{localStorage.setItem(key,JSON.stringify([...un]));}catch(e){flash('Could not save the waystone.');return;}this.mapStone(n);};return;}
+    dest.forEach((w,i)=>{$('ws'+i).onclick=()=>{this.game.events.emit('uiClose');this.cameras.main.flash(260,190,230,255);this.walk.place(this.hero,w.x,w.y+110);this.cameras.main.centerOn(this.hero.x,this.hero.y);};});
   }
   enterDoor(n){
     if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}

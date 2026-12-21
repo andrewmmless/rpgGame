@@ -509,6 +509,27 @@ function drawKingdomEntrance(scene,node,base){
       prop('prop-cind-cart',-300,-30,60,50);
       life('life-chickens',-250,-60,34);life('life-cat',130,-100,28,true);life('life-dog',-30,-110,34);
       life('life-cind-children',40,-190,46);life('life-cind-sweeper',-120,-175,64);life('life-pigeons',0,-195,24);
+      if(node.kind==='capital'){
+        // the waystone beside the fountain, and the named townsfolk of the old capital scene (same talk lines)
+        const sx=node.x-190,sy=base-250;
+        scene.add.circle(sx,sy,30,0x9ad7ff,.25).setDepth(3.1);
+        scene.add.text(sx,sy-6,'◈',{fontSize:'44px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
+        (scene.doors||(scene.doors=[])).push({id:'stone:capital',kind:'stone',x:sx,y:sy-30,sid:'capital',label:'Touch the waystone'});
+        [['Old Wick',-80,-30],['Tilda',100,-95],['Brannoch',-215,-160],['Mira',60,-250],['Pell',200,-200],['Sister Oona',-110,-330]].forEach(([nm,fx,fy],i)=>{
+          const s=folkImg(scene,node.x+fx,base+fy,i,nm);if(!s)return;s.setDepth(3.3);
+          const tag=scene.add.text(s.x,s.y-76,nm,{fontFamily:'Georgia',fontSize:'13px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+          const f={id:'folk'+i,kind:'folk',nm,talk:0,sp:s,get x(){return s.x;},get y(){return s.y-30;},label:'Talk to '+nm};
+          (scene.doors||(scene.doors=[])).push(f);
+          const sway=()=>{if(!s.scene)return;const tx=node.x+fx+Phaser.Math.Between(-45,45);s.setFlipX(tx<s.x);
+            scene.tweens.add({targets:[s],x:tx,duration:Phaser.Math.Between(1800,3200),ease:'Sine.easeInOut',onUpdate:()=>tag.setX(s.x),onComplete:()=>scene.time.delayedCall(Phaser.Math.Between(900,3000),sway)});};
+          scene.time.delayedCall(i*400,sway);});
+      }
+    }
+    if(node.kind==='village'){
+      const sx=node.x+265,sy=base-60;
+      scene.add.circle(sx,sy,26,0x9ad7ff,.25).setDepth(3.1);
+      scene.add.text(sx,sy-6,'◈',{fontSize:'38px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
+      (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
     if(node.vid==='hearthglen'){
       for(let row=0;row<6;row++){
