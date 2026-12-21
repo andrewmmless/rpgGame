@@ -319,3 +319,6 @@ Still open: kingdom blend tile sheets, walkable bridges (the cloud bridge's cell
 ### Visible power: realm aura (2026-12-21)
 `world.js` draws a soft glowing ellipse under the hero on the area map. It grows and shifts colour with realm tier (Nine Peaks, Peak counts half a step) or Cindergard rank. No gameplay effect. Browser check: no errors; the look was not reviewed closely. Still open from "realm abilities and visible power": abilities per realm, and the aura in fights and towns.
 Known and unfixed: the running "ghost" frame. I read `heroArt` and `rest()` and found no cause by reading; it needs a live repro.
+
+### Natal weapon (2026-12-21)
+At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bonded`): "Spirit-bound" in the Nine Peaks, "Oath-bound" elsewhere. Its power is `Equipment.natalPower(level)` = 6 + level/2, worked out when equipped, so it keeps pace with you. It cannot be sold or upgraded. Test in `CharmTest`. Not done: showing it beside the hero, unique effects, and the backpack shows the power it had when bonded (the equipped stats are right).

@@ -246,16 +246,17 @@ public final class GameSession {
                 inTown();String[] ids=value.split(",",-1);require(ids.length>=1&&ids.length<=30,"Choose 1–30 items.");
                 Set<String> unique=new HashSet<>(Arrays.asList(ids));require(unique.size()==ids.length,"An item was selected more than once.");
                 List<Equipment> items=unique.stream().map(this::item).toList();
+                require(items.stream().noneMatch(Equipment::natal),"Your natal weapon cannot be sold.");
                 require(items.stream().noneMatch(i->equipped.containsValue(i.id())||claimed.contains("keep:"+i.id())),"Equipped or protected items cannot be sold.");
                 int total=items.stream().mapToInt(Equipment::value).sum();player.addCoins(total);inventory.removeAll(items);
                 say("Sold "+items.size()+" items for "+total+" coins.");
             }
             case "sell" -> {
-                inTown();Equipment item=item(value);require(!claimed.contains("keep:"+item.id()),"Unprotect this item before selling it.");require(!equipped.containsValue(item.id()),"Unequip this item by equipping another before selling it.");
+                inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon cannot be sold.");require(!claimed.contains("keep:"+item.id()),"Unprotect this item before selling it.");require(!equipped.containsValue(item.id()),"Unequip this item by equipping another before selling it.");
                 inventory.remove(item);player.addCoins(item.value());say("Sold "+item.name()+" for "+item.value()+" coins.");
             }
             case "upgrade" -> {
-                inTown();Equipment item=item(value);require(item.upgrades()<5,"This item is fully upgraded.");
+                inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon grows with you. It needs no upgrade.");require(item.upgrades()<5,"This item is fully upgraded.");
                 require(player.spendCoins(item.upgradeCost()),"Not enough coins for this upgrade.");
                 inventory.set(inventory.indexOf(item),item.upgrade());applyEquipment();say("Upgraded "+item.name()+". Power increased by 2.");
             }
@@ -275,7 +276,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -486,10 +487,17 @@ public final class GameSession {
         if(inventory.size()>=30) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
         else {inventory.add(item);if(claimed.contains("mission:ledger"))claimed.add("mission:loot:"+item.id());say("Found "+item.rarity().name().toLowerCase(Locale.ROOT)+" "+item.name()+". Equip it when you return to town.");}
     }
+    /** At level 10 every hero bonds one weapon. It grows with them (Equipment.natalPower) and is kept out of the pack limit and the shop. */
+    private void bondNatal(){
+        if(player.getLevel()<10||claimed.contains("natal:bonded"))return;
+        claimed.add("natal:bonded");
+        inventory.add(Equipment.natal(player.getPlayerClass(),Kingdoms.from(claimed,"ninepeaks"),player.getLevel()));
+        say("Your weapon bonds to you. It will grow as you do. Equip your natal weapon from your pack.");
+    }
     private void applyEquipment() {
         int weapon=0,armour=0;player.equipAttribute(WeaponAttribute.NONE);
         for(Equipment item:inventory)if(item.id().equals(equipped.get(item.slot()))) {
-            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2;armour+=item.power()-item.power()/2;}else armour+=item.power();
+            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.natal()?Equipment.natalPower(player.getLevel()):item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2;armour+=item.power()-item.power()/2;}else armour+=item.power();
         }
         player.equipBonuses(weapon,armour);player.equipCrownArmour(inventory.stream().anyMatch(e->e.crownArmour()&&e.id().equals(equipped.get(Equipment.Slot.ARMOUR))));
     }

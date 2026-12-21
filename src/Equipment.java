@@ -13,6 +13,14 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
         if(slot==Slot.ARMOUR && attribute!=WeaponAttribute.NONE)throw new IllegalArgumentException("Weapon attributes require a weapon");
         if (level < 1 || power < 1 || upgrades < 0 || upgrades > 5) throw new IllegalArgumentException("Invalid item");
     }
+    /** The natal weapon: bonded at level 10, its power is worked out from your level, so it never falls behind. */
+    public boolean natal(){return slot==Slot.WEAPON&&id.equals("natal");}
+    public static int natalPower(int playerLevel){return 6+playerLevel/2;}
+    public static Equipment natal(PlayerClass type,boolean peaks,int level){
+        String base=weaponName(type,Rarity.COMMON);
+        String word=base.contains("Staff")?"Staff":base.contains("Mace")?"Sceptre":base.contains("Daggers")?"Daggers":"Blade";
+        return new Equipment("natal",(peaks?"Spirit-bound ":"Oath-bound ")+word,Slot.WEAPON,Rarity.EPIC,level,natalPower(level),0,WeaponAttribute.NONE);
+    }
     public boolean crownArmour(){return slot==Slot.ARMOUR&&rarity==Rarity.LEGENDARY&&name.equals("Crownfire plate");}
     public String effectDescription(){return crownArmour()?"Ember bulwark: while guarded, take 15% less incoming non-true damage and recover 2 resource per hit. Unguarded, take 10% more non-true damage.":attribute.description();}
     /** A charm adds half its power to attack and half to defence. Found on bosses; one slot, a few named pieces per kingdom. */

@@ -19,4 +19,20 @@ class CharmTest {
             assertTrue(Arrays.asList(Equipment.CIND_CHARMS).contains(Equipment.charm(r,20,false).name()));
         }
     }
+
+    @Test void theNatalWeaponBondsAtLevelTenGrowsAndCannotBeSold(){
+        Warrior w=new Warrior("Bond");w.setLevel(10);
+        GameSession g=new GameSession(w,new Random(1));
+        GameSave save=g.snapshot();
+        Equipment natal=Equipment.natal(PlayerClass.WARRIOR,false,10);
+        assertEquals("natal",natal.id());assertTrue(natal.natal());
+        GameSave s2=new GameSave(1,save.player(),"TOWN",save.area(),0,0,0,0,0,save.cleared(),save.claimed(),List.of(natal),Map.of(),List.of(),null);
+        GameSession h=GameSession.restore(s2,new Random(1));
+        int before=h.player().getAttackPower();
+        h.command("equip","natal");
+        assertEquals(before+Equipment.natalPower(h.player().getLevel()),h.player().getAttackPower());
+        assertThrows(RuntimeException.class,()->h.command("sell","natal"));
+        assertThrows(RuntimeException.class,()->h.command("upgrade","natal"));
+        assertTrue(Equipment.natalPower(40)>Equipment.natalPower(10));
+    }
 }
