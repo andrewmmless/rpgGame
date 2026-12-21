@@ -388,7 +388,18 @@ function drawKingdomEntrance(scene,node,base){
     }
     solid(x-11,y-20,22,19);
   };
+  // Painted buildings stand in place of the drawn manors when their art is loaded (the drawn ones are the fallback).
+  const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel'];
+  const CAPITAL_PAINT=['bldg-keep','bldg-house-a','bldg-house-b','bldg-cathedral','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy'];
+  let manorN=0;
   const manor=(x,y,w,h,roof,wall)=>{
+    const list=node.kind==='capital'?CAPITAL_PAINT:PAINT,art=list[manorN++%list.length];
+    if(artReady(scene,art)){
+      const f=ART_FILES[art],dw=Math.min(Math.max(w*1.3,100),340);
+      scene.add.image(node.x+x+w/2,base+y+6,artKey(art)).setOrigin(.5,1).setDepth(3.2).setScale(dw/f.w);
+      solid(x,y-22,w,22);
+      return;
+    }
     masonry(x,y-h,w,h,wall);
     poly(outline,[[x-8,y-h+5],[x+w/2,y-h-48],[x+w+8,y-h+5]]);
     poly(roof,[[x,y-h],[x+w/2,y-h-39],[x+w,y-h]]);

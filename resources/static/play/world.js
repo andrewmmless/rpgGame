@@ -2,7 +2,7 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,['town-icon-village','town-icon-harbour']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,['town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -128,7 +128,7 @@ class MapScene extends Phaser.Scene{
       const base=Math.floor(n.y/S)*S;
       drawKingdomEntrance(this,n,base);
       if(n.kind==='capital')this.capitalGate=royalGate(this,n.x,base);
-      if(n.kind==='village')artStand(this,n.x,base-30,n.id==='V_saltreach'?'town-icon-harbour':'town-icon-village',130)?.setDepth(4); // the settlement, painted above its gate
+      if(n.id==='V_saltreach')artStand(this,n.x,base-30,'town-icon-harbour',130)?.setDepth(4); // the harbour keeps its painted card; other villages show their painted houses instead
       this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
         fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4
       }).setOrigin(.5,0).setDepth(6);
@@ -257,7 +257,7 @@ class MapScene extends Phaser.Scene{
       this.pois.push(site);
     }
     this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
-    this.counter=this.add.text(12,10,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.counter=this.add.text(12,104,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     // roaming monsters
     const KIND={WHISPERING_WOODS:'wolf',STONEFANG_CAVES:'spider',FORGOTTEN_RUINS:'skeleton',DRAGONS_SPIRE:'winged'};
     this.mobs=[];this.wn.filter(n=>n.kind==='region'&&n.open).forEach(n=>{for(let i=0;i<2;i++){const hx=n.x+rnd.between(-170,170),hy=n.y+rnd.between(60,170);
@@ -281,7 +281,7 @@ class MapScene extends Phaser.Scene{
     const txt=quest?.label||'The roads are open. Explore, hunt and uncover secrets.';
     const node=this.wn.find(n=>n.id===quest?.node);
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
-    this.trackT=this.add.text(12,126,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.trackT=this.add.text(12,128,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     this.trackT.setVisible(questsVisible);
     const toggle=visible=>this.trackT.setVisible(visible);
     this.game.events.on('questTracker',toggle);
