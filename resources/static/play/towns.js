@@ -320,7 +320,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   building(cx+4,cy-2,5,royal?['market','Apothecary']:['vshop',village.shop.label]);
   building(cx+11,cy-2,5,royal?['forge','Hearthforge']:['velder',village.elder.label]);
   if(royal) {
-    building(16,49,6,['barracks','Captain Elin']);
+    building(33,49,6,['barracks','Captain Elin']); // beside the lodge, clear of the street at x=19
     building(25,49,6,['lodge','Dungeon Lodge']);
     building(8,49,6,['guild-estate','Guild Estate'],true);
     tile(cx-5,cy+1,83);

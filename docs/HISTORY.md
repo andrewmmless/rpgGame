@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 84
+- commits: 85
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
@@ -88,6 +88,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `153dc89` 2026-12-21 Make the co-op dungeon real-time
 - `150352d` 2026-12-21 Record real-time commit hash in history
 - `875e673` 2026-12-21 Make every fight real-time, with route hazards on the clock
 - `4e79153` 2026-12-21 Record Part 2 art commit hash in history
