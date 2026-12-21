@@ -12,7 +12,7 @@ class RouteRewardTest {
         game=finishing(game.snapshot());game.command("combat","ATTACK");
         while(game.snapshot().mode().equals("OBJECTIVE"))game.command("objective","");
         assertEquals(152,game.snapshot().player().xp());assertTrue(game.snapshot().cleared().isEmpty());
-        assertTrue(game.snapshot().inventory().stream().allMatch(i->i.level()<=5&&i.rarity()!=Equipment.Rarity.EPIC));
+        assertTrue(game.snapshot().inventory().stream().allMatch(i->i.natal()||(i.level()<=5&&i.rarity()!=Equipment.Rarity.EPIC)));
         game=finishing(game.snapshot());game.command("combat","ATTACK");
         while(game.snapshot().mode().equals("OBJECTIVE"))game.command("objective","");
         assertEquals(204,game.snapshot().player().xp());

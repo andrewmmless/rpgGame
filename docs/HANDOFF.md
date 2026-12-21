@@ -322,3 +322,6 @@ Known and unfixed: the running "ghost" frame. I read `heroArt` and `rest()` and 
 
 ### Natal weapon (2026-12-21)
 At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bonded`): "Spirit-bound" in the Nine Peaks, "Oath-bound" elsewhere. Its power is `Equipment.natalPower(level)` = 6 + level/2, worked out when equipped, so it keeps pace with you. It cannot be sold or upgraded. Test in `CharmTest`. Not done: showing it beside the hero, unique effects, and the backpack shows the power it had when bonded (the equipped stats are right).
+
+### Realm techniques (2026-12-21)
+`BuildAbilities.late`: one new technique per class at level 25 (Sundering Blow, Starfall, Judgement, Deathblossom), open to both kingdoms (Nine Peaks late Qi Condensation, Cindergard Paladin). Cooldown 5, cost 28-30, 3.0-3.4x. It joins the normal four-slot loadout. Bots still pass the full suite; no new sim was written for it, so check the late-game difficulty band. The natal weapon is not loot, so `RouteRewardTest` now ignores it.
