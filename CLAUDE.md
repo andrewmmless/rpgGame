@@ -3,7 +3,7 @@
 A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the Nine Peaks, a martial cultivation kingdom inspired by manhwa. It is one world, not a story game. Fights are real time, towns are walk-in, and there are two-player co-op dungeons.
 
 ## Where to pick up
-1. Read the last section of `docs/HANDOFF.md`, "Cloud to local handoff (2026-12-21)". It lists what was just fixed and what to check first.
+1. Read the last section of `docs/HANDOFF.md`, "Handoff to the next session". It lists what was just fixed, what to check first and what to build next. It replaces the queue below where they differ (the HUD and hidden caves are now built).
 2. Run the full test suite once (see Commands). The last cloud session did not re-run the whole suite after its final fix.
 3. Play the Misty Stair by hand:
    - Make a Nine Peaks character and enter the route.

@@ -270,3 +270,24 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Send them in order.
 
 **Deploys:** push main and rework with the user's OK. Render deploys `rework`.
+
+## Handoff to the next session (2026-12-21, end of cloud session)
+
+**Where things stand**
+- Branch `claude/amazing-cannon-q0p743` has everything, including the local session's continent, regions 2-4, caves, side stories, Gull Harbour and bigger villages.
+- Full test suite passed (44 classes, no failures) after merging the local work.
+- Last fix: new Nine Peaks characters are now welcomed to Cloud Gate and pointed to Elder Haneul, not Captain Elin (`firstRun()` in `play/world.js`).
+- **main and rework are 4 commits behind the branch.** Ask the user, then fast-forward both (`git push origin HEAD:main HEAD:rework`). Render deploys `rework`.
+
+**Check first (not yet verified in a browser)**
+1. Hearthglen on the map: a screenshot at its node (216,313 x 19) showed only farmland. Probably a camera or teleport offset in the test script, but confirm the village draws.
+2. Running ghost in towns: the local commit "Fix running pose" may have fixed it. If not, suspect `img.rest()` in `heroArt` (`play/art.js`).
+3. Misty Stair through to the guardian, a sect ladder bout, a cave guardian fight, and one side-story offer and hand-in, all in the live client.
+4. Co-op dungeon after the partner fix.
+
+**Still to build** (see `docs/CONTINENT_PLAN.md`)
+- Conclave ladder and the Heaven's Ladder endgame.
+- Region-specific pills and manuals.
+- A full play-through of routes 15-23 (regions 2-4).
+- Nine Peaks mount art and level gates in the neutral lands.
+- Towns: tighter streets, more townsfolk and animals, themed nooks (Part 7 art).
