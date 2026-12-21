@@ -60,7 +60,7 @@ class UIScene extends Phaser.Scene{
     this.layer.removeAll(true);
     const y0=H+6,h=DOCK-12,L=this.layer,add=o=>{L.add(o);return o;};
     // keep the corner buttons above an open menu instead of on top of its buttons
-    {const open=this.entries.length>0,cmp=this.scene.isActive('combat')||this.registry.get('noNav'),cy=open?H-(cmp?43:103)-40:H-42;(this.corner||[]).forEach(c=>c.y=cy);}
+    {const open=this.entries.length>0&&!this.hud?.techOn,cmp=this.scene.isActive('combat')||this.registry.get('noNav'),cy=open?H-(cmp?43:103)-40:H-42;(this.corner||[]).forEach(c=>c.y=cy);}
     const GOLD=0xd9a441,GOLDS='#ffd98a',CREAM='#f3e6d3',MUTED='#a89a86';
     const g=add(this.add.graphics());
     const text=(x,y,s,size,color,bold,o={})=>add(this.add.text(x,y,s,{fontFamily:UFONT,fontSize:size+'px',fontStyle:bold?'bold':'normal',color,...o}));
@@ -103,9 +103,9 @@ class UIScene extends Phaser.Scene{
       if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
       return;
     }
-    const hasMenu=this.entries.length>0;
+    const hasMenu=this.entries.length>0&&!this.hud?.techOn;
     const compact=this.scene.isActive('combat')||this.registry.get('noNav');
-    const menuY=H-(compact?43:103),menuH=H+DOCK-menuY-8;
+    const menuY=this.hud?.techOn?H+4:H-(compact?43:103),menuH=H+DOCK-menuY-8;
     const layout=this.layout(),{cols,x0,paged,rows,pageSize}=layout;
     const page=Math.floor(this.cursor/pageSize),pages=Math.ceil(this.entries.length/pageSize);
     let tw=hasMenu?x0-66:W-88;

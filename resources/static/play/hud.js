@@ -1,7 +1,7 @@
 // Game-style HUD drawn over the world: hero frame (portrait, HP, resource, potions) and the enemy bar during fights.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. UIScene owns one Hud.
 const HUD_SCENES=['map','town','village','route','combat','dungeon'];
-const HUD_ART=['ui-hud-player-frame','ui-bar-health','ui-bar-resource','ui-bar-enemy','ui-potion-slot'];
+const HUD_ART=['ui-hud-player-frame','ui-bar-health','ui-bar-resource','ui-bar-enemy','ui-potion-slot','ui-technique-slot'];
 class Hud{
   constructor(scene){
     this.s=scene;this.on=false;this.ready=false;this.built=false;this.shown={hp:1,rs:1,en:1};this.key='';
@@ -50,6 +50,31 @@ class Hud{
     c.add(this.eBox);
     this.key='';
   }
+  /** Fight actions (techniques, potion, flee, objective) as a slot bar along the bottom of the world, read from the hidden panel. */
+  techs(){
+    const ui=this.s;if(!ui.registry.get('coHotbar'))return [];
+    return ui.entries.filter(e=>e.type==='btn').map((e,i)=>{const base=e.label.replace(/\s*·.*$/,'').replace(/\s*\([A-Z]\)$/,'').trim(),cd=/·\s*([\d.]+)s/.exec(e.label);
+      return {e,i,base,key:e.el.dataset.coKey||(/\(E\)/.test(e.label)?'E':''),cd:cd?+cd[1]:0};});
+  }
+  drawTech(list){
+    const s=this.s,sig=list.map(t=>t.base+t.e.disabled+t.key).join('|');
+    if(sig!==this.tsig){this.tsig=sig;this.tb&&this.tb.destroy(true);
+      const n=list.length,sw=66,sh=50,gap=8,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
+      this.tb=s.add.container(0,0);this.cds=[];
+      list.forEach((t,i)=>{const x=x0+i*(sw+gap),sel=false;
+        const fr=s.add.image(x,y0,artKey('ui-technique-slot')).setOrigin(0).setCrop(0,0,216,165).setScale(sw/216,sh/165);fr.setPosition(x,y0);
+        const icon=(iconFor(t.base)||'').split('#')[0],fi=(iconFor(t.base)||'').split('#')[1];
+        const parts=[fr];
+        if(icon&&artReady(s,icon))parts.push(s.add.image(x+sw/2,y0+sh/2,artKey(icon),fi!==undefined?+fi:undefined).setDisplaySize(30,30));
+        else if(icon&&artOk(icon)&&!this.iw){this.iw=true;artLoad(s,icon,()=>{this.iw=false;this.tsig='';});}
+        const lab=s.add.text(x+sw/2,y0+sh+2,t.base,{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+        const badge=t.key?[s.add.circle(x+9,y0+9,8,0x1c120c).setStrokeStyle(1.5,0xd9a441),s.add.text(x+9,y0+9,t.key,{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#ffe9b0'}).setOrigin(.5)]:[];
+        const dim=s.add.rectangle(x+sw/2,y0+sh/2,sw-8,sh-8,0x000000,.55).setVisible(false),cdT=s.add.text(x+sw/2,y0+sh/2,'',{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+        const z=s.add.zone(x,y0,sw,sh+14).setOrigin(0).setInteractive({useHandCursor:true});z.on('pointerdown',()=>s.choose(t.i));
+        this.tb.add(parts.concat([lab],badge,[dim,cdT,z]));this.cds.push({dim,cdT,t});});
+      this.c.add(this.tb);}
+    list.forEach((t,i)=>{const c=this.cds[i];if(!c)return;const off=t.e.disabled;c.dim.setVisible(off);c.cdT.setText(t.cd>0?t.cd.toFixed(1):'');});
+  }
   setFill(im,ratio){const r=Math.max(0,Math.min(1,ratio));im.setCrop(im._cx,im._cy,im._cw*r,im._ch);im.setVisible(r>0.002);}
   tick(){
     const sc=this.activeScene(),pl=typeof game!=='undefined'&&game&&game.player;
@@ -63,6 +88,7 @@ class Hud{
     this.lvT.setText('Lv '+pl.level);this.potT.setText(String(pl.potions));this.potI.setAlpha(pl.potions?1:.35);this.coinT.setText(String(pl.coins));
     const hp=heroPortrait(),want2=this.por&&this.por.texture.key!==artKey(hp);
     if(want2&&artOk(hp)&&!this.porWait){this.porWait=true;artLoad(this.s,hp,()=>{this.porWait=false;if(this.por)this.por.setTexture(artKey(hp)).setDisplaySize(Hud.F.por[2]*2*this.k,Hud.F.por[2]*2*this.k);});}
+    const tl=this.techs(),was=!!this.techOn;this.techOn=tl.length>0;if(was!==this.techOn){this.s.sig='';this.s.rebuild(true);}if(tl.length)this.drawTech(tl);else if(this.tb){this.tb.destroy(true);this.tb=null;this.tsig='';}
     // enemy
     const e=game.enemy,fighting=game.mode==='COMBAT'&&e&&['route','combat'].includes(sc.sys.settings.key);
     this.eBox.setVisible(!!fighting);
