@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 179
+- commits: 197
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 11443
-- testLines: 2277
+- linesOfCode: 11555
+- testLines: 2320
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -101,6 +102,24 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `7524aa1` 2026-12-21 Path screen: no 'Origin: undefined' for heroes without an origin; shorter Teacher line so it fits the Build panel
+- `bc923e0` 2026-12-21 Pages only from a boss's first defeat; realm aura sheet cut into its 6 rings; source PNGs left out of the jar
+- `588b4ee` 2026-12-21 House style: beautiful but cozy. Softer effects, quiet foe bar, painted Flow pips, Part 11 style guide and rework list
+- `d5738ea` 2026-12-21 Ground: stagger blocks and favour calm cells (no visible lattice); soft two-tile borders between regions; Part 11 ground brief
+- `722a86c` 2026-12-21 Fix art blocked by the CSP, versioned art caching
+- `f4827a7` 2026-12-21 Handoff for the next Opus pass: all open problems
+- `d29159a` 2026-12-21 Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion
+- `4409547` 2026-12-21 Part 10: painted ground, decals and scenery wired in; A-E registered; handoff
+- `eae7151` 2026-12-21 Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy
+- `f7471f6` 2026-12-21 Wire Part 10 ground, decals and scenery
+- `f20b733` 2026-12-21 Part 10 A–E: technique, ultimate, hero and weapon strips with art handoff
+- `2a1ef04` 2026-12-21 Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy
+- `960944e` 2026-12-21 Faith rites of Blessing and Valour, preload townsfolk art, handoff
+- `2af0918` 2026-12-21 Part 10 F–H: seamless ground, scatter, shore, crossings and regional scenery
+- `8537c09` 2026-12-21 Faster loading: cache art and engine for a day, gzip text files, loading screen
+- `e8c679a` 2026-12-21 PART-10: exact sizes, batch order, bridge note
+- `6ff576e` 2026-12-21 MASTER_PLAN: Done/Now/Next match what is built
+- `4b8a578` 2026-12-21 History: real hash for the tidy pass
 - `0f0c2f1` 2026-12-21 Tidy pass docs and two small dedupes
 - `04aa499` 2026-12-21 First fights fit the homeland; touch Charge button and touch fight hints; aura switch in Settings; Part 10 map scenery brief
 - `0db8f2b` 2026-12-21 Phone and touch polish: touch hints, a Skip button in the opening, compact header sideways, a turn-sideways hint

@@ -34,5 +34,26 @@ Read `CLAUDE.md`, `docs/MASTER_PLAN.md`, the last sections of `docs/HANDOFF.md` 
 19. One physique and a few elements (origins are done).
 20. Open questions for the user, not for you to decide: keep the name "The Nine Peaks"? Which kingdoms are 3 and 4 (Gate Lands, Wilds, Academy)? Push to `rework` for Render?
 
+
+## Status after the Opus pass (2026-12-21)
+- [x] 1 CSP: `img-src` now allows `blob:` (722a86c).
+- [x] 2 `kd`/`kt` load again (same fix), checked in Playwright without bypassCSP.
+- [x] 3 Art versioned (`?v=` hash per file, `scripts/version_art.py`), versioned art cached for a year, unversioned for an hour (`CachePolicyTest`).
+- [x] 4 Ground lattice: blocks staggered, calm cells favoured (d5738ea). The Part 11 calm ground sheets will finish it.
+- [x] 5 Borders: soft two-tile mix (d5738ea).
+- [~] 6 Flow pips painted in solo fights (588b4ee). NOT done: shore-edge autotile, the two v2 bridges and three spare bridges, pips in the hotbar and co-op panel.
+- [x] 7 Every move kind and all four ultimates fired and screenshotted per class: all draw correctly (script: scratchpad `fxsweep.js`, copy it into `web-tests/` if wanted).
+- [x] 8 Optimizer: `fx-realm-auras` was cut as 4 half-rings; re-cut as 6 rings (bc923e0). Other edge contacts are by design (pillars and the falling sword start above the frame).
+- [ ] 9 Tighter towns: not started.
+- [~] 10 Browser check, Cindergard desktop: creation (3 steps), Build and Path all draw, no console errors. Bugs found and fixed: "Origin: undefined" on the Path screen (the view's `origin` key reached the client as the homeland id, cause on the server still unknown: client now ignores anything but hardy/keen/swift); the Teacher line overflowed the Build panel. NOT done: Nine Peaks and phone runs (script: scratchpad `d10.js <home> <desk|phone>`).
+- [ ] 11 Two-browser co-op: not done.
+- [ ] 12 Balance sims: not done.
+- [x] 13 Pages now drop only on a boss's first defeat, so rematches can't replace the teacher (test added).
+- [~] 14 The server jar no longer packs the 286 MB of source PNGs (383 MB to 86 MB). Gzip was already on (phaser 1.2 MB to 317 KB on the wire). Lazy-loading art not done.
+- [ ] 15 Re-profile: not done.
+- [ ] 16-19 Roadmap: not started.
+- 20 Still the user's call.
+- New: house style "beautiful but cozy" (`docs/art-packs/STYLE.md`), Part 11 brief with the rework list, softer effects in code, slim foe bar.
+
 ## How to report
 List only what you fixed, what you could not fix, and decisions the user must make. Update `docs/HANDOFF.md`, tick items off this file, and send a push notification when done.

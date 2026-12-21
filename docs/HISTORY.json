@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 179,
+    "commits": 197,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 11443,
-    "testLines": 2277,
+    "linesOfCode": 11555,
+    "testLines": 2320,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "A calmer, cozier look in fights",
+      "commit": "HEAD",
+      "tags": [
+        "art",
+        "combat"
+      ],
+      "text": "Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1568,6 +1577,96 @@
       "hash": "0f0c2f1",
       "date": "2026-12-21",
       "subject": "Tidy pass docs and two small dedupes"
+    },
+    {
+      "hash": "4b8a578",
+      "date": "2026-12-21",
+      "subject": "History: real hash for the tidy pass"
+    },
+    {
+      "hash": "6ff576e",
+      "date": "2026-12-21",
+      "subject": "MASTER_PLAN: Done/Now/Next match what is built"
+    },
+    {
+      "hash": "e8c679a",
+      "date": "2026-12-21",
+      "subject": "PART-10: exact sizes, batch order, bridge note"
+    },
+    {
+      "hash": "8537c09",
+      "date": "2026-12-21",
+      "subject": "Faster loading: cache art and engine for a day, gzip text files, loading screen"
+    },
+    {
+      "hash": "2af0918",
+      "date": "2026-12-21",
+      "subject": "Part 10 F–H: seamless ground, scatter, shore, crossings and regional scenery"
+    },
+    {
+      "hash": "960944e",
+      "date": "2026-12-21",
+      "subject": "Faith rites of Blessing and Valour, preload townsfolk art, handoff"
+    },
+    {
+      "hash": "2a1ef04",
+      "date": "2026-12-21",
+      "subject": "Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy"
+    },
+    {
+      "hash": "f20b733",
+      "date": "2026-12-21",
+      "subject": "Part 10 A–E: technique, ultimate, hero and weapon strips with art handoff"
+    },
+    {
+      "hash": "f7471f6",
+      "date": "2026-12-21",
+      "subject": "Wire Part 10 ground, decals and scenery"
+    },
+    {
+      "hash": "eae7151",
+      "date": "2026-12-21",
+      "subject": "Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy"
+    },
+    {
+      "hash": "4409547",
+      "date": "2026-12-21",
+      "subject": "Part 10: painted ground, decals and scenery wired in; A-E registered; handoff"
+    },
+    {
+      "hash": "d29159a",
+      "date": "2026-12-21",
+      "subject": "Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion"
+    },
+    {
+      "hash": "f4827a7",
+      "date": "2026-12-21",
+      "subject": "Handoff for the next Opus pass: all open problems"
+    },
+    {
+      "hash": "722a86c",
+      "date": "2026-12-21",
+      "subject": "Fix art blocked by the CSP, versioned art caching"
+    },
+    {
+      "hash": "d5738ea",
+      "date": "2026-12-21",
+      "subject": "Ground: stagger blocks and favour calm cells (no visible lattice); soft two-tile borders between regions; Part 11 ground brief"
+    },
+    {
+      "hash": "588b4ee",
+      "date": "2026-12-21",
+      "subject": "House style: beautiful but cozy. Softer effects, quiet foe bar, painted Flow pips, Part 11 style guide and rework list"
+    },
+    {
+      "hash": "bc923e0",
+      "date": "2026-12-21",
+      "subject": "Pages only from a boss's first defeat; realm aura sheet cut into its 6 rings; source PNGs left out of the jar"
+    },
+    {
+      "hash": "7524aa1",
+      "date": "2026-12-21",
+      "subject": "Path screen: no 'Origin: undefined' for heroes without an origin; shorter Teacher line so it fits the Build panel"
     }
   ]
 }

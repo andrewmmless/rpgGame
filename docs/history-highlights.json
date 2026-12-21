@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "A calmer, cozier look in fights",
+      "commit": "HEAD",
+      "tags": [
+        "art",
+        "combat"
+      ],
+      "text": "Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack."
+    },
+    {
       "title": "Smoother map, phone polish, fairer fights",
       "commit": "0f0c2f1",
       "tags": [
