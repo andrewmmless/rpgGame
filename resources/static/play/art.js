@@ -104,6 +104,7 @@ function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
 
 // ----- enemies and bosses: by name first, then by kind -----
 const ENEMY_ART=[
+  [/Cave Salamander/i,'boss-cave-salamander'],
   [/Admiral Mok/i,'boss-admiral-mok'],[/Cliff Ape Matriarch/i,'boss-cliff-ape-matriarch'],[/Marsh Toad Elder/i,'boss-marsh-toad-elder'],[/Sword Puppet General/i,'boss-sword-puppet-general'],[/Fallen Abbot/i,'boss-fallen-abbot'],
   [/Ashen Moon Envoy/i,'boss-ashen-moon-envoy'],[/Ashen Moon Sovereign/i,'boss-ashen-moon-sovereign'],[/Thunder Roc/i,'boss-thunder-roc'],[/Celestial Guardian/i,'boss-celestial-guardian'],[/Old Jade Carp/i,'boss-old-jade-carp'],[/Stone Arhat/i,'boss-stone-arhat'],[/Mirror Self/i,'boss-mirror-self'],
   [/Pirate Harpooner/i,'enemy-pirate-harpooner'],[/River Pirate/i,'enemy-river-pirate'],[/Jade Water Serpent/i,'enemy-jade-serpent'],[/Marsh Toad/i,'enemy-marsh-toad'],[/Venom Moth/i,'enemy-venom-moths'],[/Cliff Ape/i,'enemy-cliff-ape'],

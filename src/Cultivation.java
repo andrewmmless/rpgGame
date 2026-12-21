@@ -23,7 +23,12 @@ public final class Cultivation {
         new Manual("azure_wave","Azure Wave Palm","A palm strike that grows stronger with mastery.",13),
         new Manual("iron_root","Iron Root Stance","A rooted strike that stuns the enemy. From the sect treasury.",-1),
         new Manual("falling_leaf","Falling Leaf Blade","Cuts that keep bleeding. From the sect treasury.",-1),
-        new Manual("heaven_fist","Heaven-Splitting Fist","One enormous blow. The Training Yard champion's prize.",-1));
+        new Manual("heaven_fist","Heaven-Splitting Fist","One enormous blow. The Training Yard champion's prize.",-1),
+        new Manual("cloud_breath","Drifting Cloud Inner Breath","Restores resource over three turns. From the Cave of Drifting Cloud.",-1),
+        new Manual("water_palm","Flowing Water Palm","A palm that strikes harder with mastery and shrugs off the next blow. From the Dragon Gate grotto.",-1),
+        new Manual("golden_bell","Golden Bell Breath","A shield of qi that grows with mastery. From the Sealed Meditation Cave.",-1),
+        new Manual("pillar_sword","Heaven's Pillar Sword","The last manual: a sword stroke from the sky. From the Moon Mirror Grotto.",-1));
+    public static Manual manual(String id){return MANUALS.stream().filter(m->m.id().equals(id)).findFirst().orElse(null);}
 
     public static boolean from(Set<String> flags){return Kingdoms.from(flags,KINGDOM);}
     public static Sect sect(Set<String> flags){return SECTS.stream().filter(s->flags.contains("np:sect:"+s.id())).findFirst().orElse(null);}
@@ -76,6 +81,14 @@ public final class Cultivation {
             out.add(Ability.strike("art_falling_leaf","Falling Leaf Blade",st>=5?9:12,st>=10?1:2,1.2+0.05*st,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME));}
         if(flags.contains("np:manual:heaven_fist")){int st=stars(flags,"heaven_fist");
             out.add(Ability.strike("art_heaven_fist","Heaven-Splitting Fist",st>=5?16:20,st>=10?3:4,2.2+0.05*st,DamageType.PHYSICAL,null));}
+        if(flags.contains("np:manual:cloud_breath")){int st=stars(flags,"cloud_breath");int tick=4+st;
+            out.add(new Ability("art_cloud_breath","Drifting Cloud Inner Breath",st>=5?4:6,st>=10?3:5,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("cloud_breath",StatusEffect.Kind.REGENERATION,tick,3));u.restoreResource(tick);e.add("Drifting Cloud Inner Breath: recover "+tick+" resource now and steady health for three turns.");}));}
+        if(flags.contains("np:manual:water_palm")){int st=stars(flags,"water_palm");
+            out.add(new Ability("art_water_palm","Flowing Water Palm",st>=5?10:13,st>=10?2:3,1,(u,t,r,e)->{int dealt=t.receiveDamage((int)Math.round(u.rollDamage(r,-1,3)*(1.5+0.06*st)),DamageType.PHYSICAL);u.applyStatus(new StatusEffect("water_palm",StatusEffect.Kind.GUARD,0,2));e.add("Flowing Water Palm dealt "+dealt+" damage; the water carries the next blow aside.");}));}
+        if(flags.contains("np:manual:golden_bell")){int st=stars(flags,"golden_bell");
+            out.add(new Ability("art_golden_bell","Golden Bell Breath",st>=5?10:14,st>=10?3:4,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("golden_bell",StatusEffect.Kind.GUARD,0,3));u.heal(u.getMaxHealth()*(10+st)/100);e.add("Golden Bell Breath: guard for two enemy turns and restore "+(10+st)+"% health.");}));}
+        if(flags.contains("np:manual:pillar_sword")){int st=stars(flags,"pillar_sword");
+            out.add(Ability.strike("art_pillar_sword","Heaven's Pillar Sword",st>=5?18:22,st>=10?3:5,2.6+0.06*st,DamageType.TRUE,null));}
         return out;
     }
 

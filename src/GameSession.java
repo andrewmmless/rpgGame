@@ -85,6 +85,11 @@ public final class GameSession {
                 say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Dodge when the red ring closes.");
             }
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
+            case "cave" -> {
+                inTown();Caves.Cave cave=Caves.get(Integer.parseInt(value));require(Kingdoms.from(claimed,"ninepeaks"),"Only Nine Peaks disciples know the way.");require(Caves.open(cave,claimed,cleared),"The way is hidden. Clear "+SubArea.get(cave.route()).name()+" first.");require(!claimed.contains(Caves.key(cave.id())),"You have already taken this cave's prize.");require(player.getLevel()>=Math.max(1,cave.level()-4),"The guardian is far beyond you. Come back near level "+cave.level()+".");require(!player.isDead(),"Rest before you go in.");
+                claimed.add("rival:active:"+(100+cave.id()));claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
+                enemy=Caves.enemy(cave);combat=new CombatEngine(player,enemy,random);mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
+            }
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
                 claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
@@ -309,6 +314,10 @@ public final class GameSession {
         if(rivalActive()){
             if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active"),hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
                 claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
+                if(index>=100){Caves.Cave cv=Caves.get(index-100);
+                    if(won){claimed.add(Caves.key(cv.id()));claimed.add("np:manual:"+cv.manual());int coins=120+cv.id()*160;player.addCoins(coins);say(cv.victory());say("Manual found: "+Cultivation.manual(cv.manual()).name()+". "+Cultivation.manual(cv.manual()).text()+" (+"+coins+" coins)");}
+                    else say("The cave pushes you out into the light. Your health, resource and potions are restored; nothing was lost.");
+                }else
                 if(won){claimed.add(RivalEncounters.key(index));player.addCoins(20+index*20);say(RivalEncounters.get(index).victory());say("First duel victory: +"+(20+index*20)+" coins. Your equipment and story progress are unchanged.");}else say("Cedric offers a hand. ‘Again, when you're ready.’ Your health, resource and potions are restored; nothing was lost.");
             }return;
         }
@@ -529,7 +538,7 @@ public final class GameSession {
         view.put("difficulty",difficulty());
         view.put("deathPenalty",Map.of("xpPercent",15+5*penaltyTier(),"coinPercent",10+5*penaltyTier(),"materialPercent",5+5*penaltyTier()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
-        view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("rivalActive",rivalActive());
+        view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("rivalActive",rivalActive());
         view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
         view.put("recipes",Crafting.view(player,claimed,cleared));
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());

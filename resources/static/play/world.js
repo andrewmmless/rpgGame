@@ -163,7 +163,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -268,6 +268,17 @@ class MapScene extends Phaser.Scene{
       if(found.has(o.id))this.markFound(o);
       this.pois.push(o);
     }
+    // hidden caves: they only show once the route above them is cleared
+    const CAVE_SPOTS=[[470,128],[600,138],[660,158],[722,92]];
+    (game.caves||[]).forEach(cv=>{
+      if(!cv.unlocked&&!cv.complete)return;
+      let [col,row]=CAVE_SPOTS[cv.id]||[0,0];if(!col)return;
+      for(let r=0;r<12&&this.walk.blocked(col*S,row*S);r++){col+=(r%2?-1:1)*(1+(r>>1));row+=(r%3)-1;}
+      const cx=col*S,cy=row*S;
+      if(artReady(this,'bldg-cave-mouth')){const im=artStand(this,cx,cy+10,'bldg-cave-mouth',120);if(im){im.setDepth(3.2);this.walk.add(cx-im.displayWidth*.3,cy-14,im.displayWidth*.6,22);}}
+      this.add.text(cx,cy-128,cv.name,{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+      (this.doors||(this.doors=[])).push({id:'cave:'+cv.id,kind:'cave',cave:cv.id,x:cx,y:cy+22,label:(cv.complete?'Revisit: ':'Enter: ')+cv.name});
+    });
     this.refreshVMarks();
     this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
     this.counter=this.add.text(12,104,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
@@ -479,7 +490,7 @@ class MapScene extends Phaser.Scene{
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
@@ -526,6 +537,18 @@ class MapScene extends Phaser.Scene{
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#4a3320"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;
     routes.forEach(r=>{const el=$('mr'+r.index);if(el&&r.unlocked)el.onclick=()=>this.peaksRoadsAct('adventure',r.area+':'+r.index,'You set out for '+r.name+'.');});
+  }
+  caveMenu(id){
+    const cv=(game.caves||[]).find(c=>c.id===id);if(!cv)return;
+    const p=$('panel'),town=game.mode==='TOWN';this.registry.set('closable',true);
+    let html='<h2>'+esc(cv.name)+'</h2><p>'+esc(cv.opening)+'</p>';
+    if(cv.complete)html+='<p><small>You have already taken its prize.</small></p>';
+    else html+='<p><small>Guardian: '+esc(cv.guardian)+' · Lv '+cv.level+'. Prize: '+esc(cv.prize)+'. Health, resource and potions are restored after the fight; nothing is lost.</small></p><button id="cv-go" '+(town?'':'disabled')+'>Go in</button> ';
+    p.innerHTML=html;const go1=$('cv-go');
+    if(go1)go1.onclick=async()=>{go1.disabled=true;
+      try{game=await api('/api/command',{version:game.version,action:'cave',value:String(id)});flash('You step into the dark.');FX.sfx('level');}
+      catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');go1.disabled=false;return;}
+      go(this);};
   }
   // Named villagers give side stories (the same requests the old village screen offered).
   sideOf(f){return (game.sideStories||[]).find(q=>q.giver===f.nm&&q.village===f.vname);}

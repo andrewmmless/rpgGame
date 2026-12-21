@@ -47,4 +47,35 @@ class NinePeaksRegionsTest {
         }
     }
     private static final class VillageNames {static boolean contains(String v){return List.of("Reedwater","Bellrest","Skyrest").contains(v);}}
+
+    @Test void hiddenCavesStayShutUntilTheirRouteIsClearedAndHoldAManual() {
+        assertEquals(4,Caves.ALL.size());
+        for(Caves.Cave c:Caves.ALL){
+            assertNotNull(Cultivation.manual(c.manual()),c.name());
+            assertTrue(SubArea.get(c.route()).area().getKingdom().equals("ninepeaks"),c.name());
+        }
+        GameSession g=NinePeaksTest.disciple(PlayerClass.WARRIOR,3);
+        List<?> caves=(List<?>)g.view().get("caves");
+        assertEquals(4,caves.size());
+        for(Object o:caves)assertEquals(false,((Map<?,?>)o).get("unlocked"));
+        assertThrows(RuntimeException.class,()->g.command("cave","0"));
+        assertNotEquals("COMBAT",g.snapshot().mode());
+    }
+
+    @Test void winningTheFirstCaveGivesItsManualOnce() {
+        GameSave base=NinePeaksTest.disciple(PlayerClass.WARRIOR,5).snapshot();
+        Set<String> flags=new HashSet<>(base.claimed());flags.add(SubArea.get(12).key());
+        GameSave.PlayerData p=base.player();
+        GameSave strong=new GameSave(base.schemaVersion(),new GameSave.PlayerData(p.name(),p.type(),30,p.xp(),9999,9999,p.coins(),9,p.swordDamage()),"TOWN",base.area(),0,
+            0,0,0,0,base.cleared(),flags,base.inventory(),base.equipped(),base.log(),null);
+        GameSession g=GameSession.restore(strong,new Random(11));
+        assertEquals(true,((Map<?,?>)((List<?>)g.view().get("caves")).get(0)).get("unlocked"));
+        g.command("cave","0");
+        assertEquals("COMBAT",g.snapshot().mode());
+        for(int i=0;i<400&&"COMBAT".equals(g.snapshot().mode());i++)g.command("combat","ATTACK");
+        assertEquals("TOWN",g.snapshot().mode());
+        assertTrue(g.snapshot().claimed().contains("np:manual:cloud_breath"));
+        assertTrue(g.snapshot().claimed().contains(Caves.key(0)));
+        assertThrows(RuntimeException.class,()->g.command("cave","0"));
+    }
 }
