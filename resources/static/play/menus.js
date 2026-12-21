@@ -191,7 +191,8 @@ function hub(scene,section='main'){
   on('h-back',()=>hub(scene));
   on('h-chars',async()=>{
     try{const v=await api('/api/characters');const p=$('panel');
-      p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+'<button id="ch-x" style="background:#4a3320">Back</button>';
+      p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+(v.slots.some(s=>!s.empty)?'<button id="ch-del" style="background:#6a2a22">Delete a hero…</button> ':'')+'<button id="ch-x" style="background:#4a3320">Back</button>';
+      if($('ch-del'))$('ch-del').onclick=()=>deleteHeroes(scene,v);
       v.slots.forEach(s=>{const el=$('ch'+s.slot);if(el&&!s.active)el.onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);try{await rawPost('/api/characters/select',{slot:s.slot,generation:v.generation});location.reload();}catch(e){flash(e.message);hub(scene);}};});
       $('ch-x').onclick=()=>hub(scene);
     }catch(e){flash(e.message);}
@@ -199,6 +200,21 @@ function hub(scene,section='main'){
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});
+}
+/** Delete a hero: pick one, then confirm. The server also requires confirmed:true and no co-op party. */
+function deleteHeroes(scene,v){
+  const p=$('panel'),names=v.slots.filter(s=>!s.empty);
+  p.innerHTML='<h2>Delete a hero</h2><p>Pick the hero to delete. You will be asked to confirm. Deleted heroes cannot be brought back.</p>'+
+    names.map(s=>`<button id="dl${s.slot}">${esc(s.name)} · ${esc(String(s.type).toLowerCase())} Lv ${s.level}${s.active?' (playing)':''}</button> `).join('')+'<button id="dl-x" style="background:#4a3320">Back</button>';
+  $('dl-x').onclick=()=>hub(scene,'settings');
+  names.forEach(s=>{$('dl'+s.slot).onclick=()=>{
+    p.innerHTML='<h2>Delete '+esc(s.name)+'?</h2><p>'+esc(s.name)+' (level '+s.level+') and everything they carry will be gone for good. This cannot be undone.</p>'+
+      '<button id="dl-yes" style="background:#6a2a22">Yes, delete '+esc(s.name)+' forever</button> <button id="dl-no" style="background:#4a3320">Keep them</button>';
+    $('dl-no').onclick=()=>deleteHeroes(scene,v);
+    $('dl-yes').onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{await rawPost('/api/characters/delete',{slot:s.slot,generation:v.generation,confirmed:true});flash(s.name+' was deleted.');
+        if(s.active){location.reload();return;}
+        const nv=await api('/api/characters');deleteHeroes(scene,nv);}catch(e){flash(e.message);hub(scene,'settings');}};};});
 }
 function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
