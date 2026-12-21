@@ -37,3 +37,13 @@ VILLAGES.skyrest=mkPeaksVillage('Skyrest','A cloud-ridge hamlet above the mists'
   {label:'Ridge Supplies',who:'Trader Ahn',line:'Rope, furs and what warmth a coin can buy.'},
   {label:'Wind Shrine',who:'Priestess Hwa',line:'The wind remembers every traveller. Say a word, then take the gate roads up.'});
 const PEAKS_VIDS=['cloudgate','reedwater','bellrest','skyrest'];
+
+VILLAGES.reedwater.folk=[['Ferry Girl Suyin',['The ferry pole is heavier than it looks. So is a brother.','I count the knots on the bridge ropes every dawn.']],
+  ['Healer Ban',['People spit when I walk by. I keep walking. There are sick people at the end of the street.','The marsh bloom is not poison, not really. It is only too much of a good thing.']],
+  ['Merchant Edric',['Cindergard cloth, Nine Peaks tea. Somebody should sell both and be done with it.','The Red Eel took my river. I would like it back.']]];
+VILLAGES.bellrest.folk=[['Pilgrim Dao',['A thousand climbs. Nine hundred and ninety-nine so far.','The stair does not get shorter. You get less in a hurry.']],
+  ['Novice Mirae',['I left the temple in the night with one lotus petal and no plan.','The Thralls hum. I cannot stop hearing it.']],
+  ['Bell-caster Oro',['I cannot hear the bell I made. I can feel it in my teeth.','Bell-metal remembers. Strike it twice and it tells you where it came from.']]];
+VILLAGES.skyrest.folk=[['Hermit Chang',['Breathe slowly. The air is thin and the tea is thinner.','I have been Mystic for two hundred years. It mostly means I am good at waiting.']],
+  ['The Thunder Drum ghost',['The hawks peck at the drum. It is rude.','A good duel is a conversation with a sword.']],
+  ['Ser Aldric',['I was told the Spire was a short ride east. It was not.','The tea is good. The mountain is wrong.']]];

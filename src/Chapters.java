@@ -42,6 +42,8 @@ public final class Chapters {
     private static void setCount(SideStory s,Set<String> flags,int value){flags.removeIf(f->f.startsWith(s.count()));flags.add(s.count()+value);}
     static boolean open(SideStory s,Set<String> flags,Set<String> cleared){
         int first=s.area().ordinal()*3;int index=s.area().ordinal();
+        // Other kingdoms have no commission or report chapters yet: their side stories open with their region's first route.
+        if(!s.area().getKingdom().equals("cindergard"))return SubArea.get(first).unlocked(flags,cleared);
         return SubArea.get(first).unlocked(flags,cleared)&&flags.contains(StoryPath.ACCEPT)&&(index==0||flags.contains(CHAPTERS.get(index-1).reportFlag()));
     }
     public static boolean perk(String id,Set<String> flags){return flags.contains("side:done:"+id);}

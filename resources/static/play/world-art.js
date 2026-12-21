@@ -546,6 +546,16 @@ function drawKingdomEntrance(scene,node,base){
       life('life-cind-children',40,-190,46);life('life-cind-sweeper',-120,-175,64);life('life-pigeons',0,-195,24);
     }
     if(node.kind==='village'){
+      const VF=(typeof VILLAGES!=='undefined'&&VILLAGES[node.vid])||{};
+      const spots=[[-90,-70],[95,-85],[-170,-190],[185,-200],[10,-300]];
+      (VF.folk||[]).slice(0,spots.length).forEach(([nm,lines],i)=>{
+        const s=folkImg(scene,node.x+spots[i][0],base+spots[i][1],i,nm);if(!s)return;s.setDepth(3.3);
+        const tag=scene.add.text(s.x,s.y-76,nm,{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+        const f={id:'vfolk:'+node.vid+':'+i,kind:'vfolk',nm,lines,talk:0,vid:node.vid,vname:VF.name,sp:s,tag,get x(){return s.x;},get y(){return s.y-30;},label:'Talk to '+nm};
+        (scene.doors||(scene.doors=[])).push(f);(scene.vfolk||(scene.vfolk=[])).push(f);
+        const sway=()=>{if(!s.scene)return;const tx=node.x+spots[i][0]+Phaser.Math.Between(-40,40);s.setFlipX(tx<s.x);
+          scene.tweens.add({targets:[s],x:tx,duration:Phaser.Math.Between(1800,3200),ease:'Sine.easeInOut',onUpdate:()=>{tag.setX(s.x);if(f.mark)f.mark.setX(s.x);},onComplete:()=>scene.time.delayedCall(Phaser.Math.Between(900,3000),sway)});};
+        scene.time.delayedCall(i*450,sway);});
       const sx=node.x+265,sy=base-60;
       scene.add.circle(sx,sy,26,0x9ad7ff,.25).setDepth(3.1);
       scene.add.text(sx,sy-6,'◈',{fontSize:'38px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);

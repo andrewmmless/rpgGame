@@ -34,4 +34,17 @@ class NinePeaksRegionsTest {
                 assertNotNull(e);assertFalse(n.isBlank());
             }
     }
+
+    @Test void eachNewRegionHasThreeSideStoriesTiedToItsOwnRoutes() {
+        for(Area a:List.of(Area.JADE_RIVER_GORGES,Area.SECT_PEAKS,Area.HEAVENS_RIDGE)){
+            List<Chapters.SideStory> stories=KingdomData.sideStories().stream().filter(x->x.area()==a).toList();
+            assertEquals(3,stories.size(),a+" side stories");
+            for(Chapters.SideStory q:stories){
+                if(q.kind()==Chapters.Kind.TOKEN)assertEquals(a,SubArea.get(q.route()).area(),q.id());
+                assertFalse(q.giver().isBlank());assertTrue(q.amount()>0&&q.xp()>0,q.id());
+                assertTrue(VillageNames.contains(q.village()),q.village());
+            }
+        }
+    }
+    private static final class VillageNames {static boolean contains(String v){return List.of("Reedwater","Bellrest","Skyrest").contains(v);}}
 }
