@@ -602,6 +602,14 @@
         "art"
       ],
       "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable."
+    },
+    {
+      "title": "Flow and technique animations",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     }
   ],
   "next": [

@@ -2,6 +2,9 @@
 
 Design goals (from the owner): cooler, customizable, **not complicated, not tedious**. Ideas came from `docs/ideas/03-murim-combat-and-ability-design.md`; most of that file is deliberately NOT used.
 
+## The rule that decides everything: simple is never worse
+Depth is optional and always sideways. A player who only strikes, dodges and uses the default four techniques must be able to clear everything the game asks for, and must never be locked out of power. Deeper choices (loadout swaps, mastery perks, origins, charms, a natal weapon build, combos with Flow) give more style and a higher skill ceiling, not more raw power than the simple path. Every new option needs: a default that is already good, no required menu, no number the player has to track in their head. Checks: a bot using only default techniques clears each area; options are tested as sidegrades.
+
 ## The loop in one line
 Strike to build **Flow**, spend Flow on **techniques**, dodge at the last moment for a **counter**, and use your **ultimate** once per fight.
 

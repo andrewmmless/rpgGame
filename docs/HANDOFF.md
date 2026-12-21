@@ -349,3 +349,10 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - Villagers and victories add flavour for strong heroes. Enemies do not scale or change their stats (by design).
 - Ghost frame: ran an unmounted rogue at running speed and watched the texture, frame, alpha and ride/horse sprites each 110 ms. Nothing wrong showed. Not reproduced; still open if it happens on a mounted or other-class hero.
 - Not built: tighter towns (no concrete spec to build from), trading, the three spare bridge pieces, the stamina bar (no stamina in the game).
+
+### Combat v2 first pass and painted ground (2026-12-21)
+- **Combat v2:** see `docs/COMBAT_V2.md`. Built: Flow pips (strike builds, techniques spend), ultimates (level-45 technique, full bar, once per fight), move kinds and roles (`Moves.java`), per-kind technique animations with hit-stop and screen shake (`play/moves.js`, drawn stand-ins until Part 10 art exists), pip bar under the hero. Tests: `FlowTest`, `RealTimeFightTest` (bot builds Flow before techniques). Checked in the browser: a Cindergard mage builds 2 Flow from swings and Fireball plays and hits. The bottom hotbar does not show Flow cost yet (the panel buttons do).
+- **Rule:** simple is never worse (`CLAUDE.md` checks and `COMBAT_V2.md`).
+- **Painted ground for every region** (`terrain.js`): block-scale painting from the biome tile sheets, staggered second layer to hide seams, ragged mixing at biome edges, painted water (`tiles-ford`). Faint grid seams remain in rocky biomes. Part 10 section F asks for seamless variants and decals to fix this properly.
+- **Ideas files:** `docs/ideas/` holds the three long texts the owner pasted.
+- **Part 10 art brief:** `docs/art-packs/PART-10.md` (technique effects, ultimates, hit feedback, hero cast/heavy/ult strips, natal weapon stages, ground variants).

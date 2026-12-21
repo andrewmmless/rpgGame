@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 88,
+    "commits": 92,
     "activeDays": 2,
     "firstCommit": "2026-12-20",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 11051,
-    "testLines": 2131,
+    "linesOfCode": 11203,
+    "testLines": 2156,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -224,6 +224,14 @@
         "ux"
       ],
       "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
+    },
+    {
+      "title": "Flow and technique animations",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1080,6 +1088,26 @@
       "hash": "4ea9ab2",
       "date": "2026-12-21",
       "subject": "Origins, victory flavour, history entries; Faith test"
+    },
+    {
+      "hash": "1f14859",
+      "date": "2026-12-21",
+      "subject": "History entries: real hash"
+    },
+    {
+      "hash": "53af7cb",
+      "date": "2026-12-21",
+      "subject": "Handoff pass 3"
+    },
+    {
+      "hash": "8bc8b60",
+      "date": "2026-12-21",
+      "subject": "Painted ground for every region with block-scale painting and biome mixing; ideas files"
+    },
+    {
+      "hash": "22d5ff5",
+      "date": "2026-12-21",
+      "subject": "Combat v2: Flow, ultimates, move kinds and animations; COMBAT_V2 and Part 10 docs"
     }
   ]
 }

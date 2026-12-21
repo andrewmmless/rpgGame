@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 88
+- commits: 92
 - activeDays: 2
 - firstCommit: 2026-12-20
 - lastCommit: 2026-12-21
-- linesOfCode: 11051
-- testLines: 2131
+- linesOfCode: 11203
+- testLines: 2156
 - regions: 4
 - routes: 12
 - classes: 4
@@ -43,6 +43,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: The Nine Peaks: a second homeland. New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.
 - ****: Real-time fights in the Nine Peaks (prototype). Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.
 - ****: Walk into villages. Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step.
+- ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -99,6 +100,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `22d5ff5` 2026-12-21 Combat v2: Flow, ultimates, move kinds and animations; COMBAT_V2 and Part 10 docs
+- `8bc8b60` 2026-12-21 Painted ground for every region with block-scale painting and biome mixing; ideas files
+- `53af7cb` 2026-12-21 Handoff pass 3
+- `1f14859` 2026-12-21 History entries: real hash
 - `4ea9ab2` 2026-12-21 Origins, victory flavour, history entries; Faith test
 - `6785646` 2026-12-21 Area signature rules, Faith and Rite of Mending for Cindergard
 - `ebcf1c0` 2026-12-21 Level-45 techniques, aura toggle, path-aware co-op charms, handoff
