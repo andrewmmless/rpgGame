@@ -222,8 +222,8 @@ function tileTexture(scene,sheet,cells,cols,rows,px){
   c.refresh();return key;
 }
 // town ground under the streets: [sheet, cells]
-const TOWN_TILES={capital:['tiles-capital',[12,13]],cloudgate:['tiles-cloudfoot',[0,1]],hearthglen:['tiles-woods',[0,1]],stonefang:['tiles-caves',[0,1]],
-  lanternfall:['tiles-ruins',[4,5]],ashwatch:['tiles-spire',[2]],saltreach:['tiles-capital',[12,13]]};
+const TOWN_TILES={capital:['tiles-capital',[12]],cloudgate:['tiles-cloudfoot',[0]],hearthglen:['tiles-woods',[0]],stonefang:['tiles-caves',[0]],
+  lanternfall:['tiles-ruins',[4]],ashwatch:['tiles-spire',[2]],saltreach:['tiles-capital',[12]]};
 const townTileNames=()=>[...new Set(Object.values(TOWN_TILES).map(t=>t[0]))].filter(n=>inPeaks()?/cloudfoot/.test(n):!/cloudfoot/.test(n));
 
 // ----- dialogue portraits: by a name in the menu title or the first words of the text -----
