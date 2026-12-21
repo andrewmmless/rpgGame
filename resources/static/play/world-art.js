@@ -403,8 +403,8 @@ function drawKingdomEntrance(scene,node,base){
     solid(x-11,y-20,22,19);
   };
   // Painted buildings stand in place of the drawn manors when their art is loaded (the drawn ones are the fallback).
-  const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel'];
-  const PEAKS_PAINT=['bldg-house','bldg-teahouse','bldg-house-2','bldg-herb-shop','bldg-house-3','bldg-sect-hall','bldg-pilgrim-inn'];
+  const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel','bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library'];
+  const PEAKS_PAINT=['bldg-house','bldg-teahouse','bldg-house-2','bldg-herb-shop','bldg-house-3','bldg-sect-hall','bldg-pilgrim-inn','bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse'];
   const CAPITAL_PAINT=['bldg-keep','bldg-cind-guild-estate','bldg-inn','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-royal-stable','bldg-cind-lodge'];
   let manorN=0;
   const manor=(x,y,w,h,roof,wall)=>{
@@ -633,22 +633,22 @@ function drawKingdomEntrance(scene,node,base){
 
 // [id, column, row, painted art, height, title, text]: the neutral March and the sights of each Nine Peaks region.
 const EAST_LANDMARKS=[
-  ['border-cind',372,138,'bldg-kings-gate',130,'Cindergard border gate','White stone, blue banners and a guard who waves travellers through. Past this arch the laws of Cindergard stop and the road belongs to nobody.'],
-  ['crossroads',400,148,'prop-cind-signpost',70,'The March crossroads','Four arrow boards, all unlettered, all worn smooth. Traders say you learn the way by getting it wrong once.'],
-  ['waystation',402,128,'bldg-pilgrim-lodge',120,'The March waystation','A long low inn kept by neither kingdom. A well in the yard, a lantern that never goes out, and a bench for anyone.'],
-  ['caravan',420,160,'bldg-market-stalls',96,'A merchants\' caravan camp','Covered wagons, a smouldering fire and goods under canvas. The camp moves on every few days, but never far from the road.'],
-  ['hermit',388,178,'bldg-hermit-hut',96,'The hermit\'s hut by the stream','Herbs hang drying from the eaves. A kettle is still warm. Whoever lives here left only a stack of old books.'],
+  ['border-cind',372,138,'landmark-border-gate-cind',130,'Cindergard border gate','White stone, blue banners and a guard who waves travellers through. Past this arch the laws of Cindergard stop and the road belongs to nobody.'],
+  ['crossroads',400,148,'landmark-crossroads-sign',84,'The March crossroads','Four arrow boards, all unlettered, all worn smooth. Traders say you learn the way by getting it wrong once.'],
+  ['waystation',402,128,'landmark-waystation',120,'The March waystation','A long low inn kept by neither kingdom. A well in the yard, a lantern that never goes out, and a bench for anyone.'],
+  ['caravan',420,160,'landmark-caravan-camp',110,'A merchants\' caravan camp','Covered wagons, a smouldering fire and goods under canvas. The camp moves on every few days, but never far from the road.'],
+  ['hermit',388,178,'landmark-hermit-hut',100,'The hermit\'s hut by the stream','Herbs hang drying from the eaves. A kettle is still warm. Whoever lives here left only a stack of old books.'],
   ['cave',410,96,'bldg-cave-mouth',100,'A cave in the foothills','Cold air breathes out of the dark. Scratches on the stone suggest something large has been in and out.'],
-  ['border-peaks',438,142,'bldg-prayer-gate',130,'Nine Peaks border gate','A red timber gate with jade tiles. Pilgrims touch the post for luck. The valley beyond is greener than the March.'],
-  ['shrine',460,112,'bldg-shrine',90,'A shared roadside shrine','A fox on one side and a saint on the other. Travellers from both kingdoms leave small things here and take none.'],
+  ['border-peaks',438,142,'landmark-border-gate-peaks',130,'Nine Peaks border gate','A red timber gate with jade tiles. Pilgrims touch the post for luck. The valley beyond is greener than the March.'],
+  ['shrine',460,112,'landmark-lone-shrine',96,'A shared roadside shrine','A fox on one side and a saint on the other. Travellers from both kingdoms leave small things here and take none.'],
   ['pagoda-valley',505,120,'bldg-pagoda',130,'A valley pagoda','Thin and tall, its bells ring in a wind you cannot feel. Someone swept the steps this morning.'],
-  ['ferry',560,148,'bldg-ferry-pier',100,'The Reedwater ferry','A flat boat on a rope across the gorge river. The ferryman will not take passengers until the far bank is surveyed.'],
+  ['ferry',560,148,'dock-ferry',104,'The Reedwater ferry','A flat boat on a rope across the gorge river. The ferryman will not take passengers until the far bank is surveyed.'],
   ['boathouse',600,150,'bldg-boathouse',100,'A gorge boathouse','Oars, nets and a patched hull. The river runs fast and green below the stilts.'],
   ['covered-bridge',585,160,'bldg-covered-bridge',100,'The covered bridge','A roofed timber bridge, rain-dark and smelling of cedar. Names are carved into every post.'],
   ['monastery',640,150,'bldg-monastery-gate',130,'Monastery gate','Heavy doors, closed. Through the crack you hear one slow drum and nothing else.'],
   ['stupa',668,128,'bldg-stupa',110,'A white stupa','Prayer ribbons knotted a thousand times. The wind has frayed the oldest ones to threads.'],
   ['bell-tower',690,170,'bldg-bell-tower',130,'The Sect Peaks bell tower','Its bell rings the sect hours. Climbers on the stair set their breathing to it.'],
   ['wind-shrine',722,130,'bldg-wind-bell-shrine',110,'Wind-bell shrine','Hundreds of tiny bells on thin cord. When the wind turns they all ring the same note.'],
-  ['cloud-bridge',740,150,'bldg-cloud-bridge',120,'The cloud bridge','A bridge strung between two peaks, half lost in cloud. The far end is not yet in sight.']
+  ['cloud-bridge',740,150,'bridge-rope-gorge',130,'The cloud bridge','A bridge strung between two peaks, half lost in cloud. The far end is not yet in sight.']
 ];
 const EAST_BIOME_NOTE={'Wayfarers’ March':'The Wayfarers’ March: neutral ground. No kingdom keeps the roads here.','Cloudfoot Valley':'Cloudfoot Valley: the first Nine Peaks region. Green, quiet, a good place to start.','Jade River Gorges':'The Jade River Gorges: steeper roads and stronger foes. (Region content is still being built.)','The Sect Peaks':'The Sect Peaks: sect land. Expect disciples who test strangers. (Region content is still being built.)','Heaven’s Ridge':'Heaven’s Ridge: the high ridge above the clouds. Only the strong come here. (Region content is still being built.)'};

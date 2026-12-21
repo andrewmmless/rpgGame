@@ -7,9 +7,19 @@ const INTERIOR_FOR={
   'bldg-chapel':'int-cind-chapel','bldg-cathedral':'int-cind-chapel','bldg-keep':'int-cind-guild',
   'bldg-cind-royal-stable':'int-cind-royal-stable','bldg-cind-lodge':'int-cind-lodge','bldg-cind-market-hall':'int-cind-market-hall','bldg-cind-forge':'int-cind-forge','bldg-cind-guild-estate':'int-cind-guild-estate',
   'bldg-teahouse':'int-peaks-teahouse','bldg-herb-shop':'int-peaks-herbshop','bldg-sect-hall':'int-peaks-sect-hall',
+  // Part 8/9 buildings and their rooms
+  'bldg-peaks-alchemy':'int-peaks-alchemy','bldg-peaks-barracks':'int-peaks-barracks','bldg-peaks-bathhouse':'int-peaks-bathhouse','bldg-peaks-cloud-hall':'int-peaks-cloud-hall',
+  'bldg-peaks-ferry-office':'int-peaks-ferry-office','bldg-peaks-guild':'int-peaks-guild','bldg-peaks-harbour-tavern':'int-peaks-harbour-tavern','bldg-peaks-inn':'int-peaks-inn',
+  'bldg-peaks-mountain-shrine':'int-peaks-mountain-shrine','bldg-peaks-noodle-shop':'int-peaks-noodle-shop','bldg-peaks-shop':'int-peaks-shop','bldg-peaks-smithy':'int-peaks-smithy',
+  'bldg-peaks-stable':'int-peaks-stable','bldg-peaks-temple':'int-peaks-temple','bldg-peaks-warehouse':'int-peaks-warehouse',
+  'bldg-peaks-cottage-a':'int-peaks-house','bldg-peaks-cottage-b':'int-peaks-house','bldg-peaks-terrace-a':'int-peaks-house','bldg-peaks-terrace-b':'int-peaks-house',
+  'bldg-cind-apothecary':'int-cind-apothecary','bldg-cind-bakery':'int-cind-bakery','bldg-cind-barracks':'int-cind-barracks','bldg-cind-cottage-a':'int-cind-cottage','bldg-cind-cottage-b':'int-cind-cottage',
+  'bldg-cind-guildhall':'int-cind-keep-hall','bldg-cind-library':'int-cind-library','bldg-cind-stable':'int-cind-stable','bldg-cind-lighthouse':'int-cind-harbour-office',
+  'bldg-cind-terrace-a':'int-cind-terrace','bldg-cind-terrace-b':'int-cind-terrace','bldg-cind-terrace-c':'int-cind-terrace','bldg-cind-tavern':'int-cind-tavern',
   'bldg-house':'int-peaks-house','bldg-house-2':'int-peaks-house','bldg-house-3':'int-peaks-house','bldg-pilgrim-inn':'int-peaks-teahouse','bldg-training-post':'int-peaks-dojo'
 };
-const DOOR_NAME={'bldg-inn':'the inn','bldg-shop':'the shop','bldg-smithy':'the smithy','bldg-chapel':'the chapel','bldg-cathedral':'the cathedral','bldg-keep':'the keep',
+const DOOR_NAME={'bldg-peaks-alchemy':'the alchemy hall','bldg-peaks-barracks':'the barracks','bldg-peaks-bathhouse':'the bathhouse','bldg-peaks-cloud-hall':'the cloud hall','bldg-peaks-ferry-office':'the ferry office','bldg-peaks-guild':'the guild','bldg-peaks-harbour-tavern':'the harbour tavern','bldg-peaks-inn':'the inn','bldg-peaks-mountain-shrine':'the mountain shrine','bldg-peaks-noodle-shop':'the noodle shop','bldg-peaks-shop':'the shop','bldg-peaks-smithy':'the smithy','bldg-peaks-stable':'the stable','bldg-peaks-temple':'the temple','bldg-peaks-warehouse':'the warehouse','bldg-peaks-cottage-a':'a cottage','bldg-peaks-cottage-b':'a cottage','bldg-peaks-terrace-a':'a terrace house','bldg-peaks-terrace-b':'a terrace house',
+  'bldg-cind-apothecary':'the apothecary','bldg-cind-bakery':'the bakery','bldg-cind-barracks':'the barracks','bldg-cind-cottage-a':'a cottage','bldg-cind-cottage-b':'a cottage','bldg-cind-guildhall':'the guildhall','bldg-cind-library':'the library','bldg-cind-stable':'the stable','bldg-cind-lighthouse':'the lighthouse','bldg-cind-terrace-a':'a terrace house','bldg-cind-terrace-b':'a terrace house','bldg-cind-terrace-c':'a terrace house','bldg-cind-tavern':'the tavern','bldg-inn':'the inn','bldg-shop':'the shop','bldg-smithy':'the smithy','bldg-chapel':'the chapel','bldg-cathedral':'the cathedral','bldg-keep':'the keep',
   'bldg-teahouse':'the teahouse','bldg-herb-shop':'the herb shop','bldg-sect-hall':'the sect hall','bldg-training-post':'the training hall','bldg-pilgrim-inn':'the pilgrim inn'};
 // Which village service a painted building hosts (the same panels the village scene opens).
 const VILLAGE_SERVICE={'bldg-inn':'vinn','bldg-shop':'vshop','bldg-chapel':'velder','bldg-teahouse':'vinn','bldg-herb-shop':'vshop','bldg-sect-hall':'velder'};
