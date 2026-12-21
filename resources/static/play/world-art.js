@@ -563,6 +563,7 @@ function drawKingdomEntrance(scene,node,base){
       prop('prop-cind-cart',420,-60,60,50);prop('prop-flowerpots',-250,-520,44);prop('prop-flowerpots',250,-520,44);
       life('life-chickens',-480,-40,34);life('life-cat',-410,-300,28);life('life-dog',380,-200,34,true);life('life-pigeons',0,-540,24);
       life('life-chickens',-250,-60,34);life('life-cat',130,-100,28,true);life('life-dog',-30,-110,34);
+      prop('prop-horse-trough',-540,-60,40,60);life('life-horse-grazing',-600,-40,62);
       life('life-cind-children',40,-190,46);life('life-cind-sweeper',-120,-175,64);life('life-pigeons',0,-195,24);
     }
     if(node.kind==='village'){
