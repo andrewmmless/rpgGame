@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 70,
+    "commits": 71,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -119,14 +119,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Real-time fights in the Nine Peaks (prototype)",
-      "commit": "HEAD",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -487,6 +479,24 @@
         "story"
       ],
       "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Real-time fights in the Nine Peaks (prototype)",
+      "commit": "4a0635b",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Walk into villages",
+      "commit": "1e76aa0",
+      "tags": [
+        "ux"
+      ],
+      "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step.",
       "date": "2026-12-21"
     }
   ],
@@ -849,6 +859,11 @@
       "hash": "4a0635b",
       "date": "2026-12-21",
       "subject": "Real-time combat prototype for the Nine Peaks"
+    },
+    {
+      "hash": "1e76aa0",
+      "date": "2026-12-21",
+      "subject": "Walk into villages and out through their gates"
     }
   ]
 }

@@ -460,11 +460,19 @@
     },
     {
       "title": "Real-time fights in the Nine Peaks (prototype)",
-      "commit": "HEAD",
+      "commit": "4a0635b",
       "tags": [
         "gameplay"
       ],
       "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3."
+    },
+    {
+      "title": "Walk into villages",
+      "commit": "1e76aa0",
+      "tags": [
+        "ux"
+      ],
+      "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
     }
   ],
   "next": [
