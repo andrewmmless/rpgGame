@@ -517,7 +517,7 @@
     },
     {
       "title": "Smoother running and readable dialogue",
-      "commit": "HEAD",
+      "commit": "5848bfc",
       "tags": [
         "fixes"
       ],
