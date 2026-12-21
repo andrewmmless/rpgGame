@@ -315,3 +315,7 @@ Still open: kingdom blend tile sheets, walkable bridges (the cloud bridge's cell
 
 ### Charm slot (2026-12-21)
 `Equipment.Slot.CHARM`: one accessory slot. A charm's power is split between attack and defence (`GameSession.applyEquipment`). Bosses drop one about 15% of the time (`GameSession.drop`): Jade talisman, Sword-spirit pendant, Cloudglass bead (Nine Peaks) or Holy symbol, Prayer beads, Saint's relic (Cindergard). The backpack shows a third slot (`gear.js`, filler icon). Test: `web-tests/CharmTest.java`. Not done yet: unique charm effects, the natal weapon that grows with you, Faith-path rite hooks.
+
+### Visible power: realm aura (2026-12-21)
+`world.js` draws a soft glowing ellipse under the hero on the area map. It grows and shifts colour with realm tier (Nine Peaks, Peak counts half a step) or Cindergard rank. No gameplay effect. Browser check: no errors; the look was not reviewed closely. Still open from "realm abilities and visible power": abilities per realm, and the aura in fights and towns.
+Known and unfixed: the running "ghost" frame. I read `heroArt` and `rest()` and found no cause by reading; it needs a live repro.

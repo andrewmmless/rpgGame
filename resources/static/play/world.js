@@ -496,6 +496,14 @@ class MapScene extends Phaser.Scene{
       this.horse.setVisible(!!mounted&&!ok).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
     }
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
+    {// visible power: a soft aura under the hero that grows and warms with realm (Nine Peaks) or rank (Cindergard)
+      const A=game.ascension,R=game.ranks,lv=A&&A.tierIndex!=null?A.tierIndex+(A.stage>=10?.5:0):R&&R.index!=null?R.index:0;
+      if(lv>0){
+        if(!this.aura){this.aura=this.add.ellipse(0,0,60,22,0xffd98a,.18).setDepth(8.9).setBlendMode('ADD');}
+        const col=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0][Math.min(5,Math.floor(lv))];
+        this.aura.setFillStyle(col,.16+.04*Math.sin(time/400)).setSize(50+lv*14,18+lv*5).setPosition(this.hero.x,this.hero.y+25);
+      }
+    }
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
     for(const o of (this.doors||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-(o.y+30));if(dist<58&&dist<bd){bd=dist;best=o;}}
