@@ -3,10 +3,11 @@
 const RARITY_COL={COMMON:'#d0a97b',RARE:'#80c6dc',EPIC:'#d4a5ed',LEGENDARY:'#dcaa40'};
 function gearShape(item){
   const slot=item.slot||'WEAPON',name=item.name||'';
+  if(slot==='CHARM')return 'charm';
   if(slot==='ARMOUR')return ['EPIC','LEGENDARY'].includes(item.rarity)?'plate':/mail|plate/i.test(name)?'mail':'coat';
   return /dagger|whisperfang/i.test(name)?'daggers':/staff/i.test(name)?'staff':/mace|sceptre/i.test(name)?'mace':/sword|edge|dawnbringer/i.test(name)?'sword':({MAGE:'staff',CLERIC:'mace',ROGUE:'daggers',WARRIOR:'sword'}[game.player.type]||'sword');
 }
-const GEAR_FRAME={sword:104,daggers:103,staff:130,mace:117,coat:101,mail:102,plate:102};
+const GEAR_FRAME={sword:104,daggers:103,staff:130,mace:117,coat:101,mail:102,plate:102,charm:131};
 function gearImg(scene,x,y,size,item){return scene.add.image(x,y,'kd',GEAR_FRAME[gearShape(item)]||104).setDisplaySize(size,size);}
 const rarityNum=r=>Phaser.Display.Color.HexStringToColor(RARITY_COL[r]||RARITY_COL.COMMON).color;
 const prettyName=v=>String(v||'').toLowerCase().replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -204,13 +205,13 @@ class PackScene extends Phaser.Scene{
     let sel=inv.find(r=>r.item.id===this.registry.get('packSel'))||inv.find(r=>r.equipped)||inv[0];
     this.sel=sel;
     // equipped slots
-    ['WEAPON','ARMOUR'].forEach((slot,i)=>{
-      const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=24+i*292,y=62;
-      this.add.rectangle(x,y,280,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+    ['WEAPON','ARMOUR','CHARM'].forEach((slot,i)=>{
+      const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=12+i*(Math.min(292,(W-24)/3)),y=62;
+      this.add.rectangle(x,y,Math.min(280,(W-24)/3-12),92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
       this.add.text(x+100,y+10,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
       if(row){this.add.rectangle(x+48,y+46,70,70,0x14100e).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+48,y+46,60,row.item);
         this.add.text(x+96,y+30,row.item.name,{fontFamily:'Georgia',fontSize:'17px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:176}});
-        this.add.text(x+96,y+66,'+'+row.item.power+' '+(slot==='WEAPON'?'attack':'armour'),{fontFamily:'Georgia',fontSize:'14px',color:'#f3e6d3'});}
+        this.add.text(x+96,y+66,'+'+row.item.power+' '+(slot==='WEAPON'?'attack':slot==='CHARM'?'attack and defence':'armour'),{fontFamily:'Georgia',fontSize:'14px',color:'#f3e6d3'});}
       else this.add.text(x+96,y+40,'Nothing equipped',{fontFamily:'Georgia',fontSize:'16px',color:'#776a5a'});
     });
     // grid
@@ -228,7 +229,7 @@ class PackScene extends Phaser.Scene{
     // detail column
     const dx=610;this.add.rectangle(dx,62,266,H-86,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
     if(sel){
-      const i=sel.item,cur=game.inventory.find(r=>r.equipped&&r.item.slot===i.slot),stat=i.slot==='WEAPON'?'attack':'armour',delta=i.power-(cur?.item.power||0);
+      const i=sel.item,cur=game.inventory.find(r=>r.equipped&&r.item.slot===i.slot),stat=i.slot==='WEAPON'?'attack':i.slot==='CHARM'?'power':'armour',delta=i.power-(cur?.item.power||0);
       this.add.rectangle(dx+133,130,120,120,0x14100e).setStrokeStyle(4,rarityNum(i.rarity));gearImg(this,dx+133,130,100,i);
       this.add.text(dx+133,200,prettyName(i.rarity)+' · '+prettyName(i.slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'}).setOrigin(.5,0);
       this.add.text(dx+133,222,i.name,{fontFamily:'Georgia',fontSize:'21px',color:RARITY_COL[i.rarity]||'#fff',align:'center',wordWrap:{width:240}}).setOrigin(.5,0);
@@ -241,7 +242,7 @@ class PackScene extends Phaser.Scene{
     const b=(id,label,dis,prim=false)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
     let html='';
     if(sel){
-      const i=sel.item,stat=i.slot==='WEAPON'?'attack':'armour',confirm=this.sellConfirm===i.id;
+      const i=sel.item,stat=i.slot==='WEAPON'?'attack':i.slot==='CHARM'?'power':'armour',confirm=this.sellConfirm===i.id;
       html+=b('p-eq',sel.equipped?'Equipped':'Equip',sel.equipped||!town,true)+
         b('p-up',i.upgrades===5?'Fully upgraded':`Improve +2 ${stat} · ${sel.upgradeCost} coins`,!town||i.upgrades===5||p.coins<sel.upgradeCost)+
         b('p-pr',sel.protected?'★ Protected':'☆ Protect',!town)+

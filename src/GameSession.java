@@ -465,6 +465,7 @@ public final class GameSession {
     /** One plain hint when equipment is missing, unequipped or far behind the current road. */
     private String gearAdvice(){
         for(Equipment.Slot slot:Equipment.Slot.values()){
+            if(slot==Equipment.Slot.CHARM)continue;
             String word=slot==Equipment.Slot.WEAPON?"weapon":"armour";
             Equipment worn=inventory.stream().filter(i->i.id().equals(equipped.get(slot))).findFirst().orElse(null);
             Optional<Equipment> better=inventory.stream().filter(i->i.slot()==slot&&(worn==null||i.power()>=worn.power()+3)).max(Comparator.comparingInt(Equipment::power));
@@ -479,7 +480,7 @@ public final class GameSession {
     private Equipment item(String id) { return inventory.stream().filter(i->i.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Item not found.")); }
     private void drop(boolean boss) {
         if(!boss && random.nextInt(100)>=55)return;
-        Equipment item=towerFloor>0
+        Equipment item=boss&&random.nextInt(100)<15?Equipment.charm(random,Math.min(player.getLevel(),enemy.getLevel()),Kingdoms.from(claimed,"ninepeaks")):towerFloor>0
             ? Equipment.drop(random,Math.min(player.getLevel(),enemy.getLevel()),boss,player.getPlayerClass())
             : route()!=null?routeDrop(boss,route()):Equipment.regionalDrop(random,player.getLevel(),boss,player.getPlayerClass(),area);
         if(inventory.size()>=30) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
@@ -488,7 +489,7 @@ public final class GameSession {
     private void applyEquipment() {
         int weapon=0,armour=0;player.equipAttribute(WeaponAttribute.NONE);
         for(Equipment item:inventory)if(item.id().equals(equipped.get(item.slot()))) {
-            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.power();player.equipAttribute(item.attribute());}else armour+=item.power();
+            if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2;armour+=item.power()-item.power()/2;}else armour+=item.power();
         }
         player.equipBonuses(weapon,armour);player.equipCrownArmour(inventory.stream().anyMatch(e->e.crownArmour()&&e.id().equals(equipped.get(Equipment.Slot.ARMOUR))));
     }

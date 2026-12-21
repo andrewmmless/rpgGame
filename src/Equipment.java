@@ -1,7 +1,7 @@
 import java.util.*;
 
 public record Equipment(String id, String name, Slot slot, Rarity rarity, int level, int power, int upgrades, WeaponAttribute attribute) {
-    public enum Slot { WEAPON, ARMOUR }
+    public enum Slot { WEAPON, ARMOUR, CHARM }
     public enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
     public Equipment(String id,String name,Slot slot,Rarity rarity,int level,int power,int upgrades) {
         this(id,name,slot,rarity,level,power,upgrades,WeaponAttribute.NONE);
@@ -15,6 +15,12 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
     }
     public boolean crownArmour(){return slot==Slot.ARMOUR&&rarity==Rarity.LEGENDARY&&name.equals("Crownfire plate");}
     public String effectDescription(){return crownArmour()?"Ember bulwark: while guarded, take 15% less incoming non-true damage and recover 2 resource per hit. Unguarded, take 10% more non-true damage.":attribute.description();}
+    /** A charm adds half its power to attack and half to defence. Found on bosses; one slot, a few named pieces per kingdom. */
+    public static final String[] PEAKS_CHARMS={"Jade talisman","Sword-spirit pendant","Cloudglass bead"},CIND_CHARMS={"Holy symbol","Prayer beads","Saint's relic"};
+    public static Equipment charm(Random random,int level,boolean peaks){
+        String[] names=peaks?PEAKS_CHARMS:CIND_CHARMS;
+        return new Equipment(UUID.randomUUID().toString(),names[random.nextInt(names.length)],Slot.CHARM,level>=31?Rarity.EPIC:Rarity.RARE,level,4+level/2,0,WeaponAttribute.NONE);
+    }
     public int value() { return 2 + level + rarity.ordinal() * 4 + upgrades * 2; }
     public int upgradeCost() { return 15 + level * 3 + upgrades * 15; }
     public Equipment upgrade() {

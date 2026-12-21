@@ -312,3 +312,6 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 Also wired: mount badge (shows while riding, world.js), grazing horse and trough (Cindergard capital props in `world-art.js`; no errors, but not yet seen on screen, so check placement).
 Deliberately not wired: `ui-stamina-bar` (there is no stamina mechanic, and the power rules say no extra resources), `map-continent-fog` and `ui-landmark-icons` (atlas polish; the icon cell order needs a look first).
 Still open: kingdom blend tile sheets, walkable bridges (the cloud bridge's cell is `walk.blocked`), door anchors for the cloud-hall stair and warehouse ramp, and a phone-size check of the new doors.
+
+### Charm slot (2026-12-21)
+`Equipment.Slot.CHARM`: one accessory slot. A charm's power is split between attack and defence (`GameSession.applyEquipment`). Bosses drop one about 15% of the time (`GameSession.drop`): Jade talisman, Sword-spirit pendant, Cloudglass bead (Nine Peaks) or Holy symbol, Prayer beads, Saint's relic (Cindergard). The backpack shows a third slot (`gear.js`, filler icon). Test: `web-tests/CharmTest.java`. Not done yet: unique charm effects, the natal weapon that grows with you, Faith-path rite hooks.
