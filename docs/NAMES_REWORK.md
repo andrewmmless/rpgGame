@@ -40,37 +40,67 @@ Nothing here is applied yet. Display names only: art file names and save data ke
 | Ancient Guardian | Pact Guardian |
 | Ashwing, the Red Wyrm | keep |
 
-## Cindergard techniques (owner: needs work; Nine Peaks names are fine)
-Style: plain words a knight, a priest, a hedge-wizard or a cutpurse would actually say. Fire is ember and cinder (the kingdom's name), no game words like "KO" or "Arcane". Also fixes two duplicate names (two moves called Sundering Blow, two called Judgement).
+## Cindergard techniques (second pass)
+**Theme:** Cindergard's faith keeps the Sacred Flame, the ember that never dies. Every class draws on it in its own way, the way holy-knight manhwa give each order one source of power (holy aura, holy fire) and name moves after it. Names are short and weighty, never jokey.
+- **Warrior = holy knight:** flame on the blade, oaths, the shield.
+- **Mage = flamebearer:** sacred fire. Ice becomes *pale flame*, a cold white fire, so it still fits the kingdom.
+- **Cleric = priest:** light, blessings, judgement.
+- **Rogue = the church's hidden blade:** ash, smoke, poison, the pyre.
 
 | Class | Now | Proposed |
 |---|---|---|
-| Warrior | KO Slash | Cleaving Strike |
-| Warrior | Rending Slash (evolved) | Rending Cleave |
-| Warrior | Rallying Breath (evolved) | Rallying Cry |
-| Warrior | Sundering Blow (level 25, duplicate) | Rampart Breaker |
-| Warrior | Shield Bash, Shield Slam, Second Wind, Execution, Headsman, Banner Sweep, Knight's Charge, Bulwark, Sundering Blow (trained) | keep |
+| Warrior | KO Slash | Flame Edge |
+| Warrior | Shield Bash | Oath Shield |
+| Warrior | Second Wind | Knight's Resolve |
+| Warrior | Execution | Verdict of the Blade |
+| Warrior | Rending Slash (evolved) | Searing Edge |
+| Warrior | Shield Slam (evolved) | Bastion Breaker |
+| Warrior | Rallying Breath (evolved) | Unbroken Resolve |
+| Warrior | Headsman (evolved) | Final Verdict |
+| Warrior | Banner Sweep (taught) | Banner of the Flame |
+| Warrior | Knight's Charge (taught) | Crusader's Charge |
+| Warrior | Bulwark | Bulwark of Faith |
+| Warrior | Sundering Blow (trained) | Sundering Blow |
+| Warrior | Sundering Blow (level 25) | Sacred Flame Sword |
 | Mage | Fireball | Ember Bolt |
-| Mage | Frostbolt | Hoarfrost |
-| Mage | Glacier Lance (evolved) | Hoarfrost Lance |
-| Mage | Arcane Focus | Kindle |
+| Mage | Frostbolt | Pale Flame |
+| Mage | Arcane Focus | Rekindle |
 | Mage | Meteor | Cinderfall |
-| Mage | Meteor Shower (evolved) | Cinder Rain |
-| Mage | Chain Spark (taught) | Wildfire |
-| Mage | Cinder Storm, Still Mind, Rime Spear, Cinder Lance, Ember Barrier, Starfall | keep |
-| Cleric | Judgement (level 25, duplicate) | Reckoning |
+| Mage | Cinder Storm (evolved) | Cinder Storm |
+| Mage | Glacier Lance (evolved) | Pale Flame Lance |
+| Mage | Still Mind (evolved) | Banked Embers |
+| Mage | Meteor Shower (evolved) | Rain of Cinders |
+| Mage | Chain Spark (taught) | Leaping Flame |
+| Mage | Rime Spear (taught) | Pale Spear |
+| Mage | Cinder Lance | Cinder Lance |
+| Mage | Ember Barrier | Wall of Embers |
+| Mage | Starfall (level 25) | Heaven's Pyre |
+| Cleric | Prayer | Prayer of Light |
+| Cleric | Smite | Smite |
+| Cleric | Renew | Hearthlight |
+| Cleric | Judgement | Divine Judgement |
+| Cleric | Benediction (evolved) | Benediction |
+| Cleric | Holy Lance (evolved) | Lance of Light |
+| Cleric | Grace (evolved) | Saint's Grace |
+| Cleric | Sunfall (evolved) | Sunfall |
+| Cleric | Greater Mending (taught) | Greater Blessing |
+| Cleric | Censure (taught) | Seal of Censure |
+| Cleric | Sanctuary | Sanctuary |
 | Cleric | Radiant Chains | Chains of Light |
-| Cleric | Prayer, Smite, Renew, Judgement, Benediction, Holy Lance, Grace, Sunfall, Greater Mending, Censure, Sanctuary | keep |
-| Rogue | Pocket Sand | Blinding Dust |
-| Rogue | Blinding Powder (evolved) | Choking Dust |
-| Rogue | Venom Strike | Poisoned Blade |
-| Rogue | Black Venom (evolved) | Nightshade |
-| Rogue | Deathmark | Mercy Stroke (the dagger blow that ends a fallen knight) |
-| Rogue | Reaper's Mark (evolved) | Last Mercy |
-| Rogue | Twin Fangs (evolved) | Twin Knives |
+| Cleric | Judgement (level 25) | Day of Reckoning |
+| Rogue | Backstab | Silent Blade |
+| Rogue | Pocket Sand | Ash Veil |
+| Rogue | Venom Strike | Nightshade Edge |
+| Rogue | Deathmark | Mark of the Pyre |
+| Rogue | Twin Fangs (evolved) | Twin Shadows |
+| Rogue | Blinding Powder (evolved) | Choking Ash |
+| Rogue | Black Venom (evolved) | Black Nightshade |
+| Rogue | Reaper's Mark (evolved) | Pyre's End |
+| Rogue | Gutting Cut (taught) | Gutting Cut |
 | Rogue | Vein Strike (taught) | Open Vein |
-| Rogue | Deathblossom (level 25) | Red Harvest |
-| Rogue | Backstab, Gutting Cut, Ambush, Smoke Step | keep |
+| Rogue | Ambush | Ambush |
+| Rogue | Smoke Step | Ash Step |
+| Rogue | Deathblossom (level 25) | Ashfall Dance |
 
 ## Nine Peaks people (Korean throughout)
 | Now | Proposed |
