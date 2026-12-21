@@ -2,7 +2,7 @@
 
 This pack fills the gaps in the Nine Peaks content that is already built: more building types for Cloud Gate, painted townsfolk, the tournament ladder, pill and manual icons, the first hidden cave, breakthrough effects and the full island map.
 
-Full plan for the island: `docs/NINE_PEAKS_PLAN.md`. About 50 images.
+Full plan for the island: `docs/NINE_PEAKS_PLAN.md`. About 57 images.
 
 **If ChatGPT can read and push to the GitHub repo**, send it this one message:
 > Read `docs/art-packs/PART-3.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each one with its exact file name in the folder it names, then commit and push to that same branch. Only add new image files under `resources/static/play/art/`; do not edit or delete any other file. Pull the latest branch right before you push, and never force-push. When you finish, list what you made and what you skipped.
@@ -95,6 +95,15 @@ Keep exactly this style for every image.
 - **fx-qi-gather.png**: "pale jade sparks spiralling inward to a point, getting brighter"
 - **fx-breakthrough.png**: "a burst of light shattering an invisible wall: cracks of light, then a shockwave ring, then fading motes"
 - **fx-realm-auras.png**: "not frames: 6 aura rings in one row, matching the six realm badges: bronze, silver, gold, jade, white-light, dark star. Each is a soft glowing ring seen from above"
+
+### I. Game HUD for fights and exploring → `resources/static/play/art/ui/`
+- **ui-hud-player-frame.png**: "Wide HUD panel, magenta background: dark lacquered wood with thin gold trim, a round portrait socket on the left, and two long empty bar slots stacked to its right (top longer for health, bottom for resource), plus a small square socket at the right end for a potion. Empty, no bars filled, no text."
+- **ui-bar-health.png**: "One long horizontal bar fill, magenta background: glossy red-to-crimson health fill with a bright highlight along the top, square pixel ends, plus under it in the same image a dark empty version of the same bar."
+- **ui-bar-resource.png**: "One long horizontal bar fill, magenta background: glossy blue qi/mana fill with a soft glow, plus under it a dark empty version."
+- **ui-bar-enemy.png**: "A wide enemy health bar frame for the top of the screen, magenta background: dark iron with a small skull-and-claw ornament on the left, empty bar inside, plus a second, grander version for bosses with gold horns and a jade gem."
+- **ui-potion-slot.png**: "A square HUD slot with a red potion inside and a small empty tab for a count, magenta background, plus a greyed-out empty version side by side."
+- **ui-technique-slot.png**: "A square technique slot for a skill bar, jade-and-gold frame, empty, magenta background, plus a version with a dark cooldown sweep covering half of it, side by side."
+- **ui-hazard-panel.png**: "A small vertical scroll-shaped HUD panel for showing a mission objective, cream paper with red cord, empty, magenta background."
 
 ### H. The whole island → `resources/static/play/art/world/`
 - **map-ninepeaks-island.png**: "A wide 16:9 painted pixel-art map of a large mountain island seen from high above. South: a warm shore with a harbour town and a green valley with a small mountain town at its centre. Middle: a jade-green river winding through deep gorges with waterfalls and a stilt town, and a dark marsh on the west bank. North: a ring of eight mountains, each different (one with a pagoda, one with a bronze bell monastery, one with a red lotus temple, one green and misty with poison, one with storm clouds, one with a moon-pale lake), around a ninth, tallest peak in the centre rising above a sea of clouds, with ruined palace roofs at its top. Sea all around. No text, no labels."
