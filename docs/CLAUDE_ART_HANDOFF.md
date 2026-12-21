@@ -1,0 +1,70 @@
+# Wayfarer — Claude art integration handoff
+
+## Paste this into Claude
+
+> Integrate the new original Wayfarer art in `resources/static/play/art/` into the existing game. Work on the current Wayfarer branch, not the old local Java-only main branch. Do not overwrite game logic, progression, saves, combat rules, map coordinates, or networking. Read this handoff and existing `docs/ART_ASSETS.md`, then inspect the actual frontend loaders and renderer before changing anything. Use the filename mappings already documented there. Implement an art-first visual overhaul for BOTH The Nine Peaks and Cindergard (not just Nine Peaks). Prioritize the opening experience, combat composition, boss identity, world presentation, and town visuals. Keep old artwork as a per-asset fallback. Test the game in the browser after each major integration step. Prefer one reusable asset registry and render pipeline over hard-coded per-screen hacks. Ensure the result is exceptionally cohesive, readable, performant, and atmospheric. Follow the implementation details below.
+
+## Delivered files
+
+All generated PNGs are in the repository working directory. They are separated by region and purpose, with their original atlas sheets preserved for recropping.
+
+| Directory | PNGs | Contents |
+|---|---:|---|
+| `ninepeaks/` | 36 | All four heroes (front and side-walk), seven NPCs, five regular enemies, four bosses, six buildings/props, six scenery backdrops |
+| `cindergard/` | 83 | Four heroes (front and side-walk), five named NPCs, eight villagers plus combined villager strip, 20 enemies, seven bosses, ten backdrops, 11 buildings, 12 props plus combined prop sheet |
+| `ui/` | 75 | Individual skill, item, status and rarity icons, and their category sheets |
+| `combat/` | 1 | Eight-icon status strip |
+| `world/` | 10 | Four settlement markers, two illustrated maps, title art, two loading scenes, bonus two-lands scene |
+| `_atlases/` | 11 | Original unsplit PNG atlas sources and the repeatable PowerShell splitter |
+
+**205 runtime PNGs**, plus 11 source atlases. There are 72 icon designs: 40 skill icons, 16 item icons, 8 statuses, 4 rarity frames and 4 settlement markers.
+
+The source sheet layouts and all split filename mappings are encoded in `_atlases/Split-ArtAtlas.ps1`. The splitter uses Windows PowerShell, crops exact cells or adjusted regions, and removes the keyed magenta background from sprites/icons while preserving opaque scenes. The atlas originals remain untouched. Run with:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File resources/static/play/art/_atlases/Split-ArtAtlas.ps1
+```
+
+An individual icon asset uses descriptive names such as `ui/icon-warrior-shield-bash.png`, `ui/icon-cultivation-azure-wave-palm.png`, `ui/icon-items-sword.png`, `ui/icon-status-poison.png`, and `ui/icon-rarity-legendary.png`. Prefer these over splitting a category sheet at runtime (especially because generated icon cells vary slightly in sizes).
+
+## Priority 1 — scenic backdrops and combat
+
+- Route each scene ID to the correct region's `bg-*.png`. Use the full illustration as a background rather than layering new flat mountain geometry over it.
+- Preserve scene aspect ratio, use cover/crop with a suitable focal point, and draw the actors OVER the background. Position feet on the visible ground/arena, not against the horizon or floating above the floor.
+- On wide screens, avoid stretching the atlas crops; their aspect ratios vary (roughly 1.5:1 to 2:1). Adapt via cover, safe cropping or subtle extended blurred backdrop behind the original image.
+- Integrate all new enemies and bosses by canonical name, using distinct art for the Heart Demon. The dragon should be much larger than an ordinary enemy but fit comfortably in the scene. Don't allow weapon silhouettes to overlap HUD.
+- Make the lighting atmospheric but restrained, with code-generated haze, drifting particles, embers, motes, smoke, lantern glow, ambient shadows, and a very subtle foreground vignette where appropriate. Keep battle text readable.
+- Prefer hero/enemy combat sprites of a sufficiently large display size to retain their detail. Avoid aggressively reducing all new art to a 16x24 source image; use controlled scaling and grounded shadows.
+
+## Priority 2 — heroes, NPCs, towns
+
+- Replace placeholder heroes and named NPCs with corresponding region PNG files. Front poses are idle/combat; side poses are a single walking pose (not full walk cycles). Mirror the side pose as needed, and use a subtle code-driven step bob or stride animation, preserving the old multi-frame animation as fallback.
+- Use consistent foot anchors (center/bottom), crop or account for transparent padding, and maintain collision boxes independently of visual bounds. Preserve character customization and equipment logic.
+- Replace building visuals without changing their actual footprints or entrances. Implement appropriate visual depth by sorting buildings/props/actors on ground anchor Y. Make tall buildings transparent/fade only when they occlude the player if needed. Place props in meaningful clusters instead of evenly scattered clutter.
+- Nine Peaks: jade/ink mountains, red lacquer gates, mist, bamboo and sect architecture. Cindergard: white/gold cathedrals, royal-blue accents, warm autumn foliage, medieval architecture. Both should be recognizably the same game but culturally distinct.
+
+## Priority 3 — UI, world and title
+
+- Use generated skill/item/status icons in appropriate slots. Map icons by stable semantic IDs rather than position in source atlases; use old text/icon fallback for missing IDs. Preserve labels, accessibility, tooltips, keyboard controls and clickable area sizes.
+- Build panels, buttons, bars, portrait frames and hover/disabled states in CSS/code rather than rasterizing them. Dark wood/ink-toned backgrounds, restrained gold accents, subtle bevels, readable typography, consistent margins; avoid a highly ornate frame around every minor element.
+- Use `world/title-key-art.png` as the title art and `loading-1.png`, `loading-2.png` as regional loading screens. Overlay live game title/UI separately with good contrast; the illustrations contain no text.
+- Use the two illustrated maps as optional region overview/quest-map illustrations. They are illustrative, NOT exact gameplay coordinate maps. Keep the real interactive map's data and positions accurate. Use the four settlement markers as map icons.
+
+## Priority 4 — dynamic effects (code, deliberately not image-gen)
+
+Implement or improve reusable effects for slash, impact, block, fire, frost, holy light, healing, poison, needle projectiles, qi palm, Heart Demon smoke, level-up and cultivation breakthrough. These were intentionally left to code to limit image-generation usage and gain smoother animation. Use short pooled particles, sprite trails, directional arcs, tint transitions, easing, and light flashes. Use the status atlas for persistent statuses. Do not use heavy perpetual filters, constant screen shake, or massive opaque effect overlays.
+
+Keep existing tiles/terrain and code-based water, weather, fog, lighting, moving particles where appropriate. Refine these rather than replacing all of them. UI panels/buttons/bars remain code-rendered by design.
+
+## Asset QA and performance
+
+- All assets are new original generated artwork. Sprite atlases were mechanically split and chroma keyed. Inspect individual assets against the actual dark and light scenery. Some edges may have residual magenta pixels or contamination from a neighboring generated cell; fix from source atlases if visible. Crops were spot-checked, not individually retouched or tested in-game.
+- Most sprites are much higher resolution than the existing 16px tiles. Treat these as source textures; use sensible rendered sizes, transparent padding and consistent anchors. Don't make raster art fill an arbitrary square or distort aspect ratios.
+- Generated skill icon frames vary slightly in size; render in uniform UI slots after normalizing the visible bounds. Last row of the Cindergard enemy sheet has wider dragon art and adjusted crops.
+- Preload the player, visible enemies and current scene only. Lazy-load other regions/backgrounds/props; cache loaded textures. Use texture atlas packing or optimized runtime formats if useful. Keep originals available, but exclude the original `_atlases/` source folder from production bundles if practical.
+- Gracefully fallback on load errors. Do not block first paint on all 205 runtime PNGs. Do not request hundreds of files at initial load.
+- Test title, new character creation for both homelands, map navigation, town scenes, regular fights, all available boss fights, inventory, skills, status effects, and low-resolution/mobile layout. Verify no clipping, stretching, severe alpha fringes, confusing icon mapping or changes to game mechanics.
+
+## Repository note
+
+These assets and this handoff were written to the local `rpgGame` working directory. At generation time the local checkout was the older `main` branch, while the updated art handoff was retrieved from `claude/amazing-cannon-q0p743` on GitHub. The files are uncommitted; move/copy or stage them on the actual active Wayfarer branch carefully (do not replace unrelated files). Claude should verify branch and working-tree status before committing, and should not attempt to merge the old Java-only checkout over active game development.
