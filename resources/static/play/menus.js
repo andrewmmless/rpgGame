@@ -2,9 +2,10 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class TitleScene extends Phaser.Scene{
   constructor(){super('title');}
-  preload(){kload(this);artNeed(this,'bg-two-lands');this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this,true);/* the title shows no hero: draw it first, fetch the hero strips after */artNeed(this,'bg-two-lands');this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
+    if(game.player&&game.player.type)this.time.delayedCall(300,()=>artLoad(this,heroArtAll(game.player.type)));
     worldIcons(this);
     const S=48,tile=(x,y,f,d=1)=>this.add.image(x*S,y*S,'kt',f).setOrigin(0).setScale(3).setDepth(d);
     const key=artCover(this,'bg-two-lands',-OFFX,0,W+OFFX,H);
