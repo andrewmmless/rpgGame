@@ -4,6 +4,12 @@ const setMenu=o=>{menu.hidden=!o;cog.setAttribute('aria-expanded',String(o));};
 cog.onclick=e=>{e.stopPropagation();setMenu(menu.hidden);};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);e.stopPropagation();}},true);
+// Power aura: the glow under a strong hero on the map. Same switch as the V key (world.js), saved in the browser.
+const auraSw=document.getElementById('s-aura-sw'),auraOn=()=>{try{return localStorage.getItem('wf-aura')!=='off';}catch(e){return true;}};
+const syncAura=()=>{auraSw.classList.toggle('on',auraOn());document.getElementById('s-aura').setAttribute('aria-checked',String(auraOn()));};
+document.getElementById('s-aura').onclick=e=>{e.stopPropagation();const on=!auraOn();try{localStorage.setItem('wf-aura',on?'on':'off');}catch(err){}
+  const m=window.__wf&&window.__wf.scene.getScene('map');if(m)m.auraOff=!on;syncAura();};
+window.addEventListener('wf-aura',syncAura);
 document.getElementById('s-sound').onclick=e=>{e.stopPropagation();FX.toggleMute();syncSound();};
 document.getElementById('s-full').onclick=()=>{setMenu(false);const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(err){}};
 document.getElementById('s-help').onclick=()=>{setMenu(false);window.dispatchEvent(new KeyboardEvent('keydown',{key:'h',bubbles:true}));};
@@ -17,4 +23,4 @@ document.getElementById('s-heroes').onclick=async()=>{setMenu(false);
   }catch(err){alert('Could not load your heroes.');}
 };
 document.getElementById('s-out').onclick=async()=>{try{const c=await (await fetch('/api/csrf')).json();await fetch('/api/logout',{method:'POST',headers:{[c.headerName]:c.token}});}catch(err){}location.href='/play/index.html';};
-syncSound();
+syncSound();syncAura();

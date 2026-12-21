@@ -80,12 +80,12 @@ public final class GameSession {
             case "treasury" -> {inTown();say(SectLife.buy(value,player,claimed));player.configureBuild(claimed,cleared);}
             case "ladder" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
-                enemy=SectLife.startLadder(player,claimed);towerFloor=0;room=0;combat=newFight();mode=Mode.COMBAT;
+                enemy=SectLife.startLadder(player,claimed);towerFloor=0;room=0;area=homeArea();combat=newFight();mode=Mode.COMBAT;
                 say(SectLife.ladderLine(claimed));say("Tournament bout: health, resource and potions are restored afterward. Dodge when the red ring closes.");
             }
             case "breakthrough" -> {
                 inTown();claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));
-                enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;combat=newFight();mode=Mode.COMBAT;
+                enemy=Ascension.startTrial(player,claimed);towerFloor=0;room=0;area=homeArea();combat=newFight();mode=Mode.COMBAT;
                 say("You close your eyes. When you open them, you are facing yourself, wearing a cruel smile. No potions here: only your own strength. Dodge when the red ring closes.");
             }
             case "side_turnin" -> {inTown();say(Chapters.turnIn(value,player,inventory,claimed));}
@@ -97,12 +97,12 @@ public final class GameSession {
             case "cave" -> {
                 inTown();Caves.Cave cave=Caves.get(Integer.parseInt(value));require(Kingdoms.from(claimed,"ninepeaks"),"Only Nine Peaks disciples know the way.");require(Caves.open(cave,claimed,cleared),"The way is hidden. Clear "+SubArea.get(cave.route()).name()+" first.");require(!claimed.contains(Caves.key(cave.id())),"You have already taken this cave's prize.");require(player.getLevel()>=Math.max(1,cave.level()-4),"The guardian is far beyond you. Come back near level "+cave.level()+".");require(!player.isDead(),"Rest before you go in.");
                 claimed.add("rival:active:"+(100+cave.id()));claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
-                enemy=Caves.enemy(cave);combat=newFight();mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
+                enemy=Caves.enemy(cave);area=SubArea.get(cave.route()).area();combat=newFight();mode=Mode.COMBAT;say(cave.opening());say("Hidden cave: health, resource and potions are restored afterward. No death penalty.");
             }
             case "rival" -> {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
                 claimed.add("rival:active:"+duel.id());claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());
-                enemy=RivalEncounters.enemy(duel);combat=newFight();mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
+                enemy=RivalEncounters.enemy(duel);area=SubArea.get(duel.route()).area();combat=newFight();mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
             }
             case "vigil" -> {
                 inTown();require(Ranks.active(claimed),"Your homeland keeps no vigil.");require(player.getLevel()>=Ranks.AT[3],"The Vigil is held for Champions (level "+Ranks.AT[3]+").");require(!claimed.contains("vigil:done"),"You have kept your Vigil.");
@@ -233,7 +233,7 @@ public final class GameSession {
             case "tutorial" -> {
                 inTown();require(!claimed.contains("tutorial:done"),"You have already proven yourself at the gate.");require(!player.isDead(),"Rest first.");
                 claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.add("tutorial:active");
-                enemy=new Enemy("Stray Wolf",1,Math.max(40,player.getAttackPower()*6),4,1,3,6,12,12);towerFloor=0;room=0;
+                enemy=new Enemy("Stray Wolf",1,Math.max(40,player.getAttackPower()*6),4,1,3,6,12,12);towerFloor=0;room=0;area=homeArea();
                 combat=newFight();mode=Mode.COMBAT;
                 say(Cultivation.from(claimed)?"Elder Haneul: ‘A stray from the mountain. Show me how you fight. I will step in if it goes badly.’":"Elin: ‘A stray from the woods. Show me how you fight. I will step in if it goes badly.’");
             }
@@ -374,6 +374,8 @@ public final class GameSession {
     private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
     /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
     private CombatEngine newFight(){RealTime.clear(claimed);return new CombatEngine(player,enemy,random);}
+    /** Fights that start in town (the first lesson, the ladder, trials) take place in the homeland's first region: its backdrop and its dodge rule. */
+    private Area homeArea(){return Kingdoms.from(claimed,"ninepeaks")?Area.CLOUDFOOT_VALLEY:Area.WHISPERING_WOODS;}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
         require(actionFight(),"There is no real-time fight here.");

@@ -55,3 +55,19 @@ For each ground below: a 4x4 sheet of 16 **seamless** variants (not edge pieces)
 
 ## G. Extras
 - Three more bridge pieces already exist; also needed: **bridge-wood-plank-v2.png** and **bridge-stone-long-v2.png** in the same style but 3 cells wide and 1 cell tall so they can be laid across a river.
+
+## H. Map scenery (replaces the last code-drawn art on the area map)
+The area map still draws its thousands of trees, rocks and reeds in code (small flat silhouettes from `kingdomProp` in `play/world-art.js`). They read as placeholders next to the painted ground and buildings. For each region below: **one horizontal strip of 6 cells, 64x72 px per cell**, transparent background, the object standing on the bottom edge of its cell, lit from the top left, drawn at the same scale as the painted village houses (a tree is about one and a half houses tall). Vary the shapes so a forest of them does not repeat: two large, two medium, two small.
+- **scenery-kings-forest.png**: broad autumn oaks (gold, rust, a little green).
+- **scenery-stonefang.png**: grey crags and boulders with moss.
+- **scenery-crown-estates.png**: neat green oaks and a clipped hedge clump.
+- **scenery-lanternfall.png**: dark heath pines, one dead pine.
+- **scenery-ashwatch.png**: scorched rock spires, ash-grey.
+- **scenery-saltreach.png**: dune grass and driftwood, two sea rocks.
+- **scenery-reedwater.png**: tall reed clumps and cattails, one willow.
+- **scenery-march.png**: lone field oaks, a hay stook, a stone cairn.
+- **scenery-cloudfoot.png**: misty mountain pines and a flowering plum.
+- **scenery-jade-gorge.png**: green karst rocks and bamboo clumps.
+- **scenery-sect-peaks.png**: weathered stone pillars, a gnarled pine on rock.
+- **scenery-heavens-ridge.png**: wind-bent pines and pale cloud-stone crags.
+Wiring note for Claude: `kingdomProp` picks one of these cells per prop (same seeded variant as now) and keeps the code silhouette only as a fallback while the strip loads. The props are already culled by camera cell (`cullProps` in world.js), so the count is not a performance problem.

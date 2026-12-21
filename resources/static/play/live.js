@@ -31,7 +31,7 @@ class LiveFight{
     this.hz=s.add.text(s.cameras.main.width-14,64,'',{align:'right',fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',backgroundColor:'#1a120cdd',padding:{x:10,y:6},stroke:'#000',strokeThickness:2,lineSpacing:3}).setOrigin(1,0).setScrollFactor(0).setDepth(60);
     const kb=s.input.keyboard;
     kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-C',()=>this.charge());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
-    const ts=()=>this.strike(),td=()=>this.dodge();s.game.events.on('touchStrike',ts);s.game.events.on('touchDodge',td);s.events.once('shutdown',()=>{s.game.events.off('touchStrike',ts);s.game.events.off('touchDodge',td);});
+    const ts=()=>this.strike(),td=()=>this.dodge(),tc=()=>this.charge();s.game.events.on('touchStrike',ts);s.game.events.on('touchDodge',td);s.game.events.on('touchCharge',tc);s.events.once('shutdown',()=>{s.game.events.off('touchCharge',tc);s.game.events.off('touchStrike',ts);s.game.events.off('touchDodge',td);});
     s.input.mouse&&s.input.mouse.disableContextMenu();
     s.input.on('pointerdown',p=>{if(p.y>H||TouchPad.on(p))return;if(p.rightButtonDown())this.dodge();else this.strike();});
     s.registry.set('noNav',true);s.registry.set('coHotbar',true);s.registry.set('hint','');
@@ -134,7 +134,7 @@ class LiveFight{
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
-    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>Space strike · C charged strike · Shift dodge as the red ring closes · 1–'+this.abil.length+' techniques</p>'+
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the red ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the red ring closes'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';

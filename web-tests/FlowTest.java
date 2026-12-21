@@ -61,4 +61,10 @@ class FlowTest {
         assertEquals(Set.of("rt:flow:3","rt:shield:5","rt:shieldInit:1","rt:ult:9"),f);
         RealTime.clear(f);assertTrue(f.isEmpty());
     }
+    @Test void theFirstLessonTakesPlaceInTheHomelandsFirstRegion(){
+        GameSession peaks=NinePeaksTest.disciple(PlayerClass.MAGE,2);peaks.command("tutorial","");
+        assertEquals(Area.CLOUDFOOT_VALLEY,peaks.view().get("area"),"Nine Peaks disciples train at Cloud Gate, with the valley's dodge rule");
+        GameSession cind=new GameSession(new Warrior("C"),new Random(2));cind.command("tutorial","");
+        assertEquals(Area.WHISPERING_WOODS,cind.view().get("area"));
+    }
 }

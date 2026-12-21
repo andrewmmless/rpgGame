@@ -21,6 +21,7 @@ class TouchPad{
     const rx=CW-OFFX*2>0?W-90:W-90;
     this.strikeB=mk(rx,H-110,38,'⚔',0xb5532a,on=>{if(on)ui.game.events.emit('touchStrike');});
     this.dodgeB=mk(rx-92,H-70,30,'DODGE',0x2f6f8f,on=>{if(on)ui.game.events.emit('touchDodge');});
+    this.chargeB=mk(rx-100,H-152,25,'CHARGE',0x8a5a1a,on=>{if(on)ui.game.events.emit('touchCharge');});
     this.actB=mk(rx-8,H-200,28,'A',0x3b7a4a,on=>{if(on)ui.game.events.emit('uiInteract');});
     ui.time.addEvent({delay:40,loop:true,callback:()=>this.tick()});
     ui.events.once('shutdown',()=>this.c.destroy());
@@ -29,7 +30,7 @@ class TouchPad{
     const ui=this.ui,sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui'&&x.keys);
     const pl=typeof game!=='undefined'&&game&&game.player,open=ui.entries&&ui.entries.length>0&&!ui.hud?.techOn;
     const fight=!!(sc&&ui.hud?.techOn),show=!!(sc&&pl&&!open&&!ui.pathLayer);
-    this.c.setVisible(show);this.vis(this.strikeB,fight);this.vis(this.dodgeB,fight);this.vis(this.actB,!fight);
+    this.c.setVisible(show);this.vis(this.strikeB,fight);this.vis(this.dodgeB,fight);this.vis(this.chargeB,fight&&!!sc.live);this.vis(this.actB,!fight);
     if(!sc)return;
     for(const k of ['LEFT','RIGHT','UP','DOWN']){const key=sc.keys[k];if(!key)continue;
       if(this.dir[k]&&show){key.isDown=true;this.held[k]=true;}else if(this.held[k]){key.isDown=false;this.held[k]=false;}

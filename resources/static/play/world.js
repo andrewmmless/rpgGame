@@ -171,7 +171,7 @@ class MapScene extends Phaser.Scene{
 
     if(!this.hero.artIdle)this.tweens.add({targets:this.hero,scaleY:this.hero.scaleY*1.06,yoyo:true,repeat:-1,duration:450});
     this.auraOff=localStorage.getItem('wf-aura')==='off';
-    this.input.keyboard.on('keydown-V',()=>{this.auraOff=!this.auraOff;localStorage.setItem('wf-aura',this.auraOff?'off':'on');flash('Power aura '+(this.auraOff?'off':'on')+' (V)');});
+    this.input.keyboard.on('keydown-V',()=>{this.auraOff=!this.auraOff;localStorage.setItem('wf-aura',this.auraOff?'off':'on');window.dispatchEvent(new Event('wf-aura'));flash('Power aura '+(this.auraOff?'off':'on')+' (V)');});
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
