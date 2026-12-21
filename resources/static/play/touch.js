@@ -14,7 +14,10 @@ class TouchPad{
       this.c.add([g,t]);g._t=t;return g;};
     this.vis=(b,on)=>{b.setVisible(on);b._t.setVisible(on);};
     const D=(k)=>on=>{this.dir[k]=on?1:0;};
-    mk(px-R*1.7,py,R,'◀',0x000000,D('LEFT'));mk(px+R*1.7,py,R,'▶',0x000000,D('RIGHT'));mk(px,py-R*1.7,R,'▲',0x000000,D('UP'));mk(px,py+R*1.7,R,'▼',0x000000,D('DOWN'));
+    const hub=ui.add.circle(px,py,R*.55,0x000000,.3).setStrokeStyle(2,0xffd98a,.5);this.c.add(hub);
+    const arrow=(x,y,dx,dy,k)=>{mk(x,y,R,'',0x000000,D(k));const a=R*.42,g=ui.add.graphics({x,y}),pt=(u,v)=>[u*dx-v*dy,u*dy+v*dx];
+      const [p1,p2,p3]=[pt(a,0),pt(-a*.7,a*.85),pt(-a*.7,-a*.85)];g.fillStyle(0xffffff,.95).fillTriangle(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);this.c.add(g);};
+    const d=R*1.65;arrow(px-d,py,-1,0,'LEFT');arrow(px+d,py,1,0,'RIGHT');arrow(px,py-d,0,-1,'UP');arrow(px,py+d,0,1,'DOWN');
     const rx=CW-OFFX*2>0?W-90:W-90;
     this.strikeB=mk(rx,H-110,38,'⚔',0xb5532a,on=>{if(on)ui.game.events.emit('touchStrike');});
     this.dodgeB=mk(rx-92,H-70,30,'DODGE',0x2f6f8f,on=>{if(on)ui.game.events.emit('touchDodge');});
