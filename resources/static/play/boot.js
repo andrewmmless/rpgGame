@@ -19,6 +19,7 @@ if(!bootScene && (game.coopActive||game.mode==='TOWN')){
 const needsIntro=()=>{try{return game.mode==='TOWN'&&!(game.claimed||[]).includes('tutorial:done')&&!(game.kills>0)&&(game.player.level||1)===1&&!localStorage.getItem(introKey());}catch(e){return false;}};
 const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?(needsIntro()?'opening':'map'):game.mode==='COMBAT'?(game.action?'route':'combat'):TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
+(function waitReady(){const b=document.getElementById('boot');if(!b)return;let n=0;(function f(){const g=window.__wf;const up=g&&g.scene&&g.scene.getScenes(true).some(x=>x.sys.settings.key!=='ui');if(up||++n>900){b.classList.add('done');setTimeout(()=>b.remove(),500);}else requestAnimationFrame(f);})();})();
 window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;
         const s=g.scene.getScenes(true).find(s=>s.hero&&['map','town','village'].includes(s.sys.settings.key));if(s)g.registry.set('resume',{k:s.sys.settings.key,x:s.hero.x,y:s.hero.y});

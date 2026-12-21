@@ -49,6 +49,8 @@ public class WebSecurity {
         http.logout(logout -> logout.logoutUrl("/api/logout").logoutSuccessHandler((req,res,auth)->res.setStatus(204)));
         http.exceptionHandling(errors -> errors.authenticationEntryPoint((req,res,error)->res.setStatus(401)));
         http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")));
+        http.headers(h->h.cacheControl(c->c.disable()));
+        http.addFilterBefore(new CachePolicy(),UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new AuthThrottle(),UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
@@ -67,6 +69,21 @@ public class WebSecurity {
                 res.setStatus(429);res.setContentType("application/json");res.getWriter().write("{\"error\":\"Too many sign-in attempts. Try again in ten minutes.\"}");return;
             }
             chain.doFilter(req,res);
+        }
+    }
+
+    /** Spring Security marks every response no-store, which made the browser re-download 2.5 MB on every visit. Game data stays no-store; painted art and the engine are cached for a day; scripts revalidate (a 304 costs almost nothing). */
+    static final class CachePolicy extends OncePerRequestFilter {
+        @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain) throws ServletException,IOException {
+            String path=req.getRequestURI();
+            if(path.startsWith("/api")){res.setHeader("Cache-Control","no-store");chain.doFilter(req,res);return;}
+            boolean heavy=path.startsWith("/play/art/")||path.endsWith("phaser.min.js");
+            final String value=heavy?"public, max-age=86400":"no-cache";
+            res.setHeader("Cache-Control",value);
+            chain.doFilter(req,new HttpServletResponseWrapper(res){
+                @Override public void setHeader(String n,String v){if(!"Cache-Control".equalsIgnoreCase(n))super.setHeader(n,v);}
+                @Override public void addHeader(String n,String v){if(!"Cache-Control".equalsIgnoreCase(n))super.addHeader(n,v);}
+            });
         }
     }
 }
