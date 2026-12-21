@@ -40,16 +40,37 @@ Nothing here is applied yet. Display names only: art file names and save data ke
 | Ancient Guardian | Pact Guardian |
 | Ashwing, the Red Wyrm | keep |
 
-## Cindergard techniques (until Cindergard's own classes are decided)
-| Now | Proposed |
-|---|---|
-| KO Slash | Cleaving Strike |
-| Pocket Sand | Blinding Dust |
-| Fireball | Ember Bolt |
-| Frostbolt | Hoarfrost Bolt |
-| Arcane Focus | Hearth Focus |
-| Meteor | Falling Star |
-| Shield Bash, Execution, Smite, Renew, Judgement, Backstab, Venom Strike, Deathmark | keep |
+## Cindergard techniques (owner: needs work; Nine Peaks names are fine)
+Style: plain words a knight, a priest, a hedge-wizard or a cutpurse would actually say. Fire is ember and cinder (the kingdom's name), no game words like "KO" or "Arcane". Also fixes two duplicate names (two moves called Sundering Blow, two called Judgement).
+
+| Class | Now | Proposed |
+|---|---|---|
+| Warrior | KO Slash | Cleaving Strike |
+| Warrior | Rending Slash (evolved) | Rending Cleave |
+| Warrior | Rallying Breath (evolved) | Rallying Cry |
+| Warrior | Sundering Blow (level 25, duplicate) | Rampart Breaker |
+| Warrior | Shield Bash, Shield Slam, Second Wind, Execution, Headsman, Banner Sweep, Knight's Charge, Bulwark, Sundering Blow (trained) | keep |
+| Mage | Fireball | Ember Bolt |
+| Mage | Frostbolt | Hoarfrost |
+| Mage | Glacier Lance (evolved) | Hoarfrost Lance |
+| Mage | Arcane Focus | Kindle |
+| Mage | Meteor | Cinderfall |
+| Mage | Meteor Shower (evolved) | Cinder Rain |
+| Mage | Chain Spark (taught) | Wildfire |
+| Mage | Cinder Storm, Still Mind, Rime Spear, Cinder Lance, Ember Barrier, Starfall | keep |
+| Cleric | Judgement (level 25, duplicate) | Reckoning |
+| Cleric | Radiant Chains | Chains of Light |
+| Cleric | Prayer, Smite, Renew, Judgement, Benediction, Holy Lance, Grace, Sunfall, Greater Mending, Censure, Sanctuary | keep |
+| Rogue | Pocket Sand | Blinding Dust |
+| Rogue | Blinding Powder (evolved) | Choking Dust |
+| Rogue | Venom Strike | Poisoned Blade |
+| Rogue | Black Venom (evolved) | Nightshade |
+| Rogue | Deathmark | Mercy Stroke (the dagger blow that ends a fallen knight) |
+| Rogue | Reaper's Mark (evolved) | Last Mercy |
+| Rogue | Twin Fangs (evolved) | Twin Knives |
+| Rogue | Vein Strike (taught) | Open Vein |
+| Rogue | Deathblossom (level 25) | Red Harvest |
+| Rogue | Backstab, Gutting Cut, Ambush, Smoke Step | keep |
 
 ## Nine Peaks people (Korean throughout)
 | Now | Proposed |
