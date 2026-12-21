@@ -2,7 +2,7 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,['villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -36,7 +36,7 @@ class MapScene extends Phaser.Scene{
     const roadTiles=mainRoad.map(cell=>cell.split(',').map(Number));
     const trailheads=[];
     const sites=SURVEY_SITES.map(([id,fx,fy,title,style,story])=>{
-      const tx=Math.round(fx*COLS),ty=Math.round(fy*ROWS);
+      const tx=Math.round(fx*WORLD_BASE_COLS),ty=Math.round(fy*ROWS);
       let nearest=null,distance=Infinity;
       for(const pt of roadTiles){
         const d=(pt[0]-tx)**2+(pt[1]-ty-1)**2;
@@ -61,7 +61,7 @@ class MapScene extends Phaser.Scene{
     const pools=[[.12,.12,9,5],[.22,.30,13,7],[.30,.64,18,9],[.12,.82,21,9],
       [.57,.19,17,8],[.68,.35,11,7],[.80,.21,14,8],[.81,.68,20,9],
       [.55,.82,18,10],[.88,.87,15,8],[.16,.57,12,7],[.38,.26,15,9]]
-      .map(([x,y,rx,ry])=>[Math.round(x*COLS),Math.round(y*ROWS),rx,ry]);
+      .map(([x,y,rx,ry])=>[Math.round(x*WORLD_BASE_COLS),Math.round(y*ROWS),rx,ry]);
     const water=new Set();
     for(const [mx,my,rx,ry] of pools){
       for(let y=my-ry;y<=my+ry;y++)for(let x=mx-rx;x<=mx+rx;x++){
@@ -442,7 +442,17 @@ class MapScene extends Phaser.Scene{
         if(!n.open){flash(n.label+': reach this region first.');continue;}
         if(game.mode!=='TOWN'){flash('Finish your expedition first.');continue;}
         this.enterVillage(n);return;}}
-    this.horse.setVisible(!!mounted).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
+    {// a painted gallop: rider and horse drawn as one figure (falls back to the old horse shape without the art)
+      const b=heroArtName(null,false).slice(5),G='hero-'+b+'-ride-gallop4',I='hero-'+b+'-ride-idle4',ok=!!mounted&&ART_FILES[G]&&artReady(this,G)&&artReady(this,I);
+      if(!this.rideImg){this.rideImg=this.add.image(0,0,'__DEFAULT').setVisible(false).setDepth(10.2);}
+      if(ok){
+        const moving=dx||dy||this.target,n=moving?G:I,fr=Math.floor(time/(moving?85:230))%4;
+        this.rideImg.setFlipX(!!this.hero.flipX);artPose(this.rideImg,n,fr,112,26);
+        this.rideImg.setPosition(this.hero.x,this.hero.y+26).setVisible(true);
+      }else this.rideImg.setVisible(false);
+      this.hero.setAlpha(ok?0:1);
+      this.horse.setVisible(!!mounted&&!ok).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
+    }
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}

@@ -10,6 +10,8 @@ lastLevel=game.player.level;
 game.regions.filter(r=>!r.kingdom||r.kingdom==='cindergard').forEach((r,i)=>nodes.push({id:r.id,kind:'region',art:regionArt[r.id]||'woods',label:r.name,region:r,...px(regionPos[i]),open:r.unlocked}));
 (()=>{const VV=['hearthglen','stonefang','lanternfall','ashwatch','saltreach'],POS={hearthglen:[24,46],stonefang:[62,12],lanternfall:[68,38],ashwatch:[84,72],saltreach:[34,74]},NM={hearthglen:'Hearthglen',stonefang:'Stonefang Camp',lanternfall:'Lanternfall',ashwatch:'Ashwatch',saltreach:'Saltreach'},RG={hearthglen:'WHISPERING_WOODS',stonefang:'STONEFANG_CAVES',lanternfall:'FORGOTTEN_RUINS',ashwatch:'DRAGONS_SPIRE',saltreach:'STONEFANG_CAVES'};
   VV.forEach(id=>{const r=game.regions.find(x=>x.id===RG[id]);const n={id:'V_'+id,vid:id,kind:'village',art:'village',label:NM[id],...px(POS[id]),open:id==='hearthglen'||!!(r&&r.unlocked)};nodes.push(n);VILLAGE_NODES.push(n);});})();
+// Cloud Gate stands on the same continent, east across the neutral March (column ~490, same row band as the capital).
+{const n={id:'V_cloudgate',vid:'cloudgate',kind:'village',art:'village',label:'Cloud Gate',x:490*48/WORLD_SCALE,y:150*48/WORLD_SCALE,open:true};nodes.push(n);VILLAGE_NODES.push(n);}
 (game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
 if(!bootScene && (game.coopActive||game.mode==='TOWN')){
   try{await loadParty();}catch(e){}

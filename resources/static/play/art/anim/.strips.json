@@ -698,5 +698,61 @@
 "fh": 214,
 "cx": 0.498,
 "ch": 197
+},
+"hero-flamebinder-ride-gallop4.png": {
+"frames": 4,
+"fw": 236,
+"fh": 184,
+"cx": 0.502,
+"ch": 178
+},
+"hero-flamebinder-ride-idle4.png": {
+"frames": 4,
+"fw": 215,
+"fh": 183,
+"cx": 0.544,
+"ch": 179
+},
+"hero-holy-knight-ride-gallop4.png": {
+"frames": 4,
+"fw": 228,
+"fh": 185,
+"cx": 0.507,
+"ch": 172
+},
+"hero-holy-knight-ride-idle4.png": {
+"frames": 4,
+"fw": 206,
+"fh": 181,
+"cx": 0.534,
+"ch": 177
+},
+"hero-inquisitor-ride-gallop4.png": {
+"frames": 4,
+"fw": 237,
+"fh": 185,
+"cx": 0.489,
+"ch": 178
+},
+"hero-inquisitor-ride-idle4.png": {
+"frames": 4,
+"fw": 215,
+"fh": 187,
+"cx": 0.544,
+"ch": 183
+},
+"hero-priest-ride-gallop4.png": {
+"frames": 4,
+"fw": 226,
+"fh": 186,
+"cx": 0.5,
+"ch": 176
+},
+"hero-priest-ride-idle4.png": {
+"frames": 4,
+"fw": 207,
+"fh": 182,
+"cx": 0.527,
+"ch": 176
 }
 }

@@ -89,8 +89,22 @@ const KINGDOM_BIOMES = [
   {name:'The Reedwater Fens', x:.73,y:.88, ground:['#5a6749','#677653','#78805b'], ink:'#3d5e52', light:'#a1a66b', prop:'reed', density:.15}
 ];
 
+// East of Cindergard: the neutral March, then the four Nine Peaks regions. Region 2-4 are terrain only until their content is built.
+const EAST_BIOMES=[
+  {name:'Wayfarers’ March', ground:['#8a9a5c','#9aa467','#a8ad72'], ink:'#6a7a45', light:'#cfc58a', prop:'oak', density:.05},
+  {name:'Cloudfoot Valley', ground:['#4f7d5e','#5b8a68','#6a9772'], ink:'#35604a', light:'#b9d3a8', prop:'pine', density:.12},
+  {name:'Jade River Gorges', ground:['#5d6b73','#6d7c84','#7f8e93'], ink:'#43525b', light:'#b7c6c8', prop:'crag', density:.10},
+  {name:'The Sect Peaks', ground:['#8b7f78','#9c9088','#ad9f95'], ink:'#6a5e58', light:'#d6c4b0', prop:'crag', density:.13},
+  {name:'Heaven’s Ridge', ground:['#aab4bd','#bcc6ce','#cfd8de'], ink:'#7f8b95', light:'#f0f4f6', prop:'crag', density:.09}
+];
+const EAST_EDGES=[440,540,620,700];
 function kingdomBiome(x,y,cols,rows){
-  const u=x/cols+.042*Math.sin(y/15)+.018*Math.sin((x+y)/7);
+  if(x>=WORLD_BASE_COLS){
+    const xx=x+Math.round(5*Math.sin(y/9)+3*Math.sin(y/4+x/13));
+    let i=0;while(i<EAST_EDGES.length&&xx>=EAST_EDGES[i])i++;
+    return EAST_BIOMES[i];
+  }
+  const u=x/WORLD_BASE_COLS+.042*Math.sin(y/15)+.018*Math.sin((x+y)/7);
   const v=y/rows+.038*Math.sin(x/19)+.016*Math.cos((x-y)/8);
   let best=KINGDOM_BIOMES[0],distance=Infinity;
   for(const biome of KINGDOM_BIOMES){
@@ -143,7 +157,7 @@ function paintKingdomGround(ctx,x,y,roll,biome){
 
 // Small original silhouettes share a cached pixel texture per region and variation.
 function kingdomProp(scene,biome,variant){
-  const key='kingdom-prop-'+KINGDOM_BIOMES.indexOf(biome)+'-'+variant;
+  const key='kingdom-prop-'+biome.name+'-'+variant;
   if(scene.textures.exists(key))return key;
   const texture=scene.textures.createCanvas(key,32,36),ctx=texture.getContext();
   const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
@@ -390,10 +404,11 @@ function drawKingdomEntrance(scene,node,base){
   };
   // Painted buildings stand in place of the drawn manors when their art is loaded (the drawn ones are the fallback).
   const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel'];
-  const CAPITAL_PAINT=['bldg-keep','bldg-cathedral','bldg-inn','bldg-shop','bldg-smithy','bldg-house-b','bldg-house-c'];
+  const PEAKS_PAINT=['bldg-house','bldg-teahouse','bldg-house-2','bldg-herb-shop','bldg-house-3','bldg-sect-hall','bldg-pilgrim-inn'];
+  const CAPITAL_PAINT=['bldg-keep','bldg-cind-guild-estate','bldg-inn','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-royal-stable','bldg-cind-lodge'];
   let manorN=0;
   const manor=(x,y,w,h,roof,wall)=>{
-    const list=node.kind==='capital'?CAPITAL_PAINT:PAINT,art=list[manorN++%list.length];
+    const list=node.kind==='capital'?CAPITAL_PAINT:node.vid==='cloudgate'?PEAKS_PAINT:PAINT,art=list[manorN++%list.length];
     if(artReady(scene,art)){
       const f=ART_FILES[art],dw=Math.min(Math.max(w*1.3,100),340);
       scene.add.image(node.x+x+w/2,base+y+6,artKey(art)).setOrigin(.5,1).setDepth(3.2).setScale(dw/f.w);
@@ -412,8 +427,11 @@ function drawKingdomEntrance(scene,node,base){
     {
         // the waystone beside the fountain, and the named townsfolk of the old capital scene (same talk lines)
         const sx=node.x-190,sy=base-250;
-        scene.add.circle(sx,sy,30,0x9ad7ff,.25).setDepth(3.1);
-        scene.add.text(sx,sy-6,'◈',{fontSize:'44px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
+        scene.add.circle(sx,sy,30,0x9ad7ff,.2).setDepth(3.1);
+        if(artReady(scene,'prop-cind-waystone')){const im=artStand(scene,sx,sy+14,'prop-cind-waystone',92);if(im)im.setDepth(3.3);}
+        else scene.add.text(sx,sy-6,'◈',{fontSize:'44px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
+        if(artReady(scene,'prop-cind-coach')){const im=artStand(scene,node.x+250,base-170,'prop-cind-coach',90);if(im)im.setDepth(3.3);}
+        if(artReady(scene,'prop-cind-noticeboard')){const im=artStand(scene,node.x-30,base-175,'prop-cind-noticeboard',84);if(im)im.setDepth(3.3);}
         (scene.doors||(scene.doors=[])).push({id:'stone:capital',kind:'stone',x:sx,y:sy-30,sid:'capital',label:'Touch the waystone'});
         [['Old Wick',-80,-30],['Tilda',100,-95],['Brannoch',-215,-160],['Mira',60,-250],['Pell',200,-200],['Sister Oona',-110,-330]].forEach(([nm,fx,fy],i)=>{
           const s=folkImg(scene,node.x+fx,base+fy,i,nm);if(!s)return;s.setDepth(3.3);
@@ -499,10 +517,10 @@ function drawKingdomEntrance(scene,node,base){
   }else if(node.kind==='village'){
     const colors={
       hearthglen:[0x8b5344,0xb29880],stonefang:[0x585a65,0x9c9190],
-      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b]
+      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4]
     };
     const [roof,wall]=colors[node.vid];
-    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171};
+    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a};
     poly(terrain[node.vid],[[-340,-55],[-325,-301],[-231,-447],[154,-457],[302,-353],[344,-111],[270,-8],[-268,-8]]);
     poly(0xb59a7d,[[-37,0],[-38,-113],[-72,-237],[-58,-399],[35,-420],[12,-236],[38,-115],[39,0]]);
     box(0xb59a7d,-232,-259,471,41);
@@ -514,8 +532,10 @@ function drawKingdomEntrance(scene,node,base){
     manor(96,-283,143,94,roof,wall);
     manor(-75,-358,150,85,roof,wall);
     {// street furniture and life from Part 7, placed on the crossroads and verges
-      const prop=(n,x,y,h,sw)=>{if(!artReady(scene,n))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
-      const life=(n,x,y,h,flip)=>{const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
+      const PK={'prop-cind-fountain':'prop-peaks-statue','prop-cind-lamppost':'prop-peaks-lantern','prop-cind-bench':'prop-peaks-bench','prop-cind-signpost':'prop-peaks-noticeboard','prop-cind-cart':'prop-peaks-cart','life-cind-children':'life-peaks-disciples','life-cind-sweeper':'life-peaks-tea','life-pigeons':'life-crane-bird'};
+      const pk=node.vid==='cloudgate',nm=n=>pk&&PK[n]||n;
+      const prop=(n,x,y,h,sw)=>{n=nm(n);if(!artReady(scene,n))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
+      const life=(n,x,y,h,flip)=>{n=nm(n);const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
       prop('prop-cind-fountain',0,-228,96,50);
       prop('prop-cind-lamppost',-62,-70,84);prop('prop-cind-lamppost',62,-70,84);prop('prop-cind-lamppost',-62,-300,84);prop('prop-cind-lamppost',62,-300,84);
       prop('prop-cind-bench',-150,-226,46);prop('prop-cind-bench',150,-226,46,40);

@@ -5,20 +5,21 @@ const INTERIOR_FOR={
   'bldg-house-a':'int-cind-house','bldg-house-b':'int-cind-house','bldg-house-c':'int-cind-house',
   'bldg-inn':'int-cind-tavern','bldg-shop':'int-cind-shop','bldg-smithy':'int-cind-warehouse',
   'bldg-chapel':'int-cind-chapel','bldg-cathedral':'int-cind-chapel','bldg-keep':'int-cind-guild',
+  'bldg-cind-royal-stable':'int-cind-royal-stable','bldg-cind-lodge':'int-cind-lodge','bldg-cind-market-hall':'int-cind-market-hall','bldg-cind-forge':'int-cind-forge','bldg-cind-guild-estate':'int-cind-guild-estate',
   'bldg-teahouse':'int-peaks-teahouse','bldg-herb-shop':'int-peaks-herbshop','bldg-sect-hall':'int-peaks-sect-hall',
-  'bldg-house':'int-peaks-house','bldg-training-post':'int-peaks-dojo'
+  'bldg-house':'int-peaks-house','bldg-house-2':'int-peaks-house','bldg-house-3':'int-peaks-house','bldg-pilgrim-inn':'int-peaks-teahouse','bldg-training-post':'int-peaks-dojo'
 };
 const DOOR_NAME={'bldg-inn':'the inn','bldg-shop':'the shop','bldg-smithy':'the smithy','bldg-chapel':'the chapel','bldg-cathedral':'the cathedral','bldg-keep':'the keep',
-  'bldg-teahouse':'the teahouse','bldg-herb-shop':'the herb shop','bldg-sect-hall':'the sect hall','bldg-training-post':'the training hall'};
+  'bldg-teahouse':'the teahouse','bldg-herb-shop':'the herb shop','bldg-sect-hall':'the sect hall','bldg-training-post':'the training hall','bldg-pilgrim-inn':'the pilgrim inn'};
 // Which village service a painted building hosts (the same panels the village scene opens).
-const VILLAGE_SERVICE={'bldg-inn':'vinn','bldg-shop':'vshop','bldg-chapel':'velder'};
+const VILLAGE_SERVICE={'bldg-inn':'vinn','bldg-shop':'vshop','bldg-chapel':'velder','bldg-teahouse':'vinn','bldg-herb-shop':'vshop','bldg-sect-hall':'velder'};
 const SERVICE_KEY={vinn:'inn',vshop:'shop',velder:'elder'};
 // Villages are part of the open map: you walk up to a building and go in. The old separate village screen is no longer entered by walking onto the village.
 const OPEN_VILLAGES=true,OPEN_CAPITAL=true;
 // The capital's buildings and the service each one hosts (same panels the capital town scene opened).
-const CAPITAL_SERVICE={'bldg-keep':'barracks','bldg-inn':'inn','bldg-shop':'market','bldg-smithy':'forge','bldg-cathedral':'guild-estate','bldg-house-b':'stable','bldg-house-c':'lodge'};
+const CAPITAL_SERVICE={'bldg-keep':'barracks','bldg-inn':'inn','bldg-cind-market-hall':'market','bldg-cind-forge':'forge','bldg-cind-guild-estate':'guild-estate','bldg-cind-royal-stable':'stable','bldg-cind-lodge':'lodge'};
 const CAPITAL_WHO={barracks:'Captain Elin',inn:'Mara, innkeeper',market:'Nell, herbalist',forge:'Iven, blacksmith','guild-estate':'Guild steward',stable:'The stablemaster',lodge:'Lodge host'};
-const CAPITAL_DOOR_NAME={'bldg-house-b':'the stable','bldg-house-c':'the lodge'};
+const CAPITAL_DOOR_NAME={'bldg-cind-royal-stable':'the royal stable','bldg-cind-lodge':'the lodge','bldg-cind-market-hall':'the market hall','bldg-cind-forge':'the forge','bldg-cind-guild-estate':'the guild estate'};
 const doorLabel=(art,cap)=>(cap&&CAPITAL_DOOR_NAME[art])||DOOR_NAME[art]||'a house';
 class InteriorScene extends Phaser.Scene{
   constructor(){super('interior');}
