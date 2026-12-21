@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 92,
+    "commits": 93,
     "activeDays": 2,
     "firstCommit": "2026-12-20",
     "lastCommit": "2026-12-21",
@@ -224,14 +224,6 @@
         "ux"
       ],
       "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
-    },
-    {
-      "title": "Flow and technique animations",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -636,6 +628,15 @@
         "art"
       ],
       "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Flow and technique animations",
+      "commit": "03afc5a",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
     }
   ],
@@ -1108,6 +1109,11 @@
       "hash": "22d5ff5",
       "date": "2026-12-21",
       "subject": "Combat v2: Flow, ultimates, move kinds and animations; COMBAT_V2 and Part 10 docs"
+    },
+    {
+      "hash": "03afc5a",
+      "date": "2026-12-21",
+      "subject": "Combat v2 docs, Flow tests, history entry"
     }
   ]
 }
