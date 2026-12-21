@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 92
+- commits: 93
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
@@ -18,7 +18,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: A title screen for the whole world. The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -69,6 +68,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-20**: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
 - **2026-12-20**: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
 - **2026-12-20**: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
+- **2026-12-21**: A title screen for the whole world. The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches.
 - **2026-12-21**: Cloud Gate grows into a real town. Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints.
 - **2026-12-21**: The Nine Peaks: a second homeland. New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.
 - **2026-12-21**: Real-time fights in the Nine Peaks (prototype). Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.
@@ -92,6 +92,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `9cf5cf6` 2026-12-21 Neutral title screen covering the whole world
 - `91299d7` 2026-12-21 History: record Cloud Gate commit
 - `f5457d4` 2026-12-21 Expand Cloud Gate to the scale of the capital
 - `cba4407` 2026-12-21 Record commit hash in history
