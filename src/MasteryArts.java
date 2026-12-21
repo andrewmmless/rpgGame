@@ -22,31 +22,31 @@ public final class MasteryArts {
     private static void evo(String parent,Ability a,String kind,String role){EVOS.add(new Evo(parent,a,kind,role));Moves.register(a.id(),kind,role);}
     private static void teach(PlayerClass c,boolean peaks,Ability a,String kind,String role){TAUGHT.put(a.id(),a);TAUGHT_CLASS.put(a.id(),c);TAUGHT_PEAKS.put(a.id(),peaks);Moves.register(a.id(),kind,role);}
     static{
-        evo("ko_slash",Ability.strike("evo_rending","Rending Slash",13,2,2.2,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
-        evo("shield_bash",Ability.strike("evo_slam","Shield Slam",15,3,1.2,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
-        evo("second_wind",heal("evo_rally","Rallying Breath",18,4,38),"heal","recovery");
-        evo("execution",Ability.strike("evo_headsman","Headsman",26,4,3.6,DamageType.PHYSICAL,null),"slash","finisher");
+        evo("ko_slash",Ability.strike("evo_rending","Searing Edge",13,2,2.2,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        evo("shield_bash",Ability.strike("evo_slam","Bastion Breaker",15,3,1.2,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        evo("second_wind",heal("evo_rally","Unbroken Resolve",18,4,38),"heal","recovery");
+        evo("execution",Ability.strike("evo_headsman","Final Verdict",26,4,3.6,DamageType.PHYSICAL,null),"slash","finisher");
         evo("fireball",Ability.strike("evo_cinderstorm","Cinder Storm",15,2,1.85,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"fire","opener");
-        evo("frostbolt",Ability.strike("evo_glacier","Glacier Lance",17,3,1.2,DamageType.ICE,StatusEffect.Kind.STUN),"ice","opener");
-        evo("arcane_focus",new Ability("evo_stillmind","Still Mind",0,4,1,(u,t,r,e)->{u.restoreResource(30);e.add("Recovered 30 resource.");}),"focus","recovery");
-        evo("meteor",Ability.strike("evo_shower","Meteor Shower",28,4,3.1,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"sky","finisher");
+        evo("frostbolt",Ability.strike("evo_glacier","Pale Flame Lance",17,3,1.2,DamageType.ICE,StatusEffect.Kind.STUN),"ice","opener");
+        evo("arcane_focus",new Ability("evo_stillmind","Banked Embers",0,4,1,(u,t,r,e)->{u.restoreResource(30);e.add("Recovered 30 resource.");}),"focus","recovery");
+        evo("meteor",Ability.strike("evo_shower","Rain of Cinders",28,4,3.1,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"sky","finisher");
         evo("prayer",heal("evo_benediction","Benediction",14,3,40),"heal","recovery");
-        evo("smite",Ability.strike("evo_lance","Holy Lance",13,2,2.2,DamageType.HOLY,null),"pillar","opener");
-        evo("renew",new Ability("evo_grace","Grace",18,4,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("renew",StatusEffect.Kind.REGENERATION,u.getMaxHealth()/7,3));e.add("Grace restores health over three turns.");}),"heal","recovery");
+        evo("smite",Ability.strike("evo_lance","Lance of Light",13,2,2.2,DamageType.HOLY,null),"pillar","opener");
+        evo("renew",new Ability("evo_grace","Saint's Grace",18,4,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("renew",StatusEffect.Kind.REGENERATION,u.getMaxHealth()/7,3));e.add("Saint's Grace restores health over three turns.");}),"heal","recovery");
         evo("judgement",Ability.strike("evo_sunfall","Sunfall",26,4,3.1,DamageType.HOLY,null),"pillar","finisher");
-        evo("backstab",Ability.strike("evo_fangs","Twin Fangs",13,2,2.0,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
-        evo("pocket_sand",Ability.strike("evo_powder","Blinding Powder",13,3,1.0,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"poison","opener");
-        evo("venom",Ability.strike("evo_blackvenom","Black Venom",17,3,2.2,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","opener");
-        evo("deathmark",Ability.strike("evo_reaper","Reaper's Mark",26,4,3.3,DamageType.PHYSICAL,null),"slash","finisher");
+        evo("backstab",Ability.strike("evo_fangs","Twin Shadows",13,2,2.0,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        evo("pocket_sand",Ability.strike("evo_powder","Choking Ash",13,3,1.0,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"poison","opener");
+        evo("venom",Ability.strike("evo_blackvenom","Black Nightshade",17,3,2.2,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","opener");
+        evo("deathmark",Ability.strike("evo_reaper","Pyre's End",26,4,3.3,DamageType.PHYSICAL,null),"slash","finisher");
         // Cindergard teachings (holy orders and the crown's drill yards)
-        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_whirl","Banner Sweep",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
-        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_charge","Knight's Charge",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
-        teach(PlayerClass.MAGE,false,Ability.strike("taught_chain","Chain Spark",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.STUN),"fire","opener");
-        teach(PlayerClass.MAGE,false,Ability.strike("taught_rime","Rime Spear",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
-        teach(PlayerClass.CLERIC,false,heal("taught_mend","Greater Mending",20,4,45),"heal","recovery");
-        teach(PlayerClass.CLERIC,false,Ability.strike("taught_censure","Censure",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"pillar","finisher");
+        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_whirl","Banner of the Flame",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_charge","Crusader's Charge",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
+        teach(PlayerClass.MAGE,false,Ability.strike("taught_chain","Leaping Flame",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.STUN),"fire","opener");
+        teach(PlayerClass.MAGE,false,Ability.strike("taught_rime","Pale Spear",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
+        teach(PlayerClass.CLERIC,false,heal("taught_mend","Greater Blessing",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,false,Ability.strike("taught_censure","Seal of Censure",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"pillar","finisher");
         teach(PlayerClass.ROGUE,false,Ability.strike("taught_gut","Gutting Cut",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
-        teach(PlayerClass.ROGUE,false,Ability.strike("taught_vein","Vein Strike",24,4,2.7,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","finisher");
+        teach(PlayerClass.ROGUE,false,Ability.strike("taught_vein","Open Vein",24,4,2.7,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","finisher");
         // Nine Peaks teachings (sect elders and wandering masters)
         teach(PlayerClass.WARRIOR,true,Ability.strike("taught_ironpalm","Iron Palm",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
         teach(PlayerClass.WARRIOR,true,Ability.strike("taught_tiger","Descending Tiger",24,4,2.8,DamageType.PHYSICAL,null),"slash","finisher");
