@@ -29,8 +29,9 @@ class LiveFight{
     this.hz=s.add.text(s.cameras.main.width-14,64,'',{align:'right',fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',backgroundColor:'#1a120cdd',padding:{x:10,y:6},stroke:'#000',strokeThickness:2,lineSpacing:3}).setOrigin(1,0).setScrollFactor(0).setDepth(60);
     const kb=s.input.keyboard;
     kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
+    const ts=()=>this.strike(),td=()=>this.dodge();s.game.events.on('touchStrike',ts);s.game.events.on('touchDodge',td);s.events.once('shutdown',()=>{s.game.events.off('touchStrike',ts);s.game.events.off('touchDodge',td);});
     s.input.mouse&&s.input.mouse.disableContextMenu();
-    s.input.on('pointerdown',p=>{if(p.y>H)return;if(p.rightButtonDown())this.dodge();else this.strike();});
+    s.input.on('pointerdown',p=>{if(p.y>H||TouchPad.on(p))return;if(p.rightButtonDown())this.dodge();else this.strike();});
     s.registry.set('noNav',true);s.registry.set('coHotbar',true);s.registry.set('hint','');
     s.events.once('shutdown',()=>{this.over=true;s.registry.set('coHotbar',false);s.registry.set('noNav',false);});
     this.sync(performance.now());this.panel();this.drawBar();

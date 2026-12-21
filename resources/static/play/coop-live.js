@@ -47,7 +47,8 @@ class CoopLive{
     kb.on('keydown-SPACE',()=>this.swing());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.stance('objective'));
     kb.on('keydown-TAB',ev=>{ev.preventDefault&&ev.preventDefault();if(party.supportEnemy){this.target=this.target==='primary'?'support':'primary';this.paintTarget();}});
     s.input.mouse&&s.input.mouse.disableContextMenu();
-    s.input.on('pointerdown',(p,over)=>{if(p.y>H||over.length)return;if(p.rightButtonDown())this.dodge();else this.swing();});
+    const ts=()=>this.swing(),td=()=>this.dodge();s.game.events.on('touchStrike',ts);s.game.events.on('touchDodge',td);s.events.once('shutdown',()=>{s.game.events.off('touchStrike',ts);s.game.events.off('touchDodge',td);});
+    s.input.on('pointerdown',(p,over)=>{if(p.y>H||over.length||(typeof TouchPad!=='undefined'&&TouchPad.on(p)))return;if(p.rightButtonDown())this.dodge();else this.swing();});
     s.registry.set('coHotbar',true);
     this.sync(performance.now());this.panel();this.draw();
     s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});

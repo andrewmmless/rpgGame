@@ -4,7 +4,7 @@ class UIScene extends Phaser.Scene{
   constructor(){super('ui');}
   create(){
     worldIcons(this);
-    this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.body='';this.hint='';this.hud=new Hud(this);
+    this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.body='';this.hint='';this.hud=new Hud(this);if(TouchPad.supported())this.pad=new TouchPad(this);
     this.layer=this.add.container(OFFX,0).setDepth(1000);
     this.mo=new MutationObserver(()=>{clearTimeout(this.q);this.q=setTimeout(()=>this.rebuild(),0);});
     this.mo.observe($('panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled'],characterData:true});

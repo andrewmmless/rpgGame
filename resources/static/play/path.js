@@ -9,7 +9,7 @@ function openPath(ui){
   const G=ui.add.graphics();L.add(G);
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x000000,.72).setOrigin(0).setInteractive();L.addAt(veil,0);
   G.fillStyle(PATH_COL.bg,.98).fillRoundedRect(24,16,W-48,H+DOCK-32,14).lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(24,16,W-48,H+DOCK-32,14);
-  T(W/2,26,A?'The '+(A.word==='realm'?'Cultivation':'Power')+' Path':'The Adventurer\'s Path',22,'#ffd98a',{ox:.5});
+  T(W/2,26,A?'The Cultivation Path':'The Order\'s Path',22,'#ffd98a',{ox:.5});
   T(W/2,54,pl.name+' · '+String(pl.type||'').toLowerCase()+(A?' · '+A.title:' · Level '+pl.level),14,PATH_COL.cream,{ox:.5,b:false});
   const bar=(x,y,w,h,r,c1,c2)=>{G.fillStyle(0x0b0710,1).fillRoundedRect(x,y,w,h,h/2).lineStyle(1,0x5a4630,1).strokeRoundedRect(x,y,w,h,h/2);
     const f=Math.max(0,Math.min(1,r));if(f>0.01){G.fillGradientStyle(c1,c1,c2,c2,1).fillRoundedRect(x+1,y+1,(w-2)*f,h-2,(h-2)/2);}};
@@ -36,10 +36,19 @@ function openPath(ui){
     T(60,y,msg,13,A.ready?'#9fffd8':PATH_COL.mut,{w:W-120,b:false});y+=44;
     T(60,y,'Realm bonus: +'+A.bonusPct+'% health and attack'+(A.next?'  ·  Next: '+A.next+' (+'+(A.bonusPct+A.bonusPerTier)+'%)':'  ·  Highest realm reached'),13,'#ffe9b0');y+=34;
   }else{
+    const R=game.ranks;
+    if(R){const n=R.names.length,x0=90,x1=W-90,sp=(x1-x0)/(n-1);
+      G.lineStyle(3,0x4a3a28,1).lineBetween(x0,y+22,x1,y+22);G.lineStyle(3,PATH_COL.gold,1).lineBetween(x0,y+22,x0+sp*R.index,y+22);
+      R.names.forEach((t,i)=>{const x=x0+i*sp,done=i<R.index,cur=i===R.index;
+        G.fillStyle(done?PATH_COL.gold:cur?0xffd98a:0x2a2030,1).fillCircle(x,y+22,cur?15:11).lineStyle(2,cur?0xffffff:0x6a5638,1).strokeCircle(x,y+22,cur?15:11);
+        T(x,y+22,done?'✓':String(i+1),12,done||cur?'#1a1018':PATH_COL.mut,{ox:.5,oy:.5,st:0});
+        T(x,y+42,t,12,cur?'#ffe9b0':PATH_COL.mut,{ox:.5});T(x,y+58,'Lv '+R.at[i],10,PATH_COL.mut,{ox:.5,b:false,st:0});});
+      y+=90;}
     T(60,y,'Level '+pl.level+(pl.nextXp?'  ·  '+pl.xp+' / '+pl.nextXp+' XP':''),16,PATH_COL.cream);
     bar(60,y+26,W-120,14,pl.nextXp?pl.xp/pl.nextXp:0,0xe0b04a,0x9a6a1a);y+=60;
-    T(60,y,(pl.rank?'Rank: '+pl.rank:'')+(pl.title?'  ·  '+pl.title:''),14,'#ffe9b0');y+=34;
-    T(60,y,'Your power grows by level, gear and the guild. Realm paths belong to other kingdoms.',13,PATH_COL.mut,{w:W-120,b:false});y+=40;
+    T(60,y,R&&R.next?'Next rank: '+R.next+' at level '+R.nextLevel+' (pays coins and potions)':'Highest rank reached',14,'#ffe9b0');y+=30;
+    T(60,y,(pl.rank?'Title: '+pl.rank:'')+(pl.title?'  ·  '+pl.title:''),13,PATH_COL.mut,{b:false});y+=30;
+    T(60,y,'No walls here: the order keeps you moving. Gear, the guild and your class carry your power.',13,PATH_COL.mut,{w:W-120,b:false});y+=40;
   }
   if(C){
     G.lineStyle(1,0x5a4630,1).lineBetween(50,y,W-50,y);y+=10;

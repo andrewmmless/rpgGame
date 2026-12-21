@@ -20,11 +20,20 @@ public class WebSecurity {
         return username -> jdbc.query("SELECT username,password_hash FROM hearthglen.rpg_users WHERE username=?",(rs,n)->User.withUsername(rs.getString(1)).password(rs.getString(2)).roles("PLAYER").build(),username.toLowerCase(Locale.ROOT))
             .stream().findFirst().orElseThrow(()->new UsernameNotFoundException("Account not found"));
     }
+    /** Last resort when no secret is configured: a random key kept in data/remember.key so it survives restarts. */
+    private static String storedKey() {
+        java.nio.file.Path f=java.nio.file.Path.of("data","remember.key");
+        try{
+            if(java.nio.file.Files.exists(f)){String k=java.nio.file.Files.readString(f).trim();if(!k.isBlank())return k;}
+            String k=java.util.UUID.randomUUID()+"-"+java.util.UUID.randomUUID();
+            java.nio.file.Files.createDirectories(f.getParent());java.nio.file.Files.writeString(f,k);return k;
+        }catch(java.io.IOException e){return java.util.UUID.randomUUID().toString();}
+    }
     /** Stable across restarts (Render sleeps and wakes) so "stay signed in" survives; derived from a server secret. */
     private static String rememberKey(org.springframework.core.env.Environment env) {
         String secret=env.getProperty("REMEMBER_ME_KEY");
         if(secret==null||secret.isBlank())secret=env.getProperty("spring.datasource.password");
-        if(secret==null||secret.isBlank())secret=java.util.UUID.randomUUID().toString();
+        if(secret==null||secret.isBlank())secret=storedKey();
         try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(("wayfarer-remember|"+secret).getBytes(java.nio.charset.StandardCharsets.UTF_8)));}
         catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
     }
