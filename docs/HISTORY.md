@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 86
+- commits: 87
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
@@ -75,6 +75,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-21**: Animated heroes, foes and effects. Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley.
 - **2026-12-21**: Every fight is real-time. Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock.
 - **2026-12-21**: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
+- **2026-12-21**: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
 
 ## Up next
 
@@ -88,6 +89,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `364cc29` 2026-12-21 Record commit hashes in history
 - `1813325` 2026-12-21 Move Captain Elin's keep off the Guild Quarter street
 - `153dc89` 2026-12-21 Make the co-op dungeon real-time
 - `150352d` 2026-12-21 Record real-time commit hash in history

@@ -500,12 +500,20 @@
     },
     {
       "title": "Real-time co-op dungeon",
-      "commit": "1813325",
+      "commit": "153dc89",
       "tags": [
         "co-op",
         "gameplay"
       ],
       "text": "Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work."
+    },
+    {
+      "title": "Captain Elin's keep moved off the street",
+      "commit": "1813325",
+      "tags": [
+        "fixes"
+      ],
+      "text": "In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge."
     }
   ],
   "next": [
