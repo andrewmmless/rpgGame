@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 82,
+    "commits": 83,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -119,14 +119,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Every fight is real-time",
-      "commit": "HEAD",
-      "tags": [
-        "gameplay"
-      ],
-      "text": "Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -523,6 +515,15 @@
         "ux"
       ],
       "text": "Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Every fight is real-time",
+      "commit": "875e673",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock.",
       "date": "2026-12-21"
     }
   ],
@@ -945,6 +946,11 @@
       "hash": "4e79153",
       "date": "2026-12-21",
       "subject": "Record Part 2 art commit hash in history"
+    },
+    {
+      "hash": "875e673",
+      "date": "2026-12-21",
+      "subject": "Make every fight real-time, with route hazards on the clock"
     }
   ]
 }
