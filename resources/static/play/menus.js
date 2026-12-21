@@ -171,7 +171,7 @@ function hub(scene,section='main'){
       BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
       (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
-    adventure:()=> (scene.openWorldMap?BTN('h-map','Kingdom map'):'')+
+    adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
@@ -185,6 +185,7 @@ function hub(scene,section='main'){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
   on('h-path',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
+  on('h-wmap',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openAtlas(ui);});
   on('h-adventure',()=>hub(scene,'adventure'));
   on('h-settings',()=>hub(scene,'settings'));
   on('h-directions',()=>scene.directory());

@@ -362,22 +362,23 @@ class MapScene extends Phaser.Scene{
   }
   endEvent(){if(!this.evt)return;this.evt.objs.forEach(o=>o.destroy());this.evt=null;this.nextEvt=this.time.now+120000+Math.random()*120000;this.near=undefined;this.nearNode=null;this.refreshHint&&this.refreshHint();}
   openWorldMap(){
-    if(this.mapUI)return;this.openNow();FX.sfx('click');
-    const sc=Math.min((CW-80)/this.WW,(H-110)/this.WH),mw=this.WW*sc,mh=this.WH*sc,ox=(CW-mw)/2,oy=70;
+    if(this.mapUI)return;this.openNow();FX.sfx('click');this.registry.set('hideHud',true);
+    const hc=this.hero.x/48,B=hc<WORLD_BASE_COLS?[0,WORLD_BASE_COLS,'Cindergard']:hc<440?[WORLD_BASE_COLS,440,"Wayfarers' March"]:[440,WORLD_COLS,'The Nine Peaks'],bx0=B[0]*48,bx1=B[1]*48,bw=bx1-bx0;
+    const sc=Math.min((CW-80)/bw,(H-110)/this.WH),mw=bw*sc,mh=this.WH*sc,ox=(CW-mw)/2,oy=70,mxp=wx=>ox+(wx-bx0)*sc,inB=wx=>wx>=bx0-40&&wx<=bx1+40;
     const c=this.mapUI=this.add.container(0,0).setScrollFactor(0).setDepth(950);
     const backdrop=this.add.graphics(),g=this.add.graphics();
     backdrop.fillStyle(0x12101b,.96).fillRect(0,0,CW,H);
     backdrop.fillStyle(0x362738).fillRect(ox-7,oy-7,mw+14,mh+14);
     c.add(backdrop);
-    c.add(this.add.image(ox,oy,'world-ground').setOrigin(0).setScale(sc*48/WORLD_TILE_PIXELS).setAlpha(.76));
+    {const gi=this.add.image(ox,oy,'world-ground').setOrigin(0).setScale(sc*48/WORLD_TILE_PIXELS).setAlpha(.76).setCrop(B[0]*WORLD_TILE_PIXELS,0,(B[1]-B[0])*WORLD_TILE_PIXELS,WORLD_ROWS*WORLD_TILE_PIXELS);gi.setPosition(ox-B[0]*WORLD_TILE_PIXELS*gi.scaleX,oy);c.add(gi);}
     c.add(g);
     g.lineStyle(2,0xe6ba72,.95).strokeRect(ox-4,oy-4,mw+8,mh+8);
     const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
-    T(CW/2,30,'World map of Cindergard',{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
-    T(CW/2,54,'Click a place to travel. Press Esc to close.',{fontSize:'14px',color:'#cdbfa3'});
+    T(CW/2,30,'Area map · '+B[2],{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
+    T(CW/2,54,'Click a place to travel. Esc closes. The World map in Adventure tools shows every kingdom.',{fontSize:'14px',color:'#cdbfa3'});
     this.wn.forEach(n=>{
-      const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known)return;
-      const vis=this.visited.has(n.id),x=ox+n.x*sc,y=oy+n.y*sc;
+      const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known||!inB(n.x))return;
+      const vis=this.visited.has(n.id),x=mxp(n.x),y=oy+n.y*sc;
       const icon=n.kind==='capital'?'castle':n.kind==='village'?'village':n.kind==='gather'?'gather':n.art==='caves'?'cave':n.art;
       g.fillStyle(0x2c2030,.94).fillCircle(x,y,14);
       g.lineStyle(1,vis?0xe9c477:0x807581,1).strokeCircle(x,y,14);
@@ -386,8 +387,8 @@ class MapScene extends Phaser.Scene{
       const z=this.add.circle(x,y,16,0xffffff,.001).setInteractive({useHandCursor:true});c.add(z);z.on('pointerdown',()=>this.mapPick(n));
     });
     this.pois.forEach(o=>{
-      if(!this.found.has(o.id))return;
-      const x=ox+o.x*sc,y=oy+(o.y+30)*sc;
+      if(!this.found.has(o.id)||!inB(o.x))return;
+      const x=mxp(o.x),y=oy+(o.y+30)*sc;
       g.fillStyle(0xffe08a,1).fillCircle(x,y,o.style?6:3);
       if(!o.style)return;
       const pin=this.add.circle(x,y,9,0xffffff,.001).setInteractive({useHandCursor:true});
@@ -401,14 +402,15 @@ class MapScene extends Phaser.Scene{
         };
       });
     });
-    if(this.ghosts)for(const gh of this.ghosts.values()){g.fillStyle(gh.friend?0xffe08a:0x7fd8ff,1).fillCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);g.lineStyle(1,0x000000,1).strokeCircle(ox+gh.sp.x*sc,oy+gh.sp.y*sc,5);}
-    if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(ox+this.waypoint.x*sc,oy+this.waypoint.y*sc,8);}
-    const hx=ox+this.hero.x*sc,hy=oy+this.hero.y*sc,ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
+    if(this.ghosts)for(const gh of this.ghosts.values()){g.fillStyle(gh.friend?0xffe08a:0x7fd8ff,1).fillCircle(mxp(gh.sp.x),oy+gh.sp.y*sc,5);g.lineStyle(1,0x000000,1).strokeCircle(mxp(gh.sp.x),oy+gh.sp.y*sc,5);}
+    if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(mxp(this.waypoint.x),oy+this.waypoint.y*sc,8);}
+    const hx=mxp(this.hero.x),hy=oy+this.hero.y*sc,ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
     g.fillStyle(0xffffff,1).fillCircle(hx,hy,5);g.lineStyle(2,0x000000,1).strokeCircle(hx,hy,5);T(hx,hy-16,'You',{fontSize:'13px',color:'#ffffff'});
-    $('panel').innerHTML='<h2>World map</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p>';
+    $('panel').innerHTML='<h2>Area map · '+B[2]+'</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p><button id="m-world">World map</button>';
+    $('m-world').onclick=()=>{const ui=this.scene.get('ui');this.closeWorldMap(true);ui&&openAtlas(ui);};
   }
   closeWorldMap(full){
-    if(!this.mapUI)return;this.mapUI.destroy(true);this.mapUI=null;
+    if(!this.mapUI)return;this.mapUI.destroy(true);this.mapUI=null;this.registry.set('hideHud',false);
     if(full){this.open=false;this.registry.set('closable',false);$('panel').innerHTML='';this.refreshHint&&this.refreshHint();}
   }
   mapPick(n){
