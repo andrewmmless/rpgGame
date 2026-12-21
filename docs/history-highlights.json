@@ -570,7 +570,7 @@
     },
     {
       "title": "Charms and a natal weapon",
-      "commit": "HEAD",
+      "commit": "4ea9ab2",
       "tags": [
         "items",
         "power"
@@ -579,7 +579,7 @@
     },
     {
       "title": "Faith, Rites and origins",
-      "commit": "HEAD",
+      "commit": "4ea9ab2",
       "tags": [
         "cindergard",
         "power"
@@ -588,7 +588,7 @@
     },
     {
       "title": "Each region fights a little differently",
-      "commit": "HEAD",
+      "commit": "4ea9ab2",
       "tags": [
         "combat"
       ],
@@ -596,7 +596,7 @@
     },
     {
       "title": "Painted March ground and world atlas",
-      "commit": "HEAD",
+      "commit": "4ea9ab2",
       "tags": [
         "world",
         "art"

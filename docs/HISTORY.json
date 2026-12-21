@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 87,
+    "commits": 88,
     "activeDays": 2,
     "firstCommit": "2026-12-20",
     "lastCommit": "2026-12-21",
@@ -224,41 +224,6 @@
         "ux"
       ],
       "text": "Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step."
-    },
-    {
-      "title": "Charms and a natal weapon",
-      "commit": "HEAD",
-      "tags": [
-        "items",
-        "power"
-      ],
-      "text": "A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom."
-    },
-    {
-      "title": "Faith, Rites and origins",
-      "commit": "HEAD",
-      "tags": [
-        "cindergard",
-        "power"
-      ],
-      "text": "Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it)."
-    },
-    {
-      "title": "Each region fights a little differently",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen."
-    },
-    {
-      "title": "Painted March ground and world atlas",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "art"
-      ],
-      "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -624,6 +589,45 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Charms and a natal weapon",
+      "commit": "4ea9ab2",
+      "tags": [
+        "items",
+        "power"
+      ],
+      "text": "A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Faith, Rites and origins",
+      "commit": "4ea9ab2",
+      "tags": [
+        "cindergard",
+        "power"
+      ],
+      "text": "Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it).",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Each region fights a little differently",
+      "commit": "4ea9ab2",
+      "tags": [
+        "combat"
+      ],
+      "text": "Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.",
+      "date": "2026-12-21"
+    },
+    {
+      "title": "Painted March ground and world atlas",
+      "commit": "4ea9ab2",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.",
       "date": "2026-12-21"
     }
   ],
@@ -1071,6 +1075,11 @@
       "hash": "6785646",
       "date": "2026-12-21",
       "subject": "Area signature rules, Faith and Rite of Mending for Cindergard"
+    },
+    {
+      "hash": "4ea9ab2",
+      "date": "2026-12-21",
+      "subject": "Origins, victory flavour, history entries; Faith test"
     }
   ]
 }
