@@ -163,7 +163,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}if(this.nearNode.kind==='ferry'){this.ferryMenu(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -490,7 +490,7 @@ class MapScene extends Phaser.Scene{
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!['door','folk','stone','road','vfolk','cave','ferry'].includes(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
@@ -537,6 +537,19 @@ class MapScene extends Phaser.Scene{
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#4a3320"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;
     routes.forEach(r=>{const el=$('mr'+r.index);if(el&&r.unlocked)el.onclick=()=>this.peaksRoadsAct('adventure',r.area+':'+r.index,'You set out for '+r.name+'.');});
+  }
+  ferryMenu(n){
+    const p=$('panel'),town=game.mode==='TOWN',FEE=30,name=n.to==='gullharbour'?'Gull Harbour':'Saltreach',coins=game.player.coins;
+    this.registry.set('closable',true);
+    p.innerHTML='<h2>The ferry</h2><p>A broad flat-bottomed boat, two oars and a patient ferryman. The crossing takes a morning and the gulls follow all the way.</p><p><small>To '+name+' · '+FEE+' coins · you have '+coins+'.</small></p><button id="fy-go" '+(town&&coins>=FEE?'':'disabled')+'>Cross to '+name+'</button>'+(coins<FEE?' <small>Not enough coins.</small>':'');
+    const b=$('fy-go');
+    if(b)b.onclick=async()=>{b.disabled=true;
+      try{game=await api('/api/command',{version:game.version,action:'ferry',value:n.to});FX.sfx('coin');}
+      catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
+      const dest=(typeof VILLAGE_NODES!=='undefined'?VILLAGE_NODES:[]).find(v=>v.vid===n.to);
+      if(dest){this.cameras.main.fadeOut(350,10,20,30);this.time.delayedCall(380,()=>{this.hero.setPosition(dest.x,dest.y+170);this.cameras.main.fadeIn(450,10,20,30);flash('You step off the ferry at '+name+'.');});}
+      p.innerHTML='';
+      if(this.refreshHud)this.refreshHud();};
   }
   caveMenu(id){
     const cv=(game.caves||[]).find(c=>c.id===id);if(!cv)return;

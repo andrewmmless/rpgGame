@@ -36,7 +36,13 @@ VILLAGES.skyrest=mkPeaksVillage('Skyrest','A cloud-ridge hamlet above the mists'
   {label:'Cloud Hostel',who:'Hostel-keeper Seo',line:'Thin air, thick blankets. Rest here before the ridge.'},
   {label:'Ridge Supplies',who:'Trader Ahn',line:'Rope, furs and what warmth a coin can buy.'},
   {label:'Wind Shrine',who:'Priestess Hwa',line:'The wind remembers every traveller. Say a word, then take the gate roads up.'});
-const PEAKS_VIDS=['cloudgate','reedwater','bellrest','skyrest'];
+VILLAGES.gullharbour=mkPeaksVillage('Gull Harbour','A port at the river mouth, where the ferry sails for Cindergard','CLOUDFOOT_VALLEY',
+  {label:'Salt and Lamp Inn',who:'Innkeeper Dara',line:'Two kingdoms eat at my tables and neither tips. Beds are upstairs; the gulls are free.'},
+  {label:'Harbour Chandlery',who:'Chandler Pike',line:'Rope, pitch, bandages and potions. Whatever a long crossing wants.'},
+  {label:'Harbourmaster\u2019s Office',who:'Harbourmaster Oste',line:'The ferry sails for Saltreach in Cindergard whenever you have thirty coins. Walk down to the pier.'});
+VILLAGES.gullharbour.folk=[['Deckhand Wim',['Cindergard on one side, the mountains on the other. I only ever see the middle.','Thirty coins buys a seat. Another ten buys a story about the crossing.']],
+  ['Net-mender Kio',['Gulls steal more than the pirates do, and they do not apologise.','The Red Eel flag has not come this far south. Not yet.']]];
+const PEAKS_VIDS=['cloudgate','reedwater','bellrest','skyrest','gullharbour'];
 
 VILLAGES.reedwater.folk=[['Ferry Girl Suyin',['The ferry pole is heavier than it looks. So is a brother.','I count the knots on the bridge ropes every dawn.']],
   ['Healer Ban',['People spit when I walk by. I keep walking. There are sick people at the end of the street.','The marsh bloom is not poison, not really. It is only too much of a good thing.']],

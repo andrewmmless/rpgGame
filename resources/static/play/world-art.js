@@ -517,10 +517,10 @@ function drawKingdomEntrance(scene,node,base){
   }else if(node.kind==='village'){
     const colors={
       hearthglen:[0x8b5344,0xb29880],stonefang:[0x585a65,0x9c9190],
-      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6]
+      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6],gullharbour:[0x3c5a74,0xe8dcc2]
     };
     const [roof,wall]=colors[node.vid];
-    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca};
+    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca,gullharbour:0x8e9a98};
     poly(terrain[node.vid],[[-340,-55],[-325,-301],[-231,-447],[154,-457],[302,-353],[344,-111],[270,-8],[-268,-8]]);
     poly(0xb59a7d,[[-37,0],[-38,-113],[-72,-237],[-58,-399],[35,-420],[12,-236],[38,-115],[39,0]]);
     box(0xb59a7d,-232,-259,471,41);
@@ -562,6 +562,12 @@ function drawKingdomEntrance(scene,node,base){
       (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
     const GATE={cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
+    if(node.vid==='saltreach'||node.vid==='gullharbour'){
+      const px=node.x-215,py=base+18,to=node.vid==='saltreach'?'gullharbour':'saltreach';
+      if(artReady(scene,'bldg-ferry-pier')){const im=artStand(scene,px,py+10,'bldg-ferry-pier',104);if(im)im.setDepth(3.3);}
+      scene.add.text(px,py-112,'Ferry',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+      (scene.doors||(scene.doors=[])).push({id:'ferry:'+node.vid,kind:'ferry',x:px,y:py-6,from:node.vid,to,label:'Board the ferry to '+(to==='gullharbour'?'Gull Harbour':'Saltreach')});
+    }
     if(GATE){
       const gx=node.x+150,gy=base-18;
       if(artReady(scene,'bldg-gate')){const im=artStand(scene,gx,gy+8,'bldg-gate',96);if(im)im.setDepth(3.3);}
