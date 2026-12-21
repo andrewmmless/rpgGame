@@ -98,7 +98,8 @@ function openPath(ui){
   }
   {// origin: one small permanent gift, chosen once
     const peaks=!!A,NAMES={hardy:peaks?'Iron Body':'Shield-born',keen:peaks?'Sword Heart':'Keen-eyed',swift:peaks?'Wind Step':'Light-footed'},TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
-    if(game.origin){T(W/2,H+DOCK-176,'Origin: '+NAMES[game.origin]+' ('+TXT[game.origin]+')',13,'#e8d6a8',{ox:.5});}
+    const og=NAMES[game.origin]?game.origin:null; // the view can carry the homeland id here; only a chosen origin counts
+    if(og){T(W/2,H+DOCK-176,'Origin: '+NAMES[og]+' ('+TXT[og]+')',13,'#e8d6a8',{ox:.5});}
     else if(game.mode==='TOWN'){T(W/2,H+DOCK-186,'Choose your origin (once)',13,'#e8d6a8',{ox:.5});
       ['hardy','keen','swift'].forEach((o,i)=>{const cx=W/2+(i-1)*150,t=T(cx,H+DOCK-160,NAMES[o]+'\n'+TXT[o],13,'#fff',{ox:.5,oy:.5});
         G.lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(cx-68,H+DOCK-178,136,36,8);
