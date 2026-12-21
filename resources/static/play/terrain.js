@@ -4,8 +4,10 @@
 // Sheets are 4x4 cells of 128 px: 0-3 are plain fills; in the March road sheet 4-15 are edges and corners
 // (4-7 edge on top, bottom, left, right; 8-11 outer corners; 12-15 inner corners).
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
+// Cells of each ground-v2 sheet, calmest first (lowest contrast), measured from the pictures. Regenerate if a sheet is replaced.
+const GROUND_QUIET={"ground-v2-barrens":[11,3,7,10,14,15,13,12,8,2,9,6,0,1,4,5],"ground-v2-cloudfoot":[13,14,12,10,3,11,15,7,2,9,6,8,5,1,4,0],"ground-v2-coast":[11,4,10,2,1,5,15,9,6,13,7,0,14,3,8,12],"ground-v2-crown-grass":[10,13,1,2,11,9,5,4,12,6,8,7,14,0,3,15],"ground-v2-fens":[10,6,9,1,14,13,5,2,11,7,8,12,3,15,4,0],"ground-v2-heath":[2,13,9,8,12,3,1,6,14,5,10,7,4,15,0,11],"ground-v2-highland-rock":[15,4,11,5,14,1,7,0,8,2,6,10,9,12,3,13],"ground-v2-jade-gorge":[4,1,5,15,14,10,8,2,11,9,0,6,3,7,12,13],"ground-v2-march":[11,15,7,2,3,10,1,14,6,9,8,13,0,5,12,4],"ground-v2-ridge":[7,11,2,6,1,3,15,14,8,10,9,0,4,5,13,12],"ground-v2-sect-stone":[0,15,4,14,5,1,11,13,12,7,8,6,2,9,10,3],"ground-v2-water":[15,1,0,14,11,7,10,6,8,4,9,2,5,3,12,13],"ground-v2-woods":[5,9,2,8,6,1,4,10,15,3,13,7,14,11,12,0]};
 function v2(n,old){return artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
-const PG={CH:16,PX:32,BLOCK:4,X0:360,X1:440,FADE:12,
+const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,X0:360,X1:440,FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
   // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
@@ -59,8 +61,11 @@ class PaintedGround{
   fill(rt,name,x,y,px,py,alpha){
     const B=PG.BLOCK;
     if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (mirrored at random) per 4x4 block is enough. Turning cells would tip the upright plants and the waves sideways.
-      const bx=Math.floor(x/B),by=Math.floor(y/B),h=this.hash(bx,by),flip=!!(h&16),sx=((x%B)+B)%B,sy=((y%B)+B)%B;
-      const im=this.stamp[name].setFrame('g'+(h%16)+'_'+(flip?B-1-sx:sx)+'_'+sy).setScale(PG.PX/32).setAlpha(alpha).setFlip(flip,false);
+      // Against the visible lattice: each row of blocks is shifted sideways by its own amount (so blocks never line up in columns),
+      // and seven blocks in ten use one of the sheet's five calmest cells, so the big motifs (boulders, shrubs) appear scattered instead of in rows.
+      const by=Math.floor(y/B),ox=this.hash(by,977)%B,X=x+ox,bx=Math.floor(X/B),h=this.hash(bx,by),flip=!!(h&16),sx=((X%B)+B)%B,sy=((y%B)+B)%B;
+      const q=GROUND_QUIET[name],cell=q?((h%10)<7?q[(h>>>4)%5]:q[5+(h>>>4)%11]):h%16;
+      const im=this.stamp[name].setFrame('g'+cell+'_'+(flip?B-1-sx:sx)+'_'+sy).setScale(PG.PX/32).setAlpha(alpha).setFlip(flip,false);
       rt.batchDraw(im,px,py);return;
     }
     // two staggered layers: the base cell (flipped at random, so its seams match) and a second variant, offset by half a block and faint, which hides the seams
@@ -92,20 +97,22 @@ class PaintedGround{
       if(this.inZone(x)){const d=Math.min(x-PG.X0+1,PG.X1-x);k=Math.max(0,Math.min(1,d/PG.FADE));
         if(k<1&&sheet===PG.EAST[0]){under=this.fillSheet(x-PG.X0<PG.X1-x?PG.X0-1:PG.X1,y);need.add(under);}}
       // a tile beside a different biome gets a ragged mix of the neighbour's ground
-      let mix=null;
-      if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x)){for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){const o=this.fillSheet(x+dx,y+dy);if(o!==sheet&&(this.hash(x*3+dx,y*5+dy)&1)){mix=o;need.add(o);break;}}}
-      tiles.push([i,j,x,y,sheet,f,under,k,mix]);}
+      // Near a biome border the neighbour's ground fades in over two tiles (strong next to the border, faint one tile further), so borders read as a soft band, not hard squares.
+      let mix=null,ma=0;
+      if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x)){
+        search:for(const d of [1,2])for(const [dx,dy] of PG.AROUND){const o=this.fillSheet(x+dx*d,y+dy*d);if(o!==sheet){mix=o;ma=(d===1?.42:.18)*(.8+.4*((this.hash(x*3+dx,y*5+dy)&7)/7));need.add(o);break search;}}}
+      tiles.push([i,j,x,y,sheet,f,under,k,mix,ma]);}
     if(!tiles.length)return null;
     for(const n of [...need])if(/^ground-v2-/.test(n)&&!/water/.test(n)&&artOk('decals-'+n.slice(10)))need.add('decals-'+n.slice(10));
     for(const name of need)if(!this.have(name))return undefined; // wait for the sheet
     const rt=this.s.add.renderTexture(cx*n*this.S,cy*n*this.S,n*PG.PX,n*PG.PX).setOrigin(0).setScale(this.S/PG.PX).setDepth(.05);
     const decals=this.decalSheets(need);
     rt.beginDraw(); // one framebuffer bind for the whole chunk, not one per tile (each bind stalls the GPU)
-    for(const [i,j,x,y,sheet,f,under,k,mix] of tiles){
+    for(const [i,j,x,y,sheet,f,under,k,mix,ma] of tiles){
       const h=this.hash(x,y),px=i*PG.PX,py=j*PG.PX;
       if(under)this.fill(rt,under,x,y,px,py,Math.min(1,(Math.min(x-PG.X0+1,PG.X1-x))/4));
       if(f<0)this.fill(rt,sheet,x,y,px,py,k);else this.draw(rt,sheet,f,px,py,k,h);
-      if(mix)this.fill(rt,mix,x,y,px,py,.5);
+      if(mix)this.fill(rt,mix,x,y,px,py,ma);
       else if(f<0&&k>=.99&&decals)this.scatter(rt,decals,x,y,px,py,h);
     }
     rt.endDraw();
