@@ -17,7 +17,7 @@ class TownScene extends Phaser.Scene{
     this.folk=[];
     const residents=[...(this.V?.folk || ['Old Wick','Tilda','Brannoch','Mira','Pell','Sister Oona'].map(name=>[name])),...echoFolk(this.vid||'capital')];
     const positions=[[-5,0],[5,1],[-2,4],[7,2],[-7,3],[-3,1],[3,-2],[-8,1],[6,4],[1,3]];
-    const count=this.vid ? Math.min(38,homes.length+residents.length) : 120;
+    const count=plan.crowd ? Math.min(plan.crowd,homes.length+residents.length+40) : this.vid ? Math.min(38,homes.length+residents.length) : 120;
     for(let i=0;i<count;i++){
       const named=i<residents.length;
       const home=i-residents.length;

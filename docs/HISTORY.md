@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 89
+- commits: 90
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9747
+- linesOfCode: 9755
 - testLines: 1831
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Cloud Gate grows into a real town. Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -90,6 +91,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `cba4407` 2026-12-21 Record commit hash in history
 - `5848bfc` 2026-12-21 Fix hero size flicker while moving and keep dialogue text on screen
 - `25d2c4b` 2026-12-21 Fix history hashes for the co-op and Elin commits
 - `364cc29` 2026-12-21 Record commit hashes in history

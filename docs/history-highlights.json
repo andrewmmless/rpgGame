@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Cloud Gate grows into a real town",
+      "commit": "HEAD",
+      "tags": [
+        "ninepeaks",
+        "towns"
+      ],
+      "text": "Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints."
+    },
+    {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
       "tags": [

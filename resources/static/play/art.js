@@ -147,7 +147,7 @@ const townArtNames=()=>inPeaks()?PEAKS_TOWN_ART:CINDER_TOWN_ART;
 // which painting stands on a building lot (null keeps the drawn one)
 function buildingArtName(town,service,grand,w,x,y){
   const sv=service&&service[0];
-  if(town==='cloudgate')return {vinn:'bldg-teahouse',vshop:'bldg-herb-shop',velder:'bldg-sect-hall'}[sv]||((x*7+y*3)%5===0?'bldg-training-post':'bldg-house');
+  if(town==='cloudgate')return {vinn:'bldg-teahouse',vshop:'bldg-herb-shop',velder:'bldg-sect-hall'}[sv]||(grand?'bldg-sect-hall':w<=4&&x>=104&&y>=36&&y<=64?'bldg-training-post':'bldg-house');
   if(town==='ashwatch'&&!service)return null; // tents
   return {inn:'bldg-inn',vinn:'bldg-inn',market:'bldg-shop',vshop:'bldg-shop',forge:'bldg-smithy',velder:'bldg-chapel',barracks:'bldg-keep',lodge:'bldg-house-c',stable:'bldg-house-b','guild-estate':'bldg-cathedral'}[sv]
     ||(grand&&w>=15?'bldg-cathedral':['bldg-house-a','bldg-house-b','bldg-house-c'][(x*7+y*3)%3]);

@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 89,
+    "commits": 90,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9747,
+    "linesOfCode": 9755,
     "testLines": 1831,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Cloud Gate grows into a real town",
+      "commit": "HEAD",
+      "tags": [
+        "ninepeaks",
+        "towns"
+      ],
+      "text": "Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1009,6 +1018,11 @@
       "hash": "5848bfc",
       "date": "2026-12-21",
       "subject": "Fix hero size flicker while moving and keep dialogue text on screen"
+    },
+    {
+      "hash": "cba4407",
+      "date": "2026-12-21",
+      "subject": "Record commit hash in history"
     }
   ]
 }
