@@ -35,3 +35,9 @@ None open. Open questions: keep the name "The Nine Peaks"? Which kingdoms are 3 
 
 ## Reference docs
 `docs/POWER_SYSTEM.md` (power design), `docs/CULTIVATION_V2.md` (cultivation rules), `docs/DESIGN_REVIEW.md` (verdicts on the inspiration notes), `docs/HANDOFF.md` (what changed, session by session).
+
+## Decisions (2026-12-21)
+- Each kingdom gets its own classes (about 3 each), so every homeland plays differently. Basic controls (move, strike, dodge) stay shared.
+- Order: finish the Nine Peaks first (its own classes, qi combos), then the Wilds (beast companion, tracking, Seasons ladder).
+- The Wilds is kingdom 3.
+- Academy and Gate Lands: proposed as shared places, not homelands (Academy: neutral city for co-op, trading and cross-kingdom teachers; Gate Lands: shared endgame). Waiting on the user.
