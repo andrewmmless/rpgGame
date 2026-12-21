@@ -1,6 +1,6 @@
 // Game-style HUD drawn over the world: hero frame (portrait, HP, resource, potions) and the enemy bar during fights.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. UIScene owns one Hud.
-const HUD_SCENES=['map','town','village','route','combat','dungeon'];
+const HUD_SCENES=['map','town','village','route','combat','dungeon','interior'];
 const HUD_ART=['ui-hud-player-frame','ui-bar-health','ui-bar-resource','ui-bar-enemy','ui-potion-slot','ui-technique-slot'];
 class Hud{
   constructor(scene){

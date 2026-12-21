@@ -124,6 +124,7 @@ class MapScene extends Phaser.Scene{
       if(biome.prop!=='reed')this.walk.add(px-12,py-17,24,16);
     }
     // landmarks
+    this.doors=[];
     wn.forEach(n=>{
       const base=Math.floor(n.y/S)*S;
       drawKingdomEntrance(this,n,base);
@@ -162,7 +163,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -445,10 +446,11 @@ class MapScene extends Phaser.Scene{
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
+    for(const o of (this.doors||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-(o.y+30));if(dist<58&&dist<bd){bd=dist;best=o;}}
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&best.kind!=='door'&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.
     {const cur=this.nearNode;if(cur&&(!best||cur.id!==best.id)){
@@ -477,6 +479,11 @@ class MapScene extends Phaser.Scene{
   fadeTo(key){
     if(this.leaving)return;this.leaving=true;this.open=true;
     this.cameras.main.fadeOut(220,0,0,0);this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start(key));
+  }
+  enterDoor(n){
+    if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}
+    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,from:{k:'map',x:this.hero.x,y:this.hero.y}});
+    this.cameras.main.fadeOut(180,0,0,0);this.time.delayedCall(190,()=>this.scene.start('interior'));
   }
   showPanel(n){
     const scene=this,p=$('panel');
