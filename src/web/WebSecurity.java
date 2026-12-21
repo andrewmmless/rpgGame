@@ -48,7 +48,7 @@ public class WebSecurity {
         http.rememberMe(r -> r.key(rememberKey(env)).userDetailsService(users).rememberMeParameter("remember").rememberMeCookieName("wf-remember").tokenValiditySeconds(30*24*3600));
         http.logout(logout -> logout.logoutUrl("/api/logout").logoutSuccessHandler((req,res,auth)->res.setStatus(204)));
         http.exceptionHandling(errors -> errors.authenticationEntryPoint((req,res,error)->res.setStatus(401)));
-        http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")));
+        http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")));
         http.headers(h->h.cacheControl(c->c.disable()));
         http.addFilterBefore(new CachePolicy(),UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new AuthThrottle(),UsernamePasswordAuthenticationFilter.class);
@@ -72,13 +72,16 @@ public class WebSecurity {
         }
     }
 
-    /** Spring Security marks every response no-store, which made the browser re-download 2.5 MB on every visit. Game data stays no-store; painted art and the engine are cached for a day; scripts revalidate (a 304 costs almost nothing). */
+    /** Spring Security marks every response no-store, which made the browser re-download 2.5 MB on every visit. Game data stays no-store; versioned painted art is cached for a year, other art and the engine for an hour; scripts revalidate (a 304 costs almost nothing). */
     static final class CachePolicy extends OncePerRequestFilter {
         @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain) throws ServletException,IOException {
             String path=req.getRequestURI();
             if(path.startsWith("/api")){res.setHeader("Cache-Control","no-store");chain.doFilter(req,res);return;}
-            boolean heavy=path.startsWith("/play/art/")||path.endsWith("phaser.min.js");
-            final String value=heavy?"public, max-age=86400":"no-cache";
+            String q=req.getQueryString();
+            boolean versioned=path.startsWith("/play/art/")&&q!=null&&q.startsWith("v=");
+            // Versioned art (art-manifest.js stamps ?v=<content hash>) never changes under its URL: cache it for a year.
+            // Unversioned art (cursors, the small fallback sheets) and the engine: an hour, so a replaced file shows up soon after a deploy.
+            final String value=versioned?"public, max-age=31536000, immutable":path.startsWith("/play/art/")||path.endsWith("phaser.min.js")?"public, max-age=3600":"no-cache";
             res.setHeader("Cache-Control",value);
             chain.doFilter(req,new HttpServletResponseWrapper(res){
                 @Override public void setHeader(String n,String v){if(!"Cache-Control".equalsIgnoreCase(n))super.setHeader(n,v);}

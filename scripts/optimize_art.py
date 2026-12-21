@@ -234,6 +234,10 @@ def main():
     with open(os.path.join(ROOT, 'art-manifest.js'), 'w') as f:
         f.write(js)
     print(f'{len(manifest)} images in manifest, {changed} processed')
+    # stamp each image with a content version so browsers fetch changed art at once (see version_art.py)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('version_art', os.path.join(os.path.dirname(__file__), 'version_art.py'))
+    va = importlib.util.module_from_spec(spec); spec.loader.exec_module(va); va.main()
 
 
 if __name__ == '__main__':
