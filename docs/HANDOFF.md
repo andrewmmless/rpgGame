@@ -356,3 +356,10 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - **Painted ground for every region** (`terrain.js`): block-scale painting from the biome tile sheets, staggered second layer to hide seams, ragged mixing at biome edges, painted water (`tiles-ford`). Faint grid seams remain in rocky biomes. Part 10 section F asks for seamless variants and decals to fix this properly.
 - **Ideas files:** `docs/ideas/` holds the three long texts the owner pasted.
 - **Part 10 art brief:** `docs/art-packs/PART-10.md` (technique effects, ultimates, hit feedback, hero cast/heavy/ult strips, natal weapon stages, ground variants).
+
+### Checklist pass (2026-12-21, later)
+- **Technique mastery** (`Moves.practise/stars/cooldownScale`): every technique use counts, 6 uses per star up to 10. 3 stars -15% cooldown, 6 stars -30%, 10 stars one less Flow pip (never below 1, not for ultimates). Same for every class, no menu. Test in `FaithTest`.
+- **Orders** (Cindergard, from Knight, level 10): one oath chosen on the Path screen, all sidegrades: Dawn (+1 Faith per win), Shield (rites cost 6), Lance (heal 2% per win). Command `order`.
+- **Hotbar** shows Flow cost as pips under each technique; a technique is dimmed until you have the Flow.
+- **Natal blades**: one more floating blade at each second realm or rank (up to 4).
+- **Still not built:** tighter towns (needs a layout pass: tighter streets, walls and gates, townsfolk at work, themed nooks; start with the Cindergard capital and Cloud Gate), trading, elements, boss spiritual shields, charged strikes, Flow in co-op, the Vigil trial, seamless ground variants (Part 10).

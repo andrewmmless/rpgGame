@@ -18,12 +18,23 @@ public final class Ranks {
     public static final int FAITH_MAX=99,RITE_COST=8;
     public static int faith(Set<String> flags){return flags.stream().filter(f->f.startsWith("faith:")).mapToInt(f->Integer.parseInt(f.substring(6))).max().orElse(0);}
     static void setFaith(Set<String> flags,int v){flags.removeIf(f->f.startsWith("faith:"));flags.add("faith:"+Math.max(0,Math.min(FAITH_MAX,v)));}
-    public static void onVictory(Set<String> flags,boolean boss){if(active(flags))setFaith(flags,faith(flags)+(boss?3:1));}
+    public static void onVictory(Set<String> flags,boolean boss){if(active(flags))setFaith(flags,faith(flags)+(boss?3:1)+("dawn".equals(order(flags))?1:0));}
+    /** Orders (Cindergard, from Knight): one choice, all sidegrades. dawn = +1 Faith per victory; shield = rites cost 6; lance = heal 2% after each victory. */
+    public static final List<String> ORDERS=List.of("dawn","shield","lance");
+    public static String order(Set<String> flags){for(String o:ORDERS)if(flags.contains("order:"+o))return o;return null;}
+    public static int riteCost(Set<String> flags){return "shield".equals(order(flags))?6:RITE_COST;}
+    public static String chooseOrder(Player p,Set<String> flags,String id){
+        CoopDungeon.require(active(flags),"Your homeland has no orders.");
+        CoopDungeon.require(p.getLevel()>=AT[1],"Orders accept Knights (level "+AT[1]+").");
+        CoopDungeon.require(ORDERS.contains(id),"Unknown order.");
+        CoopDungeon.require(order(flags)==null,"You already swore an oath.");
+        flags.add("order:"+id);return "You swear to the Order of the "+(id.equals("dawn")?"Dawn":id.equals("shield")?"Shield":"Lance")+".";
+    }
     /** Rite of Mending: spend Faith to restore all health and resource. No random failure. */
     public static String rite(Player p,Set<String> flags){
         CoopDungeon.require(active(flags),"Your homeland teaches no rites.");
-        CoopDungeon.require(faith(flags)>=RITE_COST,"A rite needs "+RITE_COST+" Faith. Earn it in battle.");
-        setFaith(flags,faith(flags)-RITE_COST);p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
+        CoopDungeon.require(faith(flags)>=riteCost(flags),"A rite needs "+riteCost(flags)+" Faith. Earn it in battle.");
+        setFaith(flags,faith(flags)-riteCost(flags));p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
         return "Rite of Mending: your wounds close and your strength returns. Faith left: "+faith(flags)+".";
     }
     /** Origin: one small permanent gift, chosen once. hardy = defence, keen = attack, swift = a wider dodge window. */
@@ -46,7 +57,7 @@ public final class Ranks {
     public static Map<String,Object> view(Player p,Set<String> flags){
         if(!active(flags))return null;
         int i=index(p.getLevel());Map<String,Object> m=new LinkedHashMap<>();
-        m.put("faith",faith(flags));m.put("riteCost",RITE_COST);m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
+        m.put("faith",faith(flags));m.put("riteCost",riteCost(flags));m.put("order",Objects.toString(order(flags),""));m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
         m.put("next",i+1<NAMES.size()?NAMES.get(i+1):"");m.put("nextLevel",i+1<AT.length?AT[i+1]:0);
         return m;
     }

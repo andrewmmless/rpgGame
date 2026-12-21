@@ -81,6 +81,14 @@ function openPath(ui){
     const t=T(cx,by+20,'Rite of Mending · '+R.riteCost+' Faith',16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':!town?'Go to a town or village':'Need '+R.riteCost+' Faith',11,'#ff9a7a',{ox:.5,b:false,st:0});
     if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'rite','','Rite of Mending. You are restored.');openPath(ui);});
   }
+  if(!A&&game.ranks&&game.ranks.faith!=null&&game.player.level>=10){// order: one oath at Knight rank
+    const R=game.ranks,ON={dawn:'Dawn',shield:'Shield',lance:'Lance'},OT={dawn:'+1 Faith per win',shield:'rites cost 6',lance:'heal 2% per win'};
+    if(R.order)T(W/2,H+DOCK-196,'Order of the '+ON[R.order]+' ('+OT[R.order]+')',13,'#bfe6ff',{ox:.5});
+    else if(game.mode==='TOWN'){T(W/2,H+DOCK-246,'Swear an oath (once)',13,'#bfe6ff',{ox:.5});
+      ['dawn','shield','lance'].forEach((o,i)=>{const cx=W/2+(i-1)*150,t=T(cx,H+DOCK-220,ON[o]+'\n'+OT[o],13,'#fff',{ox:.5,oy:.5});
+        G.lineStyle(2,0x7fb8e8,1).strokeRoundedRect(cx-68,H+DOCK-238,136,36,8);
+        t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'order',o,'You swear to the Order of the '+ON[o]);openPath(ui);});});}
+  }
   {// origin: one small permanent gift, chosen once
     const peaks=!!A,NAMES={hardy:peaks?'Iron Body':'Shield-born',keen:peaks?'Sword Heart':'Keen-eyed',swift:peaks?'Wind Step':'Light-footed'},TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
     if(game.origin){T(W/2,H+DOCK-176,'Origin: '+NAMES[game.origin]+' ('+TXT[game.origin]+')',13,'#e8d6a8',{ox:.5});}

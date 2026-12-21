@@ -31,6 +31,12 @@ public final class Moves {
         m("blades","ultimate","realm_unseen");
     }
     public static Info of(String id){return BY_ID.getOrDefault(id,new Info("slash","opener"));}
+    /** Mastery: every use of a technique counts; 6 uses make a star, up to 10. Perks: 3 stars -15% cooldown, 6 stars -30%, 10 stars one less Flow pip (never below 1). Same for everyone, no menu. */
+    public static int uses(Set<String> flags,String id){String p="mast:"+id+":";for(String f:flags)if(f.startsWith(p))try{return Integer.parseInt(f.substring(p.length()));}catch(NumberFormatException e){return 0;}return 0;}
+    public static int stars(Set<String> flags,String id){return Math.min(10,uses(flags,id)/6);}
+    public static void practise(Set<String> flags,String id){int n=uses(flags,id);flags.removeIf(f->f.startsWith("mast:"+id+":"));flags.add("mast:"+id+":"+Math.min(60,n+1));}
+    public static double cooldownScale(Set<String> flags,String id){int st=stars(flags,id);return st>=6?.7:st>=3?.85:1;}
+    public static int flowCost(Ability a,Set<String> flags){int c=flowCost(a);return stars(flags,a.id())>=10&&c>1&&!of(a.id()).role().equals("ultimate")?c-1:c;}
     /** Flow pips a technique spends. Resource-restoring focus is free; ultimates take a full bar. */
     public static int flowCost(Ability a){
         Info i=of(a.id());

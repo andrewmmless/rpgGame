@@ -510,10 +510,11 @@ class MapScene extends Phaser.Scene{
       this.horse.setVisible(!!mounted&&!ok).setPosition(this.hero.x,this.hero.y+12).setScale(this.hero.flipX?-1:1,1);
     }
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
-    {// natal weapon: a small bonded blade floats beside the hero while it is equipped
-      const nat=(game.inventory||[]).some(r=>r.equipped&&r.item.id==='natal');
-      if(nat&&!this.natalImg&&this.textures.exists('kd')){this.natalImg=this.add.image(0,0,'kd',104).setDisplaySize(22,22).setDepth(10.3).setAlpha(.9);}
-      if(this.natalImg){this.natalImg.setVisible(nat);if(nat){const a=time/500;this.natalImg.setPosition(this.hero.x+(this.hero.flipX?18:-18),this.hero.y-8+Math.sin(a)*4).setAngle(Math.sin(a)*12+45);}}
+    {// natal weapon: bonded blades float beside the hero while it is equipped; one more at each second realm or rank
+      const nat=(game.inventory||[]).some(r=>r.equipped&&r.item.id==='natal'),A0=game.ascension,R0=game.ranks,tier=A0&&A0.tierIndex!=null?A0.tierIndex:R0&&R0.index!=null?R0.index:0,n=nat?Math.min(4,1+Math.floor(tier/2)):0;
+      this.natalBl=this.natalBl||[];
+      while(this.natalBl.length<n&&this.textures.exists('kd'))this.natalBl.push(this.add.image(0,0,'kd',104).setDisplaySize(22,22).setDepth(10.3).setAlpha(.9));
+      this.natalBl.forEach((im,i)=>{im.setVisible(i<n);if(i<n){const a=time/500+i*(6.283/Math.max(1,n)),side=n===1?(this.hero.flipX?18:-18):Math.cos(a)*30;im.setPosition(this.hero.x+side,this.hero.y-8+(n===1?Math.sin(a)*4:Math.sin(a)*14)).setAngle(Math.sin(a)*12+45);}});
     }
     {// visible power: a soft aura under the hero that grows and warms with realm (Nine Peaks) or rank (Cindergard)
       const A=game.ascension,R=game.ranks,lv=A&&A.tierIndex!=null?A.tierIndex+(A.stage>=10?.5:0):R&&R.index!=null?R.index:0;
