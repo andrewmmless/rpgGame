@@ -65,7 +65,7 @@ function wmBuild(){
 function openAtlas(ui){
   if(ui.atlas){closeAtlas(ui);return;}
   // prefer the painted continent: load it once, then open; the generated map is the fallback if it cannot load
-  if(!WM.tried&&typeof artOk==='function'&&artOk(WM.IMG.key)){WM.tried=true;artLoad(ui,WM.IMG.key,()=>{WM.useImg=artReady(ui,WM.IMG.key);openAtlas(ui);});return;}
+  if(!WM.tried&&typeof artOk==='function'&&artOk(WM.IMG.key)){WM.tried=true;artLoad(ui,[WM.IMG.key,'map-continent-fog','ui-landmark-icons'],()=>{WM.useImg=artReady(ui,WM.IMG.key);openAtlas(ui);});return;}
   const base=WM.useImg?{W:WM.IMG.W,H:WM.IMG.H}:{W:WM.W,H:WM.H},baseKey=WM.useImg?artKey(WM.IMG.key):'worldmap-art';
   if(!WM.useImg&&!ui.textures.exists('worldmap-art'))ui.textures.addCanvas('worldmap-art',wmBuild());
   ui.registry.set('hideHud',true);const L=ui.atlas=ui.add.container(OFFX,0).setDepth(1500),ws=ui.scene.manager.getScenes(true).find(x=>x.hero&&x.WW);
@@ -73,14 +73,27 @@ function openAtlas(ui){
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x0b0710,.94).setOrigin(0).setInteractive();L.add(veil);
   const g=ui.add.graphics();L.add(g);g.lineStyle(3,0xd9a441,1).strokeRect(ox-6,oy-6,mw+12,mh+12);
   L.add(ui.add.image(ox,oy,baseKey).setOrigin(0).setScale(sc));
+  const IC=artReady(ui,'ui-landmark-icons')?ART_FILES['ui-landmark-icons']:null;
+  if(IC&&!ui.textures.get(artKey('ui-landmark-icons')).has('i7')){const t=ui.textures.get(artKey('ui-landmark-icons')),cw=Math.floor(IC.w/8);for(let i=0;i<8;i++)t.add('i'+i,0,i*cw,0,cw,IC.h);}
+  const icon=(i,x,y,h)=>{if(!IC)return false;const cw=Math.floor(IC.w/8),im=ui.add.image(x,y,artKey('ui-landmark-icons'),'i'+i).setDisplaySize(h*cw/IC.h,h);L.add(im);return true;};
+  const ICON_FOR=id=>/gate/.test(id)?4:/bridge|ferry/.test(id)?5:/shrine|pagoda|stupa/.test(id)?3:/camp|caravan/.test(id)?7:/waystation|boathouse/.test(id)?2:/cave|ruin/.test(id)?6:/hermit/.test(id)?1:-1;
   const T=(x,y,s,sz,col,o={})=>{const t=ui.add.text(x,y,s,{fontFamily:UFONT,fontSize:sz+'px',fontStyle:'bold',color:col,stroke:'#000',strokeThickness:o.st??3}).setOrigin(o.ox??.5,o.oy??.5);L.add(t);return t;};
   T(W/2,26,'The World',24,'#ffd98a');T(W/2,52,'Every kingdom and region. Gold marks where you stand.',13,'#cdbfa3',{st:2});
   // places: hubs and villages from the area data, dimmed until you have walked there
   const vis=ws&&ws.visited;
   const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE}));
   for(const n of list){if(!n.label||n.x==null)continue;const p=WM.at(n.x,n.y),x=ox+p.x*sc,y=oy+p.y*sc,hub=n.kind==='capital',seen=!vis||vis.has(n.id)||hub;
-    g.fillStyle(0x1a1018,.95).fillCircle(x,y,hub?8:6).lineStyle(1.5,0xffffff,.9).strokeCircle(x,y,hub?8:6);g.fillStyle(seen?0xffe08a:0x9a8a7a,1).fillCircle(x,y,hub?5:3.5);if(n.kind!=='gather')T(x,y+(hub?14:12),n.label,hub?14:11,seen?'#fff':'#d8cdb8',{st:3});}
-  for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){const col=l[1],row=l[2];if(col==null)continue;const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
+    const ic=icon(hub?0:1,x,y,hub?30:22);if(!ic){g.fillStyle(0x1a1018,.95).fillCircle(x,y,hub?8:6).lineStyle(1.5,0xffffff,.9).strokeCircle(x,y,hub?8:6);g.fillStyle(seen?0xffe08a:0x9a8a7a,1).fillCircle(x,y,hub?5:3.5);}if(n.kind!=='gather')T(x,y+(ic?(hub?20:15):(hub?14:12)),n.label,hub?14:11,seen?'#fff':'#d8cdb8',{st:3});}
+  for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){const col=l[1],row=l[2];if(col==null)continue;const ii=ICON_FOR(l[0]);const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;if(ii>=0&&icon(ii,x,y,16))continue;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
+  // fog of war: unvisited parts of the painted map sit under a parchment fog; places you have been and the hubs stay clear
+  if(WM.useImg&&artReady(ui,'map-continent-fog')&&ws){
+    const fg=ui.add.tileSprite(ox,oy,mw,mh,artKey('map-continent-fog')).setOrigin(0).setAlpha(.34).setTileScale(sc*.6);L.add(fg);
+    const hole=ui.make.graphics({x:0,y:0,add:false});hole.fillStyle(0xffffff,1);
+    const rad=Math.max(80,mw*.085);
+    for(const n of list){if(n.x==null)continue;if(n.kind==='capital'||!vis||vis.has(n.id)){const p=WM.at(n.x,n.y);hole.fillCircle(L.x+ox+p.x*sc,oy+p.y*sc,rad);}}
+    {const p=WM.at(ws.hero.x,ws.hero.y);hole.fillCircle(L.x+ox+p.x*sc,oy+p.y*sc,rad*1.3);}
+    const mk=hole.createGeometryMask();mk.setInvertAlpha(true);fg.setMask(mk);ui._fogHole=hole;
+  }
   // you are here
   let hx,hy;if(ws){const p=WM.at(ws.hero.x,ws.hero.y);hx=ox+p.x*sc;hy=oy+p.y*sc;}else{const p=WM.at((Kingdoms_home()||.2)*WORLD_COLS*48,WORLD_ROWS*24);hx=ox+p.x*sc;hy=oy+p.y*sc;}
   const ring=ui.add.circle(hx,hy,8,0xffffff,0).setStrokeStyle(2,0xffd98a);L.add(ring);ui.tweens.add({targets:ring,scale:2.4,alpha:0,duration:1100,repeat:-1});
@@ -90,4 +103,4 @@ function openAtlas(ui){
 }
 /** Column fraction of the player's home when no area scene is open. */
 function Kingdoms_home(){return (game&&(game.origin==='ninepeaks'||game.kingdom==='ninepeaks'))?.68:.2;}
-function closeAtlas(ui){if(!ui.atlas)return;ui.atlas.destroy(true);ui.atlas=null;ui.registry.set('hideHud',false);window.removeEventListener('keydown',ui._atlasKey);}
+function closeAtlas(ui){if(!ui.atlas)return;if(ui._fogHole){ui._fogHole.destroy();ui._fogHole=null;}ui.atlas.destroy(true);ui.atlas=null;ui.registry.set('hideHud',false);window.removeEventListener('keydown',ui._atlasKey);}

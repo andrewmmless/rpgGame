@@ -328,3 +328,9 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 
 ### World reacts to strength, first step (2026-12-21)
 `respectLines()` in `world.js`: village folk add one line about your realm (Nine Peaks) or rank (Cindergard) from tier 1 up. Backpack equipment row now fits three slots beside the detail panel (checked in browser). Charm icon is a filler sword frame.
+
+### Items 1-10 pass (2026-12-21)
+- Charm and natal effects (Equipment.effectDescription; GameSession.itemEffects): Jade +1 Insight per boss win, pendant +2 attack, bead 20% potion, holy symbol 5% heal, prayer beads small coins, relic 3%/10% heal, natal 2% heal. Backpack shows the natal weapon's current power. Charm icons use the painted gem/amulet/ring. A small bonded blade floats beside the hero while the natal weapon is equipped (uses the old sword frame).
+- Art checked in browser: all 8 mounted hero strips; grazing horse and trough (moved to the village's east side, shown in Cindergard and Nine Peaks villages); village door anchors for the cloud hall stair and warehouse ramp sit on the building foot; the cloud bridge landmark now moves to the nearest open cell and stays walkable (bridge landmarks add no collision).
+- World atlas: painted landmark icons for towns and landmarks (strip order: town, village, inn, shrine, gate, bridge, ruin, camp), and a parchment fog over places you have not visited.
+- Decided against: the kingdom blend tile sheets. They are irregular rectangular patches, not clean autotiles, and the March edge already fades smoothly into the neighbouring ground. The three unused bridge pieces (`bridge-peaks-arch`, `bridge-stone-long`, `bridge-wood-plank`) and the stamina bar remain unwired.
