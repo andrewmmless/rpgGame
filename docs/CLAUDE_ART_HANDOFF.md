@@ -1,5 +1,21 @@
 # Wayfarer — Claude art integration handoff
 
+## Part 10 art delivery on `claude/keen-edison-zck6zy`
+
+All 92 designs in [Part 10](art-packs/PART-10.md) are available as PNG and WebP pairs under `resources/static/play/art/`. Follow the [style guide](ART_STYLE_GUIDE.md). These commits add art and notes only. Check the current loader and manifest before integrating. Keep any newer gameplay and loading changes.
+
+| Folder | Layout and use |
+| --- | --- |
+| tiles | 12 ground types plus water, 12 scatter sheets named `decals-woods` through `decals-ridge`, and shore edges. All 512×512 with 128×128 cells. Shore rows are sand fills, water at top/bottom/left/right, outer corners and inner corners in TL/TR/BL/BR order. |
+| ninepeaks | Only the two v2 bridge pieces. Each spans 384×128 as one continuous image. |
+| world | 12 scenery strips of six bottom-aligned 64×72 cells. Use seeded variants in kingdomProp and preserve culling. |
+| combat | Technique and hit effects use 192×192 cells. Use the counts in the brief. Sparks use one white-gold row. Both projectile loops use four cells. Ultimates each use ten 384×192 cells. Natal weapons have four 96×96 stages. |
+| ui | ui-flow-pips has two 192×192 cells, empty then full. Scale down for the HUD. |
+| anim | Eight heroes each have cast4, heavy4 and ult6 using 204×184 cells. Existing attack4 dimensions vary. Use the new cell sizes explicitly and align by feet. |
+
+PNG/WebP dimensions, nonempty cells and distinct frames checked. Ground fill borders match. Test actual playback, frame timing, left-facing flips, telegraph visibility, decal density, bridge alignment and hero footing in the browser. Confirm both WebP loading and PNG fallback. No runtime or deployment verification is included.
+
+
 ## Part 8 delivery on `claude/amazing-cannon-q0p743`
 
 All 104 [Part 8](art-packs/PART-8.md) designs have PNG and WebP pairs under `resources/static/play/art/`. This adds 96 designs and preserves the eight existing Cindergard riding strips. Follow the [art guide](ART_STYLE_GUIDE.md) for revisions.
