@@ -17,7 +17,7 @@ if(!bootScene && (game.coopActive||game.mode==='TOWN')){
   try{await loadParty();}catch(e){}
 }
 const needsIntro=()=>{try{return game.mode==='TOWN'&&!(game.claimed||[]).includes('tutorial:done')&&!(game.kills>0)&&(game.player.level||1)===1&&!localStorage.getItem(introKey());}catch(e){return false;}};
-const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?(needsIntro()?'opening':inPeaks()?'village':'map'):game.mode==='COMBAT'?(game.action?'route':'combat'):TRAIL_MODES.includes(game.mode)?'route':null;
+const startScene=bootScene?bootScene:party.joined?'dungeon':game.mode==='TOWN'?(needsIntro()?'opening':'map'):game.mode==='COMBAT'?(game.action?'route':'combat'):TRAIL_MODES.includes(game.mode)?'route':null;
 if(!startScene){location.href='/?classic=1';return;}
 window.__wf=new Phaser.Game({type:Phaser.AUTO,parent:'game',render:{powerPreference:'high-performance',antialias:true},width:CW,height:H+DOCK,callbacks:{postBoot:g=>{g.scene.start('ui');
       const refit=()=>setTimeout(()=>{const n=calcCW();if(Math.abs(n-CW)<40)return;

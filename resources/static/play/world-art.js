@@ -551,6 +551,11 @@ function drawKingdomEntrance(scene,node,base){
       scene.add.text(sx,sy-6,'◈',{fontSize:'38px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
       (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
+    if(node.vid==='cloudgate'){
+      const gx=node.x+150,gy=base-18;
+      if(artReady(scene,'bldg-gate')){const im=artStand(scene,gx,gy+8,'bldg-gate',96);if(im)im.setDepth(3.3);}
+      (scene.doors||(scene.doors=[])).push({id:'road:cloudgate',kind:'road',x:gx,y:gy-14,label:'Take the mountain roads'});
+    }
     if(node.vid==='hearthglen'){
       for(let row=0;row<6;row++){
         box(0x785738,-310,-211+row*9,63,5);

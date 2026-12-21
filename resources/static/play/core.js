@@ -26,7 +26,8 @@ const timberlineRestored = () => !!timberline()?.complete;
 
 // Homelands: Nine Peaks disciples live in Cloud Gate village instead of on the Cindergard map.
 const inPeaks=()=>game.kingdom==='ninepeaks';
-function homeScene(scene){if(inPeaks()){scene.registry.set('village','cloudgate');scene.scene.start('village');}else scene.scene.start('map');}
+// Everyone goes home to the one continent map (Nine Peaks heroes appear at Cloud Gate).
+function homeScene(scene){scene.scene.start('map');}
 function peaksQuest(){
   const a=game.ascension,c=game.cultivation,at=(label,place,detail)=>({label,town:'cloudgate',place,node:'V_cloudgate',detail});
   if(a?.ready)return at('Face your '+a.trial+' at the Sect Hall','velder','You have '+a.insight+'/'+a.need+' Insight. No potions: dodge as the red ring closes.');
