@@ -30,6 +30,8 @@ public final class Moves {
         m("pillar","ultimate","realm_dawn");
         m("blades","ultimate","realm_unseen");
     }
+    static void register(String id,String kind,String role){BY_ID.put(id,new Info(kind,role));}
+    static{MasteryArts.evolutions(PlayerClass.WARRIOR);}
     public static Info of(String id){return BY_ID.getOrDefault(id,new Info("slash","opener"));}
     /** Mastery: every use of a technique counts; 6 uses make a star, up to 10. Perks: 3 stars -15% cooldown, 6 stars -30%, 10 stars one less Flow pip (never below 1). Same for everyone, no menu. */
     public static int uses(Set<String> flags,String id){String p="mast:"+id+":";for(String f:flags)if(f.startsWith(p))try{return Integer.parseInt(f.substring(p.length()));}catch(NumberFormatException e){return 0;}return 0;}

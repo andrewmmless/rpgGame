@@ -374,3 +374,10 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 
 - Character creation is now 3 steps (homeland, class, name) instead of one crowded page; fixed the oversized selected hero in that scene (`menus.js`).
 - Next: Opus tidy/optimisation/QoL pass (user request). Still not built: Flow in co-op, trading, elements, tighter towns, mastery-unlocked attacks, teacher NPCs.
+
+### Mastery evolutions, teachers, co-op Flow (2026-12-21)
+- **Evolutions** (`MasteryArts`): 30 uses (5 stars) of a starter technique evolves it into a stronger form with its own mastery (16 total, four per class). In the default loadout the evolved form takes its parent's place, so the hotbar never grows. Announced with "Mastery! X evolves into Y."
+- **Taught techniques**: two per class per homeland (16 total). Learn from the teacher in the Build screen (120 + 12 x level coins, level 12+) or find a page after about one boss in four. Optional: only a custom loadout uses them (default stays complete). New Build screen sections: Teacher and Loadout (pick up to 4, or "Use the default loadout"). Commands `learn`, `default_loadout`.
+- **Co-op Flow**: swings build Flow (+1), techniques spend it, same costs as solo; pips shown in the co-op panel.
+- Tests: `MasteryArtsTest`. Prompt for the follow-up tidy pass: `docs/OPUS_TIDY_PROMPT.md`.
+- Ghost-frame bug removed from the known-bug list (user confirmed fixed).

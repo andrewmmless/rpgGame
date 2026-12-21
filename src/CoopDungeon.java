@@ -294,6 +294,8 @@ public class CoopDungeon {
     public boolean beatAbilityHit;
     private boolean liveBeat;
     private String comboMove(int i){Member m=members.get(i);return liveBeat&&m.hit!=null?m.hit:m.action;}
+    private static int flow(Member m){return (int)timer(m,"flow");}
+    private static void addFlow(Member m,int d){m.timers.put("flow",(long)Math.max(0,Math.min(RealTime.FLOW_MAX,flow(m)+d)));}
     private static long timer(Member m,String key){return m.timers.getOrDefault(key,0L);}
     private Member member(String user){return members.stream().filter(m->m.username.equals(user)).findFirst().orElseThrow(()->new IllegalArgumentException("Not a party member."));}
     private Enemy foe(int attack){Enemy e=new Enemy(enemyName(),level,enemyMaxHealth,attack,5+level,0,0,0,0);e.restoreHealth(enemyHealth);e.restoreStatuses(enemyStatuses);if(regionalBoss())e.asBoss();return e;}
@@ -318,11 +320,12 @@ public class CoopDungeon {
         if(atSupport)require(state.equals("BATTLE")&&bridgewatch()&&supportHealth>0,"Choose a living target for your attack.");
         if(action.equals("ATTACK")||action.startsWith("ability:"))require(state.equals("BATTLE")&&(enemyHealth>0||supportHealth>0),"Nothing left to strike. Finish the task.");
         Ability ability=null;
-        if(action.startsWith("ability:")){String id=action.substring(8);ability=m.player().getAvailableAbilities().stream().filter(a->a.id().equals(id)).findFirst().orElseThrow();require(now>=timer(m,"cd:"+id),ability.name()+" is not ready.");}
+        if(action.startsWith("ability:")){String id=action.substring(8);ability=m.player().getAvailableAbilities().stream().filter(a->a.id().equals(id)).findFirst().orElseThrow();require(now>=timer(m,"cd:"+id),ability.name()+" is not ready.");require(flow(m)>=Moves.flowCost(ability,m.player().getBuildFlags()),"Build Flow with strikes first ("+Moves.flowCost(ability,m.player().getBuildFlags())+" needed).");}
         if(action.equals("POTION"))require(now>=timer(m,"potion"),"Still drinking.");
         boolean wasUp=enemyHealth>0||supportHealth>0;
         applyNow(i,action,atSupport,random);
         m.timers.put("swing",now+(action.equals("ATTACK")?SWING:LOCK));
+        if(action.equals("ATTACK"))addFlow(m,1);else if(ability!=null)addFlow(m,-Moves.flowCost(ability,m.player().getBuildFlags()));
         if(action.equals("POTION"))m.timers.put("potion",now+POTION_LOCK);
         if(ability!=null)m.timers.put("cd:"+ability.id(),now+Math.max(MIN_COOLDOWN,ability.cooldown()*BEAT));
         if(state.equals("BATTLE")&&enemyHealth==0&&supportHealth==0&&wasUp){String st=state;int rm=room,sg=stage;stageCleared(now);if(!state.equals(st)||room!=rm||stage!=sg)resetClock();}
@@ -379,7 +382,7 @@ public class CoopDungeon {
         v.put("targets",targets);v.put("heavy",heavy);v.put("dangerous",danger);v.put("next",next);
         Member me=members.stream().filter(m->m.username.equals(user)).findFirst().orElse(null);
         if(me!=null){v.put("you",members.indexOf(me));v.put("swingIn",Math.max(0,timer(me,"swing")-now));v.put("dodgeIn",Math.max(0,me.dodgeAt+DODGE_COOLDOWN-now));v.put("potionIn",Math.max(0,timer(me,"potion")-now));
-            Map<String,Long> cd=new LinkedHashMap<>();for(Ability a:me.player().getAvailableAbilities())cd.put(a.id(),Math.max(0,timer(me,"cd:"+a.id())-now));v.put("cooldowns",cd);}
+            Map<String,Long> cd=new LinkedHashMap<>();for(Ability a:me.player().getAvailableAbilities())cd.put(a.id(),Math.max(0,timer(me,"cd:"+a.id())-now));v.put("cooldowns",cd);v.put("flow",flow(me));v.put("flowMax",RealTime.FLOW_MAX);}
         v.put("stances",members.stream().map(m->m.stance==null?"":m.stance).toList());
         v.put("high",members.stream().map(m->m.high).toList());
         return v;

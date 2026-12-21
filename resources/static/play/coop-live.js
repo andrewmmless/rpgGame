@@ -131,7 +131,7 @@ class CoopLive{
     const task=hz?'Disarm':d?.room===4?d.task:o?o.action:null;
     this.abil=hz?[]:(me.abilities||[]).slice(0,5);
     const b=(id,label,key,desc)=>`<button id="${id}"${key?' data-co-key="'+key+'"':''} data-desc="${esc(desc)}">${esc(label)}</button>`;
-    let html='<p>'+(hz?'Guard (2) or cover your partner (3) as the trap fires; press E to disarm.':'Space or click: strike · Shift: dodge as the ring closes · W: jump to a ledge · Tab: switch target')+'</p>';
+    let html='<p id="c-flow"></p><p>'+(hz?'Guard (2) or cover your partner (3) as the trap fires; press E to disarm.':'Space or click: strike · Shift: dodge as the ring closes · W: jump to a ledge · Tab: switch target')+'</p>';
     html+=b('c-def','Defend',2,'Guard yourself through the next strike.')+b('c-pro','Protect',3,'Take the next strike for your partner.')+
       b('c-mend','Mend · 12',4,'Spend 12 resource to heal your partner now.')+b('c-pot','Potion',5,'Drink a potion now.');
     if(task)html+=b('c-obj',task+' (E)',6,o?.help||d?.taskHelp||'Work on the task through the next strike.');
@@ -152,7 +152,8 @@ class CoopLive{
     set('c-def',null,down||locked||held);set('c-pro',null,down||locked||held);set('c-obj',null,down||locked||held);
     set('c-mend',null,down||locked||me.resource<12);set('c-pot','Potion ('+me.potions+')',down||!me.potions||me.health>=me.maxHealth||now<this.potionAt);
     set('c-rally',null,down||!!party.duoUsed);
-    this.abil.forEach((a,i)=>{const left=Math.max(0,(this.cd[a.id]||0)-now);set('c-ab-'+i,a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':a.cost?' · '+a.cost:''),down||left>0||me.resource<a.cost||locked);});
+    const fl=party.live?.flow||0,fm=party.live?.flowMax||3,fe=$('c-flow');if(fe){const t='Flow '+'◆'.repeat(fl)+'◇'.repeat(fm-fl)+'  (strikes build it)';if(fe.textContent!==t)fe.textContent=t;}
+    this.abil.forEach((a,i)=>{const left=Math.max(0,(this.cd[a.id]||0)-now);set('c-ab-'+i,a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':a.cost?' · '+a.cost:'')+(a.flowCost?' ◆'.repeat(a.flowCost).replace(/ /g,''):''),down||left>0||me.resource<a.cost||locked||fl<(a.flowCost||0));});
   }
   tick(){
     if(this.over)return;const s=this.s,now=performance.now(),l=party.live||{},until=this.strikeAt-now;

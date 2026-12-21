@@ -1,0 +1,99 @@
+import java.util.*;
+
+/**
+ * Two optional ways to grow your attack set, both sidegrades (the plain starter set always clears everything):
+ * 1. Evolutions: a technique used 30 times (5 stars) evolves into a stronger form with its own mastery. In the default
+ *    loadout the evolved form simply takes its parent's place; custom loadouts may pick either.
+ * 2. Taught techniques: two per class per homeland, learned from a teacher in town for coins or found as a page
+ *    (about one boss in four). They only appear in a custom loadout (Build screen), so nothing is forced on anyone.
+ * Flags: taught:&lt;id&gt;, mast:&lt;id&gt;:N (shared with Moves).
+ */
+public final class MasteryArts {
+    private MasteryArts(){}
+    public static final int EVOLVE_STARS=5,TEACH_LEVEL=12;
+    private record Evo(String parent,Ability art,String kind,String role){}
+    private static final List<Evo> EVOS=new ArrayList<>();
+    private static final Map<String,Ability> TAUGHT=new LinkedHashMap<>();
+    private static final Map<String,PlayerClass> TAUGHT_CLASS=new HashMap<>();
+    private static final Map<String,Boolean> TAUGHT_PEAKS=new HashMap<>();
+    private static Ability heal(String id,String name,int cost,int cd,int pct){
+        return new Ability(id,name,cost,cd,1,(u,t,r,e)->{int b=u.getHealth();u.heal(u.getMaxHealth()*pct/100);e.add(name+" restored "+(u.getHealth()-b)+" health.");});
+    }
+    private static void evo(String parent,Ability a,String kind,String role){EVOS.add(new Evo(parent,a,kind,role));Moves.register(a.id(),kind,role);}
+    private static void teach(PlayerClass c,boolean peaks,Ability a,String kind,String role){TAUGHT.put(a.id(),a);TAUGHT_CLASS.put(a.id(),c);TAUGHT_PEAKS.put(a.id(),peaks);Moves.register(a.id(),kind,role);}
+    static{
+        evo("ko_slash",Ability.strike("evo_rending","Rending Slash",13,2,2.2,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        evo("shield_bash",Ability.strike("evo_slam","Shield Slam",15,3,1.2,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        evo("second_wind",heal("evo_rally","Rallying Breath",18,4,38),"heal","recovery");
+        evo("execution",Ability.strike("evo_headsman","Headsman",26,4,3.6,DamageType.PHYSICAL,null),"slash","finisher");
+        evo("fireball",Ability.strike("evo_cinderstorm","Cinder Storm",15,2,1.85,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"fire","opener");
+        evo("frostbolt",Ability.strike("evo_glacier","Glacier Lance",17,3,1.2,DamageType.ICE,StatusEffect.Kind.STUN),"ice","opener");
+        evo("arcane_focus",new Ability("evo_stillmind","Still Mind",0,4,1,(u,t,r,e)->{u.restoreResource(30);e.add("Recovered 30 resource.");}),"focus","recovery");
+        evo("meteor",Ability.strike("evo_shower","Meteor Shower",28,4,3.1,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"sky","finisher");
+        evo("prayer",heal("evo_benediction","Benediction",14,3,40),"heal","recovery");
+        evo("smite",Ability.strike("evo_lance","Holy Lance",13,2,2.2,DamageType.HOLY,null),"pillar","opener");
+        evo("renew",new Ability("evo_grace","Grace",18,4,1,(u,t,r,e)->{u.applyStatus(new StatusEffect("renew",StatusEffect.Kind.REGENERATION,u.getMaxHealth()/7,3));e.add("Grace restores health over three turns.");}),"heal","recovery");
+        evo("judgement",Ability.strike("evo_sunfall","Sunfall",26,4,3.1,DamageType.HOLY,null),"pillar","finisher");
+        evo("backstab",Ability.strike("evo_fangs","Twin Fangs",13,2,2.0,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        evo("pocket_sand",Ability.strike("evo_powder","Blinding Powder",13,3,1.0,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"poison","opener");
+        evo("venom",Ability.strike("evo_blackvenom","Black Venom",17,3,2.2,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","opener");
+        evo("deathmark",Ability.strike("evo_reaper","Reaper's Mark",26,4,3.3,DamageType.PHYSICAL,null),"slash","finisher");
+        // Cindergard teachings (holy orders and the crown's drill yards)
+        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_whirl","Banner Sweep",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_charge","Knight's Charge",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
+        teach(PlayerClass.MAGE,false,Ability.strike("taught_chain","Chain Spark",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.STUN),"fire","opener");
+        teach(PlayerClass.MAGE,false,Ability.strike("taught_rime","Rime Spear",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
+        teach(PlayerClass.CLERIC,false,heal("taught_mend","Greater Mending",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,false,Ability.strike("taught_censure","Censure",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"pillar","finisher");
+        teach(PlayerClass.ROGUE,false,Ability.strike("taught_gut","Gutting Cut",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        teach(PlayerClass.ROGUE,false,Ability.strike("taught_vein","Vein Strike",24,4,2.7,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","finisher");
+        // Nine Peaks teachings (sect elders and wandering masters)
+        teach(PlayerClass.WARRIOR,true,Ability.strike("taught_ironpalm","Iron Palm",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,true,Ability.strike("taught_tiger","Descending Tiger",24,4,2.8,DamageType.PHYSICAL,null),"slash","finisher");
+        teach(PlayerClass.MAGE,true,Ability.strike("taught_flame","Crimson Flame Palm",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"fire","opener");
+        teach(PlayerClass.MAGE,true,Ability.strike("taught_frostqi","Frost Heart Strike",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
+        teach(PlayerClass.CLERIC,true,heal("taught_breath","Lotus Breath",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,true,Ability.strike("taught_diamond","Diamond Fist",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"bash","finisher");
+        teach(PlayerClass.ROGUE,true,Ability.strike("taught_needle","Thousand Needles",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"blades","opener");
+        teach(PlayerClass.ROGUE,true,Ability.strike("taught_shadow","Shadow Step Kill",24,4,2.7,DamageType.PHYSICAL,null),"slash","finisher");
+    }
+    // ---- evolutions
+    public static List<Ability> evolutions(PlayerClass c){List<Ability> out=new ArrayList<>();for(Evo e:EVOS)if(classOf(e.parent())==c)out.add(e.art());return out;}
+    private static PlayerClass classOf(String id){
+        for(PlayerClass c:PlayerClass.values()){List<Ability> l=switch(c){case WARRIOR->AbilityBook.WARRIOR;case MAGE->AbilityBook.MAGE;case CLERIC->AbilityBook.CLERIC;case ROGUE->AbilityBook.ROGUE;};for(Ability a:l)if(a.id().equals(id))return c;}
+        return null;
+    }
+    public static String parentOf(String evoId){for(Evo e:EVOS)if(e.art().id().equals(evoId))return e.parent();return null;}
+    public static boolean evolved(Set<String> flags,String evoId){String p=parentOf(evoId);return p!=null&&Moves.stars(flags,p)>=EVOLVE_STARS;}
+    public static boolean isEvo(String id){return parentOf(id)!=null;}
+    /** A line when this use just earned the evolution, else null. */
+    public static String onUse(String id,Set<String> flags){
+        for(Evo e:EVOS)if(e.parent().equals(id)&&Moves.uses(flags,id)==EVOLVE_STARS*6)return "Mastery! "+name(id)+" evolves into "+e.art().name()+".";
+        return null;
+    }
+    private static String name(String id){for(PlayerClass c:PlayerClass.values()){List<Ability> l=switch(c){case WARRIOR->AbilityBook.WARRIOR;case MAGE->AbilityBook.MAGE;case CLERIC->AbilityBook.CLERIC;case ROGUE->AbilityBook.ROGUE;};for(Ability a:l)if(a.id().equals(id))return a.name();}return id;}
+    // ---- taught techniques
+    public static boolean isTaught(String id){return TAUGHT.containsKey(id);}
+    public static boolean known(Set<String> flags,String id){return flags.contains("taught:"+id);}
+    public static List<Ability> taughtFor(PlayerClass c,boolean peaks){List<Ability> out=new ArrayList<>();for(var en:TAUGHT.entrySet())if(TAUGHT_CLASS.get(en.getKey())==c&&TAUGHT_PEAKS.get(en.getKey())==peaks)out.add(en.getValue());return out;}
+    public static List<Ability> allTaught(PlayerClass c){List<Ability> out=new ArrayList<>();for(var en:TAUGHT.entrySet())if(TAUGHT_CLASS.get(en.getKey())==c)out.add(en.getValue());return out;}
+    public static int price(int level){return 120+level*12;}
+    /** Buy a teaching in town. */
+    public static String learn(Player p,Set<String> flags,String id,boolean peaks){
+        Ability a=TAUGHT.get(id);
+        CoopDungeon.require(a!=null&&TAUGHT_CLASS.get(id)==p.getPlayerClass()&&TAUGHT_PEAKS.get(id)==peaks,"That teacher does not teach you that.");
+        CoopDungeon.require(p.getLevel()>=TEACH_LEVEL,"Teachers take students from level "+TEACH_LEVEL+".");
+        CoopDungeon.require(!known(flags,id),"You already know "+a.name()+".");
+        int cost=price(p.getLevel());CoopDungeon.require(p.getCoins()>=cost,"The lesson costs "+cost+" coins.");
+        p.spendCoins(cost);flags.add("taught:"+id);
+        return "Learned "+a.name()+". Choose it in Build, Loadout.";
+    }
+    /** About one boss in four leaves a page of a technique you don't know yet. Returns a line, or null. */
+    public static String findPage(Player p,Set<String> flags,boolean peaks,Random r){
+        if(p.getLevel()<TEACH_LEVEL||r.nextInt(100)>=25)return null;
+        List<Ability> pool=new ArrayList<>();for(Ability a:taughtFor(p.getPlayerClass(),peaks))if(!known(flags,a.id()))pool.add(a);
+        if(pool.isEmpty())return null;Ability a=pool.get(r.nextInt(pool.size()));flags.add("taught:"+a.id());
+        return "A page of "+(peaks?"a master's manual":"a drill-yard text")+" survives the fight: you learn "+a.name()+". Choose it in Build, Loadout.";
+    }
+    public static List<Ability> learned(PlayerClass c,Set<String> flags){List<Ability> out=new ArrayList<>();for(Ability a:allTaught(c))if(known(flags,a.id()))out.add(a);return out;}
+}

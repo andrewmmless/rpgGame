@@ -300,6 +300,16 @@ const SCREENS={
     let h=`<h2>Build · ${esc(b.specialisation)}</h2><p>${b.points} attribute points to spend.${town?'':' Finish your expedition first.'}</p>`;
     b.attributes.forEach((a,i)=>{h+=BTN('a'+i,a.id.charAt(0)+a.id.slice(1).toLowerCase()+' '+a.points+'  [+1]',{dis:!town||!b.points||a.points>=60,desc:(fx[a.id]||'')+'. Up to 60 points.'});binds.push(['a'+i,()=>sact(scene,'attribute',a.id,'Point added.')]);});
     (b.specialisations||[]).forEach((sp,i)=>{h+=BTN('p'+i,(b.specialisation===sp.name?'● ':'○ ')+sp.name,{dis:!town||!b.canSpecialise||b.specialisation===sp.name,desc:sp.description+(b.canSpecialise?'':' Clear the Woods to unlock specialisations.')});binds.push(['p'+i,()=>sact(scene,'specialise',sp.id,'Path chosen.')]);});
+    // Techniques: teacher, loadout (all optional; the default set is already complete)
+    const tl=game.teachings||[];
+    if(tl.length&&game.player.level>=(game.teachLevel||12)){h+='<p>Teacher: optional extra techniques for a custom loadout.</p>';
+      tl.forEach((t,i)=>{h+=BTN('t'+i,(t.known?'✓ ':'')+t.name+(t.known?'':' · '+t.price+' coins'),{dis:!town||t.known||game.player.coins<t.price,desc:t.role+' · '+t.cost+' resource. '+(t.known?'Known. Add it in the loadout below.':'Learn it from your teacher, or find it as a page after a boss.')});binds.push(['t'+i,()=>sact(scene,'learn',t.id,'Technique learned.')]);});}
+    const ab=(b.abilities||[]).filter(a=>a.unlocked);
+    if(ab.length>4){scene._lo=scene._lo||new Set(b.loadout||[]);
+      h+='<p>Loadout: pick up to 4 techniques, or keep the default (everything you know). Evolved techniques replace their parent automatically.</p>';
+      ab.forEach((a,i)=>{const on=scene._lo.has(a.id);h+=BTN('l'+i,(on?'● ':'○ ')+a.name,{dis:!town,desc:on?'In your loadout.':'Click to add.'});binds.push(['l'+i,()=>{if(on)scene._lo.delete(a.id);else if(scene._lo.size<4)scene._lo.add(a.id);else flash('Four techniques at most.');scene.screenRefresh&&scene.screenRefresh();}]);});
+      h+=BTN('l-save','Save loadout',{dis:!town||!scene._lo.size,desc:'Use only the selected techniques.'});binds.push(['l-save',()=>sact(scene,'loadout',[...scene._lo].join(','),'Loadout saved.')]);
+      h+=BTN('l-def','Use the default loadout',{dis:!town,desc:'Everything you know, evolved forms included.'});binds.push(['l-def',()=>{scene._lo=null;sact(scene,'default_loadout','','Default loadout.');}]);}
     h+=BTN('s-reset','Reset build (free)',{dis:!town,desc:'Take back every attribute point and respec.'});binds.push(['s-reset',()=>sact(scene,'reset_build','','Build reset.')]);
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },

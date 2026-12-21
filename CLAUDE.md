@@ -14,7 +14,7 @@ A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the 
 - Stay-signed-in cookie (30 days); set `REMEMBER_ME_KEY` on Render.
 
 ## Queue
-The single ordered plan is `docs/MASTER_PLAN.md`. Short version: (1) integrate Part 8 and 9 art, (2) natal treasure, (3) realm abilities and visible power, (4) the world reacts to your strength, (5) towns (tighter, not overly cozy, huge map stays), (6) each area plays differently, (7) path-aware co-op loot, (8) Cindergard Faith path, (9) origins and a physique. Known bug: running "ghost" frame (suspect `img.rest()` in `heroArt`, `play/art.js`).
+The single ordered plan is `docs/MASTER_PLAN.md`. Short version: (1) integrate Part 8 and 9 art, (2) natal treasure, (3) realm abilities and visible power, (4) the world reacts to your strength, (5) towns (tighter, not overly cozy, huge map stays), (6) each area plays differently, (7) path-aware co-op loot, (8) Cindergard Faith path, (9) origins and a physique.
 
 Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.
 
