@@ -398,7 +398,7 @@ function drawKingdomEntrance(scene,node,base){
       const f=ART_FILES[art],dw=Math.min(Math.max(w*1.3,100),340);
       scene.add.image(node.x+x+w/2,base+y+6,artKey(art)).setOrigin(.5,1).setDepth(3.2).setScale(dw/f.w);
       solid(x,y-22,w,22);
-      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art),town:node.label,label:'Go into '+doorLabel(art)});
+      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art),town:node.label,vid:node.kind==='village'?node.vid:null,svc:node.kind==='village'?VILLAGE_SERVICE[art]||null:null,label:'Go into '+doorLabel(art)});
       return;
     }
     masonry(x,y-h,w,h,wall);

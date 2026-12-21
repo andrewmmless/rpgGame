@@ -435,7 +435,7 @@ class MapScene extends Phaser.Scene{
       return;
     }
     // Villages: walk onto one to go in. A village only "arms" once you have been away from it, so arriving back on the map never bounces you inside.
-    for(const n of this.wn){if(n.kind!=='village')continue;const d=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));
+    for(const n of this.wn){if(n.kind!=='village'||OPEN_VILLAGES)continue;const d=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));
       if(d>80){this.armed.add(n.id);continue;}
       const clicked=this.clickVillage===n.id; // a click on the village walks as close as the path allows
       if((d<34||clicked&&(d<60||!this.target&&d<100))&&this.armed.has(n.id)){this.clickVillage=null;this.armed.delete(n.id);
@@ -482,7 +482,7 @@ class MapScene extends Phaser.Scene{
   }
   enterDoor(n){
     if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}
-    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,from:{k:'map',x:this.hero.x,y:this.hero.y}});
+    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,vid:n.vid,svc:n.svc,from:{k:'map',x:this.hero.x,y:this.hero.y}});
     this.cameras.main.fadeOut(180,0,0,0);this.time.delayedCall(190,()=>this.scene.start('interior'));
   }
   showPanel(n){
@@ -513,7 +513,7 @@ class MapScene extends Phaser.Scene{
       $('go-town').onclick=()=>{if(inTown)scene.enterCapital();else go(scene);};
     }else if(n.kind==='village'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
-      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><button id="go-vil" ${inTown?'':'disabled'}>Enter ${esc(n.label)}</button>${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
+      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p>Walk up to any building and press Enter to go in.</p><button id="go-vil" ${inTown?'':'disabled'} style="background:#4a3320">Classic village view</button>${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
     }else if(n.kind==='gather'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{
