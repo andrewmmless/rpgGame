@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 98,
+    "commits": 99,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Road fights fixed",
-      "commit": "HEAD",
-      "tags": [
-        "combat",
-        "fix"
-      ],
-      "text": "After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -479,6 +470,16 @@
       ],
       "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Road fights fixed",
+      "commit": "8d1145e",
+      "tags": [
+        "combat",
+        "fix"
+      ],
+      "text": "After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.",
+      "date": "2026-12-21"
     },
     {
       "title": "Sect life in the Nine Peaks",
@@ -1093,6 +1094,11 @@
       "hash": "a81093e",
       "date": "2026-12-21",
       "subject": "Part 3 art: add the game HUD pieces"
+    },
+    {
+      "hash": "8d1145e",
+      "date": "2026-12-21",
+      "subject": "Fix frozen hero after road wins, fight teleporting, and road foe markers; add Part 7 art"
     }
   ]
 }

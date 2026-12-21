@@ -11,7 +11,7 @@
   "highlights": [
     {
       "title": "Road fights fixed",
-      "commit": "HEAD",
+      "commit": "8d1145e",
       "tags": [
         "combat",
         "fix"
