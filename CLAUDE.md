@@ -3,7 +3,7 @@
 A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the Nine Peaks, a martial cultivation kingdom inspired by manhwa. It is one world, not a story game. Fights are real time, towns are walk-in, and there are two-player co-op dungeons.
 
 ## Where to pick up
-1. Read `docs/HANDOFF.md` (last two sections, including "Handoff to the next session"), then `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
+1. Read `docs/MASTER_PLAN.md`, then `docs/HANDOFF.md` (last two sections, including "Handoff to the next session"), then `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
 2. Run the full test suite once (see Commands). It last passed in full before the realm rename and the Path screen buttons.
 3. Play it: a Nine Peaks hero (Path screen, meditate, break through at the Peak) and a Cindergard hero (rank ladder). Try it on a phone-sized screen with touch emulation.
 
@@ -13,14 +13,8 @@ A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the 
 - Cindergard: order ranks (Squire to Saint) paid out by level. No walls.
 - Stay-signed-in cookie (30 days); set `REMEMBER_ME_KEY` on Render.
 
-## Queue (the user's priorities, in order)
-1. **Cindergard parity:** the Nine Peaks path is the more intuitive one; Cindergard (the holy kingdom) must catch up in features later (Faith resource, a vigil trial, an order choice, rites that deepen with use). Same engine, different data. Do not make Cindergard a copy; give it its own genre.
-2. **Towns that feel real, but keep a huge map.** Not overly cozy. Tighter layouts, narrow streets, proper roads, walls and gates, fences, animals, townsfolk doing things, themed nooks. Cindergard capital and Cloud Gate first. Code: `play/towns.js`, `play/town.js`. Art: `docs/art-packs/PART-7.md`. Use filler art for now; ChatGPT makes the final art.
-3. **Each area plays differently:** one signature rule per region (see `docs/POWER_SYSTEM.md`).
-4. **Path-aware co-op loot,** then trading (path items trade only within their path).
-5. **Running "ghost":** raised frame while running in towns. Ruled out: foot lines, own presence marker, breathing tween. Next suspect: `img.rest()` in `heroArt` (`play/art.js`).
-6. **Realm abilities** from `docs/CULTIVATION_V2.md` (one new ability per realm using existing effects), technique grades, physiques, auras with an off switch.
-7. **Later:** enter most buildings; Soul Harmony and the Sacred Domain realms with new regions; Gate Lands, Wilds, Academy kingdoms.
+## Queue
+The single ordered plan is `docs/MASTER_PLAN.md`. Short version: (1) integrate Part 8 and 9 art, (2) natal treasure, (3) realm abilities and visible power, (4) the world reacts to your strength, (5) towns (tighter, not overly cozy, huge map stays), (6) each area plays differently, (7) path-aware co-op loot, (8) Cindergard Faith path, (9) origins and a physique. Known bug: running "ghost" frame (suspect `img.rest()` in `heroArt`, `play/art.js`).
 
 Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.
 
