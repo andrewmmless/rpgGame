@@ -133,7 +133,7 @@ class LiveFight{
     this.abil.forEach((a,i)=>{const el=$('lf-'+i);if(!el)return;const left=Math.max(0,(this.cd[a.id]||0)-now);
       const label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost);if(el.textContent!==label)el.textContent=label;
       const dis=left>0||game.player.resource<a.cost;if(el.disabled!==dis)el.disabled=dis;});
-    const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';if(this.hz.text!==t)this.hz.setText(t).setVisible(!!t);
+    const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';const rl=game.action?.rule;const t2=t||(rl?rl:'');if(this.hz.text!==t2)this.hz.setText(t2).setVisible(!!t2);
     const ob=$('lf-o');if(ob){const dis=!!game.action?.working||now<this.swingAt-40;if(ob.disabled!==dis)ob.disabled=dis;}
     const pb=$('lf-p');if(pb){const label='Potion ('+game.player.potions+')';if(pb.textContent!==label)pb.textContent=label;const dis=!game.player.potions||game.player.health>=game.player.maxHealth;if(pb.disabled!==dis)pb.disabled=dis;}
   }

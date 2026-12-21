@@ -49,6 +49,7 @@ function openPath(ui){
       y+=90;}
     T(60,y,'Level '+pl.level+(pl.nextXp?'  ·  '+pl.xp+' / '+pl.nextXp+' XP':''),16,PATH_COL.cream);
     bar(60,y+26,W-120,14,pl.nextXp?pl.xp/pl.nextXp:0,0xe0b04a,0x9a6a1a);y+=60;
+    if(R&&R.faith!=null){T(60,y,'Faith '+R.faith+' / '+R.faithMax+'  ·  a rite costs '+R.riteCost,14,'#bfe6ff');bar(60,y+22,W-120,12,R.faith/R.faithMax,0x7fb8e8,0x2a5a8a);y+=48;}
     T(60,y,R&&R.next?'Next rank: '+R.next+' at level '+R.nextLevel+' (pays coins and potions)':'Highest rank reached',14,'#ffe9b0');y+=30;
     T(60,y,(pl.rank?'Title: '+pl.rank:'')+(pl.title?'  ·  '+pl.title:''),13,PATH_COL.mut,{b:false});y+=30;
     T(60,y,'No walls here: the order keeps you moving. Gear, the guild and your class carry your power.',13,PATH_COL.mut,{w:W-120,b:false});y+=40;
@@ -73,6 +74,12 @@ function openPath(ui){
     const run=async(action,msg,reopen)=>{const sc=world();closePath(ui);if(sc)await sact(sc,action,'',msg);else{try{game=await api('/api/command',{version:game.version,action,value:''});flash(typeof msg==='function'?msg():msg);}catch(e){flash(e.message);}}if(reopen)openPath(ui);};
     btn(W/2-130,230,'Meditate · +3 Insight',town&&!A.meditated,A.meditated?'Already meditated this trip':'Go to a town or village',()=>run('meditate','You meditate. +3 Insight. Health and resource restored.',true));
     btn(W/2+130,230,'Break Through',town&&A.ready,!A.atWall?'Reach the Peak (Layer 9)':A.insight<A.need?'Need '+A.need+' '+(A.resource||'Insight'):'Go to a town or village',()=>run('breakthrough','Your '+A.trial+' rises to meet you.',false));
+  }
+  if(!A&&game.ranks&&game.ranks.faith!=null){
+    const R=game.ranks,town=game.mode==='TOWN',on=town&&R.faith>=R.riteCost,by=H+DOCK-118,cx=W/2;
+    G.fillStyle(on?0x2f5a8a:0x2a2030,1).fillRoundedRect(cx-150,by,300,40,10).lineStyle(2,on?PATH_COL.gold:0x5a4630,1).strokeRoundedRect(cx-150,by,300,40,10);
+    const t=T(cx,by+20,'Rite of Mending · '+R.riteCost+' Faith',16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':!town?'Go to a town or village':'Need '+R.riteCost+' Faith',11,'#ff9a7a',{ox:.5,b:false,st:0});
+    if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'rite','','Rite of Mending. You are restored.');openPath(ui);});
   }
   const bt=T(W/2,H+DOCK-40,'Close  (Esc)',16,'#ffd98a',{ox:.5,oy:.5});bt.setInteractive({useHandCursor:true}).on('pointerdown',close);veil.on('pointerdown',()=>{});
   ui._pathKey=e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P')close();};window.addEventListener('keydown',ui._pathKey);

@@ -14,6 +14,18 @@ public final class Ranks {
     public static int index(int level){int r=0;for(int i=0;i<AT.length;i++)if(level>=AT[i])r=i;return r;}
     static int rewarded(Set<String> flags){return flags.stream().filter(f->f.startsWith("rank:")).mapToInt(f->Integer.parseInt(f.substring(5))).max().orElse(0);}
 
+    /** Faith: Cindergard's one resource. Victories earn it (1, or 3 for a boss, up to 99); a rite in town spends it. */
+    public static final int FAITH_MAX=99,RITE_COST=8;
+    public static int faith(Set<String> flags){return flags.stream().filter(f->f.startsWith("faith:")).mapToInt(f->Integer.parseInt(f.substring(6))).max().orElse(0);}
+    static void setFaith(Set<String> flags,int v){flags.removeIf(f->f.startsWith("faith:"));flags.add("faith:"+Math.max(0,Math.min(FAITH_MAX,v)));}
+    public static void onVictory(Set<String> flags,boolean boss){if(active(flags))setFaith(flags,faith(flags)+(boss?3:1));}
+    /** Rite of Mending: spend Faith to restore all health and resource. No random failure. */
+    public static String rite(Player p,Set<String> flags){
+        CoopDungeon.require(active(flags),"Your homeland teaches no rites.");
+        CoopDungeon.require(faith(flags)>=RITE_COST,"A rite needs "+RITE_COST+" Faith. Earn it in battle.");
+        setFaith(flags,faith(flags)-RITE_COST);p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
+        return "Rite of Mending: your wounds close and your strength returns. Faith left: "+faith(flags)+".";
+    }
     /** Pays each rank reached since the last call. Returns a line, or null. */
     public static String onLevel(Player p,Set<String> flags){
         if(!active(flags))return null;
@@ -26,7 +38,7 @@ public final class Ranks {
     public static Map<String,Object> view(Player p,Set<String> flags){
         if(!active(flags))return null;
         int i=index(p.getLevel());Map<String,Object> m=new LinkedHashMap<>();
-        m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
+        m.put("faith",faith(flags));m.put("riteCost",RITE_COST);m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
         m.put("next",i+1<NAMES.size()?NAMES.get(i+1):"");m.put("nextLevel",i+1<AT.length?AT[i+1]:0);
         return m;
     }

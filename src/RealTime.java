@@ -20,6 +20,21 @@ final class RealTime {
     /** Swings are quick and light; a counter after a perfect dodge hits much harder. */
     static final double SWING_SCALE=.2, COUNTER=3;
 
+    /** One signature rule per region: how forgiving the dodge window is, and how hard a counter hits. */
+    record Rule(long window,double counter,String text){}
+    static Rule rule(Area a){
+        if(a==null)return new Rule(WINDOW,COUNTER,"");
+        return switch(a){
+            case WHISPERING_WOODS -> new Rule(520,COUNTER,"The woods forgive: a wide dodge window.");
+            case STONEFANG_CAVES -> new Rule(420,COUNTER+.6,"Tight tunnels: a narrow dodge, a sharper counter.");
+            case FORGOTTEN_RUINS -> new Rule(450,COUNTER+1.2,"Old wards: counters hit much harder.");
+            case DRAGONS_SPIRE -> new Rule(400,COUNTER+.8,"Dragon heat: very little time to dodge, big counters.");
+            case CLOUDFOOT_VALLEY -> new Rule(520,COUNTER,"The valley is gentle: a wide dodge window.");
+            case JADE_RIVER_GORGES -> new Rule(440,COUNTER+.6,"The river pulls at you: a small window, a good counter.");
+            case SECT_PEAKS -> new Rule(420,COUNTER+1.2,"Sect duels: precise dodges, devastating counters.");
+            case HEAVENS_RIDGE -> new Rule(380,COUNTER+.8,"Thin air: almost no slack, large counters.");
+        };
+    }
     static long beat(Enemy e){return e.isBoss()?BOSS_BEAT:BEAT;}
     static long get(Set<String> flags,String key){
         String p="rt:"+key+":";
@@ -31,7 +46,7 @@ final class RealTime {
     private static long left(Set<String> flags,String key,long plus,long now){long t=get(flags,key);return t==0?0:Math.max(0,t+plus-now);}
 
     /** What the client needs to draw the fight: how long until each timer is ready. */
-    static Map<String,Object> view(Set<String> flags,Enemy enemy,int round,List<Ability> abilities,long now){
+    static Map<String,Object> view(Set<String> flags,Enemy enemy,int round,List<Ability> abilities,long now,Area area){
         Map<String,Object> v=new LinkedHashMap<>();
         long strike=get(flags,"strike");
         v.put("started",strike>0);
@@ -46,7 +61,7 @@ final class RealTime {
         for(Ability a:abilities)cd.put(a.id(),left(flags,"cd:"+a.id(),0,now));
         v.put("cooldowns",cd);
         v.put("counter",flags.contains("rt:open"));
-        v.put("window",WINDOW);
+        v.put("window",rule(area).window());v.put("rule",rule(area).text());
         v.put("working",flags.contains("rt:work"));
         v.put("wave",RouteHazard.value(flags,"wave",0));
         return v;
