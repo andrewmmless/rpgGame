@@ -72,7 +72,7 @@ public final class GameSession {
             case "origin" -> {inTown();say(Ranks.chooseOrigin(claimed,value));applyEquipment();}
             case "order" -> {inTown();say(Ranks.chooseOrder(player,claimed,value));}
             case "learn" -> {inTown();say(MasteryArts.learn(player,claimed,value,Kingdoms.from(claimed,"ninepeaks")));applyEquipment();}
-            case "rite" -> {inTown();say(Ranks.rite(player,claimed));}
+            case "rite" -> {inTown();say(value.equals("blessing")?Ranks.bless(player,claimed,false):value.equals("valour")?Ranks.bless(player,claimed,true):Ranks.rite(player,claimed));applyEquipment();}
             case "meditate" -> {inTown();say(Ascension.meditate(player,claimed));}
             case "sect" -> {inTown();say(Cultivation.joinSect(value,player,claimed));}
             case "sect_task" -> {inTown();say(SectLife.accept(value,claimed,cleared));}
@@ -286,7 +286,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);Ranks.onVictory(claimed,boss);{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(boss){String pg=MasteryArts.findPage(player,claimed,Kingdoms.from(claimed,"ninepeaks"),random);if(pg!=null)say(pg);}if(enemy!=null&&player.getLevel()>=enemy.getLevel()+12&&random.nextInt(100)<25)say("It broke before your strength. Your presence alone had it shaking.");if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);boolean hadBless=Ranks.blessWins(claimed)==1;Ranks.onVictory(claimed,boss);if(hadBless)applyEquipment();{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(boss){String pg=MasteryArts.findPage(player,claimed,Kingdoms.from(claimed,"ninepeaks"),random);if(pg!=null)say(pg);}if(enemy!=null&&player.getLevel()>=enemy.getLevel()+12&&random.nextInt(100)<25)say("It broke before your strength. Your presence alone had it shaking.");if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -554,7 +554,7 @@ public final class GameSession {
         for(Equipment item:inventory)if(item.id().equals(equipped.get(item.slot()))) {
             if(item.slot()==Equipment.Slot.WEAPON){weapon+=item.natal()?Equipment.natalPower(player.getLevel()):item.power();player.equipAttribute(item.attribute());}else if(item.slot()==Equipment.Slot.CHARM){weapon+=item.power()/2+(item.name().equals("Sword-spirit pendant")?2:0);armour+=item.power()-item.power()/2;}else armour+=item.power();
         }
-        {String o=Ranks.origin(claimed);if("hardy".equals(o))armour+=2+player.getLevel()/8;if("keen".equals(o))weapon+=2+player.getLevel()/8;}
+        {String o=Ranks.origin(claimed);if("hardy".equals(o))armour+=2+player.getLevel()/8;if("keen".equals(o))weapon+=2+player.getLevel()/8;int bt=Ranks.blessWins(claimed)>0?Ranks.blessTier(claimed):0;weapon+=bt*(2+player.getLevel()/10);armour+=bt*(1+player.getLevel()/10);}
         player.equipBonuses(weapon,armour);player.equipCrownArmour(inventory.stream().anyMatch(e->e.crownArmour()&&e.id().equals(equipped.get(Equipment.Slot.ARMOUR))));
     }
     private void claim(String id) {

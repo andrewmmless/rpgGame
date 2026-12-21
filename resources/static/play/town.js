@@ -3,7 +3,7 @@
 class TownScene extends Phaser.Scene{
   constructor(key){super(key||'town');}
   preload(){
-    kload(this);artNeed(this,[...townArtNames(),...townTileNames(),'ui-minimap-frame','ui-quest-marker',...(inPeaks()?['npc-peaks-villagers','sect-azure-crane-disciple','sect-iron-bell-monk','sect-crimson-lotus-cultist','sect-hundred-venoms-adept']:[])]);
+    kload(this);artNeed(this,[...townArtNames(),...townTileNames(),'ui-minimap-frame','ui-quest-marker',...(inPeaks()?PEAKS_FOLK:CINDER_FOLK),...NAMED_FOLK.map(f=>f[1]),...(inPeaks()?['npc-peaks-villagers','sect-azure-crane-disciple','sect-iron-bell-monk','sect-crimson-lotus-cultist','sect-hundred-venoms-adept']:[])]);
   }
   create(){
     const id = this.vid || 'capital';
@@ -23,7 +23,7 @@ class TownScene extends Phaser.Scene{
       const home=i-residents.length;
       const [x,y]=named ? [cx+positions[i][0],cy+positions[i][1]] :
         home<homes.length ? homes[home] : [plan.streets[home%plan.streets.length],plan.lanes[home%plan.lanes.length]];
-      const s=folkImg(this,x*48,y*48,i,named?residents[i][0]:null)||this.add.image(x*48,y*48,'kd',FOLK_FRAMES[i%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);
+      const s=folkImg(this,x*48,y*48,i,named?residents[i][0]:null)||(()=>{const fb=inPeaks()?PEAKS_FOLK[0]:CINDER_FOLK[0],im=this.add.image(x*48,y*48,artKey(fb));if(artReady(this,fb))artFit(im,fb,72);return im.setDepth(9);})();
       this.walk.place(s);
       s.home={x:s.x,y:s.y};
       s.sh=this.add.ellipse(s.x,s.y+20,30,10,0x000000,.25).setDepth(8);

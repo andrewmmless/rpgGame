@@ -57,4 +57,16 @@ class FaithTest {
         for(int i=0;i<60;i++)Moves.practise(f,"fireball");
         assertEquals(10,Moves.stars(f,"fireball"));assertEquals(.7,Moves.cooldownScale(f,"fireball"));
     }
+    @Test void blessingAndValourLastAFewVictoriesAndValourNeedsTheVigil(){
+        Player p=new Warrior("Rite");Set<String> f=new HashSet<>();
+        Ranks.addFaith(f,30);
+        assertThrows(RuntimeException.class,()->Ranks.bless(p,f,true),"Valour is for those who kept the Vigil");
+        Ranks.bless(p,f,false);assertEquals(3,Ranks.blessWins(f));assertEquals(20,Ranks.faith(f));
+        for(int i=0;i<3;i++)Ranks.onVictory(f,false);
+        assertEquals(0,Ranks.blessWins(f),"three victories use it up");
+        f.add("vigil:done");Ranks.bless(p,f,true);assertEquals(5,Ranks.blessWins(f));assertEquals(2,Ranks.blessTier(f));
+        assertThrows(RuntimeException.class,()->Ranks.bless(p,f,false),"a lesser blessing cannot replace a greater one");
+        Set<String> peaks=new HashSet<>(Set.of("home:ninepeaks"));
+        assertThrows(RuntimeException.class,()->Ranks.bless(p,peaks,false),"realm homelands have no rites");
+    }
 }

@@ -18,7 +18,21 @@ public final class Ranks {
     public static final int FAITH_MAX=99,RITE_COST=8;
     public static int faith(Set<String> flags){return flags.stream().filter(f->f.startsWith("faith:")).mapToInt(f->Integer.parseInt(f.substring(6))).max().orElse(0);}
     static void setFaith(Set<String> flags,int v){flags.removeIf(f->f.startsWith("faith:"));flags.add("faith:"+Math.max(0,Math.min(FAITH_MAX,v)));}
-    public static void onVictory(Set<String> flags,boolean boss){if(active(flags))setFaith(flags,faith(flags)+(boss?3:1)+("dawn".equals(order(flags))?1:0));}
+    public static void onVictory(Set<String> flags,boolean boss){if(active(flags)){setFaith(flags,faith(flags)+(boss?3:1)+("dawn".equals(order(flags))?1:0));int w=blessWins(flags);if(w>0)setBless(flags,w-1,blessTier(flags));}}
+    /** Rites of the second half: Blessing (any rank) and Valour (after the Vigil) give attack and armour for the next few victories. Sidegrades: plain play never needs them. Flag bless:wins:tier. */
+    public static final int BLESS_COST=10,VALOUR_COST=14;
+    public static int blessWins(Set<String> f){for(String x:f)if(x.startsWith("bless:")){String[] a=x.split(":");return Integer.parseInt(a[1]);}return 0;}
+    public static int blessTier(Set<String> f){for(String x:f)if(x.startsWith("bless:")){String[] a=x.split(":");return Integer.parseInt(a[2]);}return 0;}
+    static void setBless(Set<String> f,int wins,int tier){f.removeIf(x->x.startsWith("bless:"));if(wins>0)f.add("bless:"+wins+":"+tier);}
+    public static int blessingCost(Set<String> f,boolean valour){int c=valour?VALOUR_COST:BLESS_COST;return "shield".equals(order(f))?c-2:c;}
+    public static String bless(Player p,Set<String> flags,boolean valour){
+        CoopDungeon.require(active(flags),"Your homeland teaches no rites.");
+        CoopDungeon.require(!valour||vigilDone(flags),"The Rite of Valour is taught to those who kept the Vigil.");
+        int cost=blessingCost(flags,valour);CoopDungeon.require(faith(flags)>=cost,"This rite needs "+cost+" Faith. Earn it in battle.");
+        int tier=valour?2:1;CoopDungeon.require(blessWins(flags)==0||blessTier(flags)<=tier,"A greater blessing already rests on you.");
+        setFaith(flags,faith(flags)-cost);setBless(flags,valour?5:3,tier);
+        return valour?"Rite of Valour: your arm and armour are blessed for five victories.":"Rite of Blessing: your arm and armour are blessed for three victories.";
+    }
     /** Orders (Cindergard, from Knight): one choice, all sidegrades. dawn = +1 Faith per victory; shield = rites cost 6; lance = heal 2% after each victory. */
     public static final List<String> ORDERS=List.of("dawn","shield","lance");
     public static String order(Set<String> flags){for(String o:ORDERS)if(flags.contains("order:"+o))return o;return null;}
@@ -59,7 +73,7 @@ public final class Ranks {
     public static Map<String,Object> view(Player p,Set<String> flags){
         if(!active(flags))return null;
         int i=index(p.getLevel());Map<String,Object> m=new LinkedHashMap<>();
-        m.put("faith",faith(flags));m.put("vigil",vigilDone(flags));m.put("riteCost",riteCost(flags));m.put("order",Objects.toString(order(flags),""));m.put("faithMax",FAITH_MAX);m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
+        m.put("faith",faith(flags));m.put("vigil",vigilDone(flags));m.put("riteCost",riteCost(flags));m.put("order",Objects.toString(order(flags),""));m.put("faithMax",FAITH_MAX);m.put("blessWins",blessWins(flags));m.put("blessCost",blessingCost(flags,false));m.put("valourCost",blessingCost(flags,true));m.put("names",NAMES);m.put("at",Arrays.stream(AT).boxed().toList());m.put("index",i);m.put("title",NAMES.get(i));
         m.put("next",i+1<NAMES.size()?NAMES.get(i+1):"");m.put("nextLevel",i+1<AT.length?AT[i+1]:0);
         return m;
     }
