@@ -20,7 +20,7 @@ public final class KingdomData {
     public record Route(int index,Area area,String name,int minLevel,int maxLevel,String captain,String mission,String opening,String ending,String guardian,String hazard,Map<String,String> hazardText){}
     public record BeatEntry(int route,String waystation,String guardian){}
     /** A homeland's power ladder: tier names every 10 levels, the trial that breaks each wall, and its lines. */
-    public record Ascension(String word,List<String> tiers,String trial,String wall,String win,String loss){}
+    public record Ascension(String word,List<String> tiers,String trial,String wall,String win,String loss,String resource,String gather){}
     public record Kingdom(String id,String kingdom,String about,String hub,String unlockedBy,String harbour,Integer joinsRoute,Ascension ascension,List<Campaign.Region> regions,
                           List<Route> routes,List<Chapters.Chapter> chapters,List<Chapters.SideStory> sideStories,
                           List<BeatEntry> beats,List<PostGame.Bounty> bounties,List<String> bosses){

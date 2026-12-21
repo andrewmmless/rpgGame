@@ -18,7 +18,9 @@
     "trial": "Heart Demon",
     "wall": "Your qi presses against a wall it cannot pass. Gather Insight, then face your Heart Demon at the Sect Hall.",
     "win": "The demon shatters. Qi floods your meridians and the wall is gone.",
-    "loss": "The demon drives you out of your own mind. You lose some Insight, but you can try again."
+    "loss": "The demon drives you out of your own mind. You lose some Insight, but you can try again.",
+    "resource": "Insight",
+    "gather": "Win fights (+1), beat bosses (+3), meditate at the teahouse (+3 once per trip)."
   },
   "regions": [
     {

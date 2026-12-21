@@ -91,6 +91,7 @@ public final class Ascension {
         m.put("ready",atWall(p,flags)&&insight(flags)>=need(flags));m.put("trial",a.trial());m.put("wallText",a.wall());
         m.put("meditated",flags.contains("asc:meditated"));m.put("inTrial",flags.contains("asc:duel"));
         m.put("next",broken(flags)>=5?"":a.tiers().get(Math.min(5,broken(flags)+1)));
+        m.put("resource",a.resource()==null?"Insight":a.resource());m.put("gather",a.gather()==null?"Win fights (+1), beat bosses (+3), meditate at the teahouse (+3 once per trip).":a.gather());m.put("tiers",a.tiers());m.put("tierIndex",tier(flags));m.put("levelCap",cap(flags));m.put("bonusPct",BONUS_PER_TIER*broken(flags));m.put("bonusPerTier",BONUS_PER_TIER);
         return m;
     }
 }

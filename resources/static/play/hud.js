@@ -40,7 +40,8 @@ class Hud{
     this.potT=T(px(F.pot[0]+F.pot[2]-4,X),px(F.pot[1]+F.pot[3]-2,Y),'',12,'#fff');
     this.coinI=s.add.image(X+12,Y+F.h*k+12,'atlas-coin').setScale(1.1);
     this.coinT=s.add.text(X+24,Y+F.h*k+4,'',{fontFamily:UFONT,fontSize:'13px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:3});
-    c.add([this.frame,this.hpBar,this.rsBar].concat(this.por?[this.por]:[],[this.hpT,this.rsT,this.lvT,this.potI,this.potT,this.coinI,this.coinT]));
+    this.xpG=s.add.graphics();this.xpT=s.add.text(X+150,Y+F.h*k+4,'',{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#cfe',stroke:'#000',strokeThickness:3});
+    c.add([this.frame,this.hpBar,this.rsBar,this.xpG,this.xpT].concat(this.por?[this.por]:[],[this.hpT,this.rsT,this.lvT,this.potI,this.potT,this.coinI,this.coinT]));
     // enemy bar, top centre
     const E=Hud.E;this.eg=s.add.graphics();
     this.eImg=s.add.image(0,0,artKey('ui-bar-enemy')).setOrigin(0);
@@ -86,6 +87,9 @@ class Hud{
     this.setFill(this.hpBar,this.shown.hp);this.setFill(this.rsBar,this.shown.rs);
     this.hpT.setText(pl.health+' / '+pl.maxHealth);this.rsT.setText(pl.maxResource?pl.resource+' / '+pl.maxResource:'');
     this.lvT.setText('Lv '+pl.level);this.potT.setText(String(pl.potions));this.potI.setAlpha(pl.potions?1:.35);this.coinT.setText(String(pl.coins));
+    {const X=this.X,Y=this.Y,y=Y+Hud.F.h*this.k+6,w=140,r=pl.nextXp?Math.min(1,pl.xp/pl.nextXp):1,a=game.ascension;
+      this.xpG.clear().fillStyle(0x0b0710,1).fillRoundedRect(X+84,y,w,8,4).fillStyle(a&&a.atWall?0xb08cff:0xe0b04a,1).fillRoundedRect(X+85,y+1,Math.max(0,(w-2)*(a&&a.atWall?Math.min(1,a.insight/Math.max(1,a.need)):r)),6,3);
+      this.xpT.setText(a&&a.atWall?'Insight '+a.insight+'/'+a.need:'XP '+pl.xp+'/'+pl.nextXp).setPosition(X+84+w+6,y-3);}
     const hp=heroPortrait(),want2=this.por&&this.por.texture.key!==artKey(hp);
     if(want2&&artOk(hp)&&!this.porWait){this.porWait=true;artLoad(this.s,hp,()=>{this.porWait=false;if(this.por)this.por.setTexture(artKey(hp)).setDisplaySize(Hud.F.por[2]*2*this.k,Hud.F.por[2]*2*this.k);});}
     const tl=this.techs(),was=!!this.techOn;this.techOn=tl.length>0;if(was!==this.techOn){this.s.sig='';this.s.rebuild(true);}if(tl.length)this.drawTech(tl);else if(this.tb){this.tb.destroy(true);this.tb=null;this.tsig='';}

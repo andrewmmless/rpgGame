@@ -1,0 +1,54 @@
+# Power system: one skeleton, a different Path per kingdom
+
+Goal: levelling should feel like becoming something, not like a number going up. Each kingdom gets its own genre of power, but they all share the same skeleton so the UI, server code and tests are written once.
+
+## The skeleton (shared by every kingdom)
+
+| Layer | Question it answers | Nine Peaks (built) |
+|---|---|---|
+| **Level** | How far along am I? | Levels 1-60, a stage (1-10) inside a tier |
+| **Tier** | What kind of being am I now? | Realm: Third-rate to Mystic, a wall every 10 levels |
+| **Gather** | What do I do to earn the right to climb? | Insight: win fights, beat bosses, meditate |
+| **Trial** | What proves it? | Heart Demon duel, one per wall |
+| **Build** | Who am I, specifically? | Sect (one, for life) |
+| **Mastery** | What do I get better at by using it? | Manuals: a star every 4 uses, 10 stars |
+| **Signature** | What can only this path do in a fight? | Qi techniques, guard and drain, true damage at the top |
+| **Reward** | What do I feel at each step? | +4% health and attack per realm, a new technique, a new look |
+
+A kingdom is a data block (`ascension` in `resources/kingdoms/<id>.json`) plus a few flags. If a kingdom has no block, it has no walls (Cindergard today). Adding a kingdom means filling the table above, not writing new systems.
+
+## Rules for a good power system
+
+1. **Three clocks, never one.** Level (passive, time), Insight-like resource (active, skill), mastery (use). Players who grind, players who fight well and players who experiment all move.
+2. **Walls must be earned by play, not by waiting.** XP stops at the wall; the resource and the trial open it. That is already true in the Nine Peaks.
+3. **Every tier changes how a fight looks, not just the numbers.** New tier = a new verb (a guard, a dash, a summon, a stance), a new effect and a new portrait frame.
+4. **A choice at every second tier.** Sect at tier 1, a school inside it at tier 3, a path of ascension at tier 5. Choices are for life but cheap to roleplay and never strictly better.
+5. **Failure is a setback, never a wipe.** Losing a trial costs 30% Insight and nothing else. Keep it that way.
+6. **One screen shows it all.** The Path screen (menu, then Cultivation, or P) draws tier ladder, stage, Insight, bonus, sect and manual stars.
+
+## Kingdom genres (existing and future)
+
+| Kingdom | Genre | Tiers | Gather | Trial | Build | Mastery | Signature |
+|---|---|---|---|---|---|---|---|
+| **Cindergard** (to build) | Holy order | Squire, Knight, Paladin, Saint | **Faith**: oaths kept, healing given, undead slain | Vigil: survive a night wave | Order (Dawn, Ember, Vow) | Rites: use to deepen | Blessings, smite, party auras |
+| **Nine Peaks** (built) | Martial cultivation | Third-rate to Mystic | **Insight** | Heart Demon | Sect | Manuals, stars | Qi techniques, drain, guard |
+| **Gate Lands** (idea) | Runes and gates | Initiate to Gatewright | **Attunement**: open gates, solve rune locks | Gate Trial: a timed puzzle fight | Rune school | Rune slots, combine two for a third | Place runes in a fight, they trigger later |
+| **The Wilds** (idea) | Bond and beast | Tracker to Packlord | **Bond**: tame, feed, ride | Hunt: a boss with your companion | Totem | Companion levels with you | Companion acts alongside you |
+| **The Academy** (idea) | Spell research | Student to Archmage | **Research**: scrolls, experiments | Thesis defence: a spell-combo fight | Faculty | Formula crafting | Build your own spell by mixing parts |
+
+The Cindergard Faith path is the next one to build. It uses the same server class as `Ascension.java` with a different flag prefix, so the walls, trial, view and Path screen come for free.
+
+## Build order
+
+1. **Done:** Nine Peaks realms, walls, Heart Demon, sects, manuals, caves, side stories.
+2. **Done:** Path screen (`play/path.js`): realm ladder, stage bar, Insight bar, bonus, sect and manual stars. Server `Ascension.view` now sends tiers, cap and bonus.
+3. **Next:** make tier-ups visible. A breakthrough effect, a new aura colour on the hero per realm, and a tier badge in the HUD frame.
+4. **Next:** a second build choice at realm 3 (a school inside the sect) and a third at realm 5.
+5. **Then:** generalise `Ascension` to read its flags from the kingdom data, then add Cindergard's Faith path.
+6. **Later:** a new kingdom is: data block, trial enemy, six tier names, one signature mechanic, art pack.
+
+## Balance notes
+
+- Keep the bonus per tier small (+4%) and put the real power in techniques and mastery, so a stage-1 hero of a high realm never trivialises content.
+- Insight need grows 25, 35, 45, 55, 65. Check it against fights per trip in `docs/design-sims/`.
+- Any new trial must be run through a sim like `HeartDemonSim.java` for all four classes before shipping.

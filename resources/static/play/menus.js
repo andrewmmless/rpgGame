@@ -168,7 +168,7 @@ function hub(scene,section='main'){
   const heading=section==='main'?'Menu':section==='adventure'?'Adventure tools':'Hero & settings';
   const options={
     main:()=> (town?BTN('h-coop','Play together'):'')+
-      BTN('h-journal','Quests')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
+      BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
       (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Kingdom map'):'')+
@@ -184,6 +184,7 @@ function hub(scene,section='main'){
     (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
+  on('h-path',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
   on('h-adventure',()=>hub(scene,'adventure'));
   on('h-settings',()=>hub(scene,'settings'));
   on('h-directions',()=>scene.directory());
