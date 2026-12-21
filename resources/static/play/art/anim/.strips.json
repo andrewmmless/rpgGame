@@ -810,5 +810,117 @@
 "fh": 184,
 "cx": 0.5,
 "ch": 180
+},
+"hero-flamebinder-cast4.png": {
+"frames": 4,
+"fw": 198,
+"fh": 182,
+"cx": 0.5,
+"ch": 165
+},
+"hero-flamebinder-heavy4.png": {
+"frames": 4,
+"fw": 201,
+"fh": 169,
+"cx": 0.5,
+"ch": 129
+},
+"hero-hidden-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.5,
+"ch": 174
+},
+"hero-hidden-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 178,
+"cx": 0.5,
+"ch": 136
+},
+"hero-holy-knight-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.5,
+"ch": 174
+},
+"hero-holy-knight-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 178,
+"cx": 0.5,
+"ch": 136
+},
+"hero-inquisitor-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 181,
+"cx": 0.5,
+"ch": 161
+},
+"hero-inquisitor-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 165,
+"cx": 0.5,
+"ch": 126
+},
+"hero-monk-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.5,
+"ch": 174
+},
+"hero-monk-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 178,
+"cx": 0.5,
+"ch": 136
+},
+"hero-palm-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.502,
+"ch": 174
+},
+"hero-palm-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 178,
+"cx": 0.502,
+"ch": 136
+},
+"hero-priest-cast4.png": {
+"frames": 4,
+"fw": 162,
+"fh": 182,
+"cx": 0.5,
+"ch": 166
+},
+"hero-priest-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 170,
+"cx": 0.502,
+"ch": 129
+},
+"hero-saber-cast4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.5,
+"ch": 174
+},
+"hero-saber-heavy4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 178,
+"cx": 0.502,
+"ch": 136
 }
 }

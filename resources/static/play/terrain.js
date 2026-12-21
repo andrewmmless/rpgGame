@@ -58,9 +58,9 @@ class PaintedGround{
   /** One tile of a fill: the world is cut into 4x4-tile blocks, each showing one fill cell (random variant and flip), so the painting reads at a larger scale and does not repeat every tile. */
   fill(rt,name,x,y,px,py,alpha){
     const B=PG.BLOCK;
-    if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (and flip) per 4x4 block is enough
-      const bx=Math.floor(x/B),by=Math.floor(y/B),h=this.hash(bx,by),fx=!!(h&16),fy=!!(h&32),sx=((x%B)+B)%B,sy=((y%B)+B)%B;
-      const im=this.stamp[name].setFrame('g'+(h%16)+'_'+(fx?B-1-sx:sx)+'_'+(fy?B-1-sy:sy)).setScale(PG.PX/32).setAlpha(alpha).setFlip(fx,fy);
+    if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (mirrored at random) per 4x4 block is enough. Turning cells would tip the upright plants and the waves sideways.
+      const bx=Math.floor(x/B),by=Math.floor(y/B),h=this.hash(bx,by),flip=!!(h&16),sx=((x%B)+B)%B,sy=((y%B)+B)%B;
+      const im=this.stamp[name].setFrame('g'+(h%16)+'_'+(flip?B-1-sx:sx)+'_'+sy).setScale(PG.PX/32).setAlpha(alpha).setFlip(flip,false);
       rt.batchDraw(im,px,py);return;
     }
     // two staggered layers: the base cell (flipped at random, so its seams match) and a second variant, offset by half a block and faint, which hides the seams

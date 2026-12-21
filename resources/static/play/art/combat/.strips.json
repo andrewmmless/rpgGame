@@ -54,5 +54,166 @@
 "fh": 187,
 "cx": 0.551,
 "ch": 164
+},
+"fx-charge-ring.png": {
+"frames": 4,
+"fw": 288,
+"fh": 183,
+"cx": 0.514,
+"ch": 179
+},
+"fx-hit-crit.png": {
+"frames": 4,
+"fw": 288,
+"fh": 186,
+"cx": 0.542,
+"ch": 182
+},
+"fx-hit-sparks.png": {
+"frames": 4,
+"fw": 240,
+"fh": 136,
+"cx": 0.4,
+"ch": 78
+},
+"fx-move-bash.png": {
+"frames": 4,
+"fw": 288,
+"fh": 146,
+"cx": 0.613,
+"ch": 78
+},
+"fx-move-blades.png": {
+"frames": 4,
+"fw": 331,
+"fh": 192,
+"cx": 0.5,
+"ch": 192
+},
+"fx-move-fire-projectile.png": {
+"frames": 4,
+"fw": 149,
+"fh": 78,
+"cx": 0.5,
+"ch": 74
+},
+"fx-move-fire.png": {
+"frames": 4,
+"fw": 288,
+"fh": 151,
+"cx": 0.538,
+"ch": 80
+},
+"fx-move-focus.png": {
+"frames": 4,
+"fw": 288,
+"fh": 165,
+"cx": 0.526,
+"ch": 161
+},
+"fx-move-guard.png": {
+"frames": 4,
+"fw": 288,
+"fh": 183,
+"cx": 0.536,
+"ch": 161
+},
+"fx-move-heal.png": {
+"frames": 4,
+"fw": 288,
+"fh": 161,
+"cx": 0.566,
+"ch": 156
+},
+"fx-move-ice-projectile.png": {
+"frames": 4,
+"fw": 166,
+"fh": 60,
+"cx": 0.5,
+"ch": 56
+},
+"fx-move-ice.png": {
+"frames": 4,
+"fw": 288,
+"fh": 151,
+"cx": 0.556,
+"ch": 80
+},
+"fx-move-pillar.png": {
+"frames": 4,
+"fw": 288,
+"fh": 185,
+"cx": 0.538,
+"ch": 183
+},
+"fx-move-poison.png": {
+"frames": 4,
+"fw": 288,
+"fh": 151,
+"cx": 0.616,
+"ch": 106
+},
+"fx-move-sky.png": {
+"frames": 4,
+"fw": 352,
+"fh": 189,
+"cx": 0.511,
+"ch": 175
+},
+"fx-move-slash-heavy.png": {
+"frames": 4,
+"fw": 380,
+"fh": 156,
+"cx": 0.497,
+"ch": 90
+},
+"fx-move-slash.png": {
+"frames": 4,
+"fw": 288,
+"fh": 153,
+"cx": 0.5,
+"ch": 75
+},
+"fx-move-stealth.png": {
+"frames": 4,
+"fw": 288,
+"fh": 175,
+"cx": 0.512,
+"ch": 171
+},
+"fx-shield-break.png": {
+"frames": 4,
+"fw": 373,
+"fh": 182,
+"cx": 0.491,
+"ch": 153
+},
+"fx-ult-dawn-verdict.png": {
+"frames": 4,
+"fw": 960,
+"fh": 184,
+"cx": 0.508,
+"ch": 182
+},
+"fx-ult-heavens-ruin.png": {
+"frames": 4,
+"fw": 960,
+"fh": 180,
+"cx": 0.521,
+"ch": 176
+},
+"fx-ult-mountain-falls.png": {
+"frames": 4,
+"fw": 960,
+"fh": 192,
+"cx": 0.508,
+"ch": 180
+},
+"fx-ult-unseen-hundred.png": {
+"frames": 4,
+"fw": 960,
+"fh": 192,
+"cx": 0.547,
+"ch": 180
 }
 }
