@@ -7,7 +7,7 @@ function go(scene){
   if(game.player.level>lastLevel){FX.sfx('level');FX.banner('LEVEL UP!','You reached level '+game.player.level);}
   lastLevel=game.player.level;
   if(game.mode==='TOWN')homeScene(scene);
-  else if(game.mode==='COMBAT')scene.scene.start('combat');
+  else if(game.mode==='COMBAT')scene.scene.start(game.action?'route':'combat'); // real-time fights happen on the road itself
   else if(TRAIL_MODES.includes(game.mode))scene.scene.start('route');
   else location.href='/?classic=1';
 }
@@ -58,7 +58,7 @@ class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
   preload(){kload(this);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
-    const route=game.route||{},room=Math.min(game.room||0,4),area=game.area||'WHISPERING_WOODS',shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
+    const route=game.route||{},room=Math.min(game.room||0,4),live=game.mode==='COMBAT'&&!!game.action,area=live&&!game.route?.name&&inPeaks()?'CLOUDFOOT_VALLEY':game.area||(inPeaks()?'CLOUDFOOT_VALLEY':'WHISPERING_WOODS'),shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
     const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
     this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
     this.walk = new WalkSpace(60, ROAD0*S+30, xs[room]-70, (ROAD1+1)*S+50);
@@ -105,7 +105,7 @@ class RouteScene extends Phaser.Scene{
         if(i===room&&!shrine)this.stopObj=null;
         return;
       }
-      const boss=i===4,kind=boss?enemyKind(route.guardian||''):BIOME.kind;
+      const boss=live&&i===room?!!game.enemy.boss:i===4,kind=live&&i===room?enemyKind(game.enemy.name):boss?enemyKind(route.guardian||''):BIOME.kind;
       if(boss){ // gate
         for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
         const g=this.add.graphics().setDepth(4);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
@@ -117,15 +117,15 @@ class RouteScene extends Phaser.Scene{
       }else if(i===room&&(game.mode==='COMPLETE'||game.mode==='DEFEAT')){}
       else if(i===room){
         const sp=enemyImg(this,sx,y,kind,boss?150:92).setDepth(8);sp.setFlipX(true);this.foe=sp;
-        this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
+        this.foeShadow=this.add.ellipse(sx,y+40,boss?120:70,16,0x000000,.35).setDepth(7);
         this.tweens.add({targets:sp,y:sp.y-8,yoyo:true,repeat:-1,duration:900,ease:'Sine.easeInOut'});
-        const ex=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});
+        const ex=this.foeMark=this.add.text(sx,y-(boss?110:70),'!',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#ff6b4a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(9);this.tweens.add({targets:ex,y:ex.y-8,yoyo:true,repeat:-1,duration:420});
       }else this.add.text(sx,y,'?',{fontFamily:'Georgia',fontSize:'30px',color:'#cdbfa3',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5).setAlpha(.7);
     });
     // clouds and ambience (screen space)
     const amb=this.add.particles(0,0,'spark',{x:{min:0,max:CW},y:{min:0,max:H},lifespan:5200,speed:{min:5,max:14},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.8,end:0},tint:BIOME.spark,frequency:150,blendMode:'ADD'}).setDepth(800).setScrollFactor(0);
     // hero
-    const sx0=room===0?220:xs[room-1]+110;
+    const sx0=live?xs[room]-170:room===0?220:xs[room-1]+110;
     const spawnY = ROAD0*S + (room === 4 ? 66 : 102);
     this.hshadow=this.add.ellipse(sx0,spawnY+26,40,12,0x000000,.4).setDepth(9);
     this.hero=heroImg(this,sx0,spawnY,54).setDepth(10);
@@ -134,14 +134,14 @@ class RouteScene extends Phaser.Scene{
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
     const cam=this.cameras.main;cam.setBackgroundColor('#14100e');cam.setSize(CW,H);cam.setBounds(0,0,WW,WH);cam.startFollow(this.hero,true,.12,.12,-60,0);cam.setRoundPixels(true);
     this.target=null;
-    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
+    this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||this.live||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
     // HUD
-    const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,4,hudW,game.routeHazard?60:56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
-    const hud=this.add.text(14,10,(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
-    this.add.text(14,34,room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
-    if(game.routeHazard)this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
+    const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,4,hudW,game.routeHazard&&!inPeaks()?60:56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
+    const hud=this.add.text(14,10,live&&!route.name?(game.ascension?.inTrial?'Your '+(game.ascension.trial||'trial')+' · inner duel':'Training at the gate'):(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
+    this.add.text(14,34,live?'Space strike · Shift dodge as the red ring closes · WASD move · 1–9 techniques':room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    if(game.routeHazard&&!inPeaks())this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
     {const kids=this.children.list.filter(o=>o.depth===60&&o.scrollFactorX===0&&o.type==='Text');const bottom=Math.max(...kids.map(o=>o.y+o.height),40);const right=Math.max(...kids.map(o=>o.x+o.width),hudW);hudBg.setSize(Math.min(right+12,CW-20),bottom+8-4);}
-    if(prev!==room)FX.banner('Stop '+(room+1)+': '+names[room],room===0?shortLine(route.opening||'',100):room===4?shortLine(route.guardian||'',120):shortLine(route.mission||'',120));
+    if(prev!==room&&!(live&&!route.name))FX.banner('Stop '+(room+1)+': '+names[room],room===0?shortLine(route.opening||'',100):room===4?shortLine(route.guardian||'',120):shortLine(route.mission||'',120));
     if(shrine){
       this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});
       const p=$('panel'),m=game.mode;
@@ -158,6 +158,7 @@ class RouteScene extends Phaser.Scene{
     }else{
       setupInteract(this,()=>{if(this.nearSign)this.returnPanel();},()=>hub(this));
       this.nearSign=false;this.refreshHint=()=>this.registry.set('hint',this.nearSign?'Return to town':'');this.refreshHint();
+      if(live){this.walk.bounds.right=xs[room]+320;this.live=new LiveFight(this);}
     }
   }
   returnPanel(){
@@ -165,6 +166,7 @@ class RouteScene extends Phaser.Scene{
     $('r-yes').onclick=()=>run(this,'town');$('r-no').onclick=()=>{this.game.events.emit('uiClose');};
   }
   update(time,dt){
+    if(this.live){this.live.update(time,dt);return;}
     if(this.shrine||this.open||this.trig)return;
     const k=this.keys,sp=275*dt/1000;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
     const stopX=this.walk.bounds.right;

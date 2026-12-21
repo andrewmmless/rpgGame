@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 68,
+    "commits": 69,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 8743,
-    "testLines": 1598,
+    "linesOfCode": 9065,
+    "testLines": 1702,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -119,6 +119,14 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Real-time fights in the Nine Peaks (prototype)",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -473,7 +481,7 @@
     },
     {
       "title": "The Nine Peaks: a second homeland",
-      "commit": "98d9f5b",
+      "commit": "195810f",
       "tags": [
         "gameplay",
         "story"
@@ -828,9 +836,14 @@
       "subject": "Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon"
     },
     {
-      "hash": "98d9f5b",
+      "hash": "195810f",
       "date": "2026-12-21",
       "subject": "Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff"
+    },
+    {
+      "hash": "c5ca657",
+      "date": "2026-12-21",
+      "subject": "Art handoff: one ready-to-paste ChatGPT file per pack"
     }
   ]
 }

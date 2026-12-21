@@ -39,6 +39,9 @@ public final class GameSession {
         int level=Math.max(route.minLevel(),Math.min(route.maxLevel(),player.getLevel()));
         return Equipment.regionalDrop(random,level,boss,player.getPlayerClass(),route.area());
     }
+    /** Wall clock for real-time fights; tests swap in a fake one. */
+    private java.util.function.LongSupplier clock=System::currentTimeMillis;
+    void useClock(java.util.function.LongSupplier c){clock=c;}
     private boolean rivalActive(){return claimed.stream().anyMatch(f->f.startsWith("rival:active:"));}
     private int rivalValue(String key){String prefix="rival:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElseThrow();}
     private boolean missionActive(){return !rivalActive()&&route()!=null&&claimed.contains("mission:enabled");}
@@ -127,6 +130,7 @@ public final class GameSession {
                 }
             }
             case "combat" -> fight(value);
+            case "act" -> act(value);
             case "road_choice" -> {
                 require(mode==Mode.SHRINE&&route()!=null,"Choose at a story waystation.");
                 require(Set.of("rescue","scout").contains(value),"Choose a mission approach.");
@@ -273,6 +277,11 @@ public final class GameSession {
         require(result.accepted(),String.join(" ",result.events()));
         result.events().forEach(this::say);
         if(action==CombatAction.ABILITY&&id!=null){String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);}
+        afterResult(result,action,hz,work,able,planned);
+    }
+    /** Everything that follows a player action: trial and tutorial endings, duels, hazards, victory and defeat. */
+    private void afterResult(CombatResult result,CombatAction action,RouteHazard hz,boolean work,boolean able,Enemy.Move planned){
+        if(result.outcome()!=CombatResult.Outcome.ACTIVE)RealTime.clear(claimed);
         if(claimed.contains("asc:duel")&&result.outcome()!=CombatResult.Outcome.ACTIVE){
             mode=Mode.TOWN;enemy=null;combat=null;player.clearStatuses();
             Ascension.endTrial(player,claimed,result.outcome()==CombatResult.Outcome.VICTORY).forEach(this::say);
@@ -320,6 +329,66 @@ public final class GameSession {
             case FLED -> { PostGame.abandon(claimed);mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
             default -> { }
         }
+    }
+    /** Real-time fights: Nine Peaks only for now. The classic "combat" command still works everywhere. */
+    private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!rivalActive()&&towerFloor==0&&PostGame.active(claimed)==null&&!claimed.contains("style:classic")&&"ninepeaks".equals(Kingdoms.current(claimed).id());}
+    private void act(String value){
+        require(actionFight(),"There is no real-time fight here.");
+        value=Objects.requireNonNull(value);
+        long now=clock.getAsLong(),strike=RealTime.get(claimed,"strike");
+        if(strike==0||strike<now-RealTime.STALE){RealTime.clear(claimed);RealTime.set(claimed,"strike",now+RealTime.FIRST);}
+        if(value.equals("dodge")){long d=RealTime.get(claimed,"dodge");require(d==0||now>=d+RealTime.DODGE_COOLDOWN,"Still recovering from the last dodge.");RealTime.set(claimed,"dodge",now);}
+        CombatResult beat=beats(now);
+        if(beat!=null&&beat.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(beat,CombatAction.ATTACK,null,false,true,null);return;}
+        CombatResult r=null;int before=enemy.getHealth();
+        if(value.equals("swing")){
+            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            boolean counter=claimed.remove("rt:open");
+            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(counter?RealTime.COUNTER:1));
+            require(r.accepted(),String.join(" ",r.events()));
+            if(counter)say("Counter!");
+            RealTime.set(claimed,"swing",now+RealTime.SWING);
+        }else if(value.startsWith("ability:")){
+            String id=value.substring(8);
+            Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
+            require(a!=null,"Unknown technique.");
+            require(now>=RealTime.get(claimed,"cd:"+id),a.name()+" is not ready.");
+            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            r=combat.playerMove(CombatAction.ABILITY,id,1);
+            require(r.accepted(),String.join(" ",r.events()));
+            RealTime.set(claimed,"cd:"+id,now+Math.max(RealTime.MIN_COOLDOWN,a.cooldown()*RealTime.beat(enemy)));
+            RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
+            if(enemy.getHealth()<before)claimed.add("rt:abhit");
+            String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
+        }else if(value.equals("potion")){
+            require(!claimed.contains("asc:duel"),"No potions against your "+(Ascension.of(claimed)==null?"trial":Ascension.of(claimed).trial())+". This is your own strength.");
+            require(now>=RealTime.get(claimed,"potion"),"Still drinking.");
+            r=combat.playerMove(CombatAction.POTION,null,1);
+            require(r.accepted(),String.join(" ",r.events()));
+            RealTime.set(claimed,"potion",now+RealTime.POTION);
+        }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
+        else require(value.equals("tick")||value.equals("dodge"),"Unknown action.");
+        if(r==null)return;
+        if(enemy.getHealth()<before)RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());
+        r.events().forEach(this::say);
+        if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,null,false,true,null);
+    }
+    /** Resolve every enemy strike that has landed (plus grace). A dodge just before a strike avoids it. */
+    private CombatResult beats(long now){
+        CombatResult last=null;long strike=RealTime.get(claimed,"strike"),beat=RealTime.beat(enemy);
+        for(int i=0;i<6&&strike+RealTime.GRACE<=now&&combat.getOutcome()==CombatResult.Outcome.ACTIVE;i++){
+            long d=RealTime.get(claimed,"dodge");
+            boolean evaded=d>0&&d>=strike-RealTime.WINDOW&&d<=strike+RealTime.GRACE;
+            Enemy.Move planned=enemy.move(combat.getRound());
+            last=combat.enemyBeat(evaded,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
+            RealTime.set(claimed,"dmg",0);
+            last.events().forEach(this::say);
+            if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");say("Perfect dodge! Your next strike is a counter.");}
+            strike+=beat;
+        }
+        if(strike+RealTime.GRACE<=now)strike=now+beat;
+        if(combat.getOutcome()==CombatResult.Outcome.ACTIVE)RealTime.set(claimed,"strike",strike);
+        return last;
     }
     private void applyDeathPenalty(){
         deaths++;int tier=penaltyTier(),percent=15+5*tier;
@@ -445,6 +514,7 @@ public final class GameSession {
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
+        if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong()));
         if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
         return view;
     }

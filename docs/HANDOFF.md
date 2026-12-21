@@ -183,3 +183,10 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - **Tests:** `web-tests/NinePeaksTest.java`, where a bot plays every class through the region and its first breakthrough. A browser bot also cleared routes 12–14 with no console errors.
 - **Art:** `docs/ART_ASSETS.md` → "ChatGPT art handoff" lists every planned image with exact file names. Drop folders are under `resources/static/play/art/` (`ninepeaks`, `cindergard`, `combat`, `ui`, `world`). Wire in whatever appears there; anything missing keeps the current art.
 - **Next:** walk-in town gates (no Confirm) and town-shaped overworld icons; the Cindergard holy rework using Ascension; real Cloud Gate buildings once art arrives.
+
+## Real-time combat prototype (2026-12-21)
+- **Where:** Nine Peaks fights (routes 12–14, the tutorial and the Heart Demon) run in real time on the route map. Cindergard keeps turn-based fights, and the classic `combat` command still works everywhere. A player flag `style:classic` turns real-time off; there is no UI toggle yet.
+- **Server:** `src/RealTime.java` holds the timings, which live in `rt:*` flags. `GameSession.act` handles `tick`, `swing`, `dodge`, `ability:<id>`, `potion` and `flee`. `CombatEngine.playerMove` and `enemyBeat` are the two halves of a round. Enemy strikes resolve 250 ms after they land, so a dodge already in flight counts.
+- **Client:** `play/live.js` (`LiveFight`), hosted by `RouteScene` when `game.action` is present. It shows the telegraph ring, HP bar, damage pops and a technique hotbar in the dock (`coHotbar`).
+- **Tests:** `web-tests/RealTimeFightTest.java` uses a fake clock. It checks timing, dodges, counters and cooldowns; a bot with 80% dodges clears the valley with every class; on the Heart Demon, dodging wins 12/12 and mashing 3/12.
+- **Known limits:** route hazards are off in real-time fights. Each action is one saved command, about 2–3 writes a second during a fight. The client is trusted to be in range when it swings.

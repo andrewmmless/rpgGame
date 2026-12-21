@@ -451,12 +451,20 @@
     },
     {
       "title": "The Nine Peaks: a second homeland",
-      "commit": "98d9f5b",
+      "commit": "195810f",
       "tags": [
         "gameplay",
         "story"
       ],
       "text": "New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use."
+    },
+    {
+      "title": "Real-time fights in the Nine Peaks (prototype)",
+      "commit": "HEAD",
+      "tags": [
+        "gameplay"
+      ],
+      "text": "Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3."
     }
   ],
   "next": [

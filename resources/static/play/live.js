@@ -1,0 +1,149 @@
+// Real-time fights on the route map (Nine Peaks prototype). The server owns the clock: the enemy strikes every
+// beat, and swings, dodges and techniques are checked against server timers. This file only draws those timers.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
+const RT_GRACE=250;
+const MOVE_TELL={CHARGE:'Gathering strength…',GUARD:'Guarding',RECOVER:'Healing! Hit it with a technique',HOWL:'Calling the pack',TAKEOFF:'Taking flight'};
+
+class LiveFight{
+  constructor(s){
+    this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
+    this.trial=!!game.ascension?.inTrial;
+    s.tweens.killTweensOf(this.foe);if(s.foeMark)s.foeMark.destroy();if(s.foeShadow)s.foeShadow.destroy();
+    this.foe.clearTint();
+    this.shadow=s.add.ellipse(this.foe.x,this.foe.y+40,game.enemy.boss?110:64,14,0x000000,.35).setDepth(7);
+    const txt=(size,color)=>({fontFamily:UFONT,fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:5});
+    this.name=s.add.text(0,0,(game.enemy.boss?'☠ ':'')+game.enemy.name,txt(15,'#ffe08a')).setOrigin(.5).setDepth(42);
+    this.barBg=s.add.rectangle(0,0,116,12,0x000000,.75).setStrokeStyle(2,0xf3e6d3).setDepth(41);
+    this.bar=s.add.rectangle(0,0,112,8,0xd9443a).setOrigin(0,.5).setDepth(42);
+    this.tell=s.add.text(0,0,'',txt(14,'#ffd0a0')).setOrigin(.5).setDepth(42);
+    this.ring=s.add.circle(0,0,90).setStrokeStyle(4,0xff5a3a).setDepth(39).setVisible(false);
+    this.heavy=s.add.text(0,0,'',txt(18,'#ff6b4a')).setOrigin(.5).setDepth(43);
+    this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
+    this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
+    this.lines=[];
+    const kb=s.input.keyboard;
+    kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());
+    s.input.mouse&&s.input.mouse.disableContextMenu();
+    s.input.on('pointerdown',p=>{if(p.y>H)return;if(p.rightButtonDown())this.dodge();else this.strike();});
+    s.registry.set('noNav',true);s.registry.set('coHotbar',true);s.registry.set('hint','');
+    s.events.once('shutdown',()=>{s.registry.set('coHotbar',false);s.registry.set('noNav',false);});
+    this.sync(performance.now());this.panel();this.drawBar();
+    s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});
+    if(game.enemy.boss)FX.banner(game.enemy.name,this.trial?'No potions. Dodge as the red ring closes.':'Dodge as the red ring closes. Strike in the openings.');
+    this.send('tick');
+  }
+  /** Turn the server's "ms until ready" timers into local clock times. */
+  sync(t){const a=game.action||{};this.strikeAt=t+(a.strikeIn||0);this.swingAt=t+(a.swingIn||0);this.dodgeAt=t+(a.dodgeIn||0);this.potionAt=t+(a.potionIn||0);
+    this.cd={};for(const[k,v]of Object.entries(a.cooldowns||{}))this.cd[k]=t+v;this.next=a.next;this.danger=!!a.dangerous;this.counter=!!a.counter;this.tickAt=this.strikeAt+RT_GRACE+60;}
+  async send(v){
+    if(this.over)return;
+    if(this.busy){if(v==='dodge'||!this.queue||this.queue==='tick')this.queue=v;return;}
+    this.busy=true;this.lastSend=performance.now();
+    const before={eh:game.enemy?.health,ph:game.player.health,log:(game.log||[]).slice()};
+    const t0=performance.now();
+    try{game=await api('/api/command',{version:game.version,action:'act',value:v});}
+    catch(e){if(!/Too fast|not ready|Still|recovering|resource/i.test(e.message))flash(e.message);try{game=await api('/api/game');}catch(e2){}}
+    finally{this.busy=false;}
+    this.sync((t0+performance.now())/2);
+    this.react(before);
+    if(game.mode!=='COMBAT'){this.end();return;}
+    const q=this.queue;this.queue=null;if(q)this.send(q);
+  }
+  react(b){
+    const s=this.s,eh=game.enemy?.health??0,dealt=(b.eh??eh)-eh,taken=b.ph-game.player.health;
+    if(dealt>0){this.pop(this.foe.x,this.foe.y-50,String(dealt),'#ffe08a');this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());}
+    if(taken>0){this.pop(this.hero.x,this.hero.y-40,'-'+taken,'#ff6b6b');FX.sfx('hurt');s.cameras.main.shake(140,.006);this.hero.setTint(0xff8080);s.time.delayedCall(160,()=>this.hero.active&&this.hero.clearTint());}
+    else if(taken<0)this.pop(this.hero.x,this.hero.y-40,'+'+(-taken),'#7bff9a');
+    // New log lines: the server keeps a rolling window, so match on the old tail.
+    const old=b.log,log=game.log||[];let k=0;for(let n=Math.min(old.length,log.length);n>0;n--){if(old.slice(-n).join('\u0001')===log.slice(0,n).join('\u0001')){k=n;break;}}
+    const fresh=log.slice(old.length?k:Math.max(0,log.length-2)).filter(l=>!/^Hit for \d+\.$/.test(l));
+    for(const l of fresh){
+      if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');}
+      else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);}
+      else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
+      this.lines.push(l);}
+    this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);
+    this.drawBar();
+  }
+  pop(x,y,t,color,size=26){const o=this.s.add.text(x,y,t,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(70);
+    this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
+  near(){return Math.abs(this.hero.x-this.foe.x)<140&&Math.abs(this.hero.y-this.foe.y)<90;}
+  strike(){
+    if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
+    if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
+    const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
+    this.s.tweens.add({targets:this.hero,x:this.hero.x+dir*22,duration:70,yoyo:true});
+    const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
+    this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
+    FX.sfx('hit');this.swingAt=now+500;this.send('swing');
+  }
+  dodge(){
+    if(this.over)return;const now=performance.now();if(now<this.dodgeAt)return;this.dodgeAt=now+650;
+    const dir=this.foe.x>this.hero.x?-1:1,b=this.s.walk.bounds;
+    this.s.tweens.add({targets:this.hero,x:Phaser.Math.Clamp(this.hero.x+dir*80,b.left,b.right),duration:160,ease:'Quad.easeOut'});
+    this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));
+    FX.sfx('step');this.send('dodge');
+  }
+  tech(i){
+    const a=this.abil[i];if(!a||this.over)return;const now=performance.now();
+    if(now<(this.cd[a.id]||0)||now<this.swingAt-40||game.player.resource<a.cost){FX.sfx('deny');return;}
+    FX.burst(this.s,this.foe.x,this.foe.y,FX.spellColor?FX.spellColor('ability:'+a.id):0xffd24a,22,280);FX.sfx('spell');
+    this.swingAt=now+1000;this.send('ability:'+a.id);
+  }
+  panel(){
+    this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
+    const p=$('panel');
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>Space strike · Shift dodge as the red ring closes · 1–'+this.abil.length+' techniques</p>'+
+      this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
+      (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
+    this.abil.forEach((a,i)=>{$('lf-'+i).onclick=()=>this.tech(i);});
+    const pb=$('lf-p');if(pb)pb.onclick=()=>{if(performance.now()>=this.potionAt)this.send('potion');};
+    $('lf-f').onclick=()=>this.send('flee');
+    this.refreshPanel();
+  }
+  refreshPanel(){
+    if(this.over)return;const now=performance.now();
+    this.abil.forEach((a,i)=>{const el=$('lf-'+i);if(!el)return;const left=Math.max(0,(this.cd[a.id]||0)-now);
+      const label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost);if(el.textContent!==label)el.textContent=label;
+      const dis=left>0||game.player.resource<a.cost;if(el.disabled!==dis)el.disabled=dis;});
+    const pb=$('lf-p');if(pb){const label='Potion ('+game.player.potions+')';if(pb.textContent!==label)pb.textContent=label;const dis=!game.player.potions||game.player.health>=game.player.maxHealth;if(pb.disabled!==dis)pb.disabled=dis;}
+  }
+  drawBar(){const e=game.enemy;if(!e)return;this.bar.width=112*Math.max(0,e.health)/Math.max(1,e.maxHealth);}
+  update(time,dt){
+    if(this.over)return;
+    const s=this.s,k=s.keys,now=performance.now();
+    const dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
+    if(dx||dy){s.walk.advance(s,dx,dy,260*dt/1000);if(dx)this.hero.setFlipX(dx<0);}
+    s.hshadow.setPosition(this.hero.x,this.hero.y+26);
+    const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
+    // The enemy closes in between strikes and holds still while it winds up.
+    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(game.enemy.boss?110:95),ty=this.hero.y-4;
+      this.foe.x+=Phaser.Math.Clamp(tx-this.foe.x,-1,1)*Math.min(Math.abs(tx-this.foe.x),95*dt/1000);
+      this.foe.y+=Phaser.Math.Clamp(ty-this.foe.y,-1,1)*Math.min(Math.abs(ty-this.foe.y),70*dt/1000);}
+    this.foe.setFlipX(side>0);
+    if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;
+      const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*30,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
+    // Telegraph: a ring closes on the hero and reaches it as the blow lands.
+    const tellTime=this.next==='HEAVY'?900:650,tellOn=this.danger&&until>0&&until<tellTime;
+    this.ring.setVisible(tellOn);
+    if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(this.next==='HEAVY'?7:4,until<RT_GRACE+200?0xffe08a:0xff5a3a,.5+.5*(1-f));
+      this.foe.setTint(this.next==='HEAVY'?0xff6060:0xffa0a0);}
+    else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
+    this.heavy.setText(tellOn&&this.next==='HEAVY'?'HEAVY':'').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
+    this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
+    this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
+    const top=this.foe.y-(game.enemy.boss?100:62);
+    this.name.setPosition(this.foe.x,top-18);this.barBg.setPosition(this.foe.x,top);this.bar.setPosition(this.foe.x-56,top);
+    this.shadow.setPosition(this.foe.x,this.foe.y+40);
+    // Ask the server to resolve a strike just after it lands, and check in now and then.
+    if(!this.busy&&(now>=this.tickAt||now-this.lastSend>1200)){this.tickAt=now+700;this.send('tick');}
+  }
+  end(){
+    this.over=true;const s=this.s;this.ring.setVisible(false);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    $('panel').innerHTML='';s.registry.set('coHotbar',false);
+    if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
+    FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);
+    s.tweens.add({targets:[this.foe,this.name,this.bar,this.barBg,this.shadow],alpha:0,duration:700});
+    s.time.delayedCall(900,()=>go(s));
+  }
+}
