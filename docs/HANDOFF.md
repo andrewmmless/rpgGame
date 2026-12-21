@@ -341,3 +341,11 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - Co-op loot follows the path: about a third of victories give each member a charm of their own kingdom (`CoopController.finish`). Trading is not built.
 - Full suite passes (exit 0).
 - NOT done, needs design before code: tighter towns, a signature rule per region, the Cindergard Faith path (turning Cindergard into a walled ladder would break its bot sims, so it needs its own plan), origins/physique/elements, trading, enemies reacting to realm. The running ghost frame still needs a live repro. The three spare bridge pieces are unplaced.
+
+### Pass 3 (2026-12-21): area rules, Faith, origins
+- **Area signature rules** (`RealTime.rule(Area)`): dodge window and counter strength per region (woods and valley gentle; caves, ruins, spire, gorges, sect peaks and the ridge tighter with bigger counters). Sent to the client as `action.rule` and shown on the fight screen. Not re-simmed beyond the existing bot suite.
+- **Faith and Rite of Mending** (Cindergard): `Ranks.onVictory/rite`, flags `faith:N`. +1 per win, +3 per boss, cap 99; a rite costs 8 and restores health and resource. Button on the Path screen. Not built: Vigil trial, Orders, other rites.
+- **Origins** (`Ranks.chooseOrigin`, command `origin`): hardy (+defence), keen (+attack), swift (wider dodge window), chosen once on the Path screen. Not built: elements, a full physique system.
+- Villagers and victories add flavour for strong heroes. Enemies do not scale or change their stats (by design).
+- Ghost frame: ran an unmounted rogue at running speed and watched the texture, frame, alpha and ride/horse sprites each 110 ms. Nothing wrong showed. Not reproduced; still open if it happens on a mounted or other-class hero.
+- Not built: tighter towns (no concrete spec to build from), trading, the three spare bridge pieces, the stamina bar (no stamina in the game).
