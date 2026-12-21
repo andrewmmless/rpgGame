@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 203,
+    "commits": 204,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Co-op dungeons get painted",
-      "commit": "HEAD",
-      "tags": [
-        "co-op",
-        "art"
-      ],
-      "text": "Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -479,6 +470,16 @@
       ],
       "text": "Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.",
       "date": "2026-12-20"
+    },
+    {
+      "title": "Co-op dungeons get painted",
+      "commit": "e0c987b",
+      "tags": [
+        "co-op",
+        "art"
+      ],
+      "text": "Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.",
+      "date": "2026-12-21"
     },
     {
       "title": "A calmer, cozier look in fights",
@@ -1707,6 +1708,11 @@
       "hash": "a005396",
       "date": "2026-12-21",
       "subject": "Co-op: painted heroes between fights and on the rescue screen"
+    },
+    {
+      "hash": "e0c987b",
+      "date": "2026-12-21",
+      "subject": "History: painted co-op dungeons"
     }
   ]
 }
