@@ -1,0 +1,81 @@
+// Game-style HUD drawn over the world: hero frame (portrait, HP, resource, potions) and the enemy bar during fights.
+// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. UIScene owns one Hud.
+const HUD_SCENES=['map','town','village','route','combat','dungeon'];
+const HUD_ART=['ui-hud-player-frame','ui-bar-health','ui-bar-resource','ui-bar-enemy','ui-potion-slot'];
+class Hud{
+  constructor(scene){
+    this.s=scene;this.on=false;this.ready=false;this.built=false;this.shown={hp:1,rs:1,en:1};this.key='';
+    this.c=scene.add.container(OFFX,0).setDepth(900).setVisible(false);
+    scene.time.addEvent({delay:80,loop:true,callback:()=>this.tick()});
+    scene.events.once('shutdown',()=>{this.c.destroy();});
+  }
+  // The frame, in source pixels (1006x235): portrait circle, the two bar slots, the potion socket.
+  static F={w:1006,h:235,por:[150,128,76],hp:[268,112,564,36],rs:[268,168,564,38],pot:[882,124,64,64]};
+  static E={w:970,h:284,norm:{crop:[0,0,970,112],slot:[132,50,782,38]},boss:{crop:[0,118,970,166],slot:[100,206,770,30]}};
+  activeScene(){return this.s.scene.manager.getScenes(true).find(x=>HUD_SCENES.includes(x.sys.settings.key));}
+  load(){
+    if(this.loading)return;this.loading=true;
+    const hp=heroPortrait();
+    artLoad(this.s,HUD_ART.concat(artOk(hp)?[hp]:[]),()=>{this.loading=false;this.ready=true;this.build();});
+  }
+  build(){
+    const s=this.s,c=this.c,F=Hud.F;if(this.built||!HUD_ART.every(n=>artReady(s,n)))return;this.built=true;
+    const FW=380,k=FW/F.w,X=12,Y=10;this.k=k;this.X=X;this.Y=Y;
+    const px=(v,o)=>o+v*k;
+    this.fill=(n,slot,tint)=>{ // the glossy bar art, cropped to the slot interior and then to the current ratio
+      const m=ART_FILES[n],cx=m.w*.032,cy=m.h*.1,cw=m.w*.936,ch=m.h*.36;
+      const im=s.add.image(0,0,artKey(n)).setOrigin(0);im.setScale(slot[2]*k/cw,slot[3]*k/ch);
+      im.setPosition(px(slot[0],X)-cx*im.scaleX,px(slot[1],Y)-cy*im.scaleY);im.setCrop(cx,cy,cw,ch);im._cx=cx;im._cy=cy;im._cw=cw;im._ch=ch;im._w=slot[2]*k;return im;};
+    this.frame=s.add.image(X,Y,artKey('ui-hud-player-frame')).setOrigin(0).setDisplaySize(FW,F.h*k);
+    this.hpBar=this.fill('ui-bar-health',F.hp);this.rsBar=this.fill('ui-bar-resource',F.rs);
+    // portrait inside the round socket
+    const [pcx,pcy,pr]=F.por,hp=heroPortrait();
+    if(artReady(s,hp)){this.por=s.add.image(px(pcx,X),px(pcy,Y),artKey(hp)).setDisplaySize(pr*2*k,pr*2*k);
+      const mg=s.make.graphics({x:0,y:0,add:false});mg.fillStyle(0xffffff).fillCircle(OFFX+px(pcx,X),px(pcy,Y),pr*k);this.por.setMask(mg.createGeometryMask());}
+    const T=(x,y,t,sz,col)=>s.add.text(x,y,t,{fontFamily:UFONT,fontSize:sz+'px',fontStyle:'bold',color:col,stroke:'#000',strokeThickness:3}).setOrigin(.5);
+    this.hpT=T(px(F.hp[0]+F.hp[2]/2,X),px(F.hp[1]+F.hp[3]/2,Y),'',11,'#fff');
+    this.rsT=T(px(F.rs[0]+F.rs[2]/2,X),px(F.rs[1]+F.rs[3]/2,Y),'',11,'#dff');
+    this.lvT=T(px(pcx,X),px(pcy+pr+4,Y),'',11,'#ffe08a');
+    this.potI=s.add.image(px(F.pot[0]+F.pot[2]/2,X),px(F.pot[1]+F.pot[3]/2,Y),'atlas-potion').setScale(1.25);
+    this.potT=T(px(F.pot[0]+F.pot[2]-4,X),px(F.pot[1]+F.pot[3]-2,Y),'',12,'#fff');
+    this.coinI=s.add.image(X+12,Y+F.h*k+12,'atlas-coin').setScale(1.1);
+    this.coinT=s.add.text(X+24,Y+F.h*k+4,'',{fontFamily:UFONT,fontSize:'13px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:3});
+    c.add([this.frame,this.hpBar,this.rsBar].concat(this.por?[this.por]:[],[this.hpT,this.rsT,this.lvT,this.potI,this.potT,this.coinI,this.coinT]));
+    // enemy bar, top centre
+    const E=Hud.E;this.eg=s.add.graphics();
+    this.eImg=s.add.image(0,0,artKey('ui-bar-enemy')).setOrigin(0);
+    this.eName=s.add.text(0,0,'',{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
+    this.eNum=T(0,0,'',11,'#fff');
+    this.eBox=s.add.container(0,0,[this.eImg,this.eg,this.eName,this.eNum]).setVisible(false);
+    c.add(this.eBox);
+    this.key='';
+  }
+  setFill(im,ratio){const r=Math.max(0,Math.min(1,ratio));im.setCrop(im._cx,im._cy,im._cw*r,im._ch);im.setVisible(r>0.002);}
+  tick(){
+    const sc=this.activeScene(),pl=typeof game!=='undefined'&&game&&game.player;
+    const want=!!(sc&&pl&&pl.maxHealth>1&&game.mode!==undefined&&!(this.s.registry.get('hideHud')));
+    if(want!==this.on){this.on=want;this.c.setVisible(want);this.s.sig='';if(this.s.rebuild)this.s.rebuild(true);}
+    if(!want)return;
+    if(!this.ready||!this.built){this.load();if(this.built===false&&this.ready)this.build();if(!this.built)return;}
+    const k=0.35;this.shown.hp+=((pl.health/Math.max(1,pl.maxHealth))-this.shown.hp)*k;this.shown.rs+=((pl.maxResource?pl.resource/pl.maxResource:0)-this.shown.rs)*k;
+    this.setFill(this.hpBar,this.shown.hp);this.setFill(this.rsBar,this.shown.rs);
+    this.hpT.setText(pl.health+' / '+pl.maxHealth);this.rsT.setText(pl.maxResource?pl.resource+' / '+pl.maxResource:'');
+    this.lvT.setText('Lv '+pl.level);this.potT.setText(String(pl.potions));this.potI.setAlpha(pl.potions?1:.35);this.coinT.setText(String(pl.coins));
+    const hp=heroPortrait(),want2=this.por&&this.por.texture.key!==artKey(hp);
+    if(want2&&artOk(hp)&&!this.porWait){this.porWait=true;artLoad(this.s,hp,()=>{this.porWait=false;if(this.por)this.por.setTexture(artKey(hp)).setDisplaySize(Hud.F.por[2]*2*this.k,Hud.F.por[2]*2*this.k);});}
+    // enemy
+    const e=game.enemy,fighting=game.mode==='COMBAT'&&e&&['route','combat'].includes(sc.sys.settings.key);
+    this.eBox.setVisible(!!fighting);
+    if(fighting){
+      const E=Hud.E,v=e.boss?E.boss:E.norm,w=e.boss?560:430,ek=w/E.w,ch=v.crop;
+      const nk=(e.boss?'b':'n')+w;
+      if(this.key!==nk){this.key=nk;this.eImg.setScale(ek).setCrop(ch[0],ch[1],ch[2],ch[3]);this.eImg.setPosition(-ch[0]*ek,-ch[1]*ek);
+        this.eBox.setPosition(W-14-ch[2]*ek,10);this.eName.setPosition(ch[2]*ek/2,ch[3]*ek+1);this.eNum.setPosition(ch[2]*ek/2,(v.slot[1]-ch[1]+v.slot[3]/2)*ek);}
+      this.shown.en+=((e.health/Math.max(1,e.maxHealth))-this.shown.en)*.35;
+      const sl=v.slot,r=Math.max(0,Math.min(1,this.shown.en));
+      this.eg.clear();if(r>0.002){const x=(sl[0]-ch[0])*ek,y=(sl[1]-ch[1])*ek,fw=sl[2]*ek*r,fh=sl[3]*ek;
+        this.eg.fillGradientStyle(e.boss?0xff5a3a:0xe23a3a,e.boss?0xff5a3a:0xe23a3a,0x7a1010,0x7a1010,1).fillRect(x,y,fw,fh);this.eg.fillStyle(0xffffff,.22).fillRect(x,y+1,fw,Math.max(1,fh*.22));}
+      this.eName.setText((e.boss?'☠ ':e.elite?'★ ':'')+e.name+'  ·  Lv '+e.level);this.eNum.setText(Math.max(0,e.health)+' / '+e.maxHealth);
+    }else this.shown.en=1;
+  }
+}

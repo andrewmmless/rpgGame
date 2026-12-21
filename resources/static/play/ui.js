@@ -4,7 +4,7 @@ class UIScene extends Phaser.Scene{
   constructor(){super('ui');}
   create(){
     worldIcons(this);
-    this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.body='';this.hint='';
+    this.entries=[];this.cursor=0;this.sig='';this.typing=false;this.body='';this.hint='';this.hud=new Hud(this);
     this.layer=this.add.container(OFFX,0).setDepth(1000);
     this.mo=new MutationObserver(()=>{clearTimeout(this.q);this.q=setTimeout(()=>this.rebuild(),0);});
     this.mo.observe($('panel'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled'],characterData:true});
@@ -77,8 +77,8 @@ class UIScene extends Phaser.Scene{
     const hint=this.registry.get('hint')||'';
     if(!this.entries.length&&!this.body){
       const pl=game&&game.player;
-      panel(10,y0,W-20,h);
-      if(pl){
+      if(this.hud?.on)panel(10,y0+66,W-20,h-66);else panel(10,y0,W-20,h);
+      if(pl&&!this.hud?.on){
         const hp=heroPortrait(),asc=game.ascension;let nx=34;
         if(artReady(this,hp)){add(this.add.image(30,y0+10,artKey(hp)).setOrigin(0).setDisplaySize(36,36));g.lineStyle(2,GOLD,1).strokeRect(30,y0+10,36,36);nx=76;
           const ti=asc?['Third-rate','Second-rate','First-rate','Peak','Transcendent','Mystic'].indexOf(asc.tier):-1;

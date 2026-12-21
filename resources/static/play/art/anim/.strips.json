@@ -474,5 +474,229 @@
 "fh": 187,
 "cx": 0.409,
 "ch": 183
+},
+"boss-admiral-mok-anim4.png": {
+"frames": 4,
+"fw": 327,
+"fh": 287,
+"cx": 0.498,
+"ch": 283
+},
+"boss-ashen-moon-envoy-anim4.png": {
+"frames": 4,
+"fw": 372,
+"fh": 264,
+"cx": 0.503,
+"ch": 258
+},
+"boss-ashen-moon-sovereign-2-anim4.png": {
+"frames": 4,
+"fw": 437,
+"fh": 347,
+"cx": 0.491,
+"ch": 343
+},
+"boss-ashen-moon-sovereign-anim4.png": {
+"frames": 4,
+"fw": 423,
+"fh": 319,
+"cx": 0.498,
+"ch": 315
+},
+"boss-cave-salamander-anim4.png": {
+"frames": 4,
+"fw": 443,
+"fh": 202,
+"cx": 0.514,
+"ch": 180
+},
+"boss-celestial-guardian-anim4.png": {
+"frames": 4,
+"fw": 388,
+"fh": 307,
+"cx": 0.499,
+"ch": 302
+},
+"boss-cliff-ape-matriarch-anim4.png": {
+"frames": 4,
+"fw": 347,
+"fh": 251,
+"cx": 0.5,
+"ch": 242
+},
+"boss-fallen-abbot-anim4.png": {
+"frames": 4,
+"fw": 367,
+"fh": 247,
+"cx": 0.499,
+"ch": 233
+},
+"boss-marsh-toad-elder-anim4.png": {
+"frames": 4,
+"fw": 363,
+"fh": 249,
+"cx": 0.5,
+"ch": 245
+},
+"boss-mirror-self-anim4.png": {
+"frames": 4,
+"fw": 441,
+"fh": 307,
+"cx": 0.5,
+"ch": 303
+},
+"boss-old-jade-carp-anim4.png": {
+"frames": 4,
+"fw": 319,
+"fh": 252,
+"cx": 0.502,
+"ch": 228
+},
+"boss-stone-arhat-anim4.png": {
+"frames": 4,
+"fw": 360,
+"fh": 282,
+"cx": 0.499,
+"ch": 278
+},
+"boss-sword-puppet-general-anim4.png": {
+"frames": 4,
+"fw": 348,
+"fh": 285,
+"cx": 0.496,
+"ch": 281
+},
+"boss-thunder-roc-anim4.png": {
+"frames": 4,
+"fw": 390,
+"fh": 252,
+"cx": 0.5,
+"ch": 219
+},
+"enemy-ashen-moon-cultist-anim4.png": {
+"frames": 4,
+"fw": 329,
+"fh": 254,
+"cx": 0.498,
+"ch": 250
+},
+"enemy-ashen-moon-elite-anim4.png": {
+"frames": 4,
+"fw": 359,
+"fh": 234,
+"cx": 0.499,
+"ch": 217
+},
+"enemy-cliff-ape-anim4.png": {
+"frames": 4,
+"fw": 347,
+"fh": 218,
+"cx": 0.5,
+"ch": 209
+},
+"enemy-cloud-spirit-anim4.png": {
+"frames": 4,
+"fw": 369,
+"fh": 248,
+"cx": 0.5,
+"ch": 223
+},
+"enemy-corrupted-monk-anim4.png": {
+"frames": 4,
+"fw": 340,
+"fh": 266,
+"cx": 0.499,
+"ch": 262
+},
+"enemy-demon-tiger-anim4.png": {
+"frames": 4,
+"fw": 350,
+"fh": 220,
+"cx": 0.503,
+"ch": 195
+},
+"enemy-elder-fox-anim4.png": {
+"frames": 4,
+"fw": 369,
+"fh": 221,
+"cx": 0.499,
+"ch": 217
+},
+"enemy-hungry-ghost-anim4.png": {
+"frames": 4,
+"fw": 315,
+"fh": 268,
+"cx": 0.5,
+"ch": 264
+},
+"enemy-jade-serpent-anim4.png": {
+"frames": 4,
+"fw": 359,
+"fh": 263,
+"cx": 0.499,
+"ch": 242
+},
+"enemy-lotus-thrall-anim4.png": {
+"frames": 4,
+"fw": 321,
+"fh": 277,
+"cx": 0.498,
+"ch": 273
+},
+"enemy-marsh-toad-anim4.png": {
+"frames": 4,
+"fw": 362,
+"fh": 220,
+"cx": 0.499,
+"ch": 197
+},
+"enemy-moon-assassin-anim4.png": {
+"frames": 4,
+"fw": 329,
+"fh": 242,
+"cx": 0.498,
+"ch": 238
+},
+"enemy-palace-sentinel-anim4.png": {
+"frames": 4,
+"fw": 384,
+"fh": 270,
+"cx": 0.501,
+"ch": 266
+},
+"enemy-pirate-harpooner-anim4.png": {
+"frames": 4,
+"fw": 358,
+"fh": 290,
+"cx": 0.5,
+"ch": 259
+},
+"enemy-river-pirate-anim4.png": {
+"frames": 4,
+"fw": 345,
+"fh": 265,
+"cx": 0.501,
+"ch": 256
+},
+"enemy-sword-puppet-anim4.png": {
+"frames": 4,
+"fw": 287,
+"fh": 259,
+"cx": 0.488,
+"ch": 234
+},
+"enemy-thunder-hawk-anim4.png": {
+"frames": 4,
+"fw": 323,
+"fh": 296,
+"cx": 0.5,
+"ch": 194
+},
+"enemy-venom-moths-anim4.png": {
+"frames": 4,
+"fw": 278,
+"fh": 214,
+"cx": 0.498,
+"ch": 197
 }
 }

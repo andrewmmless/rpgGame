@@ -33,5 +33,26 @@
 "fh": 233,
 "cx": 0.536,
 "ch": 197
+},
+"fx-breakthrough.png": {
+"frames": 4,
+"fw": 438,
+"fh": 192,
+"cx": 0.489,
+"ch": 136
+},
+"fx-qi-gather.png": {
+"frames": 4,
+"fw": 276,
+"fh": 181,
+"cx": 0.511,
+"ch": 173
+},
+"fx-realm-auras.png": {
+"frames": 4,
+"fw": 445,
+"fh": 187,
+"cx": 0.551,
+"ch": 164
 }
 }

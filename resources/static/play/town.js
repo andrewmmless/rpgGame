@@ -83,7 +83,7 @@ class TownScene extends Phaser.Scene{
     const style={fontFamily:'Georgia',fontSize:'17px',color:'#fff',stroke:'#171221',strokeThickness:4};
 
     this.wardText=this.add.text(CW/2,12,'',{...style,fontSize:'20px',color:'#ffe4a1',backgroundColor:'#231e2adb',padding:{x:12,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(960);
-    this.questHud=this.add.text(14,46,'',{...style,fontSize:'15px',color:'#ffe0a0',
+    this.questHud=this.add.text(14,126,'',{...style,fontSize:'15px',color:'#ffe0a0',
       backgroundColor:'#251e2ce8',padding:{x:8,y:5},align:'left'}).setScrollFactor(0).setDepth(967);
     this.questMarker=(artReady(this,'ui-quest-marker')?this.add.image(0,0,artKey('ui-quest-marker'),0).setScale(.42):this.add.image(0,0,'atlas-secret').setScale(2.5)).setDepth(46).setVisible(false);
     const mapX=CW-100, mapY=71;

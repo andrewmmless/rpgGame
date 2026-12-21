@@ -281,7 +281,7 @@ class MapScene extends Phaser.Scene{
     const txt=quest?.label||'The roads are open. Explore, hunt and uncover secrets.';
     const node=this.wn.find(n=>n.id===quest?.node);
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
-    this.trackT=this.add.text(12,58,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
+    this.trackT=this.add.text(12,126,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     this.trackT.setVisible(questsVisible);
     const toggle=visible=>this.trackT.setVisible(visible);
     this.game.events.on('questTracker',toggle);
