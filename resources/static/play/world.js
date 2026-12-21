@@ -330,8 +330,9 @@ class MapScene extends Phaser.Scene{
       return;
     }
     this.openNow();
-    $('panel').innerHTML='<h2>Welcome to Cindergard</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
-      BTN('start-story','Start the story',{desc:'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
+    const peaks=inPeaks(); // Nine Peaks disciples start at Cloud Gate, not in Cindergard
+    $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
+      BTN('start-story',peaks?'Start training':'Start the story',{desc:peaks?'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.':'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
       BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});
     const begin=fn=>()=>{
@@ -341,6 +342,7 @@ class MapScene extends Phaser.Scene{
     $('start-join').onclick=begin(()=>openCoopMenu(this,true));
     $('start-host').onclick=begin(()=>openCoopMenu(this));
     $('start-story').onclick=begin(()=>{
+      if(peaks){flash('Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.');this.game.events.emit('uiClose');return;}
       this.registry.set('guideToCaptain',true);
       if(OPEN_CAPITAL)flash('Walk into the keep and speak to Captain Elin to begin.');else this.enterCapital();
     });

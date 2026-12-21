@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 99
+- commits: 128
 - activeDays: 4
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-21
-- linesOfCode: 9940
-- testLines: 1915
+- linesOfCode: 10526
+- testLines: 2030
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Nine Peaks welcome fixed. New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -94,6 +95,35 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `fccae24` 2026-12-21 Bigger map villages: walled districts with side lanes, a north avenue and twelve more enterable buildings
+- `ce73914` 2026-12-21 Gull Harbour village and the 30-coin ferry between it and Saltreach (server command and tests; map visuals not yet seen)
+- `11e4679` 2026-12-21 Nine Peaks hidden caves: four guardian caves behind cleared routes, each with a new manual
+- `a1036ea` 2026-12-21 Nine Peaks side stories: nine requests across the Jade River Gorges, Sect Peaks and Heaven's Ridge, given by named villagers on the map
+- `e6034ed` 2026-12-20 Nine Peaks regions 2-4: Jade River Gorges, Sect Peaks, Heaven's Ridge with nine routes, bosses, weaknesses, backdrops and enemy art; region gates on the map
+- `e8a091d` 2026-12-20 Nine Peaks heroes start on the continent map; Cloud Gate gate opens the mountain roads; wild March creatures
+- `aaa47b1` 2026-12-20 Continent: Reedwater, Bellrest and Skyrest villages, 17 landmarks across the March and regions, region entry banners
+- `b7015fc` 2026-12-20 Continent v1: world widened east with the neutral March and Nine Peaks regions, Cloud Gate on the open map
+- `1fd7b15` 2026-12-20 Add Wayfarer Parts 8-9 priority town artwork
+- `b64f79b` 2026-12-20 Part 9 count
+- `524cb2c` 2026-12-20 Part 9: unique buildings, interiors, icons and props for every town place; single grass tile for town ground
+- `71f9993` 2026-12-20 Part 9 image count
+- `eb6005f` 2026-12-20 Trim Part 8 to what is used, add Part 9; capital folk/waystone placement and softer town leaves
+- `9323252` 2026-12-20 Capital townsfolk and waystones on the open map; Part 8 gap interiors
+- `c862eac` 2026-12-20 Open the Cindergard capital: walk in through the gate, buildings host the town services
+- `542ec17` 2026-12-20 Open-world villages: building interiors host inn, shop and elder services
+- `cbcdb74` 2026-12-20 Dress overworld villages with Part 7 props and animated townsfolk
+- `96cd919` 2026-12-20 Walk into buildings: overworld village doors open painted interiors
+- `10a986a` 2026-12-20 Draw painted houses in overworld villages and the capital, drop the village card
+- `0e05131` 2026-12-20 Register Part 7 art and add continent plan
+- `b70dac1` 2026-12-20 Add HUD technique bar for real-time fights
+- `e0bfa33` 2026-12-20 Add game-style HUD (hero frame, enemy bar), register Part 2-6 art, write Part 8 art pack
+- `acec18c` 2026-12-20 Complete Wayfarer Parts 4-6 artwork
+- `050c132` 2026-12-20 Add Nine Peaks art (enemies, bosses, backgrounds, buildings, NPCs, tiles) and play regression test
+- `a6d387c` 2026-12-20 Fix running pose, dodge/move conflict, flee effects, bestiary, co-op overwrite, save loss
+- `5fe2d30` 2026-12-20 Add Part 3 artwork
+- `1e135e3` 2026-12-21 Add CLAUDE.md: where a local session picks up
+- `4d137c0` 2026-12-21 Seed the road foe once per trip so fights stay varied
+- `ee5aee2` 2026-12-21 History: record road fight fix commit
 - `8d1145e` 2026-12-21 Fix frozen hero after road wins, fight teleporting, and road foe markers; add Part 7 art
 - `a81093e` 2026-12-21 Part 3 art: add the game HUD pieces
 - `6aeddac` 2026-12-21 Plan the full Nine Peaks island and its art packs (Parts 3-6)

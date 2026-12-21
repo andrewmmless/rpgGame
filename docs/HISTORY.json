@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-21",
   "stats": {
-    "commits": 99,
+    "commits": 128,
     "activeDays": 4,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-21",
-    "linesOfCode": 9940,
-    "testLines": 1915,
+    "linesOfCode": 10526,
+    "testLines": 2030,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Nine Peaks welcome fixed",
+      "commit": "HEAD",
+      "tags": [
+        "fix",
+        "ninepeaks"
+      ],
+      "text": "New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1099,6 +1108,151 @@
       "hash": "8d1145e",
       "date": "2026-12-21",
       "subject": "Fix frozen hero after road wins, fight teleporting, and road foe markers; add Part 7 art"
+    },
+    {
+      "hash": "ee5aee2",
+      "date": "2026-12-21",
+      "subject": "History: record road fight fix commit"
+    },
+    {
+      "hash": "4d137c0",
+      "date": "2026-12-21",
+      "subject": "Seed the road foe once per trip so fights stay varied"
+    },
+    {
+      "hash": "1e135e3",
+      "date": "2026-12-21",
+      "subject": "Add CLAUDE.md: where a local session picks up"
+    },
+    {
+      "hash": "5fe2d30",
+      "date": "2026-12-20",
+      "subject": "Add Part 3 artwork"
+    },
+    {
+      "hash": "a6d387c",
+      "date": "2026-12-20",
+      "subject": "Fix running pose, dodge/move conflict, flee effects, bestiary, co-op overwrite, save loss"
+    },
+    {
+      "hash": "050c132",
+      "date": "2026-12-20",
+      "subject": "Add Nine Peaks art (enemies, bosses, backgrounds, buildings, NPCs, tiles) and play regression test"
+    },
+    {
+      "hash": "acec18c",
+      "date": "2026-12-20",
+      "subject": "Complete Wayfarer Parts 4-6 artwork"
+    },
+    {
+      "hash": "e0bfa33",
+      "date": "2026-12-20",
+      "subject": "Add game-style HUD (hero frame, enemy bar), register Part 2-6 art, write Part 8 art pack"
+    },
+    {
+      "hash": "b70dac1",
+      "date": "2026-12-20",
+      "subject": "Add HUD technique bar for real-time fights"
+    },
+    {
+      "hash": "0e05131",
+      "date": "2026-12-20",
+      "subject": "Register Part 7 art and add continent plan"
+    },
+    {
+      "hash": "10a986a",
+      "date": "2026-12-20",
+      "subject": "Draw painted houses in overworld villages and the capital, drop the village card"
+    },
+    {
+      "hash": "96cd919",
+      "date": "2026-12-20",
+      "subject": "Walk into buildings: overworld village doors open painted interiors"
+    },
+    {
+      "hash": "cbcdb74",
+      "date": "2026-12-20",
+      "subject": "Dress overworld villages with Part 7 props and animated townsfolk"
+    },
+    {
+      "hash": "542ec17",
+      "date": "2026-12-20",
+      "subject": "Open-world villages: building interiors host inn, shop and elder services"
+    },
+    {
+      "hash": "c862eac",
+      "date": "2026-12-20",
+      "subject": "Open the Cindergard capital: walk in through the gate, buildings host the town services"
+    },
+    {
+      "hash": "9323252",
+      "date": "2026-12-20",
+      "subject": "Capital townsfolk and waystones on the open map; Part 8 gap interiors"
+    },
+    {
+      "hash": "eb6005f",
+      "date": "2026-12-20",
+      "subject": "Trim Part 8 to what is used, add Part 9; capital folk/waystone placement and softer town leaves"
+    },
+    {
+      "hash": "71f9993",
+      "date": "2026-12-20",
+      "subject": "Part 9 image count"
+    },
+    {
+      "hash": "524cb2c",
+      "date": "2026-12-20",
+      "subject": "Part 9: unique buildings, interiors, icons and props for every town place; single grass tile for town ground"
+    },
+    {
+      "hash": "b64f79b",
+      "date": "2026-12-20",
+      "subject": "Part 9 count"
+    },
+    {
+      "hash": "1fd7b15",
+      "date": "2026-12-20",
+      "subject": "Add Wayfarer Parts 8-9 priority town artwork"
+    },
+    {
+      "hash": "b7015fc",
+      "date": "2026-12-20",
+      "subject": "Continent v1: world widened east with the neutral March and Nine Peaks regions, Cloud Gate on the open map"
+    },
+    {
+      "hash": "aaa47b1",
+      "date": "2026-12-20",
+      "subject": "Continent: Reedwater, Bellrest and Skyrest villages, 17 landmarks across the March and regions, region entry banners"
+    },
+    {
+      "hash": "e8a091d",
+      "date": "2026-12-20",
+      "subject": "Nine Peaks heroes start on the continent map; Cloud Gate gate opens the mountain roads; wild March creatures"
+    },
+    {
+      "hash": "e6034ed",
+      "date": "2026-12-20",
+      "subject": "Nine Peaks regions 2-4: Jade River Gorges, Sect Peaks, Heaven's Ridge with nine routes, bosses, weaknesses, backdrops and enemy art; region gates on the map"
+    },
+    {
+      "hash": "a1036ea",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks side stories: nine requests across the Jade River Gorges, Sect Peaks and Heaven's Ridge, given by named villagers on the map"
+    },
+    {
+      "hash": "11e4679",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks hidden caves: four guardian caves behind cleared routes, each with a new manual"
+    },
+    {
+      "hash": "ce73914",
+      "date": "2026-12-21",
+      "subject": "Gull Harbour village and the 30-coin ferry between it and Saltreach (server command and tests; map visuals not yet seen)"
+    },
+    {
+      "hash": "fccae24",
+      "date": "2026-12-21",
+      "subject": "Bigger map villages: walled districts with side lanes, a north avenue and twelve more enterable buildings"
     }
   ]
 }

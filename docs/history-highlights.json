@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Nine Peaks welcome fixed",
+      "commit": "HEAD",
+      "tags": [
+        "fix",
+        "ninepeaks"
+      ],
+      "text": "New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard."
+    },
+    {
       "title": "Road fights fixed",
       "commit": "8d1145e",
       "tags": [
