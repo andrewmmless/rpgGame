@@ -5,7 +5,7 @@ Right now a mounted hero is the normal walk cycle with a flat dark shape under i
 1. **Riding a horse:** real mounted art, the rider and the horse drawn together as one figure with a proper gallop (section A, 16 images).
 2. **One big continent:** the kingdoms stop being separate screens and become one connected world, with neutral zones between them, towns standing in the open map, and every building enterable. Sections B to H are everything that needs: neutral-zone ground and blends, highways and bridges, border landmarks, more town buildings and doors, the interiors still missing after Part 7, the continent map and mount extras.
 
-About 139 images in all. Part 7 (streets, walls, fences, props, townsfolk, first interiors) is a separate pack that must be done too; do not repeat anything from it here.
+About 104 images in all. Part 7 (streets, walls, fences, props, townsfolk, first interiors) is a separate pack that must be done too; do not repeat anything from it here.
 
 **If ChatGPT can read and push to the GitHub repo**, send it this one message:
 > Read `docs/art-packs/PART-8.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image it lists. Skip any file that already exists anywhere under `resources/static/play/art/`. Save each one with its exact file name in the folder it names, then commit and push to that same branch. Only add new image files under `resources/static/play/art/`; do not edit or delete any other file. Pull the latest branch right before you push, and never force-push. When you finish, list what you made and what you skipped.
@@ -63,7 +63,6 @@ The neutral zones are wild borderlands between the kingdoms: open road country, 
 - **tiles-neutral-scrub.png**: "Neutral dry scrubland: yellow-green scrub, thorn bushes and dust, edged into cracked earth"
 - **tiles-neutral-woodland.png**: "Neutral woodland floor: leaf litter, roots and ferns, edged into mossy grass"
 - **tiles-neutral-hills.png**: "Neutral rocky foothills: grey rock outcrops with thin grass, edged into scree"
-- **tiles-neutral-marsh.png**: "Neutral wetland: dark reeds and shallow water, edged into muddy grass"
 - **tiles-blend-cind-neutral.png**: "Cindergard autumn grass blending into neutral wheat grass"
 - **tiles-blend-peaks-neutral.png**: "Nine Peaks jade moss and mountain turf blending into neutral wheat grass"
 - **tiles-blend-peaks-gorge.png**: "Nine Peaks green valley turf blending into wet slate gorge rock (region 1 to region 2)"
@@ -79,7 +78,6 @@ Tiles follow the same 4×4 terrain rules as section B, with the road meeting the
 - **tiles-highway-cobble.png**: "Wide continental trade highway: flat grey cobbles, worn ruts, mile-stones in the grass verge"
 - **tiles-highway-dirt.png**: "Neutral-zone dirt road: packed earth, cart ruts, tufts of grass down the middle"
 - **tiles-highway-mountain.png**: "Mountain road: narrow stone-paved switchback with a low wall on the drop side"
-- **tiles-path-trail.png**: "A narrow footpath through grass, barely worn"
 
 **Props (on magenta, three-quarter top-down, same scale as the town houses):**
 - **bridge-stone-long.png**: "a long arched stone bridge section, seen from above, crossing water"
@@ -87,7 +85,6 @@ Tiles follow the same 4×4 terrain rules as section B, with the road meeting the
 - **bridge-rope-gorge.png**: "a long rope-and-plank suspension bridge across a gorge, swaying"
 - **bridge-peaks-arch.png**: "a red-lacquered arched bridge with carved rails and a lantern at each end"
 - **dock-ferry.png**: "a wooden ferry dock with a moored flat ferry boat and a lantern post"
-- **dock-fishing-pier.png**: "a small wooden fishing pier with nets and a rowing boat"
 
 ### D. Neutral-zone landmarks → `resources/static/play/art/ninepeaks/`
 **Props:** one object, three-quarter top-down view, on magenta, at the same scale as the town houses.
@@ -95,17 +92,14 @@ Tiles follow the same 4×4 terrain rules as section B, with the road meeting the
 - **landmark-crossroads-sign.png**: "a big crossroads signpost with four blank arrow boards and a milestone"
 - **landmark-border-gate-cind.png**: "a Cindergard border checkpoint: a white stone gate arch with blue banners and a guard hut"
 - **landmark-border-gate-peaks.png**: "a Nine Peaks border checkpoint: a red timber gate with jade tiles and a guard pavilion"
-- **landmark-toll-booth.png**: "a roadside toll booth with a striped bar across the road"
 - **landmark-waystation.png**: "a neutral roadside waystation: a long low inn with a stable yard, a well, a lantern and a hanging sign with no writing"
 - **landmark-caravan-camp.png**: "a merchants' caravan camp: two covered wagons, a campfire, tents and crates"
 - **landmark-watchtower-ruin.png**: "a half-collapsed stone watchtower with ivy"
 - **landmark-standing-stones.png**: "a ring of old standing stones with faint glowing marks (no letters)"
 - **landmark-lone-shrine.png**: "a small roadside shrine, half cindergard saint and half Nine Peaks fox, shared by travellers"
-- **landmark-battlefield.png**: "an old battlefield corner: broken spears, a rusted helmet, a torn banner, crows"
 - **landmark-bandit-camp.png**: "a rough bandit camp: ragged tents, a fire pit, stolen crates"
 - **landmark-mountain-pass.png**: "a narrow mountain pass cut between two cliffs, with a rough stone arch"
 - **landmark-hermit-hut.png**: "a hermit's lean-to hut by a stream, with drying herbs"
-- **landmark-hitching-post.png**: "a wooden hitching post with a water trough, for tying up a horse"
 
 ### E. More town buildings, built to be walked into → `resources/static/play/art/ninepeaks/`
 **Buildings:** one building, three-quarter top-down view, on magenta, **drawn with its front door clearly visible at the bottom centre**, same scale as the existing town houses. Narrow terraced designs are made to sit shoulder to shoulder along a tight street.
@@ -139,17 +133,7 @@ Tiles follow the same 4×4 terrain rules as section B, with the road meeting the
 - **bldg-peaks-bathhouse.png**: "a hot-spring bathhouse with steam, a curved roof and a wooden fence"
 - **bldg-peaks-stable.png**: "a stable with open stalls, a hay stack and a horse looking out"
 - **bldg-peaks-temple.png**: "a small mountain temple with a three-tier roof and a bronze bell"
-- **bldg-peaks-pavilion.png**: "a lakeside tea pavilion with a curved roof, open on all sides"
 - **bldg-peaks-ferry-office.png**: "a river ferry office on stilts with a lantern and a rope winch"
-
-**Doors and thresholds → `resources/static/play/art/ninepeaks/`**
-Each is ONE horizontal strip of **2 frames**, same size and ground line: closed, then open with warm light inside.
-- **door-cind-wood.png**: "a Cindergard plain wooden door with iron bands, closed then open"
-- **door-cind-arched.png**: "a Cindergard arched double door with a gold handle, closed then open"
-- **door-peaks-sliding.png**: "a Nine Peaks paper sliding door with a wooden frame, closed then open"
-- **door-peaks-moon.png**: "a Nine Peaks round moon-gate doorway with a red-lacquered frame, closed then open"
-- **door-shop-awning.png**: "a shop doorway with a striped awning, closed then open"
-- **door-cellar.png**: "a sloped cellar hatch door in the ground, closed then open"
 
 ### F. Interiors still missing after Part 7 → `resources/static/play/art/ninepeaks/`
 **Interiors:** a wide 16:9 room seen from the three-quarter top-down view, like a stage set with the front wall removed: floor, back and side walls, furniture, a door at the bottom centre. Lit warmly, lots of small detail, no people, no text. (Part 7 already has: Cindergard house, shop, tavern, chapel, guild hall, warehouse; Nine Peaks house, teahouse, herb shop, sect hall, library, dojo.)
@@ -161,7 +145,6 @@ Each is ONE horizontal strip of **2 frames**, same size and ground line: closed,
 - **int-cind-stable.png**: "a Cindergard stable interior: stalls, saddles on racks, hay"
 - **int-cind-barracks.png**: "a Cindergard barracks: bunk beds, weapon racks, a map table"
 - **int-cind-library.png**: "a Cindergard library: tall bookshelves, a ladder, reading tables, candles"
-- **int-cind-inn-rooms.png**: "a Cindergard inn upstairs: a corridor of bedrooms, one open to show a bed"
 - **int-cind-keep-hall.png**: "Captain Elin's keep hall: a long table, a banner wall, a hearth, a throne-like chair"
 - **int-cind-cathedral.png**: "a Cindergard cathedral nave: tall pillars, stained glass, a gold altar, many candles"
 - **int-cind-harbour-office.png**: "a Cindergard harbour master's office: charts, ropes, a ship model, barrels"
@@ -175,7 +158,6 @@ Each is ONE horizontal strip of **2 frames**, same size and ground line: closed,
 - **int-peaks-bathhouse.png**: "a Nine Peaks bathhouse: a steaming wooden pool, screens, towels, lanterns"
 - **int-peaks-alchemy.png**: "a Nine Peaks alchemy lab: a glowing furnace, jars, scrolls, a mortar"
 - **int-peaks-ferry-office.png**: "a Nine Peaks ferry office: ropes, lanterns, a map of the river, crates"
-- **int-peaks-stilt-house.png**: "a Nine Peaks stilt house: bare timber, fishing gear, a window onto the water"
 - **int-peaks-meditation-cave.png**: "a hidden meditation cave: a stone seat, glowing crystals, a small spring"
 
 **Neutral zones:**
@@ -188,35 +170,12 @@ Each is ONE horizontal strip of **2 frames**, same size and ground line: closed,
 ### G. The continent → `resources/static/play/art/world/`
 - **map-continent.png**: "A wide 16:9 painted pixel-art map of one big continent seen from high above. The west is the warm autumn kingdom of Cindergard with a white-stone capital, villages and a coast. The east is the misty mountain land of the Nine Peaks, with its four regions running from a green valley through river gorges and sect mountains up to a cloud-high ridge. Between and around them lie wide muted-gold neutral borderlands crossed by roads, bridges and a river, with a few small landmarks. Sea all around. No text, no labels."
 - **map-continent-fog.png**: "A tileable parchment fog-of-war texture, soft sepia with faint mountain and river outlines"
-- **ui-region-banners.png**: "ONE horizontal strip of 6 small banner icons: Cindergard, Nine Peaks region one, two, three and four, and the neutral borderlands, each a different heraldic design, no text"
 - **ui-landmark-icons.png**: "ONE horizontal strip of 8 small map icons: town, village, inn, shrine, border gate, bridge, ruin, camp, each a simple clear symbol, no text"
-- **ui-compass.png**: "a small ornate compass rose, gold and dark wood, no letters"
 
 ### H. Mount extras → `resources/static/play/art/ui/` and `resources/static/play/art/ninepeaks/`
 - **ui-mount-badge.png** (ui): "a small round HUD badge: a golden horseshoe on dark wood, plus a greyed-out version side by side"
 - **ui-stamina-bar.png** (ui): "a short gallop-stamina bar for under the HUD: a green-gold fill and an empty dark version, with a tiny horseshoe on the left"
-- **icon-mount-whistle.png** (ui): "a carved bone whistle on a cord, an inventory icon"
-- **icon-saddle.png** (ui): "a leather saddle, an inventory icon"
-- **icon-horse-feed.png** (ui): "a bag of oats with a carrot, an inventory icon"
 - **prop-horse-trough.png** (ninepeaks): "a stone horse trough with water and a hay bundle"
-- **prop-saddle-rack.png** (ninepeaks): "a wooden saddle rack with a saddle and bridle"
 - **life-horse-grazing.png** (ninepeaks): "ONE horizontal strip of 4 frames: a tied horse grazing, looping"
-
-### I. Gaps found when wiring the open continent → `resources/static/play/art/ninepeaks/`
-Interiors only (same rules as section F). These cover buildings every Nine Peaks town needs and Part 7 did not draw.
-- **int-peaks-shop.png**: "a Nine Peaks general store: shelves of goods, a counter with an abacus, hanging lanterns"
-- **int-peaks-guild.png**: "a Nine Peaks adventurers' hall: a notice board, a long counter, banners, a sword rack"
-- **int-peaks-warehouse.png**: "a Nine Peaks warehouse: stacked crates, rice sacks, a ladder, a lantern"
-- **int-peaks-barracks.png**: "a Nine Peaks garrison hall: bunks, spear racks, a map table, a red banner"
-- **int-peaks-inn-rooms.png**: "a Nine Peaks inn upstairs: a corridor of paper-screen rooms, one open to show a bed"
-- **int-peaks-harbour-tavern.png**: "a river-harbour tavern: low tables, nets on the wall, a barrel counter, lanterns"
-- **int-peaks-mountain-shrine.png**: "a small mountain shrine room: an offering table, incense, a stone lantern, cloud mural"
-- **int-peaks-cloud-hall.png**: "a high cloud-ridge hall: open pillars, a view of clouds, a gong, cushions"
-- **int-cind-cottage.png**: "a small Cindergard cottage: a bed, a hearth, a table with two chairs, herbs on beams"
-- **int-cind-terrace.png**: "a narrow Cindergard townhouse room: a stair, a desk, a bookshelf, a window"
-- **int-cind-stable-loft.png**: "a Cindergard hayloft: hay bales, a rope, a window over the yard"
-- **int-neutral-ferry-house.png**: "a neutral river ferry house: ropes, a bell, a bench, a map of the crossing"
-- **int-neutral-shrine-ruin.png**: "a ruined roadside shrine inside: broken pillars, moss, a faint glowing altar"
-- **int-neutral-smuggler-cellar.png**: "a smuggler's cellar: barrels, a hidden hatch, a lantern, crates of goods"
 
 Start with the first image now.

@@ -82,7 +82,7 @@ const FX={
   ambient(scene,kind){
     const cfg={
       fireflies:{x:{min:typeof OFFX!=='undefined'&&scene.sys.settings.key!=='map'?-OFFX:0,max:typeof CW!=='undefined'?(scene.sys.settings.key==='map'?CW:W+OFFX):W},y:{min:60,max:H-60},lifespan:5000,speed:{min:6,max:18},angle:{min:0,max:360},scale:{start:.35,end:0},alpha:{start:.9,end:0},tint:0xfff2a0,frequency:260,blendMode:'ADD'},
-      leaves:{x:{min:-20,max:W},y:-20,lifespan:9000,speedX:{min:20,max:50},speedY:{min:25,max:50},rotate:{min:0,max:360},scale:{start:.7,end:.5},alpha:{start:.9,end:0},tint:[0x8fbf5a,0xc8a24a,0xb5532a],frequency:700},
+      leaves:{x:{min:-20,max:W},y:-20,lifespan:14000,speedX:{min:8,max:22},speedY:{min:14,max:26},rotate:{min:0,max:360},angle:{min:0,max:0},scale:{start:.32,end:.22},alpha:{onEmit:()=>.5,onUpdate:(p,k,t)=>Math.sin(t*Math.PI)*.5},tint:[0x9db86a,0xc9ae62,0xb8774a],frequency:2600,quantity:1},
       embers:{x:{min:0,max:W},y:H+10,lifespan:6000,speedY:{min:-50,max:-25},speedX:{min:-12,max:12},scale:{start:.4,end:0},alpha:{start:.9,end:0},tint:[0xff8a3a,0xffc04a],frequency:180,blendMode:'ADD'},
       dust:{x:{min:0,max:W},y:{min:0,max:H},lifespan:6000,speed:{min:4,max:12},angle:{min:0,max:360},scale:{start:.3,end:0},alpha:{start:.5,end:0},tint:0xcfc6b0,frequency:240}
     }[kind];
