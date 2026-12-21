@@ -4,7 +4,7 @@
 // Sheets are 4x4 cells of 128 px: 0-3 fills, 4-7 edges (B on top, bottom, left, right), 8-11 outer corners (TL, TR, BL, BR),
 // 12-15 inner corners (TL, TR, BL, BR). Plain grass uses tiles-neutral-plain; roads use tiles-highway-dirt with grass at the verge.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
-const PG={CH:16,PX:32,SHEETS:['tiles-neutral-plain','tiles-highway-dirt'],FADE:8,X0:360,X1:440};
+const PG={CH:16,PX:32,SHEETS:['tiles-neutral-plain','tiles-highway-dirt','tiles-blend-cind-neutral','tiles-blend-peaks-neutral'],FADE:12,X0:360,X1:440};
 class PaintedGround{
   /** skip(x,y) is true where the code ground must stay (water, estates, town floors); road(x,y) is true on road tiles. */
   constructor(scene,road,skip,S){
@@ -32,7 +32,10 @@ class PaintedGround{
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){
       const x=cx*n+i,y=cy*n+j;if(!this.inZone(x)||y<1||this.skip(x,y))continue;
       const [sheet,f]=this.frameFor(x,y),im=this.stamp[sheet].setFrame('c'+f);
-      im.setAlpha(Math.max(0,Math.min(1,Math.min(x-PG.X0+1,PG.X1-x)/PG.FADE)));
+      // near a kingdom border the neighbour's ground (row 0 of the blend sheet) goes underneath and the March fades in over it
+      const d=Math.min(x-PG.X0+1,PG.X1-x),k=Math.max(0,Math.min(1,d/PG.FADE));
+      if(k<1){const under=this.stamp[x-PG.X0<PG.X1-x?'tiles-blend-cind-neutral':'tiles-blend-peaks-neutral'].setFrame('c'+this.hash(x,y)).setAlpha(Math.min(1,d/4));rt.draw(under,i*PG.PX,j*PG.PX);}
+      im.setAlpha(k);
       rt.draw(im,i*PG.PX,j*PG.PX);any=true;}
     if(!any){rt.destroy();return null;}
     return rt;
