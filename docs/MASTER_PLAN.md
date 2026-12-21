@@ -40,4 +40,5 @@ None open. Open questions: keep the name "The Nine Peaks"? Which kingdoms are 3 
 - Each kingdom gets its own classes (about 3 each), so every homeland plays differently. Basic controls (move, strike, dodge) stay shared.
 - Order: finish the Nine Peaks first (its own classes, qi combos), then the Wilds (beast companion, tracking, Seasons ladder).
 - The Wilds is kingdom 3.
-- Academy and Gate Lands: proposed as shared places, not homelands (Academy: neutral city for co-op, trading and cross-kingdom teachers; Gate Lands: shared endgame). Waiting on the user.
+- The Academy is a shared city, not a homeland: every hero visits it for co-op, trading and cross-kingdom teachers. No classes or ladder of its own.
+- Gate Lands: proposed as the shared endgame. Not decided yet.
