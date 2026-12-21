@@ -241,11 +241,11 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 **Fixed in the last cloud commit:**
 - **Frozen after a route win:** `RouteScene` kept the finished `LiveFight` across the scene restart, so `update()` fed the dead fight and the hero could not move. `create()` now clears `this.live`, and the dungeon scene does the same.
 - **Teleporting in fights:** the strike lunge, a yoyo tween, snapped the hero back over a dodge slide. `LiveFight.slide()` now runs one hero slide at a time, and there is no lunge mid-dodge.
-- **The road creature is the real enemy:** the server seeds the next road foe (`GameSession.foeRandom`) and sends `nextEnemy`. `route.js` draws and preloads it.
+- **The road creature is the real enemy:** the server seeds the next road foe (`GameSession.foeRandom`, seeded once per trip with a `foe:seed:N` flag) and sends `nextEnemy`. `route.js` draws and preloads it.
 - **Dungeon partners flickering:** the breathing tween no longer runs on painted partner heroes.
 
 **Check first on local:**
-- Run the full `./mvnw -q test`. Seeding the road foe changes which enemies the bots meet.
+- Run the full `./mvnw -q test` once. The last cloud run passed PacingTest, NinePeaksTest, SectLifeTest and RealTimeFightTest after the seeding fix, but the whole suite was not re-run after it.
 - Play the Misty Stair by hand: enter, fight while dodging, win, and walk to stop 2.
 - The browser check passed through the waystation. The bot only stopped there because the panel buttons are drawn in the dock.
 

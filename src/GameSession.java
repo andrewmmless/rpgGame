@@ -106,7 +106,7 @@ public final class GameSession {
                 require(path.area()==target&&path.unlocked(claimed,cleared),"Complete the preceding story route first.");
                 require(!player.isDead(),"Rest before departing.");
                 claimed.removeIf(f->f.startsWith("route:active:"));claimed.add("route:active:"+index);
-                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
+                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);claimed.removeIf(f->f.startsWith("foe:seed:"));claimed.add("foe:seed:"+random.nextInt(1_000_000));claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
             }
@@ -344,7 +344,7 @@ public final class GameSession {
     }
     /** Real-time fights everywhere: road fights, guardians, rivals, the tower, bounties and trials. The classic "combat" command still works for tests and old clients. */
     /** The road's next foe is fixed before you reach it, so the creature standing on the road is the one you fight. */
-    private Random foeRandom(){return new Random(Objects.hash(player.getName(),route().index(),room,kills,deaths));}
+    private Random foeRandom(){String p="foe:seed:";int seed=claimed.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).findFirst().orElse(0);return new Random(Objects.hash(seed,route().index(),room,kills,deaths));}
     private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
