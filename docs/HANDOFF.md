@@ -371,3 +371,6 @@ At level 10 every hero bonds one weapon (`GameSession.bondNatal`, flag `natal:bo
 - Tests: `FlowTest` (charge, shield, vigil).
 - Ground: a third blending layer made the painting washed-out grey, so I removed it. Seams will be solved with the Part 10 variants.
 - Not built: Flow in co-op, trading, elements, tighter towns, mastery that unlocks new attacks, teacher NPCs and sect libraries.
+
+- Character creation is now 3 steps (homeland, class, name) instead of one crowded page; fixed the oversized selected hero in that scene (`menus.js`).
+- Next: Opus tidy/optimisation/QoL pass (user request). Still not built: Flow in co-op, trading, elements, tighter towns, mastery-unlocked attacks, teacher NPCs.

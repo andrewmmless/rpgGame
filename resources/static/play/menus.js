@@ -80,7 +80,7 @@ class CreateScene extends Phaser.Scene{
   }
   pick(k){
     const ne=$('c-name');if(ne)this.nameVal=ne.value;
-    this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;s.setScale(on?(110/16)*1.2:110/16).setAlpha(on?1:.55);
+    this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;if(s.artIdle&&ART_FILES[s.artIdle])artFit(s,s.artIdle,s.artH*(on?1.2:1));else s.setScale(on?(110/16)*1.2:110/16);s.setAlpha(on?1:.55);
       this.plates[i].setFillStyle(on?0xe8a35a:0x6b4f3a);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
     this.describe();this.panelFor();FX.sfx('click');
   }
@@ -91,20 +91,24 @@ class CreateScene extends Phaser.Scene{
   describe(){const h=this.homes.find(x=>x[0]===this.home)||this.homes[0],c=this.classes.find(x=>x[0]===this.cls);
     this.glow.setText(this.paths[this.home][this.cls]+' · '+((this.pathText[this.home]||{})[this.cls]||c[2])+'\n'+h[3]);}
   panelFor(){
-    const home=this.home||'cindergard';
-    $('panel').innerHTML=`<h2>Create your hero</h2><p>Name your hero, choose a homeland and a class. Your homeland sets where you start and your power system; your class sets how you fight.</p>`+
-      `<input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+
-      this.homes.map(([id,n])=>`<button id="h-${id}">${id===home?'● ':'○ '}${n}</button>`).join('')+
-      this.classes.map(([k,n,d])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+
-      `<button id="c-go">${home==='ninepeaks'?'Climb to Cloud Gate →':'Enter crown service →'}</button>`;
-    this.homes.forEach(([id])=>$('h-'+id).onclick=()=>{this.nameVal=$('c-name').value;this.pickHome(id);});
-    $('c-name').oninput=e=>this.nameVal=e.target.value;
-    this.classes.forEach(([k])=>$('c-'+k).onclick=()=>{this.nameVal=$('c-name').value;this.pick(k);});
-    $('c-go').onclick=async()=>{
-      const name=$('c-name').value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
-      $('c-go').disabled=true;
-      try{await rawPost('/api/character',{name,playerClass:this.cls,homeland:this.home||'cindergard',generation:game.generation});FX.sfx('level');location.reload();}
-      catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};
+    const home=this.home||'cindergard',st=this.step||1,hn=(this.homes.find(x=>x[0]===home)||[])[1],cn=(this.classes.find(x=>x[0]===this.cls)||[])[1];
+    const nav=(back,next,nl)=>`<div class="row">${back?`<button id="c-back">← Back</button>`:''}<button id="c-next">${nl}</button></div>`;
+    let h;
+    if(st===1)h=`<h2>1 of 3 · Choose a homeland</h2><p>Where you start, and how you grow strong.</p>`+this.homes.map(([id,n])=>`<button id="h-${id}">${id===home?'● ':'○ '}${n}</button>`).join('')+nav(false,true,'Next: class →');
+    else if(st===2)h=`<h2>2 of 3 · Choose a class</h2><p>How you fight.</p>`+this.classes.map(([k,n])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+nav(true,true,'Next: name →');
+    else h=`<h2>3 of 3 · Name your hero</h2><p>${esc(hn||'')} · ${esc(cn||'')}</p><input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+`<div class="row"><button id="c-back">← Back</button><button id="c-go">${home==='ninepeaks'?'Climb to Cloud Gate →':'Enter crown service →'}</button></div>`;
+    $('panel').innerHTML=h;
+    if(st===1)this.homes.forEach(([id])=>$('h-'+id).onclick=()=>this.pickHome(id));
+    if(st===2)this.classes.forEach(([k])=>$('c-'+k).onclick=()=>this.pick(k));
+    const bk=$('c-back'),nx=$('c-next');
+    if(bk)bk.onclick=()=>{this.step=st-1;this.panelFor();FX.sfx('click');};
+    if(nx)nx.onclick=()=>{this.step=st+1;this.panelFor();FX.sfx('click');};
+    if(st===3){const ne=$('c-name');ne.oninput=e=>this.nameVal=e.target.value;ne.focus();
+      $('c-go').onclick=async()=>{
+        const name=ne.value.trim();if(!name){flash('Give your hero a name.');FX.sfx('deny');return;}
+        $('c-go').disabled=true;
+        try{await rawPost('/api/character',{name,playerClass:this.cls,homeland:this.home||'cindergard',generation:game.generation});FX.sfx('level');location.reload();}
+        catch(e){flash(e.message);FX.sfx('deny');this.panelFor();}};}
   }
 }
 
