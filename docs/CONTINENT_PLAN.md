@@ -1,0 +1,77 @@
+# Continent plan: one world, towns in the open, every building enterable
+
+Goal: stop having separate kingdom maps and town screens. There is one walkable continent. Cindergard sits in the west, the four Nine Peaks regions run up the east, and wide **neutral zones** connect them. Towns stand in the open map with streets and walls you walk through. Every building can be entered; the inside loads as a room. You can ride a horse.
+
+Art for this is in `docs/art-packs/PART-7.md` (streets, walls, props, townsfolk, first interiors) and `PART-8.md` (horses, neutral zones, highways, landmarks, more buildings, doors, interiors, continent map). Parts 4-6 are the Nine Peaks regions 2-4.
+
+## What exists today (so the plan starts from the real code)
+- **Overworld:** `world.js` / `world-art.js`, a 360x285 tile walkable map (`WORLD_SCALE=19`). Kingdom nodes are map markers you travel between.
+- **Towns:** separate scenes (`town.js`, `towns.js`, `village.js`). Layouts are generated per town id in `towns.js`.
+- **Server state:** `GameSession.java` holds `mode` (`TOWN`, `COMBAT`, `TRAIL`...). Being "in town" is a mode, not a place.
+- **Fights/routes:** routes (`route.js`) are separate trail scenes; real-time fights are `live.js`.
+- **Mounts:** a purchasable horse (`mount:horse` claim), drawn as a flat shape on the world map only.
+
+## Stages
+Each stage ends in something playable and testable. Do them in order; later stages assume earlier ones.
+
+### Stage 0: Finish what is open (small)
+- Fix Hearthglen village drawing (painted houses not showing).
+- Part 7 art registered (run `scripts/optimize_art.py`) and used in current towns: road tiles, props, clutter, townsfolk life strips.
+- *Art:* Part 7 sections A-F.
+
+### Stage 1: Towns on the overworld (the big one)
+- Define a **place model**: every town/village/landmark gets a rectangle on the continent grid (x, y, w, h) plus its door list, instead of its own scene.
+- Render each town's existing layout (`towns.js` output) *into* the overworld at its rectangle, using the same collision data. Streets, walls and gates from Part 7 become tiles/sprites in that rectangle.
+- Remove the town scene switch: walking into a town rectangle just enters it. Keep names, ward captions and NPC logic (`town.js`) running per active place.
+- Server: replace `mode==TOWN` checks with "player is inside place X" (client reports its place; server validates it against the grid for shop/inn/quest actions). Keep `TOWN` as a compatibility flag for old saves.
+- Streaming: draw only tiles/sprites near the camera, create town sprites when a town is within ~2 screens, destroy when far.
+- *Art:* Part 7 sections A-D (streets, walls, fences, clutter), Part 8 section E buildings.
+- *Test:* walk from the road into Hearthglen and out again with no loading; shops and quests still work.
+
+### Stage 2: Enterable buildings
+- Every building gets a door (from `buildingArtName` lots in `towns.js`). Walking onto the door tile, or pressing Enter next to it, loads an **interior scene** (a room, like the Part 7 / Part 8 interiors) and returns you to the same door when you leave.
+- One generic `InteriorScene`: backdrop image, a walk area, furniture collision, an exit at the bottom centre, NPCs/shops placed per building type. Reuse existing shop/inn/guild menus as the room's interactions.
+- Fallback: a building without interior art uses a plain generated room, so nothing is ever un-enterable.
+- Server: building ids and the "inside building X" state for quests and shops (small, mostly client).
+- *Art:* Part 7 section G, Part 8 sections E (doors) and F (interiors).
+
+### Stage 3: One continent map
+- New `continent` layout: Cindergard west, Nine Peaks regions east in order (green valley -> river gorges -> sect mountains -> cloud ridge), neutral zones between and around, sea and cliff edges.
+- Neutral zones: open ground with roads, bridges, a river ford, waystations, caravan camps, bandit camps, border gates and hidden spots. Level and enemy ranges ramp smoothly across zones, so each region is reachable early on foot but dangerous until you are ready. Soft gates (guards, level warnings, dangerous packs) rather than hard locks, plus the existing story unlocks.
+- Fast travel: waystones/waystations only, as now, so the continent stays walkable but not tedious.
+- Move the current kingdom nodes (`boot.js`, `nodes`) onto the continent grid positions.
+- *Art:* Part 8 sections B, C, D, G.
+- *Test:* walk from Hearthglen to the border gate, across the neutral zone, to Cloud Gate, without a loading screen.
+
+### Stage 4: Horses and riding
+- Replace the flat horse shape with the Part 8 mounted strips: gallop when moving, idle when still, per class. While mounted the hero sprite is swapped for the strip.
+- Mounted speed and a short stamina bar (HUD). Dismount automatically at building doors and in fights, remount with a key. A hitching post and trough at towns.
+- Server: keep `mount:horse` as the unlock; add a light "mounted" flag so speed checks stay server-side.
+- *Art:* Part 8 sections A and H.
+
+### Stage 5: Nine Peaks regions 2-4 as land on the continent
+- Region 2 (Jade River Gorges, levels 16-30), region 3 (Sect Peaks, 31-45), region 4 (Heaven's Ridge, 46-60): each gets its terrain, towns (Reedwater, Gull Harbour, Bellrest, Skyrest), routes, enemies, bosses, side quests and ladder fighters.
+- Content comes from `docs/NINE_PEAKS_PLAN.md`; server side is new data in `src/` (regions, routes, enemies, bosses, quests) plus tests.
+- Build one region at a time. Each ships with its art pack (Parts 4, 5, 6) already registered.
+- *Art:* Parts 4, 5, 6.
+
+### Stage 6: Life and polish
+- Townsfolk strips, animals, themed nooks, day/night lamps, weather by zone.
+- Co-op: parties already share a world; make sure partners see each other across the continent and can enter the same building.
+- Performance pass: culling, sprite pooling, texture memory limits on mobile.
+- *Art:* Part 7 sections E, F, H.
+
+## Order of work and dependencies
+1. Stage 0 now. 2. Stages 1-2 together are one long feature branch: towns can't go open-world before interiors exist, or you lose shops. 3. Stage 3 once towns are placed. 4. Stage 4 any time after Part 8's horse art lands. 5. Stage 5 per region.
+
+## Biggest risks
+- **Performance** of one large map with many towns: needs streaming and culling from day one (Stage 1).
+- **Server "in town" assumptions** scattered through `GameSession.java` and the tests (152 Java tests): move to a place model in one pass and keep a compatibility flag so saves don't break.
+- **Save compatibility:** existing characters have map positions per kingdom; add a one-time migration to continent coordinates.
+- **Scope:** Stages 1-3 are the core; stages 4-6 add on. Don't start Stage 5 until Stages 1-3 are stable, or every new region has to be rebuilt.
+
+## Open questions for the user
+- Should the Cindergard capital and Cloud Gate stay the "big city" hubs, or be broken up into several smaller towns?
+- Hard level gates between regions, or soft ones (danger instead of locks)?
+- Is fast travel allowed anywhere, or only between waystations?
+- The user's earlier questions still stand: keep the name "The Nine Peaks", keep the four shared classes, and which kingdoms 3 and 4 are.
