@@ -33,7 +33,10 @@ class FaithTest {
         Player p=new Warrior("Origin");
         GameSession g=new GameSession(p,new Random(1));
         int def=p.getDefence();
+        assertEquals("",g.view().get("heroOrigin"),"no origin yet, so the Path screen offers the choice");
         g.command("origin","hardy");
+        assertEquals("hardy",g.view().get("heroOrigin"),"the hero's origin has its own key");
+        assertEquals("cindergard",g.view().get("origin"),"origin stays the homeland");
         assertTrue(p.getDefence()>def);
         assertThrows(RuntimeException.class,()->g.command("origin","keen"));
         assertThrows(RuntimeException.class,()->new GameSession(new Mage("X"),new Random(1)).command("origin","nonsense"));

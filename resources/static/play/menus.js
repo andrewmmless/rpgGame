@@ -72,7 +72,7 @@ class CreateScene extends Phaser.Scene{
     this.classes.forEach(([k,n],i)=>{
       const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
       const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
-      const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
+      const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.noWalk=true;/* the bob is not walking: keep the chosen homeland picture */s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
       this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
     });
     this.glow=this.add.text(W/2,250,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
