@@ -70,6 +70,8 @@ Same strip sizes and cell counts as Part 10 (cells 192 x 192, ultimates 384 x 19
 ## D. Framed map and town icons (`world/`)
 Make these match the frameless ones (town-icon-bellrest, -gull-harbour, -reedwater, -skyrest): **town-icon-capital.png**, **town-icon-cloudgate.png**, **town-icon-harbour.png**, **town-icon-village.png**: the place as a small diorama on transparent ground, no gold frame. Also **ui-landmark-icons.png** if it has frames.
 
+- **ui-ledge-stone.png** (folder `ui/`): one 144 x 40 px stone shelf seen from the side, weathered grey-brown stone with a little moss on top, transparent background. Co-op heroes jump onto it; today it's a plain drawn shelf over the painted backdrop.
+
 ## E. Backdrops and buildings: keep
 The big painted backdrops are the game's best art and stay as they are. The houses and town buildings also stay. For **new** buildings only, go one step simpler and smaller: fewer ornaments, less gold trim and fewer flags, so a town reads as lived-in rather than grand.
 

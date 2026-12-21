@@ -9,7 +9,7 @@ class DungeonScene extends Phaser.Scene{
   preload(){
     kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
-    if(party.live&&party.members)artNeed(this,[...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow']);
+    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow']);
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){
@@ -47,12 +47,14 @@ class DungeonScene extends Phaser.Scene{
     const st=party.state,d=party.dungeon,me=(party.members||[]).find(m=>m.you);
     FX.enter(this,st==='BATTLE'?'combat':'pack',st==='HAZARD'?'embers':'dust');
     this.add.rectangle(W/2,H/2,CW,H,{HAZARD:0x2c1a14,CHOICE:0x1e2a2a,BATTLE:0x2a2630}[st]||0x1d1714);
+    {/* the painted backdrop of the dungeon's region, like solo fights; dimmed so the room track and labels stay readable */
+      const bn=AREA_BG[party.area];this.painted=!!(bn&&artReady(this,bn));if(this.painted){artCover(this,bn,-OFFX,0,W+OFFX,H,{depth:0});this.add.rectangle(W/2,H/2,CW,H,0x000000,st==='BATTLE'||st==='HAZARD'?.18:.45);}}
     const sideOn=['BATTLE','HAZARD','CHOICE','RESCUE'].includes(st);this.registry.set('noNav',sideOn);if(sideOn)this.sideWorld(st);
     // room track
-    if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=170+i*190,cur=i+1===d.room,done=i+1<d.room;
+    if(d){['Guard','Crossroads','Hazard','Boss'].forEach((n,i)=>{const x=480+i*125,/* right of the hero frame */cur=i+1===d.room,done=i+1<d.room;
       this.add.circle(x,38,cur?17:13,done?0x4f8f4a:cur?0xe8a35a:0x555555).setStrokeStyle(3,0xf3e6d3);
       this.add.text(x,62,n,{fontFamily:'Georgia',fontSize:'14px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,0);
-      if(i<3)this.add.rectangle(x+95,38,110,4,done?0x4f8f4a:0x555555);});}
+      if(i<3)this.add.rectangle(x+62,38,84,4,done?0x4f8f4a:0x555555);});}
     if(st==='LOBBY')return this.lobby();
     if((st==='BATTLE'||st==='HAZARD')&&party.live&&party.live.strikeIn!==undefined){ // real-time fight: see coop-live.js
       const sv=this.registry.get('side')||{x:150,y:this.GY,vy:0};this.sv=sv;this.live=new CoopLive(this);return;}
@@ -281,19 +283,20 @@ class DungeonScene extends Phaser.Scene{
     const S=48,GY=this.GY=480,tile=(x,y,f,d=1)=>this.add.image(x,y,'kt',f).setOrigin(0).setScale(3).setDepth(d);
     // cave back wall with a faint brick pattern, deeper shade lower down
     const X0=-Math.ceil(OFFX/S)*S;
-    for(let y=0;y<GY;y+=S)for(let x=X0;x<W-X0;x+=S){this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x2a2a3a).setDepth(0);}
-    this.add.rectangle(W/2,GY/2,CW,GY,0x07050a,.45).setDepth(0);
+    const painted=this.painted; /* with the region's painting behind, skip the old tile cave, torches, ground and mushrooms */
+    if(!painted)for(let y=0;y<GY;y+=S)for(let x=X0;x<W-X0;x+=S){this.add.image(x,y,'kd',49).setOrigin(0).setScale(3).setTint(0x2a2a3a).setDepth(0);}
+    if(!painted)this.add.rectangle(W/2,GY/2,CW,GY,0x07050a,.45).setDepth(0);
     // wall torches that flicker
-    [150,450,750].forEach((x,i)=>{const y=170;this.add.rectangle(x,y+12,6,22,0x5a3b22).setDepth(1);
+    if(!painted)[150,450,750].forEach((x,i)=>{const y=170;this.add.rectangle(x,y+12,6,22,0x5a3b22).setDepth(1);
       const glow=this.add.circle(x,y-6,70,0xff9a3c,.13).setDepth(1),fl=this.add.circle(x,y-6,9,0xffd24a).setDepth(2);
       this.tweens.add({targets:[glow,fl],alpha:{from:.5,to:1},scale:{from:.9,to:1.15},yoyo:true,repeat:-1,duration:260+i*70});});
     // ground: grass edge on top, dirt below
-    for(let x=X0;x<W-X0;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
+    if(!painted)for(let x=X0;x<W-X0;x+=S){[tile(x,GY,13,3),tile(x,GY+S,25,3),tile(x,GY+2*S,25,3)].forEach((o,j)=>o.setTint(j?0x9a7a66:0xd0c8b8));}
     // floating platforms (jump up!)
     this.plats=[{x:290,y:392,w:3},{x:470,y:308,w:3}];
-    this.plats.forEach(p=>{this.add.text(p.x+p.w*24,p.y-18,'LEDGE',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe9a8',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(6);for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
+    this.plats.forEach(p=>{this.add.text(p.x+p.w*24,p.y-18,'LEDGE',{fontFamily:'Georgia',fontSize:'12px',color:'#ffe9a8',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(6);if(painted){/* a quiet stone shelf over the painting (a painted ledge is in the Part 11 brief) */const g=this.add.graphics().setDepth(3);g.fillStyle(0x000000,.25).fillRoundedRect(p.x+4,p.y+10,p.w*S,16,7);g.fillStyle(0x4a4038,.92).fillRoundedRect(p.x,p.y,p.w*S,18,7);g.lineStyle(2,0xd9c7a0,.55).strokeRoundedRect(p.x,p.y,p.w*S,18,7);return;}for(let i=0;i<p.w;i++){tile(p.x+i*S,p.y,i===0?12:i===p.w-1?14:13,3).setTint(0xd0c8b8);tile(p.x+i*S,p.y+S,i===0?36:i===p.w-1?38:37,3).setTint(0x9a7a66);}});
     // a few mushrooms and bushes on the ground for life
-    [[60,29],[400,5],[860,29]].forEach(([x,f])=>this.add.image(x,GY-24,'kt',f).setScale(3).setDepth(4));
+    if(!painted)[[60,29],[400,5],[860,29]].forEach(([x,f])=>this.add.image(x,GY-24,'kt',f).setScale(3).setDepth(4));
     this.keys=this.input.keyboard.addKeys({left:'LEFT',right:'RIGHT',up:'UP',a:'A',d:'D',w:'W',space:'SPACE'});
     this.hint=this.add.text(W/2,150,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe9a8',stroke:'#000',strokeThickness:4,align:'center'}).setOrigin(.5).setDepth(22);
   }
@@ -443,6 +446,7 @@ class DungeonScene extends Phaser.Scene{
     let pending=false;
     const timer=this.pollTimer=this.time.addEvent({delay:2000,loop:true,callback:async()=>{
       if(pending||this.sending||this.leaving)return;
+      if(this.live&&!this.live.over)return; /* the live fight ticks the server itself; a poll here would discard its answers and stall the strike clock */
       pending=true;
       const previous=party;
       const current=()=>this.pollTimer===timer&&this.scene.isActive()&&!this.sending&&!this.leaving&&party===previous;
