@@ -41,7 +41,7 @@ Read `CLAUDE.md`, `docs/MASTER_PLAN.md`, the last sections of `docs/HANDOFF.md` 
 - [x] 3 Art versioned (`?v=` hash per file, `scripts/version_art.py`), versioned art cached for a year, unversioned for an hour (`CachePolicyTest`).
 - [x] 4 Ground lattice: blocks staggered, calm cells favoured (d5738ea). The Part 11 calm ground sheets will finish it.
 - [x] 5 Borders: soft two-tile mix (d5738ea).
-- [~] 6 Flow pips painted in solo fights (588b4ee). NOT done: shore-edge autotile, the two v2 bridges and three spare bridges, pips in the hotbar and co-op panel.
+- [~] 6 Flow pips painted under the hero in solo fights (588b4ee) and in co-op fights. The co-op panel line keeps text diamonds: that panel is drawn on the canvas from the hidden HTML's text, so pictures can't go in it. The hotbar's ◆ marks are a cost label and stay. NOT done: shore-edge autotile, the two v2 bridges and three spare bridges.
 - [x] 7 Every move kind and all four ultimates fired and screenshotted per class: all draw correctly (script: scratchpad `fxsweep.js`, copy it into `web-tests/` if wanted).
 - [x] 8 Optimizer: `fx-realm-auras` was cut as 4 half-rings; re-cut as 6 rings (bc923e0). Other edge contacts are by design (pillars and the falling sword start above the frame).
 - [ ] 9 Tighter towns: not started.

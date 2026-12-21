@@ -158,6 +158,10 @@ class CoopLive{
   tick(){
     if(this.over)return;const s=this.s,now=performance.now(),l=party.live||{},until=this.strikeAt-now;
     this.heroes.forEach(h=>{h.tag.setPosition(h.img.x,h.img.y-COOP_HS*.95);h.bg.setPosition(h.img.x,h.img.y-COOP_HS*.85);h.bar.setPosition(h.img.x-36,h.img.y-COOP_HS*.85);h.mark.setPosition(h.img.x,h.img.y-COOP_HS*1.25);});
+    /* Flow as painted pips under your hero, as in solo fights (frame 1 lit, frame 0 empty) */
+    if(this.me&&artReady(s,'ui-flow-pips')){const f=l.flow||0,mx=l.flowMax||3;
+      if(!this.pips||this.pips.length!==mx){(this.pips||[]).forEach(p=>p.destroy());this.pips=[];for(let i=0;i<mx;i++)this.pips.push(s.add.image(0,0,artKey('ui-flow-pips'),0).setDisplaySize(17,19).setDepth(43));}
+      this.pips.forEach((p,i)=>{const lit=i<f;if(p.frame.name!==(lit?1:0)){p.setFrame(lit?1:0).setDisplaySize(17,19);if(lit)s.tweens.add({targets:p,scale:{from:p.scale*1.6,to:p.scale},duration:160});}p.setPosition(this.me.img.x+(i-(mx-1)/2)*19,this.me.img.y+COOP_HS/2+14);});}
     const heavy=!!l.heavy,tellTime=heavy?900:650,on=!!l.dangerous&&until>0&&until<tellTime,targets=l.targets||[];
     this.rings.forEach((r,k)=>{const idx=targets[k],h=idx!=null&&this.heroes[idx];const vis=on&&!!h&&party.members[idx]?.health>0;r.setVisible(vis);if(!vis)return;
       const f=until/tellTime,rad=30+60*f,col=until<450?0xffe08a:0xff5a3a;r.setPosition(h.img.x,h.img.y+COOP_HS/2-4);

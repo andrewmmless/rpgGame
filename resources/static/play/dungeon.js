@@ -9,7 +9,7 @@ class DungeonScene extends Phaser.Scene{
   preload(){
     kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
-    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow']);
+    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow','ui-flow-pips']);
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){
