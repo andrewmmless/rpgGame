@@ -39,7 +39,9 @@ class OpeningScene extends Phaser.Scene{
       this.who=this.add.text(W/2-372,H-146,'',{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:3}).setOrigin(0,.5).setDepth(22);
     }else this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
     this.say=this.add.text(W/2+(this.por?50:0),H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:this.por?640:740},align:'center'}).setOrigin(.5).setDepth(21);
-    this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    const touch=TouchPad.supported();
+    this.add.text(W/2,12,touch?'Tap: continue':'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
+    if(touch)this.add.text(W-16,10,'Skip ›',{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffe08a',backgroundColor:'#2b211bcc',padding:{x:12,y:6}}).setOrigin(1,0).setDepth(31).setInteractive({useHandCursor:true}).on('pointerdown',(p,x,y,ev)=>{ev.stopPropagation();this.finish(false);});
     const n=game.player.name||'recruit';
     this.lines=peaks?['The Nine Peaks. Nine sects on nine mountains, and a valley of people who carry their rice.',
       'Haneul: ‘You are '+n+'? No talent, they told me. No family name, no manual, no master.’',

@@ -297,7 +297,7 @@ const SCREENS={
     const b=game.build,town=game.mode==='TOWN',binds=[];
     if(!b)return {html:'<h2>Build & skills</h2><p>No build yet.</p>'+BTN('s-back','‹ Back')};
     const fx={POWER:'+1 attack per point',VITALITY:'+4 maximum health per point',ARMOUR:'+1 armour per point',FOCUS:'+2 maximum resource per point'};
-    let h=`<h2>Build · ${esc(b.specialisation)}</h2><p>${b.points} attribute points to spend.${town?'':' Finish your expedition first.'}</p>`;
+    let h=`<h2>Build${b.specialisation&&b.specialisation!=='None'?' · '+esc(b.specialisation):''}</h2><p>${b.points} attribute points to spend.${town?'':' Finish your expedition first.'}</p>`;
     b.attributes.forEach((a,i)=>{h+=BTN('a'+i,a.id.charAt(0)+a.id.slice(1).toLowerCase()+' '+a.points+'  [+1]',{dis:!town||!b.points||a.points>=60,desc:(fx[a.id]||'')+'. Up to 60 points.'});binds.push(['a'+i,()=>sact(scene,'attribute',a.id,'Point added.')]);});
     (b.specialisations||[]).forEach((sp,i)=>{h+=BTN('p'+i,(b.specialisation===sp.name?'● ':'○ ')+sp.name,{dis:!town||!b.canSpecialise||b.specialisation===sp.name,desc:sp.description+(b.canSpecialise?'':' Clear the Woods to unlock specialisations.')});binds.push(['p'+i,()=>sact(scene,'specialise',sp.id,'Path chosen.')]);});
     // Techniques: teacher, loadout (all optional; the default set is already complete)

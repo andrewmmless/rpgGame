@@ -97,9 +97,9 @@ class UIScene extends Phaser.Scene{
       }
       if(hint){
         g.fillStyle(0x6b3f22,1).fillRoundedRect(30,y0+84,W-60,28,8);g.lineStyle(2,GOLD,1).strokeRoundedRect(30,y0+84,W-60,28,8);
-        text(44,y0+88,'▶  Enter  ·  '+hint,16,GOLDS,true);
+        text(44,y0+88,'▶  '+(TouchPad.supported()?'Tap A':'Enter')+'  ·  '+hint,16,GOLDS,true);
       }else text(34,y0+88,'Nothing nearby. Walk up to a building, a person or a ✦ glint.',15,MUTED,false);
-      let kx=34;[['WASD','move'],['Enter','use'],['M','map'],['J','quests'],['Esc','menu'],['H','help']].forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
+      let kx=34;(TouchPad.supported()?[['Pad','move'],['A','use'],['Minimap','map'],['Tracker','quests'],['Menu','menu'],['?','help']]:[['WASD','move'],['Enter','use'],['M','map'],['J','quests'],['Esc','menu'],['H','help']]).forEach(([k,l])=>{kx=chip(kx,y0+122,k,l);});
       if(hint){const z=add(this.add.zone(0,H,W,DOCK).setOrigin(0).setInteractive({useHandCursor:true}));z.on('pointerdown',()=>this.game.events.emit('uiInteract'));}
       return;
     }
