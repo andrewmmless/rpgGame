@@ -1,0 +1,37 @@
+{
+"fx-counter.png": {
+"frames": 4,
+"fw": 245,
+"fh": 255,
+"cx": 0.5,
+"ch": 253
+},
+"fx-dodge-trail.png": {
+"frames": 4,
+"fw": 256,
+"fh": 256,
+"cx": 0.514,
+"ch": 108
+},
+"fx-dust-step.png": {
+"frames": 4,
+"fw": 256,
+"fh": 256,
+"cx": 0.498,
+"ch": 88
+},
+"fx-enemy-windup.png": {
+"frames": 4,
+"fw": 217,
+"fh": 220,
+"cx": 0.5,
+"ch": 216
+},
+"fx-perfect-dodge.png": {
+"frames": 4,
+"fw": 196,
+"fh": 233,
+"cx": 0.536,
+"ch": 197
+}
+}

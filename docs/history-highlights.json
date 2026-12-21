@@ -481,6 +481,14 @@
         "ux"
       ],
       "text": "Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons."
+    },
+    {
+      "title": "Animated heroes, foes and effects",
+      "commit": "HEAD",
+      "tags": [
+        "ux"
+      ],
+      "text": "Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley."
     }
   ],
   "next": [

@@ -6,7 +6,9 @@ const artKey=n=>'art:'+n;
 const artOk=n=>!!(typeof ART_FILES!=='undefined'&&ART_FILES[n]);
 const artReady=(scene,n)=>artOk(n)&&scene.textures.exists(artKey(n));
 // queue images in a scene's preload()
-function artNeed(scene,names){for(const n of [].concat(names))if(n&&artOk(n)&&!scene.textures.exists(artKey(n)))scene.load.image(artKey(n),ART_FILES[n].src);}
+// animation strips (frames in ART_FILES) load as sprite sheets
+function artQueue(scene,n){const f=ART_FILES[n];if(f.frames)scene.load.spritesheet(artKey(n),f.src,{frameWidth:f.fw,frameHeight:f.fh});else scene.load.image(artKey(n),f.src);}
+function artNeed(scene,names){for(const n of [].concat(names))if(n&&artOk(n)&&!scene.textures.exists(artKey(n)))artQueue(scene,n);}
 // load images after create(); calls done() once they are all there
 function artLoad(scene,names,done){
   const want=[].concat(names).filter(n=>n&&artOk(n));
@@ -14,7 +16,7 @@ function artLoad(scene,names,done){
   if(!left().length){done&&done();return;}
   const check=()=>{if(!left().length){scene.load.off('filecomplete',check);done&&scene.sys&&scene.sys.isActive()&&done();}};
   scene.load.on('filecomplete',check);
-  for(const n of left())scene.load.image(artKey(n),ART_FILES[n].src);
+  for(const n of left())artQueue(scene,n);
   scene.load.start();
 }
 // size an art image to a display height, keeping its shape
@@ -45,27 +47,60 @@ function heroArtName(type,walk,home){
   const set=HERO_ART[(home?home==='ninepeaks':inPeaks())?'peaks':'cinder'],t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=set[t]||set.WARRIOR;
   return 'hero-'+b+(walk?'-walk':'');
 }
-const heroArtAll=type=>[heroArtName(type),heroArtName(type,true)];
-// a painted hero: front pose standing, side pose with a step sway while it moves
+const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4'};};
+const heroArtAll=type=>[heroArtName(type),heroArtName(type,true),...Object.values(heroAnim(type))];
+// Show one picture (or one frame of a strip) with the feet on the same spot. h: body height on screen; foot: feet below y.
+function artPose(img,n,frame,h,foot){
+  const f=ART_FILES[n];
+  if(f.frames){img.setTexture(artKey(n),frame||0);const s=h/f.ch;img.setScale(s);img.artCx=f.cx;img.setOrigin(img.flipX?1-f.cx:f.cx,1-foot/(f.fh*s));}
+  else{img.setTexture(artKey(n));artFit(img,n,h);img.artCx=.5;img.setOrigin(.5,1-foot/img.displayHeight);}
+  img.artCur=n;return img;
+}
+// Painted hero. Standing: the front pose (or a side stance in fights). Moving: the 4-frame walk.
+// img.play('attack'|'dodge'|'hurt'|'death') runs a one-shot from the animation strips.
+const HERO_PLAY={attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
 function heroArt(scene,x,y,size,type){
-  const idle=heroArtName(type),walk=heroArtName(type,true),h=size*1.6;
+  const idle=heroArtName(type),walk=heroArtName(type,true),A=heroAnim(type),h=size*1.6,foot=size/2;
   if(!artReady(scene,idle))return null;
-  const img=scene.add.image(x,y,artKey(idle)).setOrigin(.5,1-.5*size/h);artFit(img,idle,h); // feet where the old sprite's feet were
-  img.artH=h;img.artIdle=idle;img.artWalk=artReady(scene,walk)?walk:null;
-  let lx=x,ly=y,still=0,walking=false,t=0;
+  const img=scene.add.image(x,y,artKey(idle));artPose(img,idle,0,h,foot);
+  const has=k=>artReady(scene,A[k]);
+  const flip=Phaser.GameObjects.Image.prototype.setFlipX;
+  img.setFlipX=function(v){flip.call(this,v);if(this.artCx!==undefined)this.setOrigin(v?1-this.artCx:this.artCx,this.originY);return this;};
+  img.artH=h;img.artIdle=idle;img.artWalk=artReady(scene,walk)?walk:null;img.stance='front';
+  img.rest=()=>{if(img.stance==='side'&&has('walk'))artPose(img,A.walk,1,h,foot);else artPose(img,img.artIdle,0,h,foot);img.setAngle(0);};
+  img.play=(k,done)=>{
+    const key=k==='death'?'hurt':k,steps=HERO_PLAY[k];if(!has(key)||!steps){done&&done();return;}
+    img.playing=k;let i=0;
+    const step=()=>{if(!img.active||img.playing!==k)return;const [fr,ms]=steps[i];artPose(img,A[key],fr,h,foot);i++;
+      if(i<steps.length)scene.time.delayedCall(ms,step);else if(k==='death'){done&&done();}else scene.time.delayedCall(ms,()=>{if(img.playing===k){img.playing=null;img.rest();}done&&done();});};
+    step();
+  };
+  let lx=x,ly=y,still=0,walking=false,t=0,dust=0;
   const tick=(time,dt)=>{
     if(!img.active){scene.events.off('update',tick);return;}
     const moved=!img.noWalk&&Math.abs(img.x-lx)+Math.abs(img.y-ly)>1;lx=img.x;ly=img.y;
-    if(moved){still=0;t+=dt;if(!walking&&img.artWalk){walking=true;img.setTexture(artKey(img.artWalk));artFit(img,img.artWalk,h);}img.setAngle(Math.sin(t/70)*3);}
-    else if(walking&&(still+=dt)>140){walking=false;img.setTexture(artKey(img.artIdle));artFit(img,img.artIdle,h);img.setAngle(0);}
+    if(img.playing)return;
+    if(moved){still=0;t+=dt;walking=true;
+      if(has('walk')){const fr=Math.floor(t/120)%4;if(img.artCur!==A.walk||img.frame.name!==fr)artPose(img,A.walk,fr,h,foot);}
+      else{if(img.artWalk&&img.artCur!==img.artWalk)artPose(img,img.artWalk,0,h,foot);img.setAngle(Math.sin(t/70)*3);}
+      if(artReady(scene,'fx-dust-step')&&(dust+=dt)>300){dust=0;artPuff(scene,'fx-dust-step',img.x-(img.flipX?-12:12),img.y+foot-6,size*.7,img.depth-.001);}}
+    else if(walking&&(still+=dt)>140){walking=false;img.rest();}
   };
   scene.events.on('update',tick);
   img.once('destroy',()=>scene.events.off('update',tick));
   return img;
 }
+// play an effect strip once at (x, y) and remove it
+function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
+  if(!artReady(scene,n))return null;const f=ART_FILES[n],im=scene.add.image(x,y,artKey(n),0).setScale(h/f.fh).setDepth(depth??60);
+  if(opt.flip)im.setFlipX(true);if(opt.tint)im.setTint(opt.tint);if(opt.add)im.setBlendMode('ADD');if(opt.alpha)im.setAlpha(opt.alpha);
+  let i=0;const next=()=>{if(!im.active)return;i++;if(i>=f.frames){im.destroy();return;}im.setFrame(i);scene.time.delayedCall(ms,next);};scene.time.delayedCall(ms,next);
+  return im;
+}
 
 // ----- enemies and bosses: by name first, then by kind -----
 const ENEMY_ART=[
+  [/Mountain Bear/i,'enemy-mountain-bear'],[/Fox Spirit/i,'enemy-fox-spirit'],[/Guardian Lion/i,'enemy-stone-guardian-lion'],[/Archer/i,'enemy-bandit-archer'],
   [/Heart Demon/i,'boss-heart-demon'],[/Black Wind Bandit King/i,'boss-black-wind-king'],[/Bamboo Sea Bandit Captain/i,'boss-bamboo-captain'],[/Mist Wolf/i,'boss-mist-wolf'],
   [/Bamboo Boar/i,'enemy-bamboo-boar'],[/Black Wind Bandit/i,'enemy-black-wind-bandit'],[/Cliff Spider/i,'enemy-cliff-spider'],[/Mountain Wolf/i,'enemy-mountain-wolf'],[/Rogue Disciple/i,'enemy-rogue-disciple'],
   [/Alpha Wolf|Watchhound/i,'boss-alpha-wolf'],[/Ashwing|Victoria/i,'boss-ashwing'],[/Drowned Castellan/i,'boss-drowned-castellan'],[/Lich/i,'boss-lich-acolyte'],[/Orc Chieftain/i,'boss-orc-chieftain'],
@@ -81,13 +116,23 @@ function enemyArtName(name,kind){
   for(const [re,n] of ENEMY_ART)if(name&&re.test(name))return n;
   return (inPeaks()&&PEAKS_KIND_ART[kind])||KIND_ART[kind]||null;
 }
-// painted enemies face left; keep the old meaning of setFlipX (true = facing left)
+const enemyArtAll=(name,kind)=>{const n=enemyArtName(name,kind);return n?[n,n+'-anim4']:[];};
+// Painted enemies. With a 4-frame strip (idle, wind-up, strike, hurt) img.pose(0..3) shows a frame; strips face right.
+// Single pictures face left. Either way setFlipX(true) means "face left", as with the old tiles.
 function enemyArt(scene,x,y,n,size){
+  const big=/^boss-|ancient-guardian|cave-troll|stone-golem/.test(n),an=n+'-anim4';
+  if(artReady(scene,an)){
+    const f=ART_FILES[an],img=scene.add.image(x,y,artKey(an),0);let s=size*(big?1.35:1.15)/f.ch;s=Math.min(s,size*(big?2.4:2)/f.fw);
+    img.setScale(s);img.artCx=f.cx;img.setOrigin(f.cx,1-.5*size/(f.fh*s));
+    const flip=Phaser.GameObjects.Image.prototype.setFlipX;img.setFlipX=function(v){flip.call(this,v);return this.setOrigin(v?1-f.cx:f.cx,this.originY);};
+    img.pose=i=>{if(img.active&&img.frame.name!==i)img.setFrame(i);};img.artName=n;img.animated=true;
+    return img;
+  }
   if(!artReady(scene,n))return null;
-  const big=/^boss-|ancient-guardian|cave-troll|stone-golem/.test(n),img=scene.add.image(x,y,artKey(n));
+  const img=scene.add.image(x,y,artKey(n));
   artFit(img,n,size*(big?1.35:1.15),size*(big?1.9:1.6));img.setOrigin(.5,1-.5*size/img.displayHeight);
   const flip=Phaser.GameObjects.Image.prototype.setFlipX;img.setFlipX=function(v){return flip.call(this,!v);};img.setFlipX(false);
-  img.artName=n;
+  img.artName=n;img.pose=()=>{};
   return img;
 }
 
@@ -115,7 +160,10 @@ function folkArtName(i,name){
   const list=inPeaks()?PEAKS_FOLK:CINDER_FOLK;return list[i%list.length];
 }
 // a painted townsperson whose feet sit where the old 44 px sprite's feet were
+const PEAKS_CROWD=[...[0,1,2,3,4,5,6,7].map(f=>['npc-peaks-villagers',f]),['sect-azure-crane-disciple'],['sect-iron-bell-monk'],['sect-crimson-lotus-cultist'],['sect-hundred-venoms-adept']];
 function folkImg(scene,x,y,i,name){
+  if(!name&&inPeaks()){const [cn,fr]=PEAKS_CROWD[i%PEAKS_CROWD.length];
+    if(artReady(scene,cn)){const img=scene.add.image(x,y,artKey(cn),fr);artPose(img,cn,fr||0,cn.startsWith('sect-')?76:70,22);return img;}}
   const n=folkArtName(i,name);if(!artReady(scene,n))return null;
   const h=n==='villager-child'?52:72,img=scene.add.image(x,y,artKey(n));artFit(img,n,h);img.setOrigin(.5,1-22/h);return img;
 }
@@ -123,7 +171,7 @@ function folkImg(scene,x,y,i,name){
 const ySort=(img,feet)=>img.setDepth(10+(img.y+(feet||0))/10000);
 
 // ----- icons for menu buttons: by the button's words -----
-const ICON_ALIAS=[[/^attack\b|^strike\b/,'icon-items-sword'],[/^defend|^brace|^guard\b/,'icon-warrior-guard'],[/potion|drink/,'icon-items-red-potion'],[/^run\b|^flee/,'icon-rogue-evade'],
+const ICON_ALIAS=[[/azure crane/,'sect-emblems#0'],[/monastery/,'sect-emblems#1'],[/crimson lotus|blood lotus/,'sect-emblems#2'],[/hundred venoms/,'sect-emblems#3'],[/manual/,'manual-icons#'],[/^attack\b|^strike\b/,'icon-items-sword'],[/^defend|^brace|^guard\b/,'icon-warrior-guard'],[/potion|drink/,'icon-items-red-potion'],[/^run\b|^flee/,'icon-rogue-evade'],
   [/death ?mark/,'icon-rogue-deathmark'],[/smoke/,'icon-rogue-smoke-bomb'],[/judg/,'icon-cleric-judgement'],[/arcane focus|^focus/,'icon-mage-focus'],[/meditat|breath/,'icon-cultivation-meditation-lotus'],
   [/breakthrough|break through/,'icon-cultivation-breakthrough-crack'],[/heart demon/,'icon-cultivation-heart-demon-mask'],[/sect\b|manual/,'icon-cultivation-sect-seal'],[/palm/,'icon-cultivation-azure-wave-palm'],
   [/iron bell|bulwark|barrier/,'icon-cultivation-iron-bell-body'],[/cloud step|steps/,'icon-cultivation-drifting-cloud-steps'],[/crane/,'icon-cultivation-crane-descends'],[/slash|saber/,'icon-warrior-cleave'],
@@ -135,6 +183,61 @@ function iconFor(label){
   const t=String(label||'').split('·')[0].replace(/\b\d+[a-z]*\b/gi,' ').replace(/[^a-z ]/gi,' ').trim().replace(/\s+/g,' ').toLowerCase();if(!t)return null;
   if(t in iconCache)return iconCache[t];
   const slug=t.replace(/\s+/g,'-');let n=Object.keys(ART_FILES).find(k=>/^icon-(warrior|mage|cleric|rogue|cultivation)-/.test(k)&&k.endsWith('-'+slug))||null;
-  if(!n)for(const [re,k] of ICON_ALIAS)if(re.test(t)&&artOk(k)){n=k;break;}
+  if(!n)for(const [re,k] of ICON_ALIAS){const base=k.split('#')[0];if(re.test(t)&&artOk(base)){n=k.endsWith('#')?k+([...t].reduce((a,c)=>a+c.charCodeAt(0),0)%8):k;break;}}
   return iconCache[t]=n;
+}
+
+// damage numbers from the painted digit strip; falls back to text
+function digitPop(scene,x,y,num,tint,h=30,depth=70){
+  const n='ui-damage-digits',str=String(num);if(!artReady(scene,n)||!/^[+-]?\d+$/.test(str))return null;
+  const f=ART_FILES[n],s=h/f.fh,w=f.fw*s*.62,box=scene.add.container(x,y).setDepth(depth);let cx=-(str.replace(/\D/g,'').length-1)*w/2;
+  for(const ch of str){if(!/\d/.test(ch))continue;box.add(scene.add.image(cx,0,artKey(n),+ch).setScale(s).setTint(tint??0xffffff));cx+=w;}
+  scene.tweens.add({targets:box,y:y-50,alpha:{from:1,to:0},duration:900,ease:'Quad.easeOut',onComplete:()=>box.destroy()});
+  return box;
+}
+
+// ----- ground tiles (4x4 sheets of 128 px cells) -----
+// [sheet, ground cells, road sheet, road cells]
+const ROUTE_TILES={woods:['tiles-woods',[0,1],'tiles-woods',[9,10]],caves:['tiles-caves',[0,1],'tiles-caves',[9,10]],ruins:['tiles-ruins',[9,10],'tiles-ruins',[0,1,2]],
+  spire:['tiles-spire',[4,5],'tiles-spire',[2]],cloudfoot:['tiles-cloudfoot',[0,1],'tiles-cloudfoot',[5]],bamboo:['tiles-bamboo',[1,2,5],'tiles-cloudfoot',[10]],
+  blackwind:['tiles-blackwind',[1,2],'tiles-blackwind',[6,10]]};
+function routeTileKey(){
+  const r=game.route?.name||'';
+  if(/Bamboo/.test(r))return 'bamboo';if(/Black Wind/.test(r))return 'blackwind';
+  if(inPeaks())return 'cloudfoot';
+  return {WHISPERING_WOODS:'woods',STONEFANG_CAVES:'caves',FORGOTTEN_RUINS:'ruins',DRAGONS_SPIRE:'spire'}[game.area]||'woods';
+}
+const routeTileNames=()=>{const t=ROUTE_TILES[routeTileKey()];return [t[0],t[2]];};
+// paint chosen cells of a tile sheet into one canvas texture, cols x rows cells of px each, in a fixed shuffled order
+function tileTexture(scene,sheet,cells,cols,rows,px){
+  const key='tt-'+sheet+'-'+cells.join('.')+'-'+cols+'x'+rows+'-'+px;
+  if(scene.textures.exists(key))return key;if(!artReady(scene,sheet))return null;
+  const src=scene.textures.get(artKey(sheet)).getSourceImage(),c=scene.textures.createCanvas(key,cols*px,rows*px),x=c.getContext(),cs=src.width/4;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){const n=cells[(r*7+q*3+((r*q)%5))%cells.length];x.drawImage(src,(n%4)*cs,Math.floor(n/4)*cs,cs,cs,q*px,r*px,px,px);}
+  c.refresh();return key;
+}
+// town ground under the streets: [sheet, cells]
+const TOWN_TILES={capital:['tiles-capital',[12,13]],cloudgate:['tiles-cloudfoot',[0,1]],hearthglen:['tiles-woods',[0,1]],stonefang:['tiles-caves',[0,1]],
+  lanternfall:['tiles-ruins',[4,5]],ashwatch:['tiles-spire',[2]],saltreach:['tiles-capital',[12,13]]};
+const townTileNames=()=>[...new Set(Object.values(TOWN_TILES).map(t=>t[0]))].filter(n=>inPeaks()?/cloudfoot/.test(n):!/cloudfoot/.test(n));
+
+// ----- dialogue portraits: by a name in the menu title or the first words of the text -----
+const PORTRAITS=[[/Haneul/,'elder-haneul'],[/Yeon/,'senior-sister-yeon'],[/Sook/,'granny-sook'],[/Merchant Dal|\bDal\b/,'merchant-dal'],[/Porter Gu|\bGu\b/,'porter-gu'],[/Dok\b/,'little-dok'],
+  [/Swordsman/,'swordsman'],[/Elin/,'captain-elin'],[/Tessa/,'tessa-reed'],[/Cedric/,'cedric-ashford'],[/Rowan/,'rowan-flint'],[/Monarch|the King\b|the Queen\b|Majesty/,'monarch']];
+function portraitFor(title,body){
+  const t=String(title||''),b=String(body||'').slice(0,40);
+  for(const [re,n] of PORTRAITS)if(re.test(t)||re.test(b.split(/[:‘']/)[0])){const loud=/!|\?‘|angry|furious|laugh/i.test(body||'');return 'portrait-'+n+(loud&&artOk('portrait-'+n+'-2')?'-2':'');}
+  return null;
+}
+const heroPortrait=()=>'portrait-'+heroArtName(game.player?.type).replace(/^hero-/,'hero-');
+
+// a pulsing golden aura behind elite enemies; follows the enemy
+function eliteGlow(scene,foe){
+  if(!artReady(scene,'enemy-elite-glow'))return null;
+  const g=scene.add.image(foe.x,foe.y,artKey('enemy-elite-glow')).setBlendMode('ADD').setDepth(foe.depth-.01).setOrigin(.5,foe.originY);
+  g.setDisplaySize(foe.displayWidth*1.15,foe.displayHeight*1.1);
+  scene.tweens.add({targets:g,alpha:{from:.35,to:.8},yoyo:true,repeat:-1,duration:700});
+  const follow=()=>{if(!foe.active||!g.active){scene.events.off('update',follow);g.destroy();return;}g.setPosition(foe.x,foe.y);};
+  scene.events.on('update',follow);return g;
 }

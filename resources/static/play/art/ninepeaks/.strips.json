@@ -1,0 +1,30 @@
+{
+"manual-icons.png": {
+"frames": 8,
+"fw": 255,
+"fh": 231,
+"cx": 0.5,
+"ch": 227
+},
+"npc-peaks-villagers.png": {
+"frames": 8,
+"fw": 279,
+"fh": 298,
+"cx": 0.471,
+"ch": 294
+},
+"realm-badges.png": {
+"frames": 6,
+"fw": 243,
+"fh": 219,
+"cx": 0.502,
+"ch": 203
+},
+"sect-emblems.png": {
+"frames": 4,
+"fw": 239,
+"fh": 230,
+"cx": 0.5,
+"ch": 226
+}
+}

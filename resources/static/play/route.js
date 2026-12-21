@@ -56,7 +56,7 @@ async function run(scene,action,value){
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
 class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
-  preload(){kload(this);artNeed(this,[backdropName(),game.enemy&&game.mode==='COMBAT'?enemyArtName(game.enemy.name,enemyKind(game.enemy.name)):null,game.route?.guardian?enemyArtName(game.route.guardian,enemyKind(game.route.guardian)):null]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup','ui-telegraph-ring','ui-damage-digits']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   // the painted region behind the road: mirrored copies side by side, scrolling slower than the road
   paintSky(bottom,WW){
     const n=backdropName();if(!artReady(this,n))return false;
@@ -64,6 +64,15 @@ class RouteScene extends Phaser.Scene{
     for(let i=0,x=0;x<need;i++,x+=tw)this.add.image(x,bottom,artKey(n)).setOrigin(0,1).setScale(sc).setFlipX(i%2===1).setScrollFactor(par,1).setDepth(1);
     const key='rt-fade-'+CW;if(!this.textures.exists(key)){const c=this.textures.createCanvas(key,CW,60),x=c.getContext(),g=x.createLinearGradient(0,0,0,60);g.addColorStop(0,'rgba(20,16,14,0)');g.addColorStop(1,'rgba(20,16,14,.55)');x.fillStyle=g;x.fillRect(0,0,CW,60);c.refresh();}
     this.add.image(0,bottom-60,key).setOrigin(0).setScrollFactor(0,1).setDepth(1);
+    return true;
+  }
+  // painted ground tiles: the road band and the verge below it
+  paintGround(top,bottom,WW,WH){
+    const [gs,gc,rs,rc]=ROUTE_TILES[routeTileKey()],gk=tileTexture(this,gs,gc,4,4,128),rk=tileTexture(this,rs,rc,4,2,(bottom-top)/2);
+    if(!gk||!rk)return false;
+    this.add.tileSprite(0,bottom,WW,WH-bottom,gk).setOrigin(0).setDepth(.5);
+    this.add.tileSprite(0,top,WW,bottom-top,rk).setOrigin(0).setDepth(.6);
+    const g=this.add.graphics().setDepth(.7);g.fillStyle(0x000000,.28).fillRect(0,bottom,WW,6).fillStyle(0x000000,.12).fillRect(0,bottom+6,WW,10);
     return true;
   }
   create(){
@@ -85,11 +94,11 @@ class RouteScene extends Phaser.Scene{
       else if(area==='STONEFANG_CAVES'){if(y<2)tile(x,y,40,0,'kd',0x8a8698);else{const r=rnd.frac();this.add.rectangle(x*S+S/2,y*S+S/2,S,S,r<.3?0x2c2934:r<.6?0x322e3a:0x38343f).setDepth(0);if(r<.35)this.add.rectangle(x*S+rnd.between(6,40),y*S+rnd.between(6,40),rnd.between(3,7),3,0x4a4654).setDepth(0);}} // dark slate cave floor, rock wall above
       else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
     }
-    const painted=this.paintSky(ROAD0*S+2,WW);
+    const painted=this.paintSky(ROAD0*S+2,WW),ground=this.paintGround(ROAD0*S,(ROAD1+1)*S,WW,WH);
     for(let i=0;i<260;i++){
       const x=rnd.between(0,COLS-1),y=rnd.between(0,rows-2);
       if(y>=ROAD0-1&&y<=ROAD1)continue;
-      if(painted&&y<ROAD0)continue;
+      if(painted&&y<ROAD0||ground&&y>ROAD1)continue;
       if(xs.some(sx=>Math.abs(sx-x*S)<110&&y>=ROAD0-3&&y<=ROAD1+3))continue;
       const k=rnd.between(0,3);
       if(area==='WHISPERING_WOODS'){tile(x,y,k===0?3:k===1?4:k===2?27:28,2);if(k<2)tile(x,y+1,k===0?15:16,2);}

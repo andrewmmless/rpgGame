@@ -19,7 +19,7 @@ class OpeningScene extends Phaser.Scene{
     g.fillStyle(0x24463c,1).fillRect(W/2-150,288,300,16);g.fillTriangle(W/2-170,292,W/2-150,282,W/2-150,300);g.fillTriangle(W/2+170,292,W/2+150,282,W/2+150,300);
     g.fillStyle(0xb8392a,1).fillRect(W/2-110,318,220,10);g.fillStyle(0xe8d08a,1).fillRect(W/2-34,304,68,14);
   }
-  preload(){kload(this);artNeed(this,inPeaks()?['bg-cloud-gate','npc-elder-haneul']:['bg-crown-district','npc-captain-elin']);}
+  preload(){kload(this);artNeed(this,[...(inPeaks()?['bg-cloud-gate','npc-elder-haneul','portrait-elder-haneul','portrait-elder-haneul-2']:['bg-crown-district','npc-captain-elin','portrait-captain-elin','portrait-captain-elin-2']),'ui-dialog-box']);}
   create(){
     FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
     const peaks=inPeaks(),g=this.add.graphics(),painted=artCover(this,peaks?'bg-cloud-gate':'bg-crown-district',-OFFX,0,W+OFFX,H);
@@ -33,8 +33,12 @@ class OpeningScene extends Phaser.Scene{
     this.add.text(elin.x,elinArt?elin.y-156:elin.y-36,peaks?'Elder Haneul':'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
     this.hero=heroImg(this,W/2-10,H+30,painted?94:52).setDepth(6);
     this.tweens.add({targets:this.hero,y:painted?465:480,duration:1800,ease:'Sine.easeOut'});
-    this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
-    this.say=this.add.text(W/2,H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:740},align:'center'}).setOrigin(.5).setDepth(21);
+    if(artReady(this,'ui-dialog-box')){ // painted wooden dialogue frame, stretched by its edges; portrait on the left
+      this.box=this.add.nineslice(W/2,H-78,artKey('ui-dialog-box'),undefined,820,140,60,60,62,40).setDepth(20);
+      this.por=this.add.image(W/2-392,H-78,artKey(peaks?'portrait-elder-haneul':'portrait-captain-elin')).setDisplaySize(92,92).setOrigin(0,.5).setDepth(21).setVisible(false);
+      this.who=this.add.text(W/2-372,H-146,'',{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:3}).setOrigin(0,.5).setDepth(22);
+    }else this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
+    this.say=this.add.text(W/2+(this.por?50:0),H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:this.por?640:740},align:'center'}).setOrigin(.5).setDepth(21);
     this.add.text(W/2,12,'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
     const n=game.player.name||'recruit';
     this.lines=peaks?['The Nine Peaks. Nine sects on nine mountains, and a valley of people who carry their rice.',
@@ -49,7 +53,10 @@ class OpeningScene extends Phaser.Scene{
     this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
     this.time.delayedCall(900,()=>{if(this.i<0)this.next();});
   }
-  next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){this.say.setText(this.lines[this.i]);FX.sfx('click');return;}this.finish(true);}
+  next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){const line=this.lines[this.i],m=/^(\w+): (.*)$/.exec(line);
+      if(this.por){const p=inPeaks()?'portrait-elder-haneul':'portrait-captain-elin',loud=m&&/Good\.|!/.test(m[2]);this.por.setVisible(!!m);if(m)this.por.setTexture(artKey(loud&&artReady(this,p+'-2')?p+'-2':p)).setDisplaySize(92,92);
+        this.who.setText(m?(inPeaks()?'Elder Haneul':'Captain Elin'):(inPeaks()?'The Nine Peaks':'Cindergard'));this.say.setText(m?m[2]:line).setX(W/2+(m?50:0));}
+      else this.say.setText(line);FX.sfx('click');return;}this.finish(true);}
   async finish(fight){
     if(this.leaving)return;this.leaving=true;try{localStorage.setItem(introKey(),'1');}catch(e){}
     if(fight){this.say.setText(inPeaks()?'A stray mountain wolf slips out of the mist by the gate…':'A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}

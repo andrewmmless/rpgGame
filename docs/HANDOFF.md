@@ -200,3 +200,13 @@ The first kingdom is complete. Everything below is pushed to `claude/amazing-can
 - Towns: `buildingArtName` paints over the old building lots. Collision is unchanged. The King's Gate and Cloud Gate use gate art, and Ashwatch tents stay drawn. Buildings, folk and the hero sort by depth (`ySort`).
 - Also done: title key art, `bg-two-lands` and homeland hero art in the class picker, town icons above village gates on the world map, and dock button icons by label (`iconFor`).
 - Not used yet: `loading-*`, `map-*` overview art, props, status and rarity icons. Part 2 (animation, tiles, portraits) is still to come.
+
+## Part 2 art wired in (2026-12-21)
+
+- `scripts/optimize_art.py` now keys out the magenta background of Part 2 art, splits every strip (`*-anim4`, `hero-*4`, `fx-*`, digit, marker, emblem, badge and villager sheets) into equal frames with feet on one ground line, and writes `frames`, `fw`, `fh`, `cx` and `ch` into `play/art-manifest.js`. Re-running it skips folders already done (`.clean2`, `.strips.json`).
+- Heroes walk, attack, dodge, get hurt and fall using their 4-frame strips (`heroAnim`, `img.play`). Enemies with an `-anim4` strip use idle, wind-up, strike and hurt poses (`img.pose`). Without a strip they fall back to the single image.
+- Real-time fights use the painted telegraph ring, damage digits, dodge trail, perfect-dodge, counter and wind-up effects, plus a glow on elites. Classic fights play attack and hurt animations.
+- Route roads and the ground beneath them use the tile sheets (`ROUTE_TILES`, `paintGround`). Towns use `TOWN_TILES` under the buildings.
+- Dialogue shows portraits. The opening uses the painted dialog box, and the status panel shows the hero portrait and a realm badge. Skill buttons sit in hotbar slots, and sect/manual icons come from their sheets. Towns have the minimap frame, an animated quest marker, and Nine Peaks villagers and sect disciples in the crowd. The canvas uses the painted arrow cursor.
+- New Cloudfoot Valley enemies: Mountain Bear, Fox Spirit, Stone Guardian Lion and Black Wind Archer.
+- Not used yet: `tiles-overworld` (the world map is still the 8 px canvas) and the hand cursor.

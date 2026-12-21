@@ -1,0 +1,478 @@
+{
+"boss-alpha-wolf-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 120,
+"cx": 0.531,
+"ch": 112
+},
+"boss-ashwing-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 164,
+"cx": 0.49,
+"ch": 150
+},
+"boss-bamboo-captain-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 157,
+"cx": 0.507,
+"ch": 153
+},
+"boss-black-wind-king-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 188,
+"cx": 0.471,
+"ch": 184
+},
+"boss-drowned-castellan-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 160,
+"cx": 0.536,
+"ch": 156
+},
+"boss-heart-demon-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 196,
+"cx": 0.495,
+"ch": 188
+},
+"boss-lich-acolyte-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 185,
+"cx": 0.543,
+"ch": 174
+},
+"boss-mist-wolf-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 162,
+"cx": 0.478,
+"ch": 156
+},
+"boss-orc-chieftain-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 190,
+"cx": 0.526,
+"ch": 147
+},
+"boss-timberline-packleader-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 124,
+"cx": 0.498,
+"ch": 120
+},
+"boss-tunnel-broodmother-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 149,
+"cx": 0.541,
+"ch": 133
+},
+"enemy-ancient-guardian-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 157,
+"cx": 0.447,
+"ch": 153
+},
+"enemy-bamboo-boar-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 161,
+"cx": 0.502,
+"ch": 157
+},
+"enemy-bandit-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 191,
+"cx": 0.505,
+"ch": 151
+},
+"enemy-bandit-scout-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 152,
+"cx": 0.526,
+"ch": 141
+},
+"enemy-black-wind-bandit-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 149,
+"cx": 0.517,
+"ch": 145
+},
+"enemy-boar-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 138,
+"cx": 0.514,
+"ch": 126
+},
+"enemy-cave-spider-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 142,
+"cx": 0.495,
+"ch": 107
+},
+"enemy-cave-troll-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 154,
+"cx": 0.5,
+"ch": 142
+},
+"enemy-cliff-spider-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 153,
+"cx": 0.495,
+"ch": 149
+},
+"enemy-dark-cultist-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 156,
+"cx": 0.447,
+"ch": 144
+},
+"enemy-forest-wolf-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 134,
+"cx": 0.471,
+"ch": 104
+},
+"enemy-frost-elemental-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 154,
+"cx": 0.486,
+"ch": 145
+},
+"enemy-gargoyle-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 165,
+"cx": 0.526,
+"ch": 156
+},
+"enemy-goblin-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 156,
+"cx": 0.579,
+"ch": 120
+},
+"enemy-mountain-wolf-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 136,
+"cx": 0.467,
+"ch": 128
+},
+"enemy-orc-grunt-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 195,
+"cx": 0.538,
+"ch": 149
+},
+"enemy-rat-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 122,
+"cx": 0.512,
+"ch": 101
+},
+"enemy-rogue-disciple-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 162,
+"cx": 0.514,
+"ch": 158
+},
+"enemy-shadow-knight-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 169,
+"cx": 0.478,
+"ch": 154
+},
+"enemy-skeleton-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 178,
+"cx": 0.531,
+"ch": 145
+},
+"enemy-skeleton-knight-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 176,
+"cx": 0.438,
+"ch": 153
+},
+"enemy-stone-golem-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 169,
+"cx": 0.553,
+"ch": 146
+},
+"enemy-storm-harpy-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 162,
+"cx": 0.476,
+"ch": 144
+},
+"enemy-wraith-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 156,
+"cx": 0.45,
+"ch": 151
+},
+"enemy-wyvern-anim4.png": {
+"frames": 4,
+"fw": 209,
+"fh": 176,
+"cx": 0.514,
+"ch": 151
+},
+"hero-flamebinder-attack4.png": {
+"frames": 4,
+"fw": 199,
+"fh": 186,
+"cx": 0.435,
+"ch": 167
+},
+"hero-flamebinder-dodge4.png": {
+"frames": 4,
+"fw": 162,
+"fh": 165,
+"cx": 0.481,
+"ch": 160
+},
+"hero-flamebinder-hurt-death4.png": {
+"frames": 4,
+"fw": 189,
+"fh": 164,
+"cx": 0.503,
+"ch": 160
+},
+"hero-flamebinder-walk4.png": {
+"frames": 4,
+"fw": 136,
+"fh": 177,
+"cx": 0.515,
+"ch": 172
+},
+"hero-hidden-attack4.png": {
+"frames": 4,
+"fw": 222,
+"fh": 180,
+"cx": 0.5,
+"ch": 176
+},
+"hero-hidden-dodge4.png": {
+"frames": 4,
+"fw": 190,
+"fh": 188,
+"cx": 0.545,
+"ch": 184
+},
+"hero-hidden-hurt-death4.png": {
+"frames": 4,
+"fw": 198,
+"fh": 170,
+"cx": 0.563,
+"ch": 166
+},
+"hero-hidden-walk4.png": {
+"frames": 4,
+"fw": 147,
+"fh": 199,
+"cx": 0.5,
+"ch": 189
+},
+"hero-holy-knight-attack4.png": {
+"frames": 4,
+"fw": 202,
+"fh": 182,
+"cx": 0.46,
+"ch": 176
+},
+"hero-holy-knight-dodge4.png": {
+"frames": 4,
+"fw": 168,
+"fh": 163,
+"cx": 0.485,
+"ch": 158
+},
+"hero-holy-knight-hurt-death4.png": {
+"frames": 4,
+"fw": 196,
+"fh": 162,
+"cx": 0.536,
+"ch": 152
+},
+"hero-holy-knight-walk4.png": {
+"frames": 4,
+"fw": 152,
+"fh": 183,
+"cx": 0.497,
+"ch": 178
+},
+"hero-inquisitor-attack4.png": {
+"frames": 4,
+"fw": 203,
+"fh": 183,
+"cx": 0.426,
+"ch": 160
+},
+"hero-inquisitor-dodge4.png": {
+"frames": 4,
+"fw": 157,
+"fh": 173,
+"cx": 0.5,
+"ch": 169
+},
+"hero-inquisitor-hurt-death4.png": {
+"frames": 4,
+"fw": 222,
+"fh": 174,
+"cx": 0.482,
+"ch": 170
+},
+"hero-inquisitor-walk4.png": {
+"frames": 4,
+"fw": 138,
+"fh": 182,
+"cx": 0.446,
+"ch": 178
+},
+"hero-monk-attack4.png": {
+"frames": 4,
+"fw": 200,
+"fh": 171,
+"cx": 0.46,
+"ch": 167
+},
+"hero-monk-dodge4.png": {
+"frames": 4,
+"fw": 198,
+"fh": 183,
+"cx": 0.52,
+"ch": 179
+},
+"hero-monk-hurt-death4.png": {
+"frames": 4,
+"fw": 195,
+"fh": 179,
+"cx": 0.554,
+"ch": 175
+},
+"hero-monk-walk4.png": {
+"frames": 4,
+"fw": 130,
+"fh": 183,
+"cx": 0.5,
+"ch": 176
+},
+"hero-palm-attack4.png": {
+"frames": 4,
+"fw": 201,
+"fh": 183,
+"cx": 0.393,
+"ch": 179
+},
+"hero-palm-dodge4.png": {
+"frames": 4,
+"fw": 190,
+"fh": 184,
+"cx": 0.466,
+"ch": 180
+},
+"hero-palm-hurt-death4.png": {
+"frames": 4,
+"fw": 207,
+"fh": 175,
+"cx": 0.481,
+"ch": 171
+},
+"hero-palm-walk4.png": {
+"frames": 4,
+"fw": 144,
+"fh": 186,
+"cx": 0.451,
+"ch": 182
+},
+"hero-priest-attack4.png": {
+"frames": 4,
+"fw": 191,
+"fh": 202,
+"cx": 0.437,
+"ch": 182
+},
+"hero-priest-dodge4.png": {
+"frames": 4,
+"fw": 178,
+"fh": 187,
+"cx": 0.492,
+"ch": 180
+},
+"hero-priest-hurt-death4.png": {
+"frames": 4,
+"fw": 220,
+"fh": 180,
+"cx": 0.473,
+"ch": 176
+},
+"hero-priest-walk4.png": {
+"frames": 4,
+"fw": 144,
+"fh": 193,
+"cx": 0.5,
+"ch": 187
+},
+"hero-saber-attack4.png": {
+"frames": 4,
+"fw": 207,
+"fh": 175,
+"cx": 0.357,
+"ch": 171
+},
+"hero-saber-dodge4.png": {
+"frames": 4,
+"fw": 182,
+"fh": 180,
+"cx": 0.437,
+"ch": 176
+},
+"hero-saber-hurt-death4.png": {
+"frames": 4,
+"fw": 207,
+"fh": 171,
+"cx": 0.483,
+"ch": 167
+},
+"hero-saber-walk4.png": {
+"frames": 4,
+"fw": 171,
+"fh": 187,
+"cx": 0.409,
+"ch": 183
+}
+}

@@ -1,0 +1,37 @@
+{
+"ui-cursor.png": {
+"frames": 2,
+"fw": 121,
+"fh": 103,
+"cx": 0.512,
+"ch": 99
+},
+"ui-damage-digits.png": {
+"frames": 10,
+"fw": 56,
+"fh": 76,
+"cx": 0.536,
+"ch": 72
+},
+"ui-hotbar-slot.png": {
+"frames": 2,
+"fw": 209,
+"fh": 213,
+"cx": 0.49,
+"ch": 201
+},
+"ui-quest-marker.png": {
+"frames": 4,
+"fw": 72,
+"fh": 129,
+"cx": 0.5,
+"ch": 92
+},
+"ui-telegraph-ring.png": {
+"frames": 2,
+"fw": 251,
+"fh": 248,
+"cx": 0.498,
+"ch": 211
+}
+}

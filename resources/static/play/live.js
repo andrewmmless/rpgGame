@@ -9,7 +9,10 @@ class LiveFight{
     this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
     this.trial=!!game.ascension?.inTrial;
     s.tweens.killTweensOf(this.foe);if(s.foeMark)s.foeMark.destroy();if(s.foeShadow)s.foeShadow.destroy();
-    this.foe.clearTint();
+    this.foe.clearTint();this.foeHurt=0;this.foeHit=0;
+    this.glow=game.enemy.elite?eliteGlow(s,this.foe):null;
+    this.hero.stance='side';this.hero.rest&&this.hero.rest();
+    this.ringArt=artReady(s,'ui-telegraph-ring')?s.add.image(0,0,artKey('ui-telegraph-ring'),0).setDepth(39).setVisible(false).setBlendMode('ADD'):null;
     this.shadow=s.add.ellipse(this.foe.x,this.foe.y+40,Math.max(game.enemy.boss?110:64,this.foe.displayWidth*.6),14,0x000000,.35).setDepth(7);
     const txt=(size,color)=>({fontFamily:UFONT,fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:5});
     this.name=s.add.text(0,0,(game.enemy.boss?'☠ ':'')+game.enemy.name,txt(15,'#ffe08a')).setOrigin(.5).setDepth(42);
@@ -51,29 +54,31 @@ class LiveFight{
   }
   react(b){
     const s=this.s,eh=game.enemy?.health??0,dealt=(b.eh??eh)-eh,taken=b.ph-game.player.health;
-    if(dealt>0){this.pop(this.foe.x,this.foe.y-50,String(dealt),'#ffe08a');this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());}
-    if(taken>0){this.pop(this.hero.x,this.hero.y-40,'-'+taken,'#ff6b6b');FX.sfx('hurt');s.cameras.main.shake(140,.006);this.hero.setTint(0xff8080);s.time.delayedCall(160,()=>this.hero.active&&this.hero.clearTint());}
+    if(dealt>0){this.num(this.foe.x,this.foe.y-50,dealt,0xffe08a,'#ffe08a');this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());this.foeHurt=performance.now()+220;}
+    if(taken>0){this.num(this.hero.x,this.hero.y-40,taken,0xff6b6b,'#ff6b6b');FX.sfx('hurt');s.cameras.main.shake(140,.006);this.hero.setTint(0xff8080);s.time.delayedCall(160,()=>this.hero.active&&this.hero.clearTint());
+      if(game.player.health>0&&this.hero.play&&this.hero.playing!=='attack')this.hero.play('hurt');}
     else if(taken<0)this.pop(this.hero.x,this.hero.y-40,'+'+(-taken),'#7bff9a');
     // New log lines: the server keeps a rolling window, so match on the old tail.
     const old=b.log,log=game.log||[];let k=0;for(let n=Math.min(old.length,log.length);n>0;n--){if(old.slice(-n).join('\u0001')===log.slice(0,n).join('\u0001')){k=n;break;}}
     const fresh=log.slice(old.length?k:Math.max(0,log.length-2)).filter(l=>!/^Hit for \d+\.$/.test(l));
     for(const l of fresh){
-      if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');}
-      else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);}
+      if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
+      else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});}
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
       this.lines.push(l);}
     this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);
     this.drawBar();
   }
+  num(x,y,n,tint,color){if(!digitPop(this.s,x,y,n,tint))this.pop(x,y,(color==='#ff6b6b'?'-':'')+n,color);}
   pop(x,y,t,color,size=26){const o=this.s.add.text(x,y,t,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(70);
     this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
-  gap(){return Math.max(game.enemy.boss?110:95,this.foe.displayWidth*.5+20);}
+  gap(){return Math.max(game.enemy.boss?130:110,this.foe.displayWidth*.5+45);}
   near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
   strike(){
     if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
     if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
-    this.s.tweens.add({targets:this.hero,x:this.hero.x+dir*22,duration:70,yoyo:true});
+    this.s.tweens.add({targets:this.hero,x:this.hero.x+dir*22,duration:70,yoyo:true});this.hero.play&&this.hero.play('attack');
     const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
     FX.sfx('hit');this.swingAt=now+500;this.send('swing');
@@ -82,7 +87,8 @@ class LiveFight{
     if(this.over)return;const now=performance.now();if(now<this.dodgeAt)return;this.dodgeAt=now+650;
     const dir=this.foe.x>this.hero.x?-1:1,b=this.s.walk.bounds;
     this.s.tweens.add({targets:this.hero,x:Phaser.Math.Clamp(this.hero.x+dir*80,b.left,b.right),duration:160,ease:'Quad.easeOut'});
-    this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));
+    if(this.hero.play&&artReady(this.s,'fx-dodge-trail')){this.hero.play('dodge');artPuff(this.s,'fx-dodge-trail',this.hero.x,this.hero.y,this.hero.displayHeight*.9,this.hero.depth-.01,50,{flip:dir<0,tint:0x9ad8ff,alpha:.55});}
+    else{this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));}
     FX.sfx('step');this.send('dodge');
   }
   tech(i){
@@ -122,13 +128,16 @@ class LiveFight{
       this.foe.x+=Phaser.Math.Clamp(tx-this.foe.x,-1,1)*Math.min(Math.abs(tx-this.foe.x),95*dt/1000);
       this.foe.y+=Phaser.Math.Clamp(ty-this.foe.y,-1,1)*Math.min(Math.abs(ty-this.foe.y),70*dt/1000);}
     this.foe.setFlipX(side>0);
-    if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;
-      const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*30,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
+    if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;this.foeHit=now+260;
+      const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*this.gap()*.5,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
     // Telegraph: a ring closes on the hero and reaches it as the blow lands.
     const tellTime=this.next==='HEAVY'?900:650,tellOn=this.danger&&until>0&&until<tellTime;
-    this.ring.setVisible(tellOn);
+    this.ring.setVisible(tellOn&&!this.ringArt);if(this.ringArt)this.ringArt.setVisible(tellOn);
+    if(this.foe.pose)this.foe.pose(now<this.foeHit?2:now<this.foeHurt?3:tellOn?1:0);
+    if(tellOn&&this.windFx!==this.strikeAt){this.windFx=this.strikeAt;artPuff(this.s,'fx-enemy-windup',this.foe.x,this.foe.y-this.foe.displayHeight*.35,90,this.foe.depth+.01,tellTime/4,{add:true});}
+    if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(this.next==='HEAVY'?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(this.next==='HEAVY'?7:4,until<RT_GRACE+200?0xffe08a:0xff5a3a,.5+.5*(1-f));
-      this.foe.setTint(this.next==='HEAVY'?0xff6060:0xffa0a0);}
+      if(!this.foe.animated||this.next==='HEAVY')this.foe.setTint(this.next==='HEAVY'?0xff8080:0xffa0a0);}
     else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
     this.heavy.setText(tellOn&&this.next==='HEAVY'?'HEAVY':'').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
@@ -140,10 +149,10 @@ class LiveFight{
     if(!this.busy&&(now>=this.tickAt||now-this.lastSend>1200)){this.tickAt=now+700;this.send('tick');}
   }
   end(){
-    this.over=true;const s=this.s;this.ring.setVisible(false);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    this.over=true;const s=this.s;this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
     $('panel').innerHTML='';s.registry.set('coHotbar',false);
-    if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
-    FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);
+    if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');if(this.hero.play&&artReady(s,heroAnim(game.player.type).hurt))this.hero.play('death');else s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
+    FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);this.foe.pose&&this.foe.pose(3);this.hero.stance='front';
     s.tweens.add({targets:[this.foe,this.name,this.bar,this.barBg,this.shadow],alpha:0,duration:700});
     s.time.delayedCall(900,()=>go(s));
   }

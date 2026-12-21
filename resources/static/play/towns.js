@@ -54,6 +54,8 @@ function buildTown(scene, id, village, timberlineRestored) {
   const sheet = scene.textures.get('kt').getSourceImage();
   const walk = scene.walk = new WalkSpace(royal?106:82, royal?78:64, width*48-(royal?106:82), height*48-(royal?126:102));
   const places = scene.places = [], lamps = scene.lamps = [], painted = [];
+  const groundTiles = TOWN_TILES[id], groundKey = groundTiles && tileTexture(scene, groundTiles[0], groundTiles[1], 4, 4, 96), paintedGround = !!groundKey;
+  if (paintedGround) scene.add.tileSprite(0, 0, width*48, height*48, groundKey).setOrigin(0).setDepth(-1);
   const lots = [], homes = [], roads = new Set();
   const box = (x,y,w,h,color) => {
     ctx.fillStyle = color;
@@ -124,8 +126,9 @@ function buildTown(scene, id, village, timberlineRestored) {
           for(let j=0;j<5;j++) box(u+random.between(0,13),v+random.between(0,15),2,1,'#51332b29');
         }
       } else {
-        box(u,v,16,16,plan.ground);
-        for (let j=0;j<7;j++) box(u+random.between(0,13),v+random.between(0,14),2,2,pick(['#081b3015','#fff1ad1c']));
+        if(!paintedGround){box(u,v,16,16,plan.ground);
+        for (let j=0;j<7;j++) box(u+random.between(0,13),v+random.between(0,14),2,2,pick(['#081b3015','#fff1ad1c']));}
+        else for (let j=0;j<7;j++){random.between(0,13);random.between(0,14);pick([0,1]);} // keep the layout's random sequence unchanged
         if (id==='hearthglen' && y>42 && x%24<15) {
           for(let k=0;k<16;k+=4) {
             box(u+k,v,3,16,'#956838');

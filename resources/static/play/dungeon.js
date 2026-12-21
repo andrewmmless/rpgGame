@@ -91,7 +91,7 @@ class DungeonScene extends Phaser.Scene{
     const e=party.enemy;
     if(st==='BATTLE'&&party.supportEnemy)this.drawEnemyPair(e,party.supportEnemy);
     else if(st==='BATTLE'){
-      const big=this.dk==='dragon';const sp=enemyImg(this,700,this.GY-(big?120:105),this.dk,big?270:210).setDepth(9);this.foe=sp;
+      const big=this.dk==='dragon';const sp=enemyImg(this,700,this.GY-(big?120:105),this.dk,big?270:210).setDepth(9);if(sp.artName)sp.setFlipX(true);this.foe=sp;
       this.tweens.add({targets:sp,scaleY:sp.scaleY*1.04,yoyo:true,repeat:-1,duration:1100});
       this.add.text(W-30,76,(d&&d.room===4?'☠ ':'')+e.name,{fontFamily:'Georgia',fontSize:'24px',color:'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
       this.add.rectangle(W-330,120,300,14,0x000000,.7).setOrigin(0,.5).setStrokeStyle(2,0xf3e6d3);
@@ -227,7 +227,7 @@ class DungeonScene extends Phaser.Scene{
       }).setOrigin(.5).setDepth(28);
       this.enemyLabels[slot]={name,frame,enemy};
       if(enemy.health<=0)continue;
-      const foe=enemyImg(this,x,this.GY-size*.52,kind,size).setDepth(9);
+      const foe=enemyImg(this,x,this.GY-size*.52,kind,size).setDepth(9);if(foe.artName)foe.setFlipX(true);
       if(slot==='primary')this.foe=foe;else this.supportFoe=foe;
       foe.setInteractive({useHandCursor:true}).on('pointerdown',()=>this.selectEnemyTarget(slot));
       if(slot==='support')this.add.text(x,253,support.intent,{fontFamily:UFONT,fontSize:'13px',color:'#edcf9e'}).setOrigin(.5).setDepth(30);

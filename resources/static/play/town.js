@@ -3,7 +3,7 @@
 class TownScene extends Phaser.Scene{
   constructor(key){super(key||'town');}
   preload(){
-    kload(this);artNeed(this,townArtNames());
+    kload(this);artNeed(this,[...townArtNames(),...townTileNames(),'ui-minimap-frame','ui-quest-marker',...(inPeaks()?['npc-peaks-villagers','sect-azure-crane-disciple','sect-iron-bell-monk','sect-crimson-lotus-cultist','sect-hundred-venoms-adept']:[])]);
   }
   create(){
     const id = this.vid || 'capital';
@@ -85,8 +85,9 @@ class TownScene extends Phaser.Scene{
     this.wardText=this.add.text(CW/2,12,'',{...style,fontSize:'20px',color:'#ffe4a1',backgroundColor:'#231e2adb',padding:{x:12,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(960);
     this.questHud=this.add.text(14,46,'',{...style,fontSize:'15px',color:'#ffe0a0',
       backgroundColor:'#251e2ce8',padding:{x:8,y:5},align:'left'}).setScrollFactor(0).setDepth(967);
-    this.questMarker=this.add.image(0,0,'atlas-secret').setScale(2.5).setDepth(46).setVisible(false);
+    this.questMarker=(artReady(this,'ui-quest-marker')?this.add.image(0,0,artKey('ui-quest-marker'),0).setScale(.42):this.add.image(0,0,'atlas-secret').setScale(2.5)).setDepth(46).setVisible(false);
     const mapX=CW-100, mapY=71;
+    if(artReady(this,'ui-minimap-frame'))this.add.nineslice(mapX,mapY,artKey('ui-minimap-frame'),undefined,212,160,44,44,44,44).setScrollFactor(0).setDepth(959);
     this.add.rectangle(mapX,mapY,178,126,0x1d1a24,.93).setStrokeStyle(2,0xe0be76).setScrollFactor(0).setDepth(960);
     this.mapScale=Math.min(170/cols,118/rows);
     this.add.image(mapX,mapY,'streets-'+id).setScale(this.mapScale/16).setScrollFactor(0).setDepth(961);
@@ -298,7 +299,7 @@ class TownScene extends Phaser.Scene{
     if(stop){
       const distance=Math.hypot(this.hero.x-stop.x,this.hero.y-stop.y-70);
       captionQuest+='   ◆ '+quest.label+'\n'+stop.label+' · '+(distance<95?'nearby':Math.round(distance/10)+' paces');
-      this.questMarker.setPosition(stop.x,stop.y-14+4*Math.sin(time/220));
+      this.questMarker.setPosition(stop.x,stop.y-14+4*Math.sin(time/220));if(this.questMarker.texture.key==='art:ui-quest-marker')this.questMarker.setFrame(Math.floor(time/160)%4);
     }
     if(captionQuest!==this.questHud.text)this.questHud.setText(captionQuest);
     const night=.17+.17*Math.sin(time/19000);this.dusk.setAlpha(night);this.lamps.forEach(l=>{l.setAlpha(Math.max(0,(night-.18)*3.2)*(.8+.2*Math.sin(time/230+l.x)));});

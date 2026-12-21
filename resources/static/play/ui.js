@@ -79,7 +79,12 @@ class UIScene extends Phaser.Scene{
       const pl=game&&game.player;
       panel(10,y0,W-20,h);
       if(pl){
-        const asc=game.ascension;text(34,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  '+(asc?asc.title+(asc.atWall?' · Insight '+asc.insight+'/'+asc.need:''):'Lv '+pl.level),20,GOLDS,true);
+        const hp=heroPortrait(),asc=game.ascension;let nx=34;
+        if(artReady(this,hp)){add(this.add.image(30,y0+10,artKey(hp)).setOrigin(0).setDisplaySize(36,36));g.lineStyle(2,GOLD,1).strokeRect(30,y0+10,36,36);nx=76;
+          const ti=asc?['Third-rate','Second-rate','First-rate','Peak','Transcendent','Mystic'].indexOf(asc.tier):-1;
+          if(ti>=0&&artReady(this,'realm-badges'))add(this.add.image(62,y0+44,artKey('realm-badges'),ti).setDisplaySize(20,20));}
+        else if(!this.porWait&&artOk(hp)){this.porWait=true;artLoad(this,[hp,'realm-badges'],()=>{this.porWait=false;this.draw();});}
+        text(nx,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  '+(asc?asc.title+(asc.atWall?' · Insight '+asc.insight+'/'+asc.need:''):'Lv '+pl.level),20,GOLDS,true);
         add(this.add.image(W-262,y0+28,'atlas-coin').setScale(2.3));
         text(W-248,y0+17,pl.coins+' coins',17,CREAM,false);
         add(this.add.image(W-138,y0+28,'atlas-potion').setScale(2.3));
@@ -103,21 +108,25 @@ class UIScene extends Phaser.Scene{
     const menuY=H-(compact?43:103),menuH=H+DOCK-menuY-8;
     const layout=this.layout(),{cols,x0,paged,rows,pageSize}=layout;
     const page=Math.floor(this.cursor/pageSize),pages=Math.ceil(this.entries.length/pageSize);
-    const tw=hasMenu?x0-66:W-88;
+    let tw=hasMenu?x0-66:W-88;
     panel(10,menuY,W-20,menuH);
-    const title=this.title?text(37,menuY+20,this.title,25,GOLDS,true,{wordWrap:{width:tw}}):null;
+    const por=portraitFor(this.title,this.body),porS=Math.min(menuH-30,compact?96:150);let px0=37;
+    if(por&&artReady(this,por)&&menuH>110){add(this.add.image(24,menuY+15,artKey(por)).setOrigin(0).setDisplaySize(porS,porS));g.lineStyle(2,GOLD,1).strokeRect(24,menuY+15,porS,porS);px0=24+porS+14;}
+    else if(por&&!this.porWait){this.porWait=true;artLoad(this,por,()=>{this.porWait=false;this.draw();});}
+    tw-=px0-37;
+    const title=this.title?text(px0,menuY+20,this.title,25,GOLDS,true,{wordWrap:{width:tw}}):null;
     const bodyY=menuY+(title?title.height+32:26);
     const selected=this.entries[this.cursor];
     const hintText=selected?.desc||(selected?.type==='field'?'Type or paste here. Press Tab to move on.':'');
-    const body=text(37,bodyY,this.body,17,CREAM,false,{
+    const body=text(px0,bodyY,this.body,17,CREAM,false,{
       wordWrap:{width:tw},lineSpacing:4,maxLines:hintText?(compact?2:4):compact?5:8
     });
-    if(hintText)text(37,bodyY+body.height+12,hintText,15,'#e8b880',false,{
+    if(hintText)text(px0,bodyY+body.height+12,hintText,15,'#e8b880',false,{
       wordWrap:{width:tw},maxLines:compact?3:4,lineSpacing:3
     });
     if(!hasMenu)return;
 
-    {const need=this.entries.map(e=>e.type==='field'?null:iconFor(e.label)).filter(n=>n&&!artReady(this,n));
+    {const need=this.entries.map(e=>e.type==='field'?null:iconFor(e.label)?.split('#')[0]).filter(n=>n&&!artReady(this,n));if(need.length&&!artReady(this,'ui-hotbar-slot'))need.push('ui-hotbar-slot');
      if(need.length&&!this.iconWait){this.iconWait=true;artLoad(this,need,()=>{this.iconWait=false;this.draw();});}}
     const cw=Math.floor((W-x0-28)/cols),ch=Math.floor((menuH-32)/4);
     const panelX=x0-10;
@@ -140,8 +149,10 @@ class UIScene extends Phaser.Scene{
         const value=e.el.type==='password'?'•'.repeat(e.el.value.length):e.el.value;
         label=e.label+(value?' · '+value:'')+(sel&&Math.floor(Date.now()/500)%2===0?' |':'');
       }
-      const icon=e.type==='field'?null:iconFor(e.label);let iconW=0;
-      if(icon&&artReady(this,icon)){iconW=Math.min(bh-6,40);add(this.add.image(x+bw-6-iconW/2,yy+bh/2,artKey(icon)).setDisplaySize(iconW,iconW).setAlpha(e.disabled?.4:1));iconW+=6;}
+      const [icon,iconFr]=(e.type==='field'?'':iconFor(e.label)||'').split('#');let iconW=0;
+      if(icon&&artReady(this,icon)){iconW=Math.min(bh-6,40);const ix=x+bw-6-iconW/2;
+        if(artReady(this,'ui-hotbar-slot'))add(this.add.image(ix,yy+bh/2,artKey('ui-hotbar-slot'),sel?1:0).setDisplaySize(iconW+6,iconW+6).setAlpha(e.disabled?.5:1));
+        add(this.add.image(ix,yy+bh/2,artKey(icon),iconFr!==undefined?+iconFr:undefined).setDisplaySize(iconW-8,iconW-8).setAlpha(e.disabled?.4:1));iconW+=6;}
       const padding=shortcut?35:13;
       text(x+padding,yy+bh/2,label,cols===3?16:17,e.disabled?'#9b899e':sel?GOLDS:CREAM,sel,
         {wordWrap:{width:bw-padding-10-iconW, useAdvanced:true},maxLines:2,lineSpacing:2}).setOrigin(0,.5);

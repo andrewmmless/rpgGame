@@ -55,7 +55,7 @@ class CombatScene extends Phaser.Scene{
     if(this.kind==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
     if(!this.textures.exists('land'))this.load.svg('land','/landscape.svg',{width:1200,height:640});
     kload(this);
-    artNeed(this,[backdropName(),enemyArtName(game.enemy.name,this.kind)]);
+    artNeed(this,[backdropName(),...enemyArtAll(game.enemy.name,this.kind),'fx-counter',...(game.enemy.elite?['enemy-elite-glow']:[])]);
   }
   float(x,y,text,color){
     const t=this.add.text(x,y,text,{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(20);
@@ -86,10 +86,11 @@ class CombatScene extends Phaser.Scene{
     this.add.ellipse(660,440,260,40,0x000000,.35);this.add.ellipse(220,520,170,30,0x000000,.35);
     // enemy
     const big=kind==='dragon';
-    const enemy=this.enemySprite=enemyImg(this,660,big?330:300,kind,big?270:230,e.name);
+    const enemy=this.enemySprite=enemyImg(this,660,big?330:300,kind,big?270:230,e.name);if(enemy.artName)enemy.setFlipX(true); // painted enemies face the hero
+    if(e.elite)eliteGlow(this,enemy);
     this.tweens.add({targets:enemy,y:enemy.y-8,yoyo:true,repeat:-1,duration:1400,ease:'Sine.easeInOut'});
     // hero
-    const hero=this.heroSprite=heroImg(this,220,420,150);hero.noWalk=true;
+    const hero=this.heroSprite=heroImg(this,220,420,150);hero.noWalk=true;hero.stance='side';hero.rest&&hero.rest();
     this.tweens.add({targets:hero,y:hero.y-6,yoyo:true,repeat:-1,duration:600,ease:'Sine.easeInOut'});
     // HUD
     this.add.text(W-30,22,(e.boss?'☠ ':e.elite?'★ Elite ':'')+e.name+(e.level?' · Lv '+e.level:''),{fontFamily:'Georgia',fontSize:'26px',color:e.elite?'#ffd24a':'#fff',stroke:'#000',strokeThickness:6}).setOrigin(1,0);
@@ -116,6 +117,8 @@ class CombatScene extends Phaser.Scene{
       if(dmg>0){FX.sfx(dmg>=Math.max(15,e.maxHealth*.25)?'crit':'hit');FX.burst(this,enemy.x,enemy.y,0xffe08a,14,240);}
       if(hurt>0){FX.sfx('hurt');this.cameras.main.shake(180,hurt>=p.maxHealth*.2?.014:.006);}
       else if(hurt<0)FX.sfx('heal');
+      if(dmg>0&&hero.play){hero.play('attack');enemy.pose&&enemy.pose(3);this.time.delayedCall(450,()=>enemy.active&&enemy.pose&&enemy.pose(0));if(prev.act&&/^ability|counter/i.test(prev.act)===false)artPuff(this,'fx-counter',enemy.x,enemy.y-20,dmg>=Math.max(15,e.maxHealth*.25)?160:90,25,50,{add:true});}
+      if(hurt>0&&hero.play){this.time.delayedCall(dmg>0?360:0,()=>{enemy.pose&&enemy.pose(2);hero.play('hurt');this.time.delayedCall(300,()=>enemy.active&&enemy.pose&&enemy.pose(0));});}
       if(dmg>0){this.tweens.add({targets:enemy,x:enemy.x+14,yoyo:true,duration:90,repeat:2});enemy.setTint(0xff9999);this.time.delayedCall(350,()=>enemy.clearTint());this.float(enemy.x,enemy.y-110,'-'+dmg,'#ffd24a');}
       if(hurt>0){this.tweens.add({targets:hero,x:hero.x-14,yoyo:true,duration:90,repeat:2});hero.setTint(0xff6666);this.time.delayedCall(350,()=>hero.clearTint());this.float(hero.x,hero.y-100,'-'+hurt,'#ff6b6b');}
       else if(hurt<0)this.float(hero.x,hero.y-100,'+'+(-hurt),'#7bff9a');

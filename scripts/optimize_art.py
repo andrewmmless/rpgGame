@@ -64,6 +64,72 @@ def drop_strays(im):
     return Image.fromarray(a, 'RGBA')
 
 
+def key_magenta(im):
+    """Part 2 art came on opaque magenta: make that background transparent."""
+    a = np.array(im.convert('RGBA')).astype(np.int32)
+    if a[..., 3].min() < 250:
+        return im
+    c = a[2, 2, :3]
+    if not (c[0] > 200 and c[2] > 200 and c[1] < 80):
+        return im
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    dist = np.sqrt((r - 255) ** 2 + g ** 2 + (b - 255) ** 2)
+    al = np.clip((dist - 70) * 255 / 70, 0, 255)
+    al[al < 48] = 0  # no faint haze left where the background was
+    a[..., 3] = al.astype(np.int32)
+    return defringe(Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA'))
+
+
+# sheets of equal frames in one row: name -> number of frames
+STRIPS = {'ui-quest-marker': 4, 'ui-telegraph-ring': 2, 'ui-hotbar-slot': 2, 'ui-cursor': 2, 'ui-damage-digits': 10,
+          'sect-emblems': 4, 'manual-icons': 8, 'realm-badges': 6, 'npc-peaks-villagers': 8}
+def strip_frames(name):
+    if name.endswith('4') and ('-anim' in name or name.startswith('hero-')):
+        return 4
+    if name.startswith('fx-'):
+        return 4
+    return STRIPS.get(name)
+
+
+def cut_strip(im, n, keep_bits):
+    """Split a row of n frames, line their feet up and crop them all to one shared box."""
+    a = np.array(im.convert('RGBA'))
+    h, w = a.shape[:2]
+    cw = w // n
+    cells, boxes = [], []
+    for i in range(n):
+        c = Image.fromarray(a[:, i * cw:(i + 1) * cw].copy(), 'RGBA')
+        if not keep_bits:
+            ca = np.array(c)
+            solid = ca[..., 3] > 16
+            lab, k = ndimage.label(solid, structure=np.ones((3, 3)))
+            if k > 1:
+                sizes = ndimage.sum(solid, lab, range(1, k + 1))
+                for j, size in enumerate(sizes, start=1):
+                    if size < sizes.max() * 0.002:
+                        ca[lab == j, 3] = 0
+            c = Image.fromarray(ca, 'RGBA')
+        cells.append(c)
+        boxes.append(c.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox() or (0, 0, cw, h))
+    ground = max(b[3] for b in boxes)
+    shifts = [(ground - b[3]) if ground - b[3] <= h * 0.08 and not keep_bits else 0 for b in boxes]
+    l = min(b[0] for b in boxes)
+    r = max(b[2] for b in boxes)
+    t = min(b[1] + s for b, s in zip(boxes, shifts))
+    l, t, r, ground = max(0, l - 2), max(0, t - 2), min(cw, r + 2), min(h, ground + 2)
+    fw, fh = r - l, ground - t
+    out = Image.new('RGBA', (fw * n, fh), (0, 0, 0, 0))
+    for i, (c, s) in enumerate(zip(cells, shifts)):
+        moved = Image.new('RGBA', (cw, h), (0, 0, 0, 0))
+        moved.alpha_composite(c, (0, s))
+        out.alpha_composite(moved.crop((l, t, r, ground)), (i * fw, 0))
+    b0 = boxes[0]
+    meta = {'frames': n, 'fw': fw, 'fh': fh,
+            'cx': round(((b0[0] + b0[2]) / 2 - l) / fw, 3),   # where the first frame's body sits across the frame
+            'ch': b0[3] - b0[1]}                               # how tall the body is in the first frame
+    return out, meta
+
+
 def trim(im, pad=2):
     box = im.getchannel('A').point(lambda v: 255 if v > 16 else 0).getbbox()
     if not box:
@@ -93,11 +159,34 @@ def main():
                     changed += 1
                 w, h = im.size
                 manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
+            elif folder in ('tiles', 'portraits'):
+                webp = os.path.join(d, name + '.webp')
+                if not os.path.exists(webp) or os.path.getmtime(webp) < os.path.getmtime(path):
+                    im.convert('RGB').save(webp, 'WEBP', quality=90, method=6)
+                    changed += 1
+                w, h = im.size
+                manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
+            elif strip_frames(name):
+                n = strip_frames(name)
+                meta_path = os.path.join(d, '.strips.json')
+                metas = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
+                if fn not in metas:
+                    out, meta = cut_strip(key_magenta(im), n, keep_bits=name.startswith(('fx-', 'ui-', 'sect-', 'manual-', 'realm-')))
+                    out.save(path, 'PNG', optimize=True)
+                    metas[fn] = meta
+                    json.dump(metas, open(meta_path, 'w'), indent=0)
+                    changed += 1
+                webp = os.path.join(d, name + '.webp')
+                if not os.path.exists(webp) or os.path.getmtime(webp) < os.path.getmtime(path):
+                    Image.open(path).convert('RGBA').save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
+                    changed += 1
+                w, h = Image.open(path).size
+                manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h, **metas[fn]}
             else:
                 marker = os.path.join(d, '.clean2')
                 done = set(open(marker).read().split()) if os.path.exists(marker) else set()
                 if fn not in done:
-                    out = trim(drop_strays(defringe(im)))
+                    out = trim(drop_strays(defringe(key_magenta(im))))
                     out.save(path, 'PNG', optimize=True)
                     with open(marker, 'a') as f:
                         f.write(fn + '\n')
@@ -109,6 +198,16 @@ def main():
                     Image.open(path).convert('RGBA').save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
                     changed += 1
                 manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
+    # the pointer: CSS cursors must be small single images
+    cur = os.path.join(ART, 'ui', 'ui-cursor.png')
+    if 'ui-cursor' in manifest:
+        m = manifest['ui-cursor']
+        sheet = Image.open(cur).convert('RGBA')
+        for i, tag in enumerate(['arrow', 'hand']):
+            c = sheet.crop((i * m['fw'], 0, (i + 1) * m['fw'], m['fh']))
+            c = c.crop(c.getchannel('A').getbbox())
+            c.thumbnail((28, 28), Image.LANCZOS)
+            c.save(os.path.join(ART, 'ui', f'cursor-{tag}.png'), optimize=True)
     js = ('// Generated by scripts/optimize_art.py: every runtime art image by name, with its size.\n'
           '// Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.\n'
           'const ART_FILES=' + json.dumps(manifest, separators=(',', ':')) + ';\n')
