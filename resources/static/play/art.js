@@ -94,3 +94,30 @@ function enemyArt(scene,x,y,n,size){
 // ----- people -----
 // a painted person or prop standing on (x, y): bottom-centre anchor
 function artStand(scene,x,y,n,h){if(!artReady(scene,n))return null;return artFit(scene.add.image(x,y,artKey(n)).setOrigin(.5,1),n,h);}
+
+// ----- towns -----
+const PEAKS_TOWN_ART=['bldg-gate','bldg-herb-shop','bldg-house','bldg-sect-hall','bldg-teahouse','bldg-training-post','npc-elder-haneul','npc-granny-sook','npc-little-dok','npc-merchant-dal','npc-porter-gu','npc-senior-sister-yeon','npc-swordsman'];
+const CINDER_TOWN_ART=['bldg-cathedral','bldg-chapel','bldg-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-keep','bldg-kings-gate','bldg-shop','bldg-smithy','villager-baker','villager-blacksmith','villager-child','villager-farmer','villager-guard','villager-merchant','villager-old-woman','villager-priestess','npc-captain-elin','npc-rowan-flint','npc-tessa-reed'];
+const townArtNames=()=>inPeaks()?PEAKS_TOWN_ART:CINDER_TOWN_ART;
+// which painting stands on a building lot (null keeps the drawn one)
+function buildingArtName(town,service,grand,w,x,y){
+  const sv=service&&service[0];
+  if(town==='cloudgate')return {vinn:'bldg-teahouse',vshop:'bldg-herb-shop',velder:'bldg-sect-hall'}[sv]||((x*7+y*3)%5===0?'bldg-training-post':'bldg-house');
+  if(town==='ashwatch'&&!service)return null; // tents
+  return {inn:'bldg-inn',vinn:'bldg-inn',market:'bldg-shop',vshop:'bldg-shop',forge:'bldg-smithy',velder:'bldg-chapel',barracks:'bldg-keep',lodge:'bldg-house-c',stable:'bldg-house-b','guild-estate':'bldg-cathedral'}[sv]
+    ||(grand&&w>=15?'bldg-cathedral':['bldg-house-a','bldg-house-b','bldg-house-c'][(x*7+y*3)%3]);
+}
+const PEAKS_FOLK=['npc-porter-gu','npc-swordsman','npc-little-dok','npc-granny-sook','npc-merchant-dal','npc-senior-sister-yeon'];
+const CINDER_FOLK=['villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess'];
+const NAMED_FOLK=[[/Swordsman/,'npc-swordsman'],[/Sook/,'npc-granny-sook'],[/Dok/,'npc-little-dok'],[/Dal\b/,'npc-merchant-dal'],[/Gu\b/,'npc-porter-gu'],[/Yeon/,'npc-senior-sister-yeon'],[/Haneul/,'npc-elder-haneul'],[/Rowan/,'npc-rowan-flint'],[/Tessa/,'npc-tessa-reed'],[/Elin/,'npc-captain-elin'],[/Sister|Oona/,'villager-priestess'],[/Wick|Granny|Old /,'villager-old-woman'],[/Pell|Pip|Kid|boy|girl/i,'villager-child']];
+function folkArtName(i,name){
+  for(const [re,n] of NAMED_FOLK)if(name&&re.test(name)&&artOk(n))return n;
+  const list=inPeaks()?PEAKS_FOLK:CINDER_FOLK;return list[i%list.length];
+}
+// a painted townsperson whose feet sit where the old 44 px sprite's feet were
+function folkImg(scene,x,y,i,name){
+  const n=folkArtName(i,name);if(!artReady(scene,n))return null;
+  const h=n==='villager-child'?52:72,img=scene.add.image(x,y,artKey(n));artFit(img,n,h);img.setOrigin(.5,1-22/h);return img;
+}
+// depth by the feet, so people walk behind buildings and in front of them
+const ySort=(img,feet)=>img.setDepth(10+(img.y+(feet||0))/10000);

@@ -3,7 +3,7 @@
 class TownScene extends Phaser.Scene{
   constructor(key){super(key||'town');}
   preload(){
-    kload(this);
+    kload(this);artNeed(this,townArtNames());
   }
   create(){
     const id = this.vid || 'capital';
@@ -23,7 +23,7 @@ class TownScene extends Phaser.Scene{
       const home=i-residents.length;
       const [x,y]=named ? [cx+positions[i][0],cy+positions[i][1]] :
         home<homes.length ? homes[home] : [plan.streets[home%plan.streets.length],plan.lanes[home%plan.lanes.length]];
-      const s=this.add.image(x*48,y*48,'kd',FOLK_FRAMES[i%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);
+      const s=folkImg(this,x*48,y*48,i,named?residents[i][0]:null)||this.add.image(x*48,y*48,'kd',FOLK_FRAMES[i%FOLK_FRAMES.length]).setDisplaySize(44,44).setDepth(9);
       this.walk.place(s);
       s.home={x:s.x,y:s.y};
       s.sh=this.add.ellipse(s.x,s.y+20,30,10,0x000000,.25).setDepth(8);
@@ -31,7 +31,7 @@ class TownScene extends Phaser.Scene{
         s.id='folk'+i;
         [s.nm,s.lines]=residents[i];
         s.talk=0;
-        s.tag=this.add.text(s.x,s.y-28,s.nm,{fontFamily:'Georgia',fontSize:'14px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
+        s.tag=this.add.text(s.x,s.y-28,s.nm,{fontFamily:'Georgia',fontSize:'14px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
       }
       this.folk.push(s);
       this.wander(s);
@@ -275,10 +275,13 @@ class TownScene extends Phaser.Scene{
       const gate=this.places.find(place=>place.id==='vgate');
       if(gate && Math.abs(this.hero.x-gate.x)<42 && this.hero.y>=gate.y+82){this.leaveVillage();return;}
     }
+    ySort(this.hero,27);
     this.folk.forEach(f=>{
+      ySort(f,22);
       f.sh.setPosition(f.x,f.y+20);
-      f.tag?.setPosition(f.x,f.y-28);
-      f.mark?.setPosition(f.x,f.y-50);
+      const top=f.texture.key.startsWith('art:')?f.displayHeight-22:22;
+      f.tag?.setPosition(f.x,f.y-top-6);
+      f.mark?.setPosition(f.x,f.y-top-28);
     });
     this.hshadow.setPosition(this.hero.x,this.hero.y+24);
     const {plan}=this.city;

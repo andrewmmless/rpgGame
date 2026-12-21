@@ -10,7 +10,7 @@ class VillageScene extends TownScene{
   refreshMarks(){
     (this.folk||[]).forEach(f=>{const q=this.sideFor(f);f.mark?.destroy();f.mark=null;if(!q||q.complete)return;
       const ready=q.accepted&&q.progress>=q.amount;if(q.accepted&&!ready)return;
-      f.mark=this.add.text(f.x,f.y-50,ready?'?':'!',{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:ready?'#7bff9a':'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(12);
+      f.mark=this.add.text(f.x,f.y-(f.texture.key.startsWith('art:')?f.displayHeight+6:50),ready?'?':'!',{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:ready?'#7bff9a':'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(12);
       this.tweens.add({targets:f.mark,scale:1.15,yoyo:true,repeat:-1,duration:500});});
   }
   async act(action,value,msg){await super.act(action,value,msg);if(action==='travel'&&game.mode==='TOWN'){this.registry.remove('village');homeScene(this);return;}if(this.sys.isActive())this.refreshMarks();}

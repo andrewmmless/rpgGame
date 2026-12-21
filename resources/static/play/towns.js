@@ -53,7 +53,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   ctx.imageSmoothingEnabled = false;
   const sheet = scene.textures.get('kt').getSourceImage();
   const walk = scene.walk = new WalkSpace(royal?106:82, royal?78:64, width*48-(royal?106:82), height*48-(royal?126:102));
-  const places = scene.places = [], lamps = scene.lamps = [];
+  const places = scene.places = [], lamps = scene.lamps = [], painted = [];
   const lots = [], homes = [], roads = new Set();
   const box = (x,y,w,h,color) => {
     ctx.fillStyle = color;
@@ -69,7 +69,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   const reserve = (x,y,w,h) => lots.push({x,y,w,h});
   const label = (x,y,text,color='#fff2ce') => scene.add.text(x,y,text,{
     fontFamily:'Georgia',fontSize:'17px',color,stroke:'#211d29',strokeThickness:5
-  }).setOrigin(.5,1).setDepth(7);
+  }).setOrigin(.5,1).setDepth(12);
   function place(code,name,x,y) {
     const d = {id:code,label:name,x:x*48,y:y*48-70};
     places.push(d);
@@ -172,7 +172,13 @@ function buildTown(scene, id, village, timberlineRestored) {
     const tint=royal?pick(['#394a65','#495775','#526983','#414861']):plan.roof;
     reserve(x-1,y-5,w+2,7);
     solid(u+2,v-36,span-4,36);
-    box(u+3,v-5,span+3,9,'#17162955');
+    const art=buildingArtName(id,service,grand,w,x,y);
+    if(!(art&&artReady(scene,art)))box(u+3,v-5,span+3,9,'#17162955');
+    else{ // a painted building stands on the lot instead
+      painted.push([art,(u+span/2)*3,(v+2)*3,w>=15?620:span*3*1.2]);
+      if (service) place(service[0],service[1],x+w/2,y+1); else homes.push([x+w/2,y+1]);
+      return;
+    }
     if(id==='ashwatch' && !service) {
       for(let i=0;i<38;i++) {
         const half=Math.round((i+1)*span/76);
@@ -236,8 +242,13 @@ function buildTown(scene, id, village, timberlineRestored) {
     for(let k=16;k<h-6;k+=22) box(x-2,y-k,4,11,'#413c4b');
     banner(x-5,y-26);
   }
-  function arch(x,y) {
-    const u=x*16,v=y*16;
+  function arch(x,y,main) {
+    const u=x*16,v=y*16,gateArt=main&&(royal?'bldg-kings-gate':id==='cloudgate'?'bldg-gate':null);
+    if(gateArt&&artReady(scene,gateArt)){
+      for(const a of [-1,1])solid(u+a*45-17,v-26,34,28);
+      painted.push([gateArt,u*3,(v+4)*3,royal?330:300]);
+      return;
+    }
     for(const a of [-1,1]) {
       const t=u+a*45;
       solid(t-17,v-26,34,28);
@@ -297,7 +308,7 @@ function buildTown(scene, id, village, timberlineRestored) {
     }
   }
   const gateX=port?width-6:cx, gateRow=port?cy:height-4;
-  arch(gateX,gateRow);
+  arch(gateX,gateRow,true);
   place(royal?'gate':'vgate',royal?'King’s Gate':(plan.gateName||'Kingdom road'),gateX,gateRow+1);
   reserve(gateX-4,gateRow-6,8,8);
 
@@ -521,6 +532,7 @@ function buildTown(scene, id, village, timberlineRestored) {
   texture.refresh();
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
   scene.add.image(0,0,key).setOrigin(0).setScale(3);
+  for(const [n,x,y,wd] of painted){const f=ART_FILES[n];ySort(scene.add.image(x,y,artKey(n)).setOrigin(.5,1).setDisplaySize(wd,wd*f.h/f.w));}
   scene.events.once('shutdown',()=>scene.textures.remove(key));
   return {plan, homes, spawn: [(cx+.5)*48,(cy+2)*48]};
 }
