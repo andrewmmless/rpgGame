@@ -81,7 +81,7 @@ class UIScene extends Phaser.Scene{
       if(pl&&!this.hud?.on){
         const hp=heroPortrait(),asc=game.ascension;let nx=34;
         if(artReady(this,hp)){add(this.add.image(30,y0+10,artKey(hp)).setOrigin(0).setDisplaySize(36,36));g.lineStyle(2,GOLD,1).strokeRect(30,y0+10,36,36);nx=76;
-          const ti=asc?['Third-rate','Second-rate','First-rate','Peak','Transcendent','Mystic'].indexOf(asc.tier):-1;
+          const ti=asc?(asc.tiers||[]).indexOf(asc.tier):-1;
           if(ti>=0&&artReady(this,'realm-badges'))add(this.add.image(62,y0+44,artKey('realm-badges'),ti).setDisplaySize(20,20));}
         else if(!this.porWait&&artOk(hp)){this.porWait=true;artLoad(this,[hp,'realm-badges'],()=>{this.porWait=false;this.draw();});}
         text(nx,y0+16,pl.name+'  ·  '+String(pl.type||'').toLowerCase()+'  ·  '+(asc?asc.title+(asc.atWall?' · Insight '+asc.insight+'/'+asc.need:''):'Lv '+pl.level),20,GOLDS,true);

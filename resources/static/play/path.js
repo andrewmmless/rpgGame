@@ -1,6 +1,8 @@
 // The Path screen: one picture of your power. Realm ladder, stage progress, Insight, sect and manual mastery.
 // Reads game.ascension (realm kingdoms) and game.cultivation (Nine Peaks). Cindergard shows level and class rank.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
+/** 1.2K, 24.5K, 1.3M */
+const abbr=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
 const PATH_COL={bg:0x130e19,gold:0xd9a441,cream:'#f3e6d3',mut:'#a89a86',jade:0x7fd6c4,red:0xe23a3a};
 function openPath(ui){
   if(ui.pathLayer){closePath(ui);return;}
@@ -24,7 +26,7 @@ function openPath(ui){
       T(x,y+42,t,12,cur?'#ffe9b0':PATH_COL.mut,{ox:.5});});
     y+=76;
     // stage bar
-    const lo=10*A.tierIndex,cap=A.levelCap;T(60,y,'Stage '+A.stage+' of 10',15,PATH_COL.cream);
+    const lo=10*A.tierIndex,cap=A.levelCap;T(60,y,A.tier+' — Layer '+A.layer+(A.stage>=10?' · Peak':''),15,PATH_COL.cream);
     T(W-60,y,A.atWall?'Wall: level '+cap:(cap>=60?'Level '+pl.level:'Level '+pl.level+' / '+cap),14,A.atWall?'#ff9a7a':PATH_COL.mut,{ox:1});
     bar(60,y+22,W-120,16,Math.min(1,(pl.level-lo)/Math.max(1,cap-lo)),0x7fd6c4,0x2f8f7e);
     y+=48;
@@ -32,9 +34,10 @@ function openPath(ui){
     // insight
     T(60,y,A.resource||'Insight',15,PATH_COL.cream);T(W-60,y,A.insight+' / '+A.need,14,A.ready?'#9fffd8':PATH_COL.mut,{ox:1});
     bar(60,y+22,W-120,16,A.insight/Math.max(1,A.need),0xb08cff,0x5a3fb0);y+=50;
-    const msg=A.ready?'Your '+(A.resource||'Insight')+' is full. Face your '+A.trial+' at the Sect Hall.':A.atWall?A.wallText+'':(A.gather||'')+' The wall waits at stage 10.';
+    const msg=A.ready?'Your '+(A.resource||'Insight')+' is full. Face your '+A.trial+' at the Sect Hall.':A.atWall?A.wallText+'':(A.gather||'')+' The breakthrough waits at Layer 9.';
     T(60,y,msg,13,A.ready?'#9fffd8':PATH_COL.mut,{w:W-120,b:false});y+=44;
-    T(60,y,'Realm bonus: +'+A.bonusPct+'% health and attack'+(A.next?'  ·  Next: '+A.next+' (+'+(A.bonusPct+A.bonusPerTier)+'%)':'  ·  Highest realm reached'),13,'#ffe9b0');y+=34;
+    T(60,y,'Combat Power: '+abbr(A.power),14,'#9fffd8');y+=26;
+    T(60,y,'Realm bonus: +'+A.bonusPct+'% health and attack'+(A.next?'  ·  Next realm: '+A.next+' (+'+(A.bonusPct+A.bonusPerTier)+'%)':'  ·  Highest realm reached'),13,'#ffe9b0');y+=34;
   }else{
     const R=game.ranks;
     if(R){const n=R.names.length,x0=90,x1=W-90,sp=(x1-x0)/(n-1);

@@ -13,10 +13,10 @@ VILLAGES.cloudgate={name:'Cloud Gate',sub:'The town at the foot of the Nine Peak
   elder:{label:'Sect Hall',who:'Elder Haneul',line:'Talent is a rumour. Breath, discipline and stubbornness are real. Show me which you have.'},
   folk:[['Senior Sister Yeon',['If you are going to get lost in the Bamboo Sea, at least do it quietly.','Elder Haneul shouts at disciples he likes. You will get used to it.']],
         ['Porter Gu',['Three hundred steps on the Misty Stair. I count them every morning. Some days there are more.','The Black Wind takes a sack of rice for every ten we carry.']],
-        ['Little Dok',['When I grow up I am going to be First-rate! Maybe Peak!','Can you do the thing where you jump really high? Nobody here does the thing.']],
+        ['Little Dok',['When I grow up I am going to be Radiant! Maybe Ethereal!','Can you do the thing where you jump really high? Nobody here does the thing.']],
         ['Wandering Swordsman',['I walked here from the west. Holy knights, dragons, a queen. Here they just want to fight the mountain.','Every realm wall feels like the last one. None of them are.']],
         ['Herbalist Mae',['Cloud moss for breath, iron root for bone. Bring me either and I will owe you a pill.','The terraces were my mother\'s. The weeds are mine.']],
-        ['Disciple Jun',['Three hundred punches before breakfast. The post has not noticed yet.','Senior Sister Yeon beat me with a broom. A broom! I am Third-rate, stage four!']],
+        ['Disciple Jun',['Three hundred punches before breakfast. The post has not noticed yet.','Senior Sister Yeon beat me with a broom. A broom! I am Foundation Establishment, layer four!']],
         ['Ferryman Bo',['The pond is shallow, but the carp are old. Older than the Sect Hall, the elders say.','People pay me to pole them twenty feet. It is the calm they pay for.']],
         ['Old Master Lim',['I was Peak once. Now I sweep the stair, and the stair is harder.','Breathe from the belly, child. The chest is for shouting.']],
         ['Rice Seller Ha',['The porters eat more than the disciples, and they complain less.','Black Wind bandits took two carts last moon. The sects say they are busy.']]],
@@ -44,6 +44,6 @@ VILLAGES.reedwater.folk=[['Ferry Girl Suyin',['The ferry pole is heavier than it
 VILLAGES.bellrest.folk=[['Pilgrim Dao',['A thousand climbs. Nine hundred and ninety-nine so far.','The stair does not get shorter. You get less in a hurry.']],
   ['Novice Mirae',['I left the temple in the night with one lotus petal and no plan.','The Thralls hum. I cannot stop hearing it.']],
   ['Bell-caster Oro',['I cannot hear the bell I made. I can feel it in my teeth.','Bell-metal remembers. Strike it twice and it tells you where it came from.']]];
-VILLAGES.skyrest.folk=[['Hermit Chang',['Breathe slowly. The air is thin and the tea is thinner.','I have been Mystic for two hundred years. It mostly means I am good at waiting.']],
+VILLAGES.skyrest.folk=[['Hermit Chang',['Breathe slowly. The air is thin and the tea is thinner.','I have been Ethereal for two hundred years. It mostly means I am good at waiting.']],
   ['The Thunder Drum ghost',['The hawks peck at the drum. It is rude.','A good duel is a conversation with a sword.']],
   ['Ser Aldric',['I was told the Spire was a short ride east. It was not.','The tea is good. The mountain is wrong.']]];

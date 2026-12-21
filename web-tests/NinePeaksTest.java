@@ -38,7 +38,7 @@ class NinePeaksTest {
         assertFalse(SubArea.get(0).unlocked(flags(g),Set.of()),"Cindergard opens once the home region is cleared");
         assertFalse(SubArea.get(13).unlocked(flags(g),Set.of()));
         assertTrue(SubArea.get(3).unlocked(flags(g),Set.of("CLOUDFOOT_VALLEY")),"clearing Cloudfoot opens the shared lands");
-        assertEquals("Third-rate · Stage 1",asc(g).get("title"));
+        assertEquals("Foundation Establishment — Layer 1",asc(g).get("title"));
         GameSession c=new GameSession(PlayerClass.WARRIOR.create("C"),new Random(1));
         assertNull(c.view().get("ascension"),"Cindergard has no realm walls yet");
         assertTrue(SubArea.get(0).unlocked(c.snapshot().claimed(),Set.of()));assertFalse(SubArea.get(12).unlocked(c.snapshot().claimed(),Set.of()));
@@ -71,10 +71,10 @@ class NinePeaksTest {
             fightCarefully(g);
             assertEquals("TOWN",g.snapshot().mode(),type+" trial should end in town");
             assertEquals(1,asc(g).get("broken"),type+" careful play should break through");
-            assertEquals("Second-rate · Stage 1",asc(g).get("title"),"a breakthrough moves you into the next realm at once");
+            assertEquals("Qi Condensation — Layer 1",asc(g).get("title"),"a breakthrough moves you into the next realm at once");
             assertEquals(2,insight(g),"27 Insight minus the 25 needed");assertTrue(g.player().getMaxHealth()>hp);
             g.player().gainXp(1_000_000);assertEquals(20,g.player().getLevel());
-            assertEquals("Second-rate · Stage 10",asc(g).get("title"));
+            assertEquals("Qi Condensation — Layer 9 · Peak",asc(g).get("title"));
         }
         GameSession g=disciple(PlayerClass.WARRIOR,5);g.player().gainXp(1_000_000);meditateUntil(g,27);
         g.command("breakthrough","");
