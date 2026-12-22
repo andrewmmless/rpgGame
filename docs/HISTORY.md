@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 244
+- commits: 245
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
@@ -18,7 +18,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: Bigger towns, a city-sized capital, quicker strikes. The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -92,6 +91,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-21**: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - **2026-12-21**: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - **2026-12-21**: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
+- **2026-12-22**: Bigger towns, a city-sized capital, quicker strikes. The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.
 - **2026-12-22**: Townsfolk bonds. Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake.
 - **2026-12-22**: Hands-on gathering. Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before.
 - **2026-12-22**: Cooking at the inn. Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.
@@ -111,6 +111,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `e979f1e` 2026-12-22 Big towns, city-sized capital, painted paving and sites; strikes always reach
 - `7022080` 2026-12-22 History: set the commit hash for the bonds entry
 - `cfa1e69` 2026-12-22 Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake
 - `3c41e8d` 2026-12-22 Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake

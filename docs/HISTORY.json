@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 244,
+    "commits": 245,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,16 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Bigger towns, a city-sized capital, quicker strikes",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "towns",
-        "combat"
-      ],
-      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -702,6 +692,17 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Bigger towns, a city-sized capital, quicker strikes",
+      "commit": "e979f1e",
+      "tags": [
+        "world",
+        "towns",
+        "combat"
+      ],
+      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.",
+      "date": "2026-12-22"
     },
     {
       "title": "Townsfolk bonds",
@@ -1992,6 +1993,11 @@
       "hash": "7022080",
       "date": "2026-12-22",
       "subject": "History: set the commit hash for the bonds entry"
+    },
+    {
+      "hash": "e979f1e",
+      "date": "2026-12-22",
+      "subject": "Big towns, city-sized capital, painted paving and sites; strikes always reach"
     }
   ]
 }
