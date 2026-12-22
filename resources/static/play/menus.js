@@ -324,6 +324,21 @@ const SCREENS={
       binds.push(['r'+i,()=>sact(scene,'craft',r.id,'Crafted '+r.name+'.')]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
+  /** The inn kitchen: cook a dish (your own catch and forage, or a few coins at the market), eat one for the next outing. */
+  kitchen(scene){
+    const K=game.cooking||{recipes:[]},town=game.mode==='TOWN',binds=[];
+    let h='<h2>The kitchen</h2><p>Cook a dish, then eat one before you set out. A meal lasts your next outing. Your own ingredients are free; otherwise the cook buys them for you.</p>';
+    if(K.fed)h+='<p><strong>Eaten for this outing:</strong> '+esc(K.fed)+' · '+esc(K.fedEffect)+'</p>';
+    if(K.meal)h+='<p><strong>Ready for your next outing:</strong> '+esc(K.meal)+'</p>';
+    K.recipes.forEach((r,i)=>{
+      const mats=r.ingredients.map(x=>(x.owned>=x.amount?'✓ ':'')+x.name+' '+x.owned+'/'+x.amount).join(', ');
+      h+=BTN('k'+i,'Cook '+r.name+(r.have?' · own ingredients':r.free?' · on the house':' · '+r.coins+'c'),{dis:!town||r.dishes>=9||(!r.have&&game.player.coins<r.coins),desc:r.effect+' Needs: '+mats+'. In your pack: '+r.dishes+'.'});
+      binds.push(['k'+i,()=>sact(scene,'cook',r.id,()=>(game.log||[]).slice(-1)[0]||'You cook.')]);
+      if(r.dishes>0){h+=BTN('e'+i,'Eat '+r.name+' ('+r.dishes+')',{dis:!town,desc:r.effect+' Replaces a meal you have not started yet.'});
+        binds.push(['e'+i,()=>sact(scene,'eat',r.id,()=>(game.log||[]).slice(-1)[0]||'You eat.')]);}
+    });
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];
     if(!g)return {html:'<h2>Gathering</h2><p>Unknown site.</p>'+BTN('s-back','‹ Back')};

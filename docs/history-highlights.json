@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Cooking at the inn",
+      "commit": "HEAD",
+      "tags": [
+        "life",
+        "towns"
+      ],
+      "text": "Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes."
+    },
+    {
       "title": "Hits land at once, soft roads",
       "commit": "5ca8bf5",
       "tags": [

@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 237
+- commits: 239
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 11710
-- testLines: 2429
+- linesOfCode: 11805
+- testLines: 2492
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Cooking at the inn. Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -107,6 +108,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `6ecb46b` 2026-12-22 Part 12: redesign list from the Part 11 play-test (roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter)
+- `633fe15` 2026-12-22 Handoff notes for Part 11, loading and soft roads; history hash
 - `5ca8bf5` 2026-12-22 World map: roads painted as soft worn paths, biomes blend over three tiles
 - `794239c` 2026-12-22 Hits land on screen at once: flash, small knock and sparks on the swing
 - `d7a4d13` 2026-12-22 History: set the commit hash for the loading entry

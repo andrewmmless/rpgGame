@@ -31,8 +31,8 @@ class VillageScene extends TownScene{
     const p=$('panel'),V=this.V,A=game.ascension||{},C=game.cultivation||{},pl=game.player;let html='',binds=[];
     if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;
       html=head(V.inn.label,V.inn.who,V.inn.line)+'<p><small>Insight '+A.insight+'/'+A.need+(A.meditated?' · You have meditated since your last trip.':' · Meditate once after each trip: +3 Insight and a full recovery.')+'</small></p>'+
-        b('t-med','Meditate · +3 Insight',A.meditated||!town)+b('t-rest','Rest · Free',full||!town,false);
-      binds=[['t-med',()=>this.act('meditate','','You meditate. +3 Insight.')],['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested.')]];}
+        b('t-med','Meditate · +3 Insight',A.meditated||!town)+b('t-rest','Rest · Free',full||!town,false)+b('t-cook','The kitchen · cook a meal',false,false)+mealLine();
+      binds=[['t-med',()=>this.act('meditate','','You meditate. +3 Insight.')],['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested.')],['t-cook',()=>showScreen(this,'kitchen')]];}
     else if(id==='velder'){
       html=head(V.elder.label,V.elder.who,A.ready?'Your qi is pressing on the wall. Sit. Face yourself.':A.atWall?A.wallText:V.elder.line);
       html+='<p><strong>'+esc(A.title||'')+'</strong> · Insight '+A.insight+'/'+A.need+(A.next?' · Next realm: '+esc(A.next):'')+'</p>';
@@ -76,7 +76,7 @@ class VillageScene extends TownScene{
     const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;
     let html='',binds=[];
     if(this.vid==='cloudgate'&&this.peaksPanel(id,b,head,town))return;
-    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town);binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')]];}
+    if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town)+b('t-cook','The kitchen · cook a meal',false,false)+mealLine();binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')],['t-cook',()=>showScreen(this,'kitchen')]];}
     else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()]];}
     else if(id==='velder' && this.vid==='hearthglen' && timberline() && !timberlineRestored()){
