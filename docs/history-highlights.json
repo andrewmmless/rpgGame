@@ -11,7 +11,7 @@
   "highlights": [
     {
       "title": "Part 11 art and faster loading",
-      "commit": "HEAD",
+      "commit": "06eb754",
       "tags": [
         "art",
         "performance"
