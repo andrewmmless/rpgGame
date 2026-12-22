@@ -116,6 +116,32 @@ class CreateScene extends Phaser.Scene{
 
 // ---------- Menu hub and extra screens (journal, build, forge, gathering, rivals, adventurers) ----------
 const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
+/** Hands-on gathering: cast (or wind up), wait for the cue, then press (Space, Enter, click or tap). The server times it:
+    acting on the cue earns one extra material; a miss, or no press at all, still gathers normally. */
+async function gatherPlay(scene,id,tier){
+  if(scene._gp)return;const value=id+':'+tier,verb=id==='FISHING'?'Cast':id==='MINING'?'Swing':'Swing';
+  try{game=await api('/api/command',{version:game.version,action:'cast',value});}catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
+  const bite=game.castBite||1200,cam=scene.cameras.main,cx=cam.width/2,cy=cam.height*.42,D=900;
+  const cue=id==='FISHING'?'A bite! Reel in!':id==='MINING'?'The seam glints. Strike!':'The grain splits. Cut!';
+  const wait=id==='FISHING'?'The line drifts…':id==='MINING'?'You study the rock…':'You line up the swing…';
+  const box=scene.add.rectangle(cx,cy,340,118,0x1a1410,.86).setStrokeStyle(2,0xd9b46a,.9).setScrollFactor(0).setDepth(D);
+  const t=scene.add.text(cx,cy-30,wait,{fontFamily:'Georgia,serif',fontSize:'20px',color:'#f3e6c8'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
+  const hint=scene.add.text(cx,cy+34,'Space · Enter · tap when the cue shows',{fontFamily:'Georgia,serif',fontSize:'13px',color:'#bda77e'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
+  const bob=scene.add.circle(cx,cy+6,9,0xe8d7a8).setStrokeStyle(2,0x7a5a30).setScrollFactor(0).setDepth(D+1);
+  const sway=scene.tweens.add({targets:bob,y:cy+11,duration:520,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+  FX.sfx('step');const t0=performance.now();let done=false,cued=false;
+  const cueT=setTimeout(()=>{if(done||!t.active)return;cued=true;t.setText(cue).setColor('#ffd24a');bob.setFillStyle(0xffd24a);sway.stop();
+    scene.tweens.add({targets:bob,scale:1.5,duration:90,yoyo:true,repeat:2});cam.shake(90,.003);FX.sfx('hit');},bite); // wall clock, like the server: Phaser timers stretch when frames drop
+  const finish=async()=>{if(done)return;done=true;cleanup();
+    if(!cued){t.setText('');}
+    await sact(scene,'reel',value,()=>(game.log||[]).slice(-1)[0]||'You gather materials.');};
+  const late=setTimeout(finish,bite+1400);
+  const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();finish();}};
+  const tap=()=>{if(performance.now()-t0>150)finish();};
+  window.addEventListener('keydown',key,true);scene.input.on('pointerdown',tap);
+  function cleanup(){window.removeEventListener('keydown',key,true);scene.input.off('pointerdown',tap);clearTimeout(cueT);clearTimeout(late);sway.stop();scene.time.delayedCall(250,()=>{[box,t,hint,bob].forEach(o=>o.destroy());scene._gp=null;});}
+  scene._gp=true;
+}
 async function sact(scene,action,value,msg){
   try{game=await api('/api/command',{version:game.version,action,value:value??''});if(msg)flash(typeof msg==='function'?msg():msg);FX.sfx(/craft|upgrade|claim|gather|survey/.test(action)?'level':'coin');}
   catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}
@@ -347,7 +373,7 @@ const SCREENS={
     if(!g.open)h+='<p>The road is not safe yet. Advance the story to open it.</p>';
     g.sites.forEach((s,i)=>{
       h+=BTN('g'+i,verb+': '+s.name+' ('+s.owned+')',{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:s.unlocked?s.material+' · '+s.owned+' stored. Costs 8 resource.':'Requires profession level '+s.requiredLevel+'.'});
-      binds.push(['g'+i,()=>sact(scene,'gather',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You gather materials.')]);
+      binds.push(['g'+i,()=>gatherPlay(scene,g.id,s.tier)]);
       h+=BTN('x'+i,'Explore: '+s.name,{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:'Look for discoveries. Costs 12 resource, earns 35 profession XP, fewer materials. Three trips guarantee a find.'});
       binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);});
     if(pr&&pr.toolRank<3){h+=BTN('s-tool','Improve '+pr.toolName,{dis:!g.open||g.level<pr.toolLevel||game.player.coins<pr.toolCoins||pr.basicOwned<pr.toolMaterials,desc:'Rank '+pr.toolRank+'/3. Next: level '+pr.toolLevel+', '+pr.toolCoins+' coins, '+pr.toolMaterials+' materials ('+pr.basicOwned+' owned). Each rank adds one material per trip.'});binds.push(['s-tool',()=>sact(scene,'upgrade_tool',g.id,'Tool improved.')]);}

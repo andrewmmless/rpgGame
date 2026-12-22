@@ -23,6 +23,26 @@ public enum Gathering {
         List<Map<String,Object>> choices=new ArrayList<>();for(int i=0;i<3;i++)choices.add(Map.of("tier",i,"name",sites[i],"material",materials[i],"owned",number(flags,"item"+i),"unlocked",open(i,flags,cleared),"requiredLevel",1+i*3,"route",SubArea.get(route+i).name()));
         Map<String,Object> view=new LinkedHashMap<>(Map.of("id",name(),"name",name,"label",label,"level",level(flags),"xp",number(flags,"xp")%100,"mastered",level(flags)==10,"open",SubArea.get(route).unlocked(flags,cleared),"sites",choices));view.put("progression",progression(flags));return view;
     }
+    /** Hands-on gathering: cast (or wind up a swing) and the bite comes after a short wait; acting inside the window earns one extra material. A miss still gathers normally. */
+    public static final int BITE_MIN=900,BITE_SPREAD=1300,WINDOW=650,SLACK=200; // the window covers network delay both ways plus a human reaction
+    public void check(int tier,Player p,Set<String> flags,Set<String> cleared){
+        CoopDungeon.require(tier>=0&&tier<3&&open(tier,flags,cleared),"Open the story route and reach the required profession level first.");
+        CoopDungeon.require(p.getResource()>=8,"Recover at the inn before gathering again.");
+        CoopDungeon.require(number(flags,"item"+tier)<999,"Sell some of this material before gathering more.");
+    }
+    /** Start a cast: returns the wait before the bite, in ms. */
+    public long cast(int tier,Player p,Set<String> flags,Set<String> cleared,Random random,long now){
+        check(tier,p,flags,cleared);long bite=BITE_MIN+random.nextInt(BITE_SPREAD);
+        flags.removeIf(f->f.startsWith("gx:"));flags.add("gx:"+name()+":"+tier+":"+(now+bite));return bite;
+    }
+    /** Finish a cast: true when the reel came inside the window. Clears the cast either way. */
+    public boolean reel(int tier,Set<String> flags,long now){
+        String pre="gx:"+name()+":"+tier+":";Optional<String> f=flags.stream().filter(x->x.startsWith(pre)).findFirst();
+        flags.removeIf(x->x.startsWith("gx:"));if(f.isEmpty())return false;
+        long at=Long.parseLong(f.get().substring(pre.length()));return now>=at-SLACK&&now<=at+WINDOW+SLACK;
+    }
+    public String bonus(int tier,Set<String> flags){if(number(flags,"item"+tier)>=999)return "";put(flags,"item"+tier,number(flags,"item"+tier)+1);
+        return switch(this){case FISHING->" A clean catch! +1 "+materials[tier]+".";case MINING->" A clean strike! +1 "+materials[tier]+".";case FORAGING->" A clean cut! +1 "+materials[tier]+".";};}
     public String gather(int tier,Player p,Set<String> flags,Set<String> cleared,Random random){
         return gather(tier,p,flags,cleared,random,false);
     }

@@ -10,8 +10,16 @@
   ],
   "highlights": [
     {
-      "title": "Cooking at the inn",
+      "title": "Hands-on gathering",
       "commit": "HEAD",
+      "tags": [
+        "life"
+      ],
+      "text": "Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before."
+    },
+    {
+      "title": "Cooking at the inn",
+      "commit": "bf513e9",
       "tags": [
         "life",
         "towns"
