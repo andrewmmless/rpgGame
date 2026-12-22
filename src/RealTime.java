@@ -14,6 +14,8 @@ final class RealTime {
     static final long GRACE=250;
     /** A dodge avoids a strike that lands up to WINDOW ms later; within PERFECT ms it also opens a counter. */
     static final long WINDOW=450, PERFECT=180;
+    /** Network slack: a press that arrives this much before its timer is ready still counts, so lag never eats a swing. */
+    static final long SLACK=150;
     static final long SWING=500, DODGE_COOLDOWN=650, POTION=1500, ABILITY_LOCK=1000, MIN_COOLDOWN=1500;
     /** A fight left alone this long restarts its clock instead of resolving a pile of missed strikes. */
     static final long STALE=12000;

@@ -30,6 +30,12 @@ class RealTimeFightTest {
         g.command("act","dodge");assertThrows(IllegalArgumentException.class,()->g.command("act","dodge"),"dodges have a cooldown");
     }
 
+    @Test void aSwingArrivingALittleEarlyStillCounts(){
+        GameSession g=disciple(PlayerClass.WARRIOR,3);g.command("tutorial","");g.command("act","tick");
+        g.command("act","swing");now+=RealTime.SWING-RealTime.SLACK+10;
+        int before=g.snapshot().battle().health();g.command("act","swing");assertTrue(g.snapshot().battle().health()<before,"network slack: the early swing lands");
+        now+=RealTime.SWING-RealTime.SLACK-60;assertThrows(IllegalArgumentException.class,()->g.command("act","swing"),"but spamming is still limited");
+    }
     @Test void abilitiesUseSecondsAndClassicCommandsStillWork(){
         GameSession g=disciple(PlayerClass.MAGE,2);g.command("tutorial","");g.command("act","tick");
         Ability a=g.player().getAvailableAbilities().get(0);

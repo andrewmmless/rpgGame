@@ -389,7 +389,7 @@ public final class GameSession {
         if(beats(now))return;
         CombatResult r=null;int before=enemy.getHealth();
         if(value.equals("swing")){
-            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             boolean counter=claimed.remove("rt:open");
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
             r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(counter?RealTime.rule(area).counter():1)*cls);
@@ -399,7 +399,7 @@ public final class GameSession {
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
         }else if(value.equals("charge")){
-            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
             boolean counter=claimed.remove("rt:open");
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
@@ -413,7 +413,7 @@ public final class GameSession {
             Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
             require(a!=null,"Unknown technique.");
             require(now>=RealTime.get(claimed,"cd:"+id),a.name()+" is not ready.");
-            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             int fc=Moves.flowCost(a,claimed);boolean ult=Moves.of(id).role().equals("ultimate");
             require(RealTime.flow(claimed)>=fc,"Build Flow with strikes first ("+fc+" needed).");
             require(!ult||RealTime.get(claimed,"ult")==0,a.name()+" can only be used once per fight.");
@@ -435,7 +435,7 @@ public final class GameSession {
             RouteHazard hz=hazard();
             require(hz!=null&&hz.hasAction(),"No mission objective here.");
             require(!player.hasStatus(StatusEffect.Kind.STUN),"You are stunned.");
-            require(now>=RealTime.get(claimed,"swing"),"Too fast.");
+            require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(!claimed.contains("rt:work"),"Already at work.");
             claimed.add("rt:work");RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
             if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));

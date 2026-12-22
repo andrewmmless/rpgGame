@@ -96,18 +96,25 @@ class LiveFight{
   near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
   /** Charged strike (C): a short gathering ring, then one heavy blow that costs a Flow pip. */
   charge(){
-    if(this.over||this.charging)return;const now=performance.now();if(now<this.swingAt-40)return;
+    if(this.over||this.charging||this.stepping)return;const now=performance.now();if(now<this.swingAt-40){this.buffer(()=>this.charge());return;}
     if((game.action?.flow||0)<1){FX.sfx('deny');flash('A charged strike needs 1 Flow.');return;}
-    if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
+    if(!this.near()){this.stepIn(()=>this.charge());return;}
     this.charging=true;this.swingAt=now+1400;
     const ring=this.s.add.circle(this.hero.x,this.hero.y-20,60,0xffd24a,0).setStrokeStyle(4,0xffd24a).setDepth(45);
     if(artReady(this.s,'fx-charge-ring')){ring.setStrokeStyle(0);artPuff(this.s,'fx-charge-ring',this.hero.x,this.hero.y-20,150,44,70,{add:true});}
     this.s.tweens.add({targets:ring,scale:.2,alpha:.9,duration:420,onComplete:()=>{ring.destroy();this.charging=false;if(this.over)return;
       moveFx(this.s,this.hero,this.foe,'slash','finisher','');FX.sfx('hit');this.swingAt=performance.now()+900;this.send('charge');}});
   }
+  /** A press a little early is remembered and fires the moment the swing is ready, instead of being dropped. */
+  buffer(fn){const wait=this.swingAt-40-performance.now();if(wait>380||this.buffered)return;this.buffered=true;this.s.time.delayedCall(Math.max(0,wait)+5,()=>{this.buffered=false;if(!this.over)fn();});}
+  /** Out of reach but close: step in to the foe instead of refusing the strike. */
+  stepIn(then){const dx=this.foe.x-this.hero.x,dy=this.foe.y-this.hero.y;if(Math.abs(dx)>this.gap()+260||Math.abs(dy)>200){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return false;}
+    if(this.stepping)return false;this.stepping=true;const dir=dx>0?1:-1;
+    if(this.htw){this.htw.stop();this.htw=null;}
+    this.s.tweens.add({targets:this.hero,x:this.foe.x-dir*(this.gap()+10),y:Math.abs(dy)<90?this.hero.y:this.foe.y-Math.sign(dy)*60,duration:120,ease:'Quad.easeOut',onComplete:()=>{this.stepping=false;if(!this.over)then();}});return true;}
   strike(){
-    if(this.over)return;const now=performance.now();if(now<this.swingAt-40)return;
-    if(!this.near()){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return;}
+    if(this.over||this.stepping)return;const now=performance.now();if(now<this.swingAt-40){this.buffer(()=>this.strike());return;}
+    if(!this.near()){this.stepIn(()=>this.strike());return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
     if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
     const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
