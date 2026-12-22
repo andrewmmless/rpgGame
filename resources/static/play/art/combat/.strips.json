@@ -1,11 +1,4 @@
 {
-"fx-counter.png": {
-"frames": 4,
-"fw": 245,
-"fh": 255,
-"cx": 0.5,
-"ch": 253
-},
 "fx-dodge-trail.png": {
 "frames": 4,
 "fw": 256,
@@ -20,20 +13,6 @@
 "cx": 0.498,
 "ch": 88
 },
-"fx-enemy-windup.png": {
-"frames": 4,
-"fw": 217,
-"fh": 220,
-"cx": 0.5,
-"ch": 216
-},
-"fx-perfect-dodge.png": {
-"frames": 4,
-"fw": 196,
-"fh": 233,
-"cx": 0.536,
-"ch": 197
-},
 "fx-breakthrough.png": {
 "frames": 4,
 "fw": 438,
@@ -47,41 +26,6 @@
 "fh": 181,
 "cx": 0.511,
 "ch": 173
-},
-"fx-realm-auras.png": {
-"frames": 6,
-"fw": 247,
-"fh": 187,
-"cx": 0.551,
-"ch": 164
-},
-"fx-charge-ring.png": {
-"frames": 6,
-"fw": 181,
-"fh": 183,
-"cx": 0.5,
-"ch": 179
-},
-"fx-hit-crit.png": {
-"frames": 6,
-"fw": 156,
-"fh": 186,
-"cx": 0.49,
-"ch": 182
-},
-"fx-hit-sparks.png": {
-"frames": 5,
-"fw": 141,
-"fh": 136,
-"cx": 0.433,
-"ch": 78
-},
-"fx-move-bash.png": {
-"frames": 6,
-"fw": 166,
-"fh": 146,
-"cx": 0.482,
-"ch": 78
 },
 "fx-move-blades.png": {
 "frames": 8,
@@ -103,13 +47,6 @@
 "fh": 151,
 "cx": 0.269,
 "ch": 50
-},
-"fx-move-focus.png": {
-"frames": 6,
-"fw": 178,
-"fh": 165,
-"cx": 0.5,
-"ch": 161
 },
 "fx-move-guard.png": {
 "frames": 6,
@@ -181,41 +118,6 @@
 "cx": 0.505,
 "ch": 171
 },
-"fx-shield-break.png": {
-"frames": 8,
-"fw": 188,
-"fh": 182,
-"cx": 0.5,
-"ch": 153
-},
-"fx-ult-dawn-verdict.png": {
-"frames": 10,
-"fw": 356,
-"fh": 184,
-"cx": 0.5,
-"ch": 182
-},
-"fx-ult-heavens-ruin.png": {
-"frames": 10,
-"fw": 351,
-"fh": 180,
-"cx": 0.524,
-"ch": 176
-},
-"fx-ult-mountain-falls.png": {
-"frames": 10,
-"fw": 359,
-"fh": 192,
-"cx": 0.499,
-"ch": 178
-},
-"fx-ult-unseen-hundred.png": {
-"frames": 10,
-"fw": 384,
-"fh": 192,
-"cx": 0.595,
-"ch": 155
-},
 "natal-blade.png": {
 "frames": 4,
 "fw": 92,
@@ -243,5 +145,103 @@
 "fh": 93,
 "cx": 0.505,
 "ch": 62
+},
+"fx-charge-ring.png": {
+"frames": 6,
+"fw": 156,
+"fh": 90,
+"cx": 0.452,
+"ch": 51
+},
+"fx-counter.png": {
+"frames": 6,
+"fw": 192,
+"fh": 192,
+"cx": 0.544,
+"ch": 31
+},
+"fx-enemy-windup.png": {
+"frames": 6,
+"fw": 136,
+"fh": 117,
+"cx": 0.507,
+"ch": 99
+},
+"fx-hit-crit.png": {
+"frames": 6,
+"fw": 192,
+"fh": 192,
+"cx": 0.557,
+"ch": 47
+},
+"fx-hit-sparks.png": {
+"frames": 6,
+"fw": 192,
+"fh": 192,
+"cx": 0.557,
+"ch": 25
+},
+"fx-move-bash.png": {
+"frames": 6,
+"fw": 192,
+"fh": 192,
+"cx": 0.549,
+"ch": 21
+},
+"fx-move-focus.png": {
+"frames": 6,
+"fw": 156,
+"fh": 93,
+"cx": 0.522,
+"ch": 59
+},
+"fx-perfect-dodge.png": {
+"frames": 6,
+"fw": 149,
+"fh": 92,
+"cx": 0.477,
+"ch": 88
+},
+"fx-realm-auras.png": {
+"frames": 6,
+"fw": 121,
+"fh": 110,
+"cx": 0.488,
+"ch": 101
+},
+"fx-shield-break.png": {
+"frames": 8,
+"fw": 168,
+"fh": 83,
+"cx": 0.524,
+"ch": 75
+},
+"fx-ult-dawn-verdict.png": {
+"frames": 10,
+"fw": 314,
+"fh": 143,
+"cx": 0.497,
+"ch": 120
+},
+"fx-ult-heavens-ruin.png": {
+"frames": 10,
+"fw": 231,
+"fh": 105,
+"cx": 0.424,
+"ch": 44
+},
+"fx-ult-mountain-falls.png": {
+"frames": 10,
+"fw": 311,
+"fh": 89,
+"cx": 0.437,
+"ch": 26
+},
+"fx-ult-unseen-hundred.png": {
+"frames": 10,
+"fw": 316,
+"fh": 135,
+"cx": 0.603,
+"ch": 110
 }
 }

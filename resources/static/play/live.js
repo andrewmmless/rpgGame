@@ -187,7 +187,7 @@ class LiveFight{
     const tellTime=this.next==='HEAVY'?900:650,tellOn=this.danger&&until>0&&until<tellTime;
     this.ring.setVisible(tellOn&&!this.ringArt);if(this.ringArt)this.ringArt.setVisible(tellOn);
     if(this.foe.pose)this.foe.pose(now<this.foeHit?2:now<this.foeHurt?3:tellOn?1:0);
-    if(tellOn&&this.windFx!==this.strikeAt){this.windFx=this.strikeAt;artPuff(this.s,'fx-enemy-windup',this.foe.x,this.foe.y-this.foe.displayHeight*.35,90,this.foe.depth+.01,tellTime/4,{add:true});}
+    if(tellOn&&this.windFx!==this.strikeAt){this.windFx=this.strikeAt;artPuff(this.s,'fx-enemy-windup',this.foe.x,this.foe.y-this.foe.displayHeight*.35,90,this.foe.depth+.01,tellTime/((ART_FILES['fx-enemy-windup']||{}).frames||4),{add:true});}
     if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(this.next==='HEAVY'?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(this.next==='HEAVY'?7:4,until<RT_GRACE+200?0xffe08a:0xff5a3a,.5+.5*(1-f));
       if(!this.foe.animated||this.next==='HEAVY')this.foe.setTint(this.next==='HEAVY'?0xff8080:0xffa0a0);}

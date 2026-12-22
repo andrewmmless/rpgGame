@@ -68,9 +68,7 @@ bldg-stupa.png
 bldg-tea-garden.png
 bldg-wind-bell-shrine.png
 boss-admiral-mok.png
-boss-ashen-moon-envoy.png
 boss-ashen-moon-sovereign-2.png
-boss-ashen-moon-sovereign.png
 boss-cave-salamander.png
 boss-celestial-guardian.png
 boss-cliff-ape-matriarch.png
@@ -86,7 +84,6 @@ enemy-ashen-moon-elite.png
 enemy-cliff-ape.png
 enemy-cloud-spirit.png
 enemy-corrupted-monk.png
-enemy-demon-tiger.png
 enemy-elder-fox.png
 enemy-hungry-ghost.png
 enemy-jade-serpent.png
@@ -146,7 +143,6 @@ npc-hermit-un.png
 npc-innkeeper-mun.png
 npc-knight-aldric.png
 npc-master-hundred-venoms.png
-npc-matriarch-crimson-lotus.png
 npc-merchant-bertram.png
 npc-novice-hwa.png
 npc-old-hyun.png
@@ -320,3 +316,7 @@ life-horse-grazing.png
 prop-horse-trough.png
 bridge-stone-long-v2.png
 bridge-wood-plank-v2.png
+boss-ashen-moon-envoy.png
+boss-ashen-moon-sovereign.png
+enemy-demon-tiger.png
+npc-matriarch-crimson-lotus.png

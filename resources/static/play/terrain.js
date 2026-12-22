@@ -6,8 +6,10 @@
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
 // Cells of each ground-v2 sheet, calmest first (lowest contrast), measured from the pictures. Regenerate if a sheet is replaced.
 const GROUND_QUIET={"ground-v2-barrens":[11,3,7,10,14,15,13,12,8,2,9,6,0,1,4,5],"ground-v2-cloudfoot":[13,14,12,10,3,11,15,7,2,9,6,8,5,1,4,0],"ground-v2-coast":[11,4,10,2,1,5,15,9,6,13,7,0,14,3,8,12],"ground-v2-crown-grass":[10,13,1,2,11,9,5,4,12,6,8,7,14,0,3,15],"ground-v2-fens":[10,6,9,1,14,13,5,2,11,7,8,12,3,15,4,0],"ground-v2-heath":[2,13,9,8,12,3,1,6,14,5,10,7,4,15,0,11],"ground-v2-highland-rock":[15,4,11,5,14,1,7,0,8,2,6,10,9,12,3,13],"ground-v2-jade-gorge":[4,1,5,15,14,10,8,2,11,9,0,6,3,7,12,13],"ground-v2-march":[11,15,7,2,3,10,1,14,6,9,8,13,0,5,12,4],"ground-v2-ridge":[7,11,2,6,1,3,15,14,8,10,9,0,4,5,13,12],"ground-v2-sect-stone":[0,15,4,14,5,1,11,13,12,7,8,6,2,9,10,3],"ground-v2-water":[15,1,0,14,11,7,10,6,8,4,9,2,5,3,12,13],"ground-v2-woods":[5,9,2,8,6,1,4,10,15,3,13,7,14,11,12,0]};
-function v2(n,old){return artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
-const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.24,X0:360,X1:440,FADE:12,
+/* Part 11 calm ground (ground-v3) first, then Part 10 (ground-v2), then the oldest sheet. */
+function v2(n,old){return artOk('ground-v3-'+n)?'ground-v3-'+n:artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
+const GROUND_RE=/^ground-v[23]-(?!objects-|border-|shore)/;
+const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.1,SHORE:'ground-v3-shore',X0:360,X1:440,FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
   // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
@@ -31,13 +33,20 @@ class PaintedGround{
   cellFor(x,y){
     const h=this.hash(x,y)%4;
     if(this.water(x,y))return [PG.WATER,-1];
-    if(!this.road(x,y))return [this.fillSheet(x,y),-1];
+    if(!this.road(x,y)){const sh=this.shoreCell(x,y);return sh>=0?[PG.SHORE,sh]:[this.fillSheet(x,y),-1];}
     if(!this.inZone(x))return [this.roadSheet(x),-1];
     const R=(dx,dy)=>this.road(x+dx,y+dy)||!this.inZone(x+dx),t=!R(0,-1),b=!R(0,1),l=!R(-1,0),r=!R(1,0);let f;
     if(t&&l)f=8;else if(t&&r)f=9;else if(b&&l)f=10;else if(b&&r)f=11;
     else if(t)f=4;else if(b)f=5;else if(l)f=6;else if(r)f=7;
     else if(!R(-1,-1))f=12;else if(!R(1,-1))f=13;else if(!R(-1,1))f=14;else if(!R(1,1))f=15;else f=-1;
     return [PG.ROAD_MARCH,f];
+  }
+  /** Which ground-v3-shore cell a land tile beside water takes, or -1. */
+  shoreCell(x,y){
+    if(!artOk(PG.SHORE))return -1;const w=(dx,dy)=>this.water(x+dx,y+dy),t=w(0,-1),r=w(1,0),b=w(0,1),l=w(-1,0);
+    if(t&&l)return 8;if(t&&r)return 9;if(b&&r)return 10;if(b&&l)return 11;
+    if(t)return 4;if(r)return 5;if(b)return 6;if(l)return 7;
+    if(w(-1,-1))return 12;if(w(1,-1))return 13;if(w(1,1))return 14;if(w(-1,1))return 15;return -1;
   }
   /** Make sure a sheet is loaded and cut into 16 cells. False means: not yet, ask again later. */
   have(name){
@@ -51,7 +60,8 @@ class PaintedGround{
       if(!t.has('c15')){
         for(let i=0;i<16;i++)t.add('c'+i,0,(i%4)*128,Math.floor(i/4)*128,128,128);
         for(let v=0;v<4;v++)for(let sx=0;sx<4;sx++)for(let sy=0;sy<4;sy++)t.add('s'+v+'_'+sx+'_'+sy,0,(v%4)*128+sx*32,sy*32,32,32);
-        if(/^ground-v2-/.test(name))for(let k=0;k<16;k++)for(let sx=0;sx<2;sx++)for(let sy=0;sy<2;sy++)t.add('h'+k+'_'+sx+'_'+sy,0,(k%4)*128+sx*64,Math.floor(k/4)*128+sy*64,64,64);
+        if(GROUND_RE.test(name))for(let k=0;k<16;k++)for(let sx=0;sx<2;sx++)for(let sy=0;sy<2;sy++)t.add('h'+k+'_'+sx+'_'+sy,0,(k%4)*128+sx*64,Math.floor(k/4)*128+sy*64,64,64);
+        if(/^ground-v3-objects-/.test(name))for(let k=0;k<8;k++)t.add('o'+k,0,k*64,0,64,64);
       }
       this.stamp[name]=sc.make.image({key:artKey(name),frame:'c0',add:false}).setOrigin(0).setScale(PG.PX/128);
     }
@@ -60,7 +70,12 @@ class PaintedGround{
   /** One tile of a fill: the world is cut into 4x4-tile blocks, each showing one fill cell (random variant and flip), so the painting reads at a larger scale and does not repeat every tile. */
   fill(rt,name,x,y,px,py,alpha){
     const B=PG.BLOCK;
-    if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (mirrored at random) per 4x4 block is enough. Turning cells would tip the upright plants and the waves sideways.
+    if(/^ground-v3-/.test(name)){ // Part 11 calm ground is one seamless painting: tile it continuously (8x8 tiles of 64 px), never cut and flipped, so no blocks show
+      const c=((x%8)+8)%8,r=((y%8)+8)%8;
+      const im=this.stamp[name].setFrame('h'+((r>>1)*4+(c>>1))+'_'+(c&1)+'_'+(r&1)).setScale(PG.PX/64).setAlpha(alpha).setFlip(false,false);
+      rt.batchDraw(im,px,py);return;
+    }
+    if(GROUND_RE.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (mirrored at random) per 4x4 block is enough. Turning cells would tip the upright plants and the waves sideways.
       // Against the visible lattice: each row of blocks is shifted sideways by its own amount (so blocks never line up in columns),
       // and seven blocks in ten use one of the sheet's five calmest cells, so the big motifs (boulders, shrubs) appear scattered instead of in rows.
       // One painted cell covers 2x2 tiles (it used to cover 4x4, which drew boulders and bushes bigger than the houses),
@@ -78,11 +93,13 @@ class PaintedGround{
     lay(0,0,0,alpha);lay(2,2,-1,alpha*.3);
   }
   /** Scatter decals (tufts, pebbles, leaves) for a ground: about one tile in nine carries one, never on roads, water or town floors. */
-  decalSheets(need){const m={};for(const n of need)if(/^ground-v2-/.test(n)&&!/water/.test(n)){const d='decals-'+n.slice(10);if(artOk(d)&&this.have(d))m[n]=d;}return m;}
+  decalSheets(need){const m={};for(const n of need)if(GROUND_RE.test(n)&&!/water/.test(n)){const d=this.decalName(n);if(d&&this.have(d))m[n]=d;}return m;}
+  /** Part 11 scatter objects (8 cells of 64 px) for a v3 ground, else the Part 10 decal sheet. */
+  decalName(n){const o='ground-v3-objects-'+n.slice(10),d='decals-'+n.slice(10);return /^ground-v3-/.test(n)&&artOk(o)?o:artOk(d)?d:null;}
   scatter(rt,decals,x,y,px,py,h){
-    const sheet=this.fillSheet(x,y),d=decals[sheet];if(!d||(h%24)!==0)return;
-    const k=(h>>>5)%16,jx=((h>>>9)%24)-4,jy=((h>>>14)%24)-4;
-    const im=this.stamp[d].setFrame('c'+k).setScale(.3).setAlpha(.9).setFlip(!!(h&1024),false);
+    const sheet=this.fillSheet(x,y),d=decals[sheet];if(!d||(h%(/^ground-v3-objects-/.test(d)?14:24))!==0)return;
+    const obj=/^ground-v3-objects-/.test(d),k=obj?(h>>>5)%8:(h>>>5)%16,jx=((h>>>9)%24)-4,jy=((h>>>14)%24)-4;
+    const im=this.stamp[d].setFrame((obj?'o':'c')+k).setScale(obj?.55:.3).setAlpha(.95).setFlip(!!(h&1024),false);
     rt.batchDraw(im,px+jx-16,py+jy-16);
   }
   draw(rt,name,f,px,py,alpha,h){
@@ -105,8 +122,8 @@ class PaintedGround{
         search:for(const d of [1,2])for(const [dx,dy] of PG.AROUND){const o=this.fillSheet(x+dx*d,y+dy*d);if(o!==sheet){mix=o;ma=(d===1?.42:.18)*(.8+.4*((this.hash(x*3+dx,y*5+dy)&7)/7));need.add(o);break search;}}}
       tiles.push([i,j,x,y,sheet,f,under,k,mix,ma]);}
     if(!tiles.length)return null;
-    for(const n of [...need])if(/^ground-v2-/.test(n)&&!/water/.test(n)&&artOk('decals-'+n.slice(10)))need.add('decals-'+n.slice(10));
-    for(const name of need)if(!this.have(name))return undefined; // wait for the sheet
+    for(const n of [...need])if(GROUND_RE.test(n)&&!/water/.test(n)){const d=this.decalName(n);if(d)need.add(d);}
+    {let wait=false;for(const name of need)if(!this.have(name))wait=true;if(wait)return undefined;} // ask for every missing sheet at once, then wait
     const rt=this.s.add.renderTexture(cx*n*this.S,cy*n*this.S,n*PG.PX,n*PG.PX).setOrigin(0).setScale(this.S/PG.PX).setDepth(.05);
     const decals=this.decalSheets(need);
     rt.beginDraw(); // one framebuffer bind for the whole chunk, not one per tile (each bind stalls the GPU)

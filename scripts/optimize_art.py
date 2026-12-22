@@ -175,7 +175,7 @@ def main():
                 webp = os.path.join(d, name + '.webp')
                 if not os.path.exists(webp) or os.path.getmtime(webp) < os.path.getmtime(path):
                     # scatter decals keep their transparency; ground sheets are opaque
-                    (im.convert('RGBA') if name.startswith('decals-') else im.convert('RGB')).save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
+                    (im.convert('RGBA') if name.startswith(('decals-', 'ground-v3-objects-')) else im.convert('RGB')).save(webp, 'WEBP', quality=90, alpha_quality=100, method=6)
                     changed += 1
                 w, h = im.size
                 manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
@@ -189,6 +189,10 @@ def main():
                 manifest[name] = {'src': f'/play/art/{folder}/{name}.webp', 'w': w, 'h': h}
             elif strip_frames(name):
                 n = strip_frames(name)
+                # Part 11 and later effects come on an exact grid (192 px cells, 384 px for ultimates): cut them by that grid
+                gw = 384 if name.startswith('fx-ult-') else 192
+                if name.startswith('fx-') and im.size[1] == 192 and im.size[0] % gw == 0 and fn not in (json.load(open(os.path.join(d, '.strips.json'))) if os.path.exists(os.path.join(d, '.strips.json')) else {}):
+                    n = im.size[0] // gw
                 meta_path = os.path.join(d, '.strips.json')
                 metas = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
                 if fn not in metas:
