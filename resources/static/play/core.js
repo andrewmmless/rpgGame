@@ -108,7 +108,7 @@ const ENEMY_FRAME={rat:120,wolf:123,boar:124,spider:122,orc:112,knight:97,skelet
 function kload(scene,noHero){
   if(!scene.textures.exists('kt'))scene.load.spritesheet('kt','/play/art/kenney/town.png',{frameWidth:16,frameHeight:16});
   if(!scene.textures.exists('kd'))scene.load.spritesheet('kd','/play/art/kenney/dungeon.png',{frameWidth:16,frameHeight:16});
-  if(!noHero&&game.player&&game.player.type)artNeed(scene,heroArtAll(game.player.type));
+  if(!noHero&&game.player&&game.player.type){artNeed(scene,heroArtCore(game.player.type));artLater(scene,heroArtAll(game.player.type));}
 }
 function kfix(scene){for(const k of ['kt','kd'])if(scene.textures.exists(k))scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);}
 const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};

@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 227
+- commits: 233
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 11655
-- testLines: 2404
+- linesOfCode: 11685
+- testLines: 2429
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Part 11 art and faster loading. The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -105,6 +106,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `d2a1739` 2026-12-22 Faster return visits: game scripts cached for a year under a content hash
+- `6db1f70` 2026-12-22 Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects
+- `58200cf` 2026-12-22 Merge remote-tracking branch 'origin/claude/amazing-cannon-q0p743' into claude/amazing-cannon-q0p743
+- `2d82133` 2026-12-22 Combat feel: no dropped strikes
+- `deae201` 2026-12-21 Restyle Wayfarer Part 11 art and terrain
+- `c252cae` 2026-12-22 History: real hash
 - `6f11814` 2026-12-22 History: big towns, calmer ground, Nine Peaks classes
 - `dd42249` 2026-12-22 Overworld towns at walk-in size again; calmer ground
 - `6897797` 2026-12-21 Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body

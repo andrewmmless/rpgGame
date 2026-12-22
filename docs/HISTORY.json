@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 227,
+    "commits": 233,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 11655,
-    "testLines": 2404,
+    "linesOfCode": 11685,
+    "testLines": 2429,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Part 11 art and faster loading",
+      "commit": "HEAD",
+      "tags": [
+        "art",
+        "performance"
+      ],
+      "text": "The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1848,6 +1857,36 @@
       "hash": "6f11814",
       "date": "2026-12-22",
       "subject": "History: big towns, calmer ground, Nine Peaks classes"
+    },
+    {
+      "hash": "c252cae",
+      "date": "2026-12-22",
+      "subject": "History: real hash"
+    },
+    {
+      "hash": "deae201",
+      "date": "2026-12-21",
+      "subject": "Restyle Wayfarer Part 11 art and terrain"
+    },
+    {
+      "hash": "2d82133",
+      "date": "2026-12-22",
+      "subject": "Combat feel: no dropped strikes"
+    },
+    {
+      "hash": "58200cf",
+      "date": "2026-12-22",
+      "subject": "Merge remote-tracking branch 'origin/claude/amazing-cannon-q0p743' into claude/amazing-cannon-q0p743"
+    },
+    {
+      "hash": "6db1f70",
+      "date": "2026-12-22",
+      "subject": "Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects"
+    },
+    {
+      "hash": "d2a1739",
+      "date": "2026-12-22",
+      "subject": "Faster return visits: game scripts cached for a year under a content hash"
     }
   ]
 }

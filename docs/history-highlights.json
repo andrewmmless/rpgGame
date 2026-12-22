@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Part 11 art and faster loading",
+      "commit": "HEAD",
+      "tags": [
+        "art",
+        "performance"
+      ],
+      "text": "The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once."
+    },
+    {
       "title": "Big towns and calmer ground on the map",
       "commit": "dd42249",
       "tags": [

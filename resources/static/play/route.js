@@ -56,7 +56,7 @@ async function run(scene,action,value){
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
 class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
-  preload(){kload(this);artNeed(this,[...fxNames(),backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.nextEnemy?enemyArtAll(game.nextEnemy,enemyKind(game.nextEnemy)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup','ui-telegraph-ring','ui-damage-digits']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artLater(this,[...fxNames(),'fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup']);artNeed(this,[backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.nextEnemy?enemyArtAll(game.nextEnemy,enemyKind(game.nextEnemy)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['ui-telegraph-ring','ui-damage-digits','ui-flow-pips']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   // the painted region behind the road: mirrored copies side by side, scrolling slower than the road
   paintSky(bottom,WW){
     const n=backdropName();if(!artReady(this,n))return false;

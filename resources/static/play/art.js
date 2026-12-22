@@ -51,6 +51,10 @@ function heroArtName(type,walk,home){
 }
 const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4',cast:'hero-'+b+'-cast4',heavy:'hero-'+b+'-heavy4',ult:'hero-'+b+'-ult6'};};
 const heroArtAll=type=>[heroArtName(type),heroArtName(type,true),...Object.values(heroAnim(type))];
+/* What a scene needs before it can show the hero: standing, walking, striking, dodging and getting hit. The big cast, heavy and ultimate strips load after the scene starts. */
+const heroArtCore=type=>{const A=heroAnim(type);return [heroArtName(type),heroArtName(type,true),A.walk,A.attack,A.dodge,A.hurt];};
+/* Call in preload: these load in the background once the scene is up (effects, big strips), so they never delay the first frame. Code that uses them already checks artReady. */
+function artLater(scene,names){const want=[].concat(names).filter(n=>n&&artOk(n));if(!want.length)return;scene.events.once('create',()=>scene.time.delayedCall(50,()=>artLoad(scene,want)));}
 // Show one picture (or one frame of a strip) with the feet on the same spot. h: body height on screen; foot: feet below y.
 function artPose(img,n,frame,h,foot){
   const f=ART_FILES[n];

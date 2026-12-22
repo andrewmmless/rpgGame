@@ -83,7 +83,7 @@ class UIScene extends Phaser.Scene{
         if(artReady(this,hp)){add(this.add.image(30,y0+10,artKey(hp)).setOrigin(0).setDisplaySize(36,36));g.lineStyle(2,GOLD,1).strokeRect(30,y0+10,36,36);nx=76;
           const ti=asc?(asc.tiers||[]).indexOf(asc.tier):-1;
           if(ti>=0&&artReady(this,'realm-badges'))add(this.add.image(62,y0+44,artKey('realm-badges'),ti).setDisplaySize(20,20));}
-        else if(!this.porWait&&artOk(hp)){this.porWait=true;artLoad(this,[hp,'realm-badges'],()=>{this.porWait=false;this.draw();});}
+        else if(!this.porWait&&artOk(hp)){this.porWait=true;artLoad(this,[hp,...(game.ascension&&game.ascension.tier?['realm-badges']:[])],()=>{this.porWait=false;this.draw();});}
         text(nx,y0+16,pl.name+'  ·  '+classLabel(pl.type)+'  ·  '+(asc?asc.title+(asc.atWall?' · Insight '+asc.insight+'/'+asc.need:''):'Lv '+pl.level),20,GOLDS,true);
         add(this.add.image(W-262,y0+28,'atlas-coin').setScale(2.3));
         text(W-248,y0+17,pl.coins+' coins',17,CREAM,false);
