@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 242,
+    "commits": 243,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Townsfolk bonds",
-      "commit": "HEAD",
-      "tags": [
-        "life",
-        "towns"
-      ],
-      "text": "Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -701,6 +692,16 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Townsfolk bonds",
+      "commit": "cfa1e69",
+      "tags": [
+        "life",
+        "towns"
+      ],
+      "text": "Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake.",
+      "date": "2026-12-22"
     },
     {
       "title": "Hands-on gathering",
@@ -1969,6 +1970,11 @@
     },
     {
       "hash": "3c41e8d",
+      "date": "2026-12-22",
+      "subject": "Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake"
+    },
+    {
+      "hash": "cfa1e69",
       "date": "2026-12-22",
       "subject": "Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake"
     }
