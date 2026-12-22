@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 249
+- commits: 250
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 12057
+- linesOfCode: 12063
 - testLines: 2612
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Enemies that fight from range. Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -113,6 +114,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `b3b4dce` 2026-12-22 History: commit hash for the combos entry
 - `a53c672` 2026-12-22 Combat: two-hit combos, hotbar icons load at once, painted kiln and weir
 - `f14ccdb` 2026-12-22 History: commit hash for the combat rhythm entry
 - `0d79971` 2026-12-22 Combat: enemy attack rhythm, staggers, directional dodges

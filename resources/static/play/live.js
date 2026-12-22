@@ -29,7 +29,7 @@ class LiveFight{
     this.shTxt=s.add.text(0,0,'',txt(13,'#9ad8ff')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
     this.lines=[];
-    this.foeKey=LiveFight.key();
+    this.foeKey=LiveFight.key();this.isRanged=this.ranged();
     this.hz=s.add.text(s.cameras.main.width-14,64,'',{align:'right',fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',backgroundColor:'#1a120cdd',padding:{x:10,y:6},stroke:'#000',strokeThickness:2,lineSpacing:3}).setOrigin(1,0).setScrollFactor(0).setDepth(60);
     const kb=s.input.keyboard;
     kb.on('keydown-SPACE',()=>this.strike());kb.on('keydown-C',()=>this.charge());kb.on('keydown-SHIFT',()=>this.dodge());kb.on('keydown-K',()=>this.dodge());kb.on('keydown-E',()=>this.work());
@@ -96,6 +96,8 @@ class LiveFight{
   num(x,y,n,tint,color){if(!digitPop(this.s,x,y,n,tint))this.pop(x,y,(color==='#ff6b6b'?'-':'')+n,color);}
   pop(x,y,t,color,size=26){const o=this.s.add.text(x,y,t,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(70);
     this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
+  /** Casters, scouts and spirits fight from range: they keep their distance and fire a bolt that lands with the blow. */
+  ranged(){const n=game.enemy?.name||'';return !game.enemy?.boss&&/scout|cultist|acolyte|elemental|harpy|archer|wraith|witch|sorcer|spirit|ghost|shade|adept|monk of|talisman/i.test(n);}
   gap(){return Math.max(game.enemy.boss?130:110,this.foe.displayWidth*.5+45);}
   near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
   /** Charged strike (C): a short gathering ring, then one heavy blow that costs a Flow pip. */
@@ -195,16 +197,20 @@ class LiveFight{
     s.hshadow.setPosition(this.hero.x,this.hero.y+26);
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
-    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*this.gap(),ty=this.hero.y-4;
+    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;
       this.foe.x+=Phaser.Math.Clamp(tx-this.foe.x,-1,1)*Math.min(Math.abs(tx-this.foe.x),95*dt/1000);
       this.foe.y+=Phaser.Math.Clamp(ty-this.foe.y,-1,1)*Math.min(Math.abs(ty-this.foe.y),70*dt/1000);}
     this.foe.setFlipX(side>0);
+    if(until<=0&&this.lunged<this.strikeAt&&this.danger&&this.isRanged){this.lunged=this.strikeAt;this.foeHit=now+200;}
     if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;this.foeHit=now+260;
       const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*this.gap()*.5,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
     // Telegraph: a ring closes on the hero and reaches it as the blow lands.
     const tellTime=game.action?.tell||650,heavyHit=!!game.action?.heavy,tellOn=this.danger&&until>0&&until<tellTime&&!(game.action?.staggered&&until>tellTime-80);
     this.ring.setVisible(tellOn&&!this.ringArt);if(this.ringArt)this.ringArt.setVisible(tellOn);
     if(this.foe.pose)this.foe.pose(now<this.foeHit?2:now<this.foeHurt?3:tellOn?1:0);
+    if(tellOn&&this.isRanged&&this.boltAt!==this.strikeAt){this.boltAt=this.strikeAt; // the bolt leaves the foe and arrives as the blow lands
+      const b=this.s.add.circle(this.foe.x,this.foe.y-this.foe.displayHeight*.35,heavyHit?11:8,heavyHit?0xff5a3a:0xffb04a,.95).setDepth(44).setStrokeStyle(3,0xfff0c0,.8);
+      this.s.tweens.add({targets:b,x:()=>this.hero.x,y:()=>this.hero.y-24,duration:Math.max(120,until),ease:'Sine.easeIn',onComplete:()=>{artPuff(this.s,'fx-hit-sparks',b.x,b.y,50,45,40,{add:true});b.destroy();}});}
     if(tellOn&&this.windFx!==this.strikeAt){this.windFx=this.strikeAt;artPuff(this.s,'fx-enemy-windup',this.foe.x,this.foe.y-this.foe.displayHeight*.35,90,this.foe.depth+.01,tellTime/((ART_FILES['fx-enemy-windup']||{}).frames||4),{add:true});}
     if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(heavyHit?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(heavyHit?7:4,until<RT_GRACE+200?0xffe08a:heavyHit?0xff3a2a:0xffa040,.5+.5*(1-f)); // quick jabs orange, heavy blows red

@@ -10,17 +10,25 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 249,
+    "commits": 250,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 12057,
+    "linesOfCode": 12063,
     "testLines": 2612,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Enemies that fight from range",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -2037,6 +2045,11 @@
       "hash": "a53c672",
       "date": "2026-12-22",
       "subject": "Combat: two-hit combos, hotbar icons load at once, painted kiln and weir"
+    },
+    {
+      "hash": "b3b4dce",
+      "date": "2026-12-22",
+      "subject": "History: commit hash for the combos entry"
     }
   ]
 }

@@ -492,7 +492,7 @@ The game leans toward a small fantasy life: what you do between fights matters, 
   - Silent Blade now has an icon.
   - A gold flash shows when a technique comes ready.
 - **Survey sites:** the kiln uses the painted forge and the weir the painted boathouse, so no site is code-drawn while art is loaded.
+- **Ranged foes** (client, `LiveFight.ranged`): archers, scouts, cultists, acolytes, elementals, harpies, wraiths, spirits and ghosts (not bosses) keep about 330 px away and fire a bolt that lands with the blow. Dodging is unchanged, and a strike still dashes in.
 - **Still open:**
-  - Ranged foes.
   - A cleaner technique set (the four-slot loadout already exists in CharacterBuild).
   - The capital's inner walls are still code-drawn (Part 12).

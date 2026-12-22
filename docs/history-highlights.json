@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "Enemies that fight from range",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them."
+    },
+    {
       "title": "Two-hit combos and a working hotbar",
       "commit": "a53c672",
       "tags": [
