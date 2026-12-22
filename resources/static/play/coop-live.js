@@ -162,7 +162,7 @@ class CoopLive{
     if(this.me&&artReady(s,'ui-flow-pips')){const f=l.flow||0,mx=l.flowMax||3;
       if(!this.pips||this.pips.length!==mx){(this.pips||[]).forEach(p=>p.destroy());this.pips=[];for(let i=0;i<mx;i++)this.pips.push(s.add.image(0,0,artKey('ui-flow-pips'),0).setDisplaySize(17,19).setDepth(43));}
       this.pips.forEach((p,i)=>{const lit=i<f;if(p.frame.name!==(lit?1:0)){p.setFrame(lit?1:0).setDisplaySize(17,19);if(lit)s.tweens.add({targets:p,scale:{from:p.scale*1.6,to:p.scale},duration:160});}p.setPosition(this.me.img.x+(i-(mx-1)/2)*19,this.me.img.y+COOP_HS/2+14);});}
-    const heavy=!!l.heavy,tellTime=heavy?900:650,on=!!l.dangerous&&until>0&&until<tellTime,targets=l.targets||[];
+    const heavy=!!l.heavy,tellTime=l.tell||(heavy?900:650),on=!!l.dangerous&&until>0&&until<tellTime,targets=l.targets||[];
     this.rings.forEach((r,k)=>{const idx=targets[k],h=idx!=null&&this.heroes[idx];const vis=on&&!!h&&party.members[idx]?.health>0;r.setVisible(vis);if(!vis)return;
       const f=until/tellTime,rad=30+60*f,col=until<450?0xffe08a:0xff5a3a;r.setPosition(h.img.x,h.img.y+COOP_HS/2-4);
       if(this.ringArt)r.setFrame(heavy?1:0).setDisplaySize(rad*2.3,rad*1.15).setAlpha(.55+.45*(1-f)).setTint(col);

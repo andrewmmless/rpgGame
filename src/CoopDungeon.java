@@ -385,7 +385,7 @@ public class CoopDungeon {
             else if(regionalBoss()){Enemy.Move mv=e.move(round);next=mv.name();heavy=mv==Enemy.Move.HEAVY;danger=CombatEngine.damaging(mv);if(heavy){targets.add(0);targets.add(1);}else targets.add(round%2);}
             else if(round%3==1){targets.add(0);targets.add(1);next="SWEEP";}
             else{targets.add(round%2);heavy=round%3==2;next=heavy?"HEAVY":"ATTACK";}}
-        v.put("targets",targets);v.put("heavy",heavy);v.put("dangerous",danger);v.put("next",next);
+        v.put("targets",targets);v.put("heavy",heavy);v.put("tell",heavy?900:650); // co-op keeps a steady beat (two players share it); solo fights have the varied rhythmv.put("dangerous",danger);v.put("next",next);
         Member me=members.stream().filter(m->m.username.equals(user)).findFirst().orElse(null);
         if(me!=null){v.put("you",members.indexOf(me));v.put("swingIn",Math.max(0,timer(me,"swing")-now));v.put("dodgeIn",Math.max(0,me.dodgeAt+DODGE_COOLDOWN-now));v.put("potionIn",Math.max(0,timer(me,"potion")-now));
             Map<String,Long> cd=new LinkedHashMap<>();for(Ability a:me.player().getAvailableAbilities())cd.put(a.id(),Math.max(0,timer(me,"cd:"+a.id())-now));v.put("cooldowns",cd);v.put("flow",flow(me));v.put("flowMax",RealTime.FLOW_MAX);}

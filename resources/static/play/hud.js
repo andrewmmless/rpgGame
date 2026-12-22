@@ -59,6 +59,8 @@ class Hud{
   }
   drawTech(list){
     const s=this.s,sig=list.map(t=>t.base+t.e.disabled+t.key).join('|');
+    {const miss=[...new Set(list.map(t=>(iconFor(t.base)||'').split('#')[0]).filter(n=>n&&artOk(n)&&!artReady(s,n)))]; // every missing icon in one request
+     if(miss.length&&!this.iw){this.iw=true;artLoad(s,miss,()=>{this.iw=false;this.tsig='';});}}
     if(sig!==this.tsig){this.tsig=sig;this.tb&&this.tb.destroy(true);
       const n=list.length,gap=10,sw=Math.min(84,Math.floor((W-260)/n)-gap),sh=50,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
       this.tb=s.add.container(0,0);this.cds=[];
@@ -67,7 +69,7 @@ class Hud{
         const icon=(iconFor(t.base)||'').split('#')[0],fi=(iconFor(t.base)||'').split('#')[1];
         const parts=[fr];
         if(icon&&artReady(s,icon))parts.push(s.add.image(x+sw/2,y0+sh/2,artKey(icon),fi!==undefined?+fi:undefined).setDisplaySize(30,30));
-        else{if(icon&&artOk(icon)&&!this.iw){this.iw=true;artLoad(s,icon,()=>{this.iw=false;this.tsig='';});}
+        else{
           parts.push(s.add.text(x+sw/2,y0+sh/2,t.base.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(),{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffd98a',stroke:'#000',strokeThickness:4}).setOrigin(.5)); // no icon yet: the initials, never an empty frame
         }
         const lab=s.add.text(x+sw/2,y0+sh+2,t.base+(()=>{const a=(game.abilities||[]).find(x=>x.name===t.base);return a&&a.flowCost?' '+'◆'.repeat(a.flowCost):'';})(),{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#f3e6d3',stroke:'#000',strokeThickness:3,align:'center',wordWrap:{width:sw+gap-2,useAdvancedWrap:true},maxLines:2}).setOrigin(.5,0).setLineSpacing(-3);
@@ -76,7 +78,7 @@ class Hud{
         const z=s.add.zone(x,y0,sw,sh+14).setOrigin(0).setInteractive({useHandCursor:true});z.on('pointerdown',()=>s.choose(t.i));
         this.tb.add(parts.concat([lab],badge,[dim,cdT,z]));this.cds.push({dim,cdT,t});});
       this.c.add(this.tb);}
-    list.forEach((t,i)=>{const c=this.cds[i];if(!c)return;const off=t.e.disabled;c.dim.setVisible(off);c.cdT.setText(t.cd>0?t.cd.toFixed(1):'');});
+    list.forEach((t,i)=>{const c=this.cds[i];if(!c)return;const off=t.e.disabled;if(c.wasOff&&!off){c.flash=performance.now()+260;c.dim.setFillStyle(0xffe08a,.6);}const fl=performance.now()<(c.flash||0);if(!fl&&c.dim.fillColor!==0)c.dim.setFillStyle(0x000000,.55);c.dim.setVisible(off||fl);c.wasOff=off;c.cdT.setText(t.cd>0?t.cd.toFixed(1):'');}); // a gold flash when it comes ready
   }
   setFill(im,ratio){const r=Math.max(0,Math.min(1,ratio));im.setCrop(im._cx,im._cy,im._cw*r,im._ch);im.setVisible(r>0.002);}
   tick(){

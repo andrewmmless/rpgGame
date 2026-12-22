@@ -472,6 +472,11 @@ public final class GameSession {
             long d=RealTime.get(claimed,"dodge");
             boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()-("swift".equals(Ranks.origin(claimed))?80:0)-Cooking.dodgeBonus(claimed)&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
+            if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
+                last=combat.enemyFirstSwing(evaded);last.events().forEach(this::say);
+                if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
+                claimed.add("rt:follow");RealTime.set(claimed,"dodge",0);strike+=RealTime.FOLLOW;continue;
+            }
             boolean work=claimed.remove("rt:work")&&!player.hasStatus(StatusEffect.Kind.STUN);
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
             last=combat.enemyBeat(evaded,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));

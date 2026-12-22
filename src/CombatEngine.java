@@ -130,5 +130,15 @@ public final class CombatEngine {
         if(outcome!=CombatResult.Outcome.ACTIVE){player.clearStatuses();enemy.clearStatuses();}
         return result(true,events);
     }
+    /** Real time: the first blow of a two-hit combo, without ending the round. The beat that follows plays only the second blow. */
+    public CombatResult enemyFirstSwing(boolean evaded){
+        List<String> events=new ArrayList<>();
+        if(outcome!=CombatResult.Outcome.ACTIVE)return result(false,List.of("Encounter is over."));
+        if(enemy.hasStatus(StatusEffect.Kind.STUN))return result(true,events);
+        if(evaded){events.add("You slip past the first swing. Another is coming!");enemy.cancelHalfFrenzy();}
+        else enemy.frenzySwing(player,random,events);
+        if(player.isDead()){outcome=CombatResult.Outcome.DEFEAT;player.clearStatuses();enemy.clearStatuses();}
+        return result(true,events);
+    }
     private CombatResult result(boolean accepted,List<String> events){return new CombatResult(accepted,outcome,events,player.getHealth(),enemy.getHealth());}
 }

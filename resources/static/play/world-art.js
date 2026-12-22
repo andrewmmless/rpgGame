@@ -319,8 +319,8 @@ function paveTown(scene,n,base,g){
   const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(.75);
   t.setMask(g.createGeometryMask());
 }
-/* Painted stand-ins for the survey sites (the code-drawn versions stay as the fallback, and for the kiln and weir). */
-const SITE_ART={camp:'landmark-caravan-camp',ruin:'landmark-standing-stones',watch:'landmark-watchtower-ruin',shrine:'landmark-lone-shrine'};
+/* Painted stand-ins for the survey sites (the code-drawn versions stay as the fallback while art loads). */
+const SITE_ART={kiln:'bldg-cind-forge',weir:'bldg-boathouse',camp:'landmark-caravan-camp',ruin:'landmark-standing-stones',watch:'landmark-watchtower-ruin',shrine:'landmark-lone-shrine'};
 function paintedSite(scene,site){
   const {x,y,style}=site;
   if(style==='orchard'){
@@ -334,7 +334,7 @@ function paintedSite(scene,site){
     return true;
   }
   const a=SITE_ART[style];if(!a||!artReady(scene,a))return false;
-  const f=ART_FILES[a],w=style==='watch'?210:style==='shrine'?150:200;
+  const f=ART_FILES[a],w=style==='watch'?210:style==='shrine'?150:style==='kiln'||style==='weir'?230:200;
   scene.add.image(x,y+20,artKey(a)).setOrigin(.5,1).setScale(w/f.w).setDepth(3.1);
   scene.walk.add(x-w*.3,y-30,w*.6,34);
   return true;

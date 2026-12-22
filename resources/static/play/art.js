@@ -188,7 +188,7 @@ function folkImg(scene,x,y,i,name){
 const ySort=(img,feet)=>img.setDepth(10+(img.y+(feet||0))/10000);
 
 // ----- icons for menu buttons: by the button's words -----
-const ICON_ALIAS=[[/azure crane/,'sect-emblems#0'],[/monastery/,'sect-emblems#1'],[/crimson lotus|blood lotus/,'sect-emblems#2'],[/hundred venoms/,'sect-emblems#3'],[/manual/,'manual-icons#'],[/^attack\b|^strike\b/,'icon-items-sword'],[/^defend|^brace|^guard\b/,'icon-warrior-guard'],[/potion|drink/,'icon-items-red-potion'],[/^run\b|^flee/,'icon-rogue-evade'],
+const ICON_ALIAS=[[/silent blade/,'icon-rogue-backstab'],[/azure crane/,'sect-emblems#0'],[/monastery/,'sect-emblems#1'],[/crimson lotus|blood lotus/,'sect-emblems#2'],[/hundred venoms/,'sect-emblems#3'],[/manual/,'manual-icons#'],[/^attack\b|^strike\b/,'icon-items-sword'],[/^defend|^brace|^guard\b/,'icon-warrior-guard'],[/potion|drink/,'icon-items-red-potion'],[/^run\b|^flee/,'icon-rogue-evade'],
   [/death ?mark/,'icon-rogue-deathmark'],[/smoke/,'icon-rogue-smoke-bomb'],[/judg/,'icon-cleric-judgement'],[/arcane focus|^focus/,'icon-mage-focus'],[/meditat|breath/,'icon-cultivation-meditation-lotus'],
   [/breakthrough|break through/,'icon-cultivation-breakthrough-crack'],[/heart demon/,'icon-cultivation-heart-demon-mask'],[/sect\b|manual/,'icon-cultivation-sect-seal'],[/palm/,'icon-cultivation-azure-wave-palm'],
   [/iron bell|bulwark|barrier/,'icon-cultivation-iron-bell-body'],[/cloud step|steps/,'icon-cultivation-drifting-cloud-steps'],[/crane/,'icon-cultivation-crane-descends'],[/slash|saber/,'icon-warrior-cleave'],

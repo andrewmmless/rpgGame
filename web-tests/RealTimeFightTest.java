@@ -45,6 +45,20 @@ class RealTimeFightTest {
         Enemy boss=new Enemy("Test Warlord",5,300,10,2,1,2,10,10).asBoss();Set<String> b=new HashSet<>();RealTime.set(b,"strike",5000);
         for(int i=0;i<4;i++)assertFalse(RealTime.landHit(b,boss),"bosses stagger only when their shield breaks");
     }
+    @Test void aTwoHitComboNeedsTwoDodges(){
+        Enemy e=new Enemy("Test Raider",10,400,12,2,1,2,10,10);
+        assertEquals(Enemy.Move.FRENZY,e.move(2),"plain foes past the first region mix in a combo");assertEquals(Enemy.Move.ATTACK,e.move(1));
+        Player p=new Warrior("Combo Tester");CombatEngine c=new CombatEngine(p,e,new Random(4));
+        c.enemyBeat(false,false,0);c.enemyBeat(false,false,0); // rounds 0 and 1: plain attacks
+        int hp=p.getHealth();CombatResult first=c.enemyFirstSwing(true);
+        assertEquals(hp,p.getHealth(),"the first swing is dodged");assertTrue(String.join(" ",first.events()).contains("Another is coming"));
+        assertEquals(2,c.getRound(),"the first swing does not end the round");
+        c.enemyBeat(false,false,0);assertTrue(p.getHealth()<hp,"the second swing still lands without a second dodge");
+        Player q=new Warrior("Combo Tester");Enemy e2=new Enemy("Test Raider",10,400,12,2,1,2,10,10);CombatEngine c2=new CombatEngine(q,e2,new Random(4));
+        c2.enemyBeat(false,false,0);c2.enemyBeat(false,false,0);int hq=q.getHealth();
+        c2.enemyFirstSwing(false);int afterOne=q.getHealth();assertTrue(afterOne<hq);
+        c2.enemyBeat(true,false,0);assertEquals(afterOne,q.getHealth(),"a second dodge avoids the second swing");
+    }
     @Test void aComboInAFightPushesTheNextBlowBack(){
         GameSession g=disciple(PlayerClass.WARRIOR,10);g.command("tutorial","");g.command("act","tick");
         long first=ms(act(g),"strikeIn");

@@ -84,6 +84,8 @@ class LiveFight{
       else if(/^From the shadows!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'FROM THE SHADOWS','#c9a8ff',20);artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
       else if(/^You vanish/.test(l)){this.pop(this.hero.x,this.hero.y-90,'VANISH','#c9a8ff',18);artPuff(s,'fx-move-stealth',this.hero.x,this.hero.y,120,44,55,{add:true});}
       else if(/^Iron Body/.test(l))this.pop(this.hero.x,this.hero.y-90,'IRON BODY +1','#ffd98a',16);
+      else if(/first swing\. Another is coming/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged · again!','#ffd27a',17);
+      else if(/A second swing follows/.test(l))this.pop(this.hero.x,this.hero.y-70,'dodge again!','#ffd27a',17);
       else if(/^Staggered!/.test(l)){this.pop(this.foe.x,this.foe.y-95,'STAGGER','#ffe08a',22);FX.sfx('crit');s.cameras.main.shake(110,.007);
         const f=this.foe;if(f&&f.active&&!s.tweens.isTweening(f))s.tweens.add({targets:f,angle:{from:f.flipX?-9:9,to:0},duration:420,ease:'Back.easeOut'});}
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
@@ -208,7 +210,7 @@ class LiveFight{
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(heavyHit?7:4,until<RT_GRACE+200?0xffe08a:heavyHit?0xff3a2a:0xffa040,.5+.5*(1-f)); // quick jabs orange, heavy blows red
       if(!this.foe.animated||heavyHit)this.foe.setTint(heavyHit?0xff8080:0xffc090);}
     else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
-    this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
+    this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':game.action?.combo?'!! TWO HITS':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
     {const sh=game.action?.shield||0,sm=game.action?.shieldMax||0,t=sm&&sh>0?'◈ SPIRIT SHIELD '+Math.ceil(100*sh/sm)+'%':'';if(this.shTxt.text!==t)this.shTxt.setText(t);this.shTxt.setPosition(this.foe.x,this.foe.y-this.foe.displayHeight-20);}

@@ -60,6 +60,8 @@ final class RealTime {
     /** How long the wind-up shows before the blow lands (ms). */
     static long tell(Enemy.Move m){return heavy(m)?900:m==Enemy.Move.ATTACK?500:650;}
     /** Stagger: STAGGER_HITS strikes landed between two enemy blows knock a regular foe off balance once, pushing its next blow back. Bosses stagger only when their spirit shield breaks. */
+    /** The second blow of a two-hit combo lands this long after the first (room for the reply to arrive and a second dodge). */
+    static final long FOLLOW=700;
     static final int STAGGER_HITS=3;static final long STAGGER_MS=600;
     /** Count a landed strike; returns true when it staggers the foe. */
     static boolean landHit(Set<String> flags,Enemy e){
@@ -119,7 +121,7 @@ final class RealTime {
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
         v.put("flow",flow(flags));v.put("shield",shield(flags));v.put("shieldMax",enemy.isBoss()?Math.max(1,enemy.getMaxHealth()*SHIELD_PERCENT/100):0);v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
-        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",tell(next));v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
+        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",flags.contains("rt:follow")?FOLLOW-50:tell(next));v.put("combo",next==Enemy.Move.FRENZY);v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));
         v.put("potionIn",left(flags,"potion",0,now));

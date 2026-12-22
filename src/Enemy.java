@@ -12,6 +12,12 @@ public class Enemy extends Character {
     public void restoreHealth(int value) { if(value < 0 || value > maxHealth) throw new IllegalArgumentException(); health=value; }
     public enum Move { ATTACK, CHARGE, HEAVY, GUARD, POISON, DRAIN, SAP, RECOVER, HOWL, FRENZY, TAKEOFF, DIVE }
     private boolean signature;
+    /** Real time splits a frenzy into two blows: the first is resolved alone (frenzySwing), then the beat plays only the second. */
+    private boolean halfFrenzy;
+    /** Each frenzy blow: a boss swings hard; a plain foe's two blows add up to about one heavy-ish attack. */
+    private double frenzyScale(){return boss?0.75:0.55;}
+    public void frenzySwing(Player target,java.util.Random random,java.util.List<String> events){int a=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*frenzyScale()),DamageType.PHYSICAL);events.add(name+" lunges for "+a+". A second swing follows!");halfFrenzy=true;}
+    public void cancelHalfFrenzy(){halfFrenzy=true;}
     /** Solo story guardians fight with their own pattern; co-op keeps the shared boss cycle. */
     public Enemy signatureFight(){signature=true;return this;}
     public boolean signatureFightOn(){return signature;}
@@ -38,7 +44,8 @@ public class Enemy extends Character {
             case "Stone Golem", "Skeleton Knight", "Ancient Guardian" -> round%3==0?Move.GUARD:Move.ATTACK;
             case "Wraith", "Shadow Knight" -> round%3==1?Move.DRAIN:Move.ATTACK;
             case "Orc Grunt", "Cave Troll", "Wyvern", "Tower Shade" -> round%3==0?Move.CHARGE:round%3==1?Move.HEAVY:Move.ATTACK;
-            default -> Move.ATTACK;
+            // past the first region, plain foes mix in a two-hit combo (in real time each hit is dodged on its own)
+            default -> level>=8&&round%4==2?Move.FRENZY:Move.ATTACK;
         };
     }
     public String intent(int round) {
@@ -80,7 +87,8 @@ public class Enemy extends Character {
         if(pack>0&&!target.isDead()){int bite=target.receiveDamage(Math.max(1,target.getMaxHealth()*5*pack/100),DamageType.PHYSICAL);events.add((pack==1?"A packmate bites":"Two packmates bite")+" for "+bite+".");}
         if(next==Move.HOWL){int n=Math.min(2,pack+1);applyStatus(new StatusEffect("pack",StatusEffect.Kind.MARK,n,99));events.add(name+" howls. "+(n==1?"A packmate":"A second packmate")+" joins the fight.");return;}
         if(next==Move.TAKEOFF){applyStatus(new StatusEffect("airborne",StatusEffect.Kind.MARK,0,2));events.add(name+" takes to the air. Plain attacks cannot reach it.");return;}
-        if(next==Move.FRENZY){int a=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*0.75),DamageType.PHYSICAL),b=target.isDead()?0:target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*0.75),DamageType.PHYSICAL);events.add(name+" swings twice in a frenzy: "+a+" and "+b+" damage.");return;}
+        if(next==Move.FRENZY&&halfFrenzy){halfFrenzy=false;int b=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*frenzyScale()),DamageType.PHYSICAL);events.add(name+"'s second swing hits for "+b+".");return;}
+        if(next==Move.FRENZY){int a=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*frenzyScale()),DamageType.PHYSICAL),b=target.isDead()?0:target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*frenzyScale()),DamageType.PHYSICAL);events.add(name+" swings twice in a frenzy: "+a+" and "+b+" damage.");return;}
         if(next==Move.DIVE){removeStatus("airborne");boolean guarded=target.hasStatus(StatusEffect.Kind.GUARD);int dealt=target.receiveDamage((int)Math.round(rollDamage(random,-1,1)*damageScale*hazardScale*2.2),DamageType.PHYSICAL);events.add(name+" dives from the sky for "+dealt+" damage.");
             if(!guarded&&!target.isDead()){target.applyStatus(new StatusEffect("burn",StatusEffect.Kind.DAMAGE_OVER_TIME,Math.max(3,level/3),2));events.add("Dragonfire burns you for two turns.");}return;}
         if(next==Move.CHARGE) {events.add(name+" gathers strength.");return;}

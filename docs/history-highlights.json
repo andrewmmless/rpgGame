@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Two-hit combos and a working hotbar",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "world"
+      ],
+      "text": "Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too."
+    },
+    {
       "title": "Enemies with rhythm, staggers and directional dodges",
       "commit": "0d79971",
       "tags": [

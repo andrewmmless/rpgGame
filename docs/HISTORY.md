@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 247
+- commits: 248
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 12028
-- testLines: 2598
+- linesOfCode: 12055
+- testLines: 2612
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Two-hit combos and a working hotbar. Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -112,6 +113,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `f14ccdb` 2026-12-22 History: commit hash for the combat rhythm entry
 - `0d79971` 2026-12-22 Combat: enemy attack rhythm, staggers, directional dodges
 - `b7d62ff` 2026-12-22 History: commit hash for the towns and strikes entry
 - `e979f1e` 2026-12-22 Big towns, city-sized capital, painted paving and sites; strikes always reach

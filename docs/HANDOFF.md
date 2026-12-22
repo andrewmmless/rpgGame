@@ -477,3 +477,22 @@ The game leans toward a small fantasy life: what you do between fights matters, 
 - **Next:**
   - Techniques and the hotbar: fewer, clearer techniques bound to 1–4, with icons for all of them.
   - Enemy variety: a two-hit combo move, and ranged foes.
+
+## Combat rework, part 2: combos, hotbar, sites (2026-12-22)
+- **Two-hit combo** (`Enemy.Move.FRENZY`):
+  - Plain foes at level 8 and up use it every fourth move.
+  - In real time it is two blows 700 ms apart (`RealTime.FOLLOW`). `CombatEngine.enemyFirstSwing` resolves the first without ending the round, then the beat plays only the second (`Enemy.halfFrenzy`).
+  - Each blow needs its own dodge: the server clears the first dodge, so one dodge can't cover both.
+  - Classic turns and co-op still resolve both blows together.
+- **Co-op:**
+  - The view sends `tell`, so the wind-up lengths match solo.
+  - The beat stays steady. A trial of the varied rhythm let mashing pairs win every contract (CoopRealTimeTest), so it was left out.
+- **Hotbar:**
+  - Every missing icon loads in one request; this was the source of the empty boxes.
+  - Silent Blade now has an icon.
+  - A gold flash shows when a technique comes ready.
+- **Survey sites:** the kiln uses the painted forge and the weir the painted boathouse, so no site is code-drawn while art is loaded.
+- **Still open:**
+  - Ranged foes.
+  - A cleaner technique set (the four-slot loadout already exists in CharacterBuild).
+  - The capital's inner walls are still code-drawn (Part 12).
