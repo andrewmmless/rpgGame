@@ -10,6 +10,16 @@
   ],
   "highlights": [
     {
+      "title": "Bigger towns, a city-sized capital, quicker strikes",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "towns",
+        "combat"
+      ],
+      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable."
+    },
+    {
       "title": "Townsfolk bonds",
       "commit": "cfa1e69",
       "tags": [

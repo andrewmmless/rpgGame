@@ -108,24 +108,28 @@ class LiveFight{
   /** A press a little early is remembered and fires the moment the swing is ready, instead of being dropped. */
   buffer(fn){const wait=this.swingAt-40-performance.now();if(wait>380||this.buffered)return;this.buffered=true;this.s.time.delayedCall(Math.max(0,wait)+5,()=>{this.buffered=false;if(!this.over)fn();});}
   /** Out of reach but close: step in to the foe instead of refusing the strike. */
-  stepIn(then){const dx=this.foe.x-this.hero.x,dy=this.foe.y-this.hero.y;if(Math.abs(dx)>this.gap()+260||Math.abs(dy)>200){this.pop(this.hero.x,this.hero.y-50,'too far','#cdbfa3',15);return false;}
+  stepIn(then){const dx=this.foe.x-this.hero.x,dy=this.foe.y-this.hero.y; // any distance: a strike always reaches the foe
     if(this.stepping)return false;this.stepping=true;const dir=dx>0?1:-1;
     if(this.htw){this.htw.stop();this.htw=null;}
-    this.s.tweens.add({targets:this.hero,x:this.foe.x-dir*(this.gap()+10),y:Math.abs(dy)<90?this.hero.y:this.foe.y-Math.sign(dy)*60,duration:120,ease:'Quad.easeOut',onComplete:()=>{this.stepping=false;if(!this.over)then();}});return true;}
+    this.s.tweens.add({targets:this.hero,x:this.foe.x-dir*(this.gap()+10),y:Math.abs(dy)<90?this.hero.y:this.foe.y-Math.sign(dy)*60,duration:Math.min(220,90+Math.abs(dx)*.25),ease:'Quad.easeOut',onComplete:()=>{this.stepping=false;if(!this.over)then();}});return true;}
   strike(){
     if(this.over||this.stepping)return;const now=performance.now();if(now<this.swingAt-40){this.buffer(()=>this.strike());return;}
     if(!this.near()){this.stepIn(()=>this.strike());return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
     if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
-    const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
+    this.combo=now-(this.lastSwing||0)<1100?(this.combo||0)%3+1:1;this.lastSwing=now;const fin=this.combo===3;
+    const g=this.s.add.graphics().setDepth(45),up=this.combo===2;g.lineStyle(fin?8:5,this.counter||fin?0xffd24a:0xffffff,.9);g.beginPath();
+    g.arc(this.foe.x-dir*10,this.foe.y-6,fin?60:46,up?(dir>0?.8:-2.3):(dir>0?-2.3:.8),up?(dir>0?2.3:-.8):(dir>0?-.8:2.3));g.strokePath();
+    if(fin){this.s.cameras.main.shake(90,.004);}
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
-    FX.sfx('hit');this.swingAt=now+500;this.impact(dir);this.send('swing');
+    FX.sfx('hit');this.swingAt=now+500;this.impact(dir,fin);this.send('swing');
   }
   /** The blow lands on screen at once (flash, a small knock, sparks); the server's reply brings the number. Waiting a round trip made hits feel late. */
-  impact(dir){
+  impact(dir,fin){
     const f=this.foe,s=this.s;if(!f||!f.active)return;this.struckAt=performance.now();
-    s.time.delayedCall(60,()=>{if(!f.active)return;f.setTintFill(0xffffff);s.time.delayedCall(60,()=>f.active&&f.clearTint());this.foeHurt=performance.now()+200;
-      if(!(performance.now()<(this.foeHit||0))&&!s.tweens.isTweening(f))s.tweens.add({targets:f,x:f.x+dir*8,duration:50,yoyo:true,ease:'Quad.easeOut'}); // never while the foe lunges
+    s.time.delayedCall(30,()=>{if(!f.active)return;f.setTintFill(0xffffff);s.time.delayedCall(60,()=>f.active&&f.clearTint());this.foeHurt=performance.now()+200;
+      if(!(performance.now()<(this.foeHit||0))&&!s.tweens.isTweening(f))s.tweens.add({targets:f,x:f.x+dir*(fin?20:8),duration:fin?80:50,yoyo:true,ease:'Quad.easeOut'});
+      if(fin){const ts=s.tweens.timeScale;s.tweens.timeScale=.15;setTimeout(()=>{if(s.sys&&s.tweens)s.tweens.timeScale=ts;},55);} // a short hit-stop on the finisher // never while the foe lunges
       artPuff(s,'fx-hit-sparks',f.x-dir*14,f.y-24,f.displayHeight*.55,f.depth+.01,40,{add:true});});
   }
   /** Slide the hero along x. Only one slide runs at a time, so a lunge can never snap a dodge back (that looked like teleporting). */

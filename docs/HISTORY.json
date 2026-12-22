@@ -10,17 +10,27 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 243,
+    "commits": 244,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 11921,
+    "linesOfCode": 11998,
     "testLines": 2574,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Bigger towns, a city-sized capital, quicker strikes",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "towns",
+        "combat"
+      ],
+      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1977,6 +1987,11 @@
       "hash": "cfa1e69",
       "date": "2026-12-22",
       "subject": "Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake"
+    },
+    {
+      "hash": "7022080",
+      "date": "2026-12-22",
+      "subject": "History: set the commit hash for the bonds entry"
     }
   ]
 }

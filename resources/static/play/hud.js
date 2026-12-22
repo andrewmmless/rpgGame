@@ -60,15 +60,17 @@ class Hud{
   drawTech(list){
     const s=this.s,sig=list.map(t=>t.base+t.e.disabled+t.key).join('|');
     if(sig!==this.tsig){this.tsig=sig;this.tb&&this.tb.destroy(true);
-      const n=list.length,sw=66,sh=50,gap=8,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
+      const n=list.length,gap=10,sw=Math.min(84,Math.floor((W-260)/n)-gap),sh=50,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
       this.tb=s.add.container(0,0);this.cds=[];
       list.forEach((t,i)=>{const x=x0+i*(sw+gap),sel=false;
         const fr=s.add.image(x,y0,artKey('ui-technique-slot')).setOrigin(0).setCrop(0,0,216,165).setScale(sw/216,sh/165);fr.setPosition(x,y0);
         const icon=(iconFor(t.base)||'').split('#')[0],fi=(iconFor(t.base)||'').split('#')[1];
         const parts=[fr];
         if(icon&&artReady(s,icon))parts.push(s.add.image(x+sw/2,y0+sh/2,artKey(icon),fi!==undefined?+fi:undefined).setDisplaySize(30,30));
-        else if(icon&&artOk(icon)&&!this.iw){this.iw=true;artLoad(s,icon,()=>{this.iw=false;this.tsig='';});}
-        const lab=s.add.text(x+sw/2,y0+sh+2,t.base+(()=>{const a=(game.abilities||[]).find(x=>x.name===t.base);return a&&a.flowCost?' '+'◆'.repeat(a.flowCost):'';})(),{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setOrigin(.5,0);
+        else{if(icon&&artOk(icon)&&!this.iw){this.iw=true;artLoad(s,icon,()=>{this.iw=false;this.tsig='';});}
+          parts.push(s.add.text(x+sw/2,y0+sh/2,t.base.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(),{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffd98a',stroke:'#000',strokeThickness:4}).setOrigin(.5)); // no icon yet: the initials, never an empty frame
+        }
+        const lab=s.add.text(x+sw/2,y0+sh+2,t.base+(()=>{const a=(game.abilities||[]).find(x=>x.name===t.base);return a&&a.flowCost?' '+'◆'.repeat(a.flowCost):'';})(),{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#f3e6d3',stroke:'#000',strokeThickness:3,align:'center',wordWrap:{width:sw+gap-2,useAdvancedWrap:true},maxLines:2}).setOrigin(.5,0).setLineSpacing(-3);
         const badge=t.key?[s.add.circle(x+9,y0+9,8,0x1c120c).setStrokeStyle(1.5,0xd9a441),s.add.text(x+9,y0+9,t.key,{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#ffe9b0'}).setOrigin(.5)]:[];
         const dim=s.add.rectangle(x+sw/2,y0+sh/2,sw-8,sh-8,0x000000,.55).setVisible(false),cdT=s.add.text(x+sw/2,y0+sh/2,'',{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
         const z=s.add.zone(x,y0,sw,sh+14).setOrigin(0).setInteractive({useHandCursor:true});z.on('pointerdown',()=>s.choose(t.i));

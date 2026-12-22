@@ -12,7 +12,7 @@ const AURA_COLOURS=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0],NO_FA
 const PROP_CELL=640; // backdrop props are culled in cells this many world pixels wide
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate',...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate','scenery-crown-estates',...Object.values(SITE_ART),...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -58,7 +58,7 @@ class MapScene extends Phaser.Scene{
     });
     const estates=wn.filter(n=>n.kind==='capital'||n.kind==='village');
     const inEstate=(x,y)=>estates.some(n=>{
-      const width=n.kind==='capital'?680:367*VILLAGE_SCALE,depth=n.kind==='capital'?980:475*VILLAGE_SCALE;
+      const width=(n.kind==='capital'?680:367)*VILLAGE_SCALE,depth=(n.kind==='capital'?980:475)*VILLAGE_SCALE;
       const base=Math.floor(n.y/S)*S;
       return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
     });
@@ -121,7 +121,7 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
-    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y)||inSite(x,y),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
+    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
     this.propCells=new Map();this.propShown=new Set();this.propAt='';
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
@@ -142,13 +142,20 @@ class MapScene extends Phaser.Scene{
     this.doors=[];
     wn.forEach(n=>{
       const base=Math.floor(n.y/S)*S;
-      if(n.kind==='village')scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>drawKingdomEntrance(this,n,base));else drawKingdomEntrance(this,n,base);
-      if(n.kind==='capital')this.capitalGate=royalGate(this,n.x,base);
+      // every town, the capital too, is drawn at walk-in house size
+      this._townG=null;
+      if(n.kind==='village')scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>drawKingdomEntrance(this,n,base));
+      else scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>{drawKingdomEntrance(this,n,base);if(n.kind==='capital'){this.capitalGate=royalGate(this,n.x,base);this.capitalGate.halfWidth*=VILLAGE_SCALE;}});
+      n._g=this._townG;
       if(n.id==='V_saltreach')artStand(this,n.x,base-30,'town-icon-harbour',130)?.setDepth(4); // the harbour keeps its painted card; other villages show their painted houses instead
       this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
         fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4
       }).setOrigin(.5,0).setDepth(6);
     });
+    // outskirts: lanes of homes, gardens and yards spread out from every town core, so a town sits on the land like a real settlement
+    artLoad(this,[...Object.values(PAVE),...CAPITAL_DISTRICT,...CAPITAL_STREET,...OUTSKIRT_HOMES.cind,...OUTSKIRT_HOMES.peaks,...OUTSKIRT_YARD.cind,...OUTSKIRT_YARD.peaks],()=>{ // after the first frame, so the map never waits on them
+      wn.filter(n=>n._g).forEach(n=>paveTown(this,n,Math.floor(n.y/S)*S,n._g));
+      wn.filter(n=>n.kind==='capital'||n.kind==='village').forEach(n=>townOutskirts(this,n,Math.floor(n.y/S)*S,{S,road,water,inEstate}));for(const l of this.propCells.values())for(const im of l)im.setVisible(false);this.propShown.clear();this.propAt='';});
     // drifting clouds
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
@@ -266,6 +273,7 @@ class MapScene extends Phaser.Scene{
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:2,to:2.65},alpha:.6,yoyo:true,repeat:-1,duration:900+i*60});
       if(found.has(o.id))this.markFound(o);
       return o;});
+    this.__sites=sites;
     for(const site of sites){
       drawSurveySite(this,site);
       site.label=(found.has(site.id)?'Revisit: ':'Explore: ')+site.title;

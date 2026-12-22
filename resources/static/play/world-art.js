@@ -305,7 +305,42 @@ function wardenArt(scene) {
   return key;
 }
 
+/* Painted paving over a town's code-drawn floor: the floor graphics become the mask, so streets, squares and walls read as stone,
+   not flat colour. One fill per kingdom style: royal plaza for the capital, cobbles for Cindergard villages, cloud-carved slabs for the Peaks. */
+const PAVE={cap:'tiles-plaza-cind',cind:'tiles-road-cind-cobble',peaks:'tiles-plaza-peaks'};
+function paveTown(scene,n,base,g){
+  const peaks=PEAKS_VIDS.includes(n.vid),src=n.kind==='capital'?PAVE.cap:peaks?PAVE.peaks:PAVE.cind;
+  if(!g||!artReady(scene,src))return;
+  const key='pave-'+src;
+  if(!scene.textures.exists(key)){ // the top row of each sheet is four seamless fill tiles
+    const img=scene.textures.get(artKey(src)).getSourceImage(),c=scene.textures.createCanvas(key,512,128);
+    c.getContext().drawImage(img,0,0,512,128,0,0,512,128);c.refresh();}
+  const K=VILLAGE_SCALE,hw=(n.kind==='capital'?700:390)*K,depth=(n.kind==='capital'?1000:500)*K;
+  const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(.75);
+  t.setMask(g.createGeometryMask());
+}
+/* Painted stand-ins for the survey sites (the code-drawn versions stay as the fallback, and for the kiln and weir). */
+const SITE_ART={camp:'landmark-caravan-camp',ruin:'landmark-standing-stones',watch:'landmark-watchtower-ruin',shrine:'landmark-lone-shrine'};
+function paintedSite(scene,site){
+  const {x,y,style}=site;
+  if(style==='orchard'){
+    if(!artReady(scene,'scenery-crown-estates'))return false;
+    const t=scene.textures.get(artKey('scenery-crown-estates'));if(!t.has('p5'))for(let i=0;i<6;i++)t.add('p'+i,0,i*64,0,64,72);
+    // three rows of fruit trees with a hedge at each end, staggered so the rows read as planted, not stamped
+    [[-112,-150],[-112,-80],[-112,-10]].forEach(([x0,dy],r)=>{for(let i=0;i<5;i++){
+      const px=x+x0+i*56+(r%2)*22,py=y+dy,end=i===0&&r===2||i===4&&r===0;
+      scene.add.image(px,py,artKey('scenery-crown-estates'),end?'p'+(4+r%2):'p'+((i+r)%4)).setOrigin(.5,1).setScale(1.55).setDepth(3+py/1e5);
+      if(!end)scene.walk.add(px-8,py-14,16,12);}});
+    return true;
+  }
+  const a=SITE_ART[style];if(!a||!artReady(scene,a))return false;
+  const f=ART_FILES[a],w=style==='watch'?210:style==='shrine'?150:200;
+  scene.add.image(x,y+20,artKey(a)).setOrigin(.5,1).setScale(w/f.w).setDepth(3.1);
+  scene.walk.add(x-w*.3,y-30,w*.6,34);
+  return true;
+}
 function drawSurveySite(scene, site) {
+  if(paintedSite(scene,site))return;
   const {x,y,style}=site;
   const g=scene.add.graphics({x,y}).setDepth(2.5);
   const rect=(color,left,top,w,h)=>g.fillStyle(color).fillRect(left,top,w,h);
@@ -388,8 +423,36 @@ function scaledDraw(scene,ax,ay,K,fn){
   for(const o of scene.children.list.slice(n0)){o.x=ax+(o.x-ax)*K;o.y=ay+(o.y-ay)*K;if(o.type!=='Text'&&!isPerson(o))o.setScale(o.scaleX*K,o.scaleY*K);}
   for(const d of (scene.doors||[]).slice(d0)){const pd=Object.getOwnPropertyDescriptor(d,'x');if(pd&&!pd.get){d.x=ax+(d.x-ax)*K;d.y=ay+(d.y-ay)*K;}}
 }
+/** Outskirts around a town core: rows of homes at walk-in size, thinning with distance, with yards and carts between them.
+    Skips roads, water, other towns and anything already standing. Images are culled with the map props. */
+const OUTSKIRT_HOMES={cind:['bldg-house-a','bldg-house-b','bldg-house-c','bldg-cind-cottage-a','bldg-cind-cottage-b','bldg-cind-terrace-a','bldg-cind-terrace-b','bldg-cind-terrace-c','bldg-cind-bakery','bldg-cind-barn','bldg-cind-windmill','bldg-granary'],
+  peaks:['bldg-house','bldg-house-2','bldg-house-3','bldg-peaks-cottage-a','bldg-peaks-cottage-b','bldg-peaks-terrace-a','bldg-peaks-terrace-b','bldg-peaks-noodle-shop','bldg-tea-garden','bldg-stilt-house','bldg-incense-shop']};
+/* the capital's districts: shops, taverns, workshops and tall terraces along market streets */
+const CAPITAL_DISTRICT=['bldg-cind-terrace-a','bldg-cind-terrace-b','bldg-cind-terrace-c','bldg-cind-tavern','bldg-cind-apothecary','bldg-cind-bakery','bldg-shop','bldg-cind-market-hall','bldg-cind-guildhall','bldg-cind-library','bldg-cind-forge','bldg-inn','bldg-house-a','bldg-house-b','bldg-cind-stable','bldg-chapel','bldg-cind-terrace-a','bldg-cind-terrace-b'];
+const CAPITAL_STREET=['prop-cind-stall','prop-cind-stall','prop-cind-lamppost','prop-cind-cart','prop-cind-banner','prop-cind-fountain','prop-crates','prop-barrels','prop-cind-well','prop-cind-bench','prop-flowerpots'];
+const OUTSKIRT_YARD={cind:['prop-cind-well','prop-cind-cart','prop-barrels','prop-crates','prop-flowerpots','prop-cind-bench'],peaks:['prop-peaks-well','prop-peaks-cart','prop-peaks-laundry','prop-flowerpots','prop-peaks-bench','prop-peaks-lantern']};
+function townOutskirts(scene,n,base,{S,road,water,inEstate}){
+  const peaks=PEAKS_VIDS.includes(n.vid),K=VILLAGE_SCALE,cap=n.kind==='capital';
+  const homes=(cap?CAPITAL_DISTRICT:OUTSKIRT_HOMES[peaks?'peaks':'cind']).filter(a=>artReady(scene,a)),yard=(cap?CAPITAL_STREET:OUTSKIRT_YARD[peaks?'peaks':'cind']).filter(a=>artReady(scene,a));
+  if(!homes.length)return;
+  const hw=(cap?680:367)*K,depth=(cap?980:475)*K,band=cap?3400:900,stepX=cap?300:330,stepY=cap?250:300; // the capital sprawls: a city of districts, villages a ring of homes
+  const rnd=new Phaser.Math.RandomDataGenerator(['outskirts',n.id]);
+  const near=(x,y)=>{const c=Math.floor(x/S),r=Math.floor(y/S);for(let dy=-2;dy<=1;dy++)for(let dx=-3;dx<=3;dx++){const k=(c+dx)+','+(r+dy);if(road.has(k)||water.has(k))return true;}return false;};
+  const add=im=>{im.setDepth(3.2);const k=Math.floor(im.x/PROP_CELL)+','+Math.floor(im.y/PROP_CELL);if(scene.propCells)(scene.propCells.get(k)||scene.propCells.set(k,[]).get(k)).push(im);return im;};
+  for(let y=base-depth-band;y<=base+band*.75;y+=stepY)for(let x=n.x-hw-band;x<=n.x+hw+band;x+=stepX){
+    const inner=Math.abs(x-n.x)<hw+120&&y>base-depth-120&&y<base+200;if(inner)continue;
+    const dx=Math.max(0,Math.abs(x-n.x)-hw),dy=y<base-depth?base-depth-y:Math.max(0,y-base),d=Math.max(dx,dy)/band;
+    if(d>1||rnd.frac()>(cap?.97-.45*d:.85-.6*d))continue; // dense by the core, thinning toward the fields
+    const jit=cap?14:60,px=x+rnd.between(-jit,jit),py=y+rnd.between(-jit*.6,jit*.6); // city blocks stand in straight rows
+    if(near(px,py)||inEstate(Math.floor(px/S),Math.floor(py/S))||scene.walk.blocked(px,py-20)||scene.walk.blocked(px-120,py-20)||scene.walk.blocked(px+120,py-20))continue;
+    if(rnd.frac()<(cap?.18:.22)&&yard.length){const a=rnd.pick(yard),f=ART_FILES[a];add(scene.add.image(px,py,artKey(a)).setOrigin(.5,1).setScale(110/f.h*K/2*1.6));scene.walk.add(px-40,py-30,80,26);continue;}
+    const a=rnd.pick(homes),f=ART_FILES[a],w=rnd.between(270,340);
+    add(scene.add.image(px,py,artKey(a)).setOrigin(.5,1).setScale(w/f.w).setFlipX(rnd.frac()<.5));
+    scene.walk.add(px-w*.4,py-60,w*.8,52);
+  }
+}
 function drawKingdomEntrance(scene,node,base){
-  const g=scene.add.graphics({x:node.x,y:base}).setDepth(3);
+  const g=scene.add.graphics({x:node.x,y:base}).setDepth(3);scene._townG=g;
   const box=(color,x,y,w,h)=>g.fillStyle(color).fillRect(x,y,w,h);
   const poly=(color,points)=>g.fillStyle(color).fillPoints(points.map(([x,y])=>({x,y})),true);
   const outline=0x302737, shadow=0x514752, stone=0x918b91, light=0xb5a7a2, gold=0xf8bd66;
