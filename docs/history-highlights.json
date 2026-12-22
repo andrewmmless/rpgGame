@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "Techniques that fire when you press them",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase."
+    },
+    {
       "title": "Finishers that hit harder",
       "commit": "0a8cb7c",
       "tags": [

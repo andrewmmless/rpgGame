@@ -5,6 +5,7 @@ const RT_GRACE=250;
 const MOVE_TELL={CHARGE:'Gathering strength…',GUARD:'Guarding',RECOVER:'Healing! Hit it with a technique',HOWL:'Calling the pack',TAKEOFF:'Taking flight'};
 
 const FOE_BAR=92; // width of the slim health bar over the foe
+const TECH_MELEE=/^(slash|bash|blades|stealth|poison)$/;
 class LiveFight{
   constructor(s){
     this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
@@ -159,13 +160,18 @@ class LiveFight{
     this.swingAt=now+1000;FX.burst(this.s,this.hero.x,this.hero.y-20,0x9ad8ff,18,240);FX.sfx('click');this.send('objective');
   }
   tech(i){
-    const a=this.abil[i];if(!a||this.over)return;const now=performance.now();
+    const a=this.abil[i];if(!a||this.over||this.stepping)return;const now=performance.now();
     const fl=game.action?.flow||0,need=a.flowCost||0;
     if(a.role==='ultimate'&&game.action?.ultUsed){FX.sfx('deny');flash(a.name+' can only be used once per fight.');return;}
     if(fl<need){FX.sfx('deny');flash('Build Flow with strikes first ('+need+' needed).');return;}
-    if(now<(this.cd[a.id]||0)||now<this.swingAt-40||game.player.resource<a.cost){FX.sfx('deny');return;}
+    if(game.player.resource<a.cost){FX.sfx('deny');flash('Not enough energy for '+a.name+' ('+a.cost+' needed).');return;}
+    // pressed a little early (still swinging, or the cooldown almost done): remember it and fire the moment it is ready
+    const ready=Math.max(this.swingAt-40,this.cd[a.id]||0);
+    if(now<ready){if(ready-now<=380&&!this.buffered){this.buffered=true;this.s.time.delayedCall(ready-now+5,()=>{this.buffered=false;if(!this.over)this.tech(i);});}else FX.sfx('deny');return;}
+    // close-range techniques step in first, like a strike
+    if(TECH_MELEE.test(a.kind||'')&&!this.near()){this.stepIn(()=>this.tech(i));return;}
     moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');
-    this.swingAt=now+1000;this.send('ability:'+a.id);
+    this.swingAt=now+700;this.send('ability:'+a.id);
   }
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
@@ -204,7 +210,7 @@ class LiveFight{
     this.foe.setFlipX(side>0);
     if(until<=0&&this.lunged<this.strikeAt&&this.danger&&this.isRanged){this.lunged=this.strikeAt;this.foeHit=now+200;}
     if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;this.foeHit=now+260;
-      const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*this.gap()*.5,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
+      const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*this.gap()*.5,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{const b=s.walk.bounds;this.foe.x=Phaser.Math.Clamp(fx+side*40,b.left+40,b.right-40);}});} // and a small hop back after the blow
     // Telegraph: a ring closes on the hero and reaches it as the blow lands.
     const tellTime=game.action?.tell||650,heavyHit=!!game.action?.heavy,tellOn=this.danger&&until>0&&until<tellTime&&!(game.action?.staggered&&until>tellTime-80);
     this.ring.setVisible(tellOn&&!this.ringArt);if(this.ringArt)this.ringArt.setVisible(tellOn);
@@ -229,12 +235,17 @@ class LiveFight{
     const top=this.foe.y-(game.enemy.boss?100:62);
     this.name.setPosition(this.foe.x,top-12);this.barBg.setPosition(this.foe.x,top);this.bar.setPosition(this.foe.x-FOE_BAR/2,top);
     this.shadow.setPosition(this.foe.x,this.foe.y+40);
+    // a boss turning desperate gets its own moment; low health tints the screen edge
+    {const ph=game.enemy?.phase||'';if(this.phase!==undefined&&ph!==this.phase&&/Desperate/.test(ph)){FX.banner(game.enemy.name,'Desperate phase: it hits harder and faster. Watch the rings.');s.cameras.main.shake(260,.012);s.cameras.main.flash(260,255,90,60);}this.phase=ph;}
+    {const low=game.player.health>0&&game.player.health<=game.player.maxHealth*.3;
+      if(!this.vig){const c=s.cameras.main;const g=s.add.rectangle(c.width/2,c.height/2,c.width,c.height,0xb01810,1).setScrollFactor(0).setDepth(80);this.vig=g.setVisible(false);s.events.once('shutdown',()=>{this.vig=null;});}
+      this.vig.setVisible(low&&!this.over);if(low)this.vig.setAlpha(.14+.08*Math.sin(now/220));}
     // Ask the server to resolve a strike just after it lands, and check in now and then.
     if(!this.busy&&(now>=this.tickAt||now-this.lastSend>1200)){this.tickAt=now+700;this.send('tick');}
   }
   static key(){const e=game.enemy||{};return e.name+'|'+e.maxHealth+'|'+(game.action?.wave||0);}
   end(){
-    this.over=true;(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    this.over=true;this.vig&&this.vig.setVisible(false);(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
     $('panel').innerHTML='';s.registry.set('coHotbar',false);
     if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');if(this.hero.play&&artReady(s,heroAnim(game.player.type).hurt))this.hero.play('death');else s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
     FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);this.foe.pose&&this.foe.pose(3);this.hero.stance='front';

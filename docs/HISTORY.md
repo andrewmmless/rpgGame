@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 253
+- commits: 254
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 12073
+- linesOfCode: 12084
 - testLines: 2618
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Techniques that fire when you press them. Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -115,6 +116,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0652a39` 2026-12-22 History: commit hash for the finisher entry
 - `0a8cb7c` 2026-12-22 Combat: chained swings with a real finisher, quicker swings, knockback
 - `b9d2463` 2026-12-22 History: commit hash for the ranged foes entry
 - `91c7086` 2026-12-22 Combat: ranged foes keep their distance and fire bolts
