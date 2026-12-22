@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 246,
+    "commits": 247,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,14 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Enemies with rhythm, staggers and directional dodges",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -700,6 +692,15 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Enemies with rhythm, staggers and directional dodges",
+      "commit": "0d79971",
+      "tags": [
+        "combat"
+      ],
+      "text": "Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment.",
+      "date": "2026-12-22"
     },
     {
       "title": "Bigger towns, a city-sized capital, quicker strikes",
@@ -2011,6 +2012,11 @@
       "hash": "b7d62ff",
       "date": "2026-12-22",
       "subject": "History: commit hash for the towns and strikes entry"
+    },
+    {
+      "hash": "0d79971",
+      "date": "2026-12-22",
+      "subject": "Combat: enemy attack rhythm, staggers, directional dodges"
     }
   ]
 }
