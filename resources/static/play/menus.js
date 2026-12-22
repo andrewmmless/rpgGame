@@ -363,6 +363,11 @@ const SCREENS={
       if(r.dishes>0){h+=BTN('e'+i,'Eat '+r.name+' ('+r.dishes+')',{dis:!town,desc:r.effect+' Replaces a meal you have not started yet.'});
         binds.push(['e'+i,()=>sact(scene,'eat',r.id,()=>(game.log||[]).slice(-1)[0]||'You eat.')]);}
     });
+    // share a dish: townsfolk bonds (any dish one point, their favourite two; three hearts a kindness, five a keepsake). One button each: it gives their favourite if you have it, otherwise any dish.
+    const have=K.recipes.filter(r=>r.dishes>0);
+    (game.bonds||[]).forEach((bd,j)=>{const hearts='♥'.repeat(bd.hearts)+'♡'.repeat(5-bd.hearts),dish=have.find(r=>r.id===bd.favourite)||have[0];
+      h+=BTN('b'+j,'Share with '+bd.name+' '+hearts,{dis:!town||bd.hearts>=5||!dish,desc:bd.name+', '+bd.role+'. Loves '+bd.favouriteName+' (two points; any dish is one). '+(bd.kind?'Kindness: '+bd.perk:'At three hearts: '+bd.perk)+(dish?' Gives: '+dish.name+'.':' Cook a dish to share.')});
+      if(dish)binds.push(['b'+j,()=>sact(scene,'gift',bd.id+':'+dish.id,()=>(game.log||[]).slice(-1)[0]||'Given.')]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   gather(scene,id){

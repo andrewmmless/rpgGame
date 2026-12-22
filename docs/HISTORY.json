@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 240,
+    "commits": 241,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 11856,
-    "testLines": 2526,
+    "linesOfCode": 11921,
+    "testLines": 2574,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -1951,6 +1951,11 @@
       "hash": "bf513e9",
       "date": "2026-12-22",
       "subject": "Cooking: every inn has a kitchen; one meal lasts the next outing"
+    },
+    {
+      "hash": "143450e",
+      "date": "2026-12-22",
+      "subject": "Hands-on gathering: cast, wait for the cue, act on it for one extra material"
     }
   ]
 }

@@ -363,7 +363,7 @@ class TownScene extends Phaser.Scene{
         b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Craft at the forge',false,false)+(full?'<p>Backpack full.</p>':'');
       binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()],['t-c',()=>showScreen(this,'forge')]];
     }else if(id==='market'){
-      html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · 8 coins',pl.coins<8||pl.potions>=99||!town);
+      html=head('Nell’s Apothecary','Nell, herbalist','A health potion restores 40% of your maximum health during a fight.')+b('t-p','Buy potion · '+(game.potionPrice||8)+' coins',pl.coins<(game.potionPrice||8)||pl.potions>=99||!town);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')]];
     }else if(id==='board'){
       const lesson=!(game.claimed||[]).includes('training');

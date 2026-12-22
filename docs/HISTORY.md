@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 240
+- commits: 241
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 11856
-- testLines: 2526
+- linesOfCode: 11921
+- testLines: 2574
 - regions: 4
 - routes: 12
 - classes: 4
@@ -109,6 +109,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `143450e` 2026-12-22 Hands-on gathering: cast, wait for the cue, act on it for one extra material
 - `bf513e9` 2026-12-22 Cooking: every inn has a kitchen; one meal lasts the next outing
 - `6ecb46b` 2026-12-22 Part 12: redesign list from the Part 11 play-test (roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter)
 - `633fe15` 2026-12-22 Handoff notes for Part 11, loading and soft roads; history hash

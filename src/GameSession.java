@@ -120,6 +120,7 @@ public final class GameSession {
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
             case "cook" -> {inTown();say(Cooking.cook(value,player,claimed));}
             case "eat" -> {inTown();say(Cooking.eat(value,claimed));}
+            case "gift" -> {inTown();say(Bonds.gift(value,player,claimed));}
             case "craft" -> {inTown();Equipment item=Crafting.craft(value,player,claimed,cleared,inventory.size());if(item!=null){inventory.add(item);if(item.rarity()==Equipment.Rarity.LEGENDARY)claimed.add("keep:"+item.id());}say("Crafted "+Crafting.recipe(value).name()+".");}
             case "objective" -> workObjective();
             case "story_catchup" -> {inTown();int xp=StoryConsequences.catchupXp(player,claimed,cleared);require(xp>0,"Your campaign training is already current.");player.gainXp(xp);say("Campaign training catches up your completed story: +"+xp+" XP.");}
@@ -216,13 +217,13 @@ public final class GameSession {
             case "buy_gear" -> {
                 inTown();Equipment.Slot slot=Equipment.Slot.valueOf(value);
                 require(inventory.size()<30,"Make room in your bag first.");
-                int gearLevel=shopLevel();int price=20+gearLevel*6;require(player.spendCoins(price),"Not enough coins for this equipment.");
+                int gearLevel=shopLevel();int price=Bonds.gearPrice(claimed,20+gearLevel*6);require(player.spendCoins(price),"Not enough coins for this equipment.");
                 Equipment bought=new Equipment(UUID.randomUUID().toString(),slot==Equipment.Slot.WEAPON?Equipment.weaponName(player.getPlayerClass(),Equipment.Rarity.COMMON):"Traveler's Coat",slot,Equipment.Rarity.COMMON,gearLevel,2+gearLevel/2,0);
                 inventory.add(bought);say("Bought "+bought.name()+" for "+price+" coins. Equip it in your backpack.");
             }
             case "buy_potion" -> {
                 inTown();require(player.getPotions()<99,"Your potion pouch is full.");
-                require(player.spendCoins(8),"You need 8 coins.");player.addPotion();say("Bought a health potion for 8 coins.");
+                int pp=Bonds.potionPrice(claimed);require(player.spendCoins(pp),"You need "+pp+" coins.");player.addPotion();say("Bought a health potion for "+pp+" coins.");
             }
             case "event" -> {
                 inTown();String[] parts=value.split(":");require(parts.length==2&&RoadEvents.valid(parts[0],parts[1]),"That event is not available.");
@@ -635,7 +636,7 @@ public final class GameSession {
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
         view.put("kills",kills);view.put("deaths",deaths);view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
-        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",20+shopLevel()*6);view.put("shopLevel",shopLevel());
+        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));

@@ -32,10 +32,11 @@ public enum Cooking {
         String how;
         if(c.haveIngredients(flags)){for(int[] g:c.ingredients)prof(g[0]).consume(flags,g[1],g[2]);how="from your own ingredients";}
         else if(flags.add("cook:first"))how="with ingredients the innkeeper gives you, on the house";
-        else{CoopDungeon.require(p.spendCoins(c.coins),"The cook wants "+c.coins+" coins for the ingredients.");how="with ingredients from the market ("+c.coins+" coins)";}
+        else{int price=Bonds.ingredientPrice(flags,c.coins);CoopDungeon.require(p.spendCoins(price),"The cook wants "+price+" coins for the ingredients.");how="with ingredients from the market ("+price+" coins)";}
         putDishes(flags,c,dishes(flags,c)+1);
         return "You cook "+c.name(flags)+" "+how+".";
     }
+    static void take(Set<String> flags,Cooking c){putDishes(flags,c,dishes(flags,c)-1);}
     /** Eat a dish in town: it becomes your meal for the next outing, replacing any meal not yet started. */
     static String eat(String id,Set<String> flags){
         Cooking c=parse(id);
@@ -65,7 +66,7 @@ public enum Cooking {
         for(Cooking c:values()){
             List<Map<String,Object>> ing=new ArrayList<>();
             for(int[] g:c.ingredients)ing.add(Map.of("name",prof(g[0]).materials[g[1]],"amount",g[2],"owned",prof(g[0]).owned(flags,g[1])));
-            list.add(Map.of("id",c.name(),"name",c.name(flags),"effect",c.effect,"coins",c.free(flags)?0:c.coins,"free",c.free(flags),"have",c.haveIngredients(flags),"dishes",dishes(flags,c),"ingredients",ing));
+            list.add(Map.of("id",c.name(),"name",c.name(flags),"effect",c.effect,"coins",c.free(flags)?0:Bonds.ingredientPrice(flags,c.coins),"free",c.free(flags),"have",c.haveIngredients(flags),"dishes",dishes(flags,c),"ingredients",ing));
         }
         Map<String,Object> v=new LinkedHashMap<>();v.put("recipes",list);
         v.put("meal",waiting(flags).map(c->c.name(flags)).orElse(""));v.put("fed",active(flags).map(c->c.name(flags)).orElse(""));
