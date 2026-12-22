@@ -10,8 +10,17 @@
   ],
   "highlights": [
     {
-      "title": "Hands-on gathering",
+      "title": "Townsfolk bonds",
       "commit": "HEAD",
+      "tags": [
+        "life",
+        "towns"
+      ],
+      "text": "Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake."
+    },
+    {
+      "title": "Hands-on gathering",
+      "commit": "3c41e8d",
       "tags": [
         "life"
       ],

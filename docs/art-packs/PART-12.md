@@ -130,6 +130,13 @@ These are what still looks off in game after Part 11. Same style block, same pal
 6. **Map markers** (`ui/`): `icon-map-discovery`, `icon-map-quest`, `icon-map-camp`, `icon-map-danger`, 64×64 each, transparent. They replace the code-drawn `?`, triangle and diamond glyphs on the world map.
 7. **Ground scatter, quieter** (`tiles/`): every `ground-v3-objects-*` again (512×64, 8 objects of 64×64). Half as many ferns and grass tufts per strip and more small, flat things (pebbles, leaf litter, wildflowers, a root). Nothing taller than 40 px: they repeat across the whole map, so busy objects read as noise.
 
+## G. A home of your own (after F)
+The player will rent a small home in their capital and furnish it. Folder `resources/static/play/art/home/`. Same style block; warm lamplight, lived-in, tidy.
+1. `home-room-cind.png` and `home-room-peaks.png`: an empty room seen from the same 3/4 top-down angle as the walk-in towns, 1024×768, floor and back wall only, with a door at the bottom centre. Cindergard: timber beams, plaster, a hearth. Nine Peaks: paper screens, dark wood, a low window onto mountains.
+2. Furniture, one transparent PNG each, about 128 to 256 px, same angle, soft contact shadow, for both kingdoms where it makes sense (suffix `-peaks` for the Peaks version): `furn-bed`, `furn-table`, `furn-chair`, `furn-rug`, `furn-chest`, `furn-shelf-books`, `furn-plant`, `furn-lantern`, `furn-weapon-rack`, `furn-cookpot`, `furn-fish-trophy`, `furn-ore-display`, `furn-window-box`, `furn-painting`.
+3. Keepsakes on a shelf, 64×64 each: `keep-ladle` (Mara's), `keep-iron-charm` (Iven's), `keep-pressed-flower` (Nell's), `keep-celadon-cup` (Granny Sook's), `keep-abacus-bead` (Merchant Dal's), `keep-sword-tassel` (Senior Sister Yeon's).
+4. Dish icons, 64×64: `dish-hearth-stew`, `dish-ember-trout`, `dish-wildleaf-tea`, `dish-ginseng-broth`, `dish-pepper-carp`, `dish-cloudmist-tea`.
+
 ## E. Rework notes for later packs
 - The palm hero (`hero-palm-*`) is retired as a player class; it can become the Nine Peaks master NPC at the Academy.
 - Anything drawn before Part 11 that still looks glossy after Part 11 is in: list it for Part 13, same rules.

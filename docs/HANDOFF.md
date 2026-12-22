@@ -442,3 +442,21 @@ Following `docs/OPUS_TIDY_PROMPT.md`. No new features.
   - The map requests every missing ground sheet at once.
   - Locally, the first scene now shows at 5.8 s instead of 8.6 s. Most of what remains is the headless software renderer uploading textures; on Render, a cold start adds about a minute, which the KeepAlive ping prevents once the server is up.
 - **Combat:** a swing flashes, knocks back and sparks the foe at once (`LiveFight.impact`); the damage number still comes from the server.
+
+## Life in town: cooking, hands-on gathering, bonds (2026-12-22)
+The game leans toward a small fantasy life: what you do between fights matters, and none of it is required. No timers, no energy, no failure.
+- **Cooking** (`Cooking.java`, the kitchen screen in every inn):
+  - Three dishes per kingdom, cooked from gathered fish and forage, or with ingredients bought for a few coins. The first dish is free.
+  - Eat one in town; it starts when you set out and lasts that outing.
+  - Effects are small: Hearty heals 12% after a won fight, Keen adds 8% to strikes, Calm widens the dodge window by 60 ms.
+- **Hands-on gathering** (`Gathering.cast/reel`, `gatherPlay` in menus.js):
+  - Cast, wait for the cue, press. The server times the press: a clean reel adds one material, and a miss gathers as before.
+  - The cue uses wall-clock timers.
+- **Bonds** (`Bonds.java`): share a dish with three townsfolk per capital. Any dish is one point and their favourite is two; two points make a heart.
+  - At 3 hearts: half-price ingredients (inn), 10% off gear (shop), or 6-coin potions (friend).
+  - At 5 hearts: a keepsake line and 60 coins, once.
+- **Next for this direction:**
+  - A home to furnish (needs furniture art: Part 12 section G).
+  - Gathering for the Nine Peaks (today only Cindergard has gathering sites; Peaks heroes cook with bought ingredients).
+  - More dishes from mining finds.
+  - Bond scenes in the walk-in towns (the NPC says their line in person).
