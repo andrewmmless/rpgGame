@@ -41,7 +41,7 @@ class LiveFight{
     s.events.once('shutdown',()=>{this.over=true;s.registry.set('coHotbar',false);s.registry.set('noNav',false);});
     this.sync(performance.now());this.panel();this.drawBar();
     s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});
-    if(game.enemy.boss)FX.banner(game.enemy.name,this.trial?'No potions. Dodge as the red ring closes.':'Dodge as the red ring closes. Strike in the openings.');
+    if(game.enemy.boss)FX.banner(game.enemy.name,this.trial?'No potions. Dodge as the ring closes.':'Dodge as the ring closes. Strike in the openings.');
     this.send('tick');
   }
   /** Turn the server's "ms until ready" timers into local clock times. */
@@ -176,7 +176,7 @@ class LiveFight{
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
-    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the red ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (orange quick, red heavy)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (orange quick, red heavy)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';

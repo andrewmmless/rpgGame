@@ -53,7 +53,7 @@ class CoopLive{
     this.sync(performance.now());this.panel();this.draw();
     s.time.addEvent({delay:150,loop:true,callback:()=>this.refreshPanel()});
     s.events.on('update',this.tick,this);s.events.once('shutdown',()=>{this.over=true;s.events.off('update',this.tick,this);});
-    if(party.dungeon?.room===4&&!this.hz)FX.banner(party.enemy.name,'Dodge as the red ring closes. One of you works the task while the other covers.');
+    if(party.dungeon?.room===4&&!this.hz)FX.banner(party.enemy.name,'Dodge as the ring closes. One of you works the task while the other covers.');
     this.send('tick');
   }
   you(){return party.members.find(m=>m.you)||{};}
@@ -106,15 +106,21 @@ class CoopLive{
     this.task.setText(this.hz?'Disarm '+(d?.progress||0)+'/3 · E to work · it hits both of you each strike unless you guard':
       d?.room===4?d.task+' '+d.progress+'/3 · E to work, 3 to cover your partner':o?o.action+' '+o.progress+'/3'+(o.escort?' · supplies '+o.integrity+'/100':'')+' · E':'');
   }
+  /** A press a little early is remembered and fires when ready, as in solo fights. */
+  later(fn){const wait=this.swingAt-40-performance.now();if(wait>380||this.buffered)return;this.buffered=true;this.s.time.delayedCall(Math.max(0,wait)+5,()=>{this.buffered=false;if(!this.over)fn();});}
   swing(){
-    if(this.over||this.hz)return;const now=performance.now(),me=this.you();if(now<this.swingAt-40||me.health<=0)return;
+    if(this.over||this.hz)return;const now=performance.now(),me=this.you();if(me.health<=0)return;if(now<this.swingAt-40){this.later(()=>this.swing());return;}
     const fo=this.foes[this.target]||this.foes.primary;if(!fo)return;this.swingAt=now+500;
     const h=this.me.img;h.setFlipX(fo.f.x<h.x);if(h.play)h.play('attack');FX.sfx('hit');
+    // the blow shows at once: a flash on the foe and an arc, the third in a chain bigger
+    {const f=fo.f,s=this.s,dir=f.x>h.x?1:-1;this.combo=now-(this.lastSwing||0)<=1100?(this.combo||0)%3+1:1;this.lastSwing=now;const fin=this.combo===3;
+      const g=s.add.graphics().setDepth(45);g.lineStyle(fin?8:5,fin?0xffd24a:0xffffff,.9);g.beginPath();g.arc(f.x-dir*10,f.y-6,fin?56:42,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
+      s.time.delayedCall(30,()=>{if(!f.active)return;f.setTintFill(0xffffff);s.time.delayedCall(60,()=>f.active&&f.clearTint());});if(fin)s.cameras.main.shake(90,.004);}
     this.send('swing'+(this.target==='support'?'@support':''));
   }
   dodge(){
     if(this.over)return;const now=performance.now();if(now<this.dodgeAt||this.you().health<=0)return;this.dodgeAt=now+650;
-    const h=this.me.img,sv=this.s.sv,dir=(this.foes.primary?.f.x??W)>h.x?-1:1;sv.x=Phaser.Math.Clamp(sv.x+dir*70,40,W-40);
+    const h=this.me.img,sv=this.s.sv,k=this.s.keys||{},held=k.right?((k.right.isDown||k.d?.isDown)-(k.left.isDown||k.a?.isDown)):0,dir=held||((this.foes.primary?.f.x??W)>h.x?-1:1);sv.x=Phaser.Math.Clamp(sv.x+dir*90,40,W-40); // hold a direction to dodge that way
     if(h.play&&artReady(this.s,'fx-dodge-trail')){h.play('dodge');artPuff(this.s,'fx-dodge-trail',h.x,h.y,h.displayHeight*.9,h.depth-.01,50,{flip:dir<0,tint:0x9ad8ff,alpha:.55});}
     FX.sfx('step');this.send('dodge');
   }
@@ -123,7 +129,7 @@ class CoopLive{
     if(kind==='objective'&&!this.hz&&!(party.dungeon?.room===4||party.objective)){FX.sfx('deny');return;}
     this.swingAt=now+1000;FX.sfx('click');FX.burst(this.s,this.me.img.x,this.me.img.y-20,kind==='objective'?0x9ad8ff:0x66aaff,16,220);this.send(kind);
   }
-  instant(v){const now=performance.now();if(this.over||now<this.swingAt-40)return;this.swingAt=now+1000;FX.sfx(v.startsWith('ability:')?'spell':'click');
+  instant(v){const now=performance.now();if(this.over)return;if(now<this.swingAt-40){this.later(()=>this.instant(v));return;}this.swingAt=now+1000;FX.sfx(v.startsWith('ability:')?'spell':'click');
     if(v.startsWith('ability:')){const fo=this.foes[this.target]||this.foes.primary;fo&&FX.burst(this.s,fo.f.x,fo.f.y,FX.spellColor?FX.spellColor(v):0xffd24a,22,280);this.me.img.play&&this.me.img.play('attack');}
     this.send(v+(v.startsWith('ability:')&&this.target==='support'?'@support':''));}
   panel(){

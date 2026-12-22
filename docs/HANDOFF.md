@@ -503,6 +503,7 @@ The game leans toward a small fantasy life: what you do between fights matters, 
   - A boss entering its desperate phase gets a banner, a shake and a flash.
   - Below 30% health the screen pulses red.
   - A foe hops back after landing a blow.
+- **Co-op client** (`coop-live.js`): early presses are buffered, swings flash the foe at once and chain with a bigger third arc, and dodges follow the held direction. The server is unchanged.
 - **Still open:**
   - A cleaner technique set (the four-slot loadout already exists in CharacterBuild).
   - The capital's inner walls are still code-drawn (Part 12).
