@@ -7,7 +7,7 @@
 // Cells of each ground-v2 sheet, calmest first (lowest contrast), measured from the pictures. Regenerate if a sheet is replaced.
 const GROUND_QUIET={"ground-v2-barrens":[11,3,7,10,14,15,13,12,8,2,9,6,0,1,4,5],"ground-v2-cloudfoot":[13,14,12,10,3,11,15,7,2,9,6,8,5,1,4,0],"ground-v2-coast":[11,4,10,2,1,5,15,9,6,13,7,0,14,3,8,12],"ground-v2-crown-grass":[10,13,1,2,11,9,5,4,12,6,8,7,14,0,3,15],"ground-v2-fens":[10,6,9,1,14,13,5,2,11,7,8,12,3,15,4,0],"ground-v2-heath":[2,13,9,8,12,3,1,6,14,5,10,7,4,15,0,11],"ground-v2-highland-rock":[15,4,11,5,14,1,7,0,8,2,6,10,9,12,3,13],"ground-v2-jade-gorge":[4,1,5,15,14,10,8,2,11,9,0,6,3,7,12,13],"ground-v2-march":[11,15,7,2,3,10,1,14,6,9,8,13,0,5,12,4],"ground-v2-ridge":[7,11,2,6,1,3,15,14,8,10,9,0,4,5,13,12],"ground-v2-sect-stone":[0,15,4,14,5,1,11,13,12,7,8,6,2,9,10,3],"ground-v2-water":[15,1,0,14,11,7,10,6,8,4,9,2,5,3,12,13],"ground-v2-woods":[5,9,2,8,6,1,4,10,15,3,13,7,14,11,12,0]};
 function v2(n,old){return artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
-const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,X0:360,X1:440,FADE:12,
+const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.24,X0:360,X1:440,FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
   // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
@@ -51,7 +51,7 @@ class PaintedGround{
       if(!t.has('c15')){
         for(let i=0;i<16;i++)t.add('c'+i,0,(i%4)*128,Math.floor(i/4)*128,128,128);
         for(let v=0;v<4;v++)for(let sx=0;sx<4;sx++)for(let sy=0;sy<4;sy++)t.add('s'+v+'_'+sx+'_'+sy,0,(v%4)*128+sx*32,sy*32,32,32);
-        if(/^ground-v2-/.test(name))for(let k=0;k<16;k++)for(let sx=0;sx<4;sx++)for(let sy=0;sy<4;sy++)t.add('g'+k+'_'+sx+'_'+sy,0,(k%4)*128+sx*32,Math.floor(k/4)*128+sy*32,32,32);
+        if(/^ground-v2-/.test(name))for(let k=0;k<16;k++)for(let sx=0;sx<2;sx++)for(let sy=0;sy<2;sy++)t.add('h'+k+'_'+sx+'_'+sy,0,(k%4)*128+sx*64,Math.floor(k/4)*128+sy*64,64,64);
       }
       this.stamp[name]=sc.make.image({key:artKey(name),frame:'c0',add:false}).setOrigin(0).setScale(PG.PX/128);
     }
@@ -63,9 +63,11 @@ class PaintedGround{
     if(/^ground-v2-/.test(name)){ // 16 seamless variants: any cell may sit beside any other, so one random cell (mirrored at random) per 4x4 block is enough. Turning cells would tip the upright plants and the waves sideways.
       // Against the visible lattice: each row of blocks is shifted sideways by its own amount (so blocks never line up in columns),
       // and seven blocks in ten use one of the sheet's five calmest cells, so the big motifs (boulders, shrubs) appear scattered instead of in rows.
-      const by=Math.floor(y/B),ox=this.hash(by,977)%B,X=x+ox,bx=Math.floor(X/B),h=this.hash(bx,by),flip=!!(h&16),sx=((X%B)+B)%B,sy=((y%B)+B)%B;
-      const q=GROUND_QUIET[name],cell=q?((h%10)<7?q[(h>>>4)%5]:q[5+(h>>>4)%11]):h%16;
-      const im=this.stamp[name].setFrame('g'+cell+'_'+(flip?B-1-sx:sx)+'_'+sy).setScale(PG.PX/32).setAlpha(alpha).setFlip(flip,false);
+      // One painted cell covers 2x2 tiles (it used to cover 4x4, which drew boulders and bushes bigger than the houses),
+      // and nine blocks in ten use one of the sheet's four calmest cells, so the ground stays quiet behind towns and roads.
+      const G=PG.GB,by=Math.floor(y/G),ox=this.hash(by,977)%G,X=x+ox,bx=Math.floor(X/G),h=this.hash(bx,by),flip=!!(h&16),sx=((X%G)+G)%G,sy=((y%G)+G)%G;
+      const q=GROUND_QUIET[name],cell=q?((h%20)<19?q[(h>>>4)%3]:q[3+(h>>>4)%13]):h%16;
+      const im=this.stamp[name].setFrame('h'+cell+'_'+(flip?G-1-sx:sx)+'_'+sy).setScale(PG.PX/64).setAlpha(alpha).setFlip(flip,false);
       rt.batchDraw(im,px,py);return;
     }
     // two staggered layers: the base cell (flipped at random, so its seams match) and a second variant, offset by half a block and faint, which hides the seams
@@ -78,9 +80,9 @@ class PaintedGround{
   /** Scatter decals (tufts, pebbles, leaves) for a ground: about one tile in nine carries one, never on roads, water or town floors. */
   decalSheets(need){const m={};for(const n of need)if(/^ground-v2-/.test(n)&&!/water/.test(n)){const d='decals-'+n.slice(10);if(artOk(d)&&this.have(d))m[n]=d;}return m;}
   scatter(rt,decals,x,y,px,py,h){
-    const sheet=this.fillSheet(x,y),d=decals[sheet];if(!d||(h%9)!==0)return;
+    const sheet=this.fillSheet(x,y),d=decals[sheet];if(!d||(h%24)!==0)return;
     const k=(h>>>5)%16,jx=((h>>>9)%24)-4,jy=((h>>>14)%24)-4;
-    const im=this.stamp[d].setFrame('c'+k).setScale(.5).setAlpha(1).setFlip(!!(h&1024),false);
+    const im=this.stamp[d].setFrame('c'+k).setScale(.3).setAlpha(.9).setFlip(!!(h&1024),false);
     rt.batchDraw(im,px+jx-16,py+jy-16);
   }
   draw(rt,name,f,px,py,alpha,h){
@@ -116,6 +118,8 @@ class PaintedGround{
       else if(f<0&&k>=.99&&decals)this.scatter(rt,decals,x,y,px,py,h);
     }
     rt.endDraw();
+    // a soft neutral wash takes the edge off the painted detail, so towns, people and paths stand out from the ground
+    if(PG.WASH>0){if(!this.wash)this.wash=new Phaser.GameObjects.Rectangle(this.s,0,0,n*PG.PX,n*PG.PX,0x9c9678,PG.WASH).setOrigin(0);rt.draw(this.wash,0,0);}
     return rt;
   }
   update(){
@@ -129,5 +133,5 @@ class PaintedGround{
     this.doneAt=missing?'':at;
     for(const [k,rt] of this.chunks)if(!keep.has(k)){rt&&rt.destroy();this.chunks.delete(k);}
   }
-  destroy(){for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}
+  destroy(){if(this.wash){this.wash.destroy();this.wash=null;}for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}
 }

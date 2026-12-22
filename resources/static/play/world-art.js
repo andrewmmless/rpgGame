@@ -376,6 +376,18 @@ function drawSurveySite(scene, site) {
   }
 }
 
+/* Villages on the area map are drawn at this scale around their gate, so they read as real towns next to the hero. */
+const VILLAGE_SCALE=2; /* matches the house size in the walk-in towns */
+/* Run a drawing function, then scale everything it made around (ax,ay): pictures, the street graphics, walk blockers and doors. Text keeps its size. */
+/* People keep their size, so villagers stay the hero's height while the town around them grows. */
+const isPerson=o=>{const k=(o.texture&&o.texture.key)||'';return /villager|npc-|life-cind-children|life-peaks|sect-/.test(k);};
+function scaledDraw(scene,ax,ay,K,fn){
+  const n0=scene.children.list.length,d0=(scene.doors||[]).length,walk=scene.walk,add=walk.add;
+  walk.add=function(x,y,w,h){return add.call(this,ax+(x-ax)*K,ay+(y-ay)*K,w*K,h*K);};
+  try{fn();}finally{walk.add=add;}
+  for(const o of scene.children.list.slice(n0)){o.x=ax+(o.x-ax)*K;o.y=ay+(o.y-ay)*K;if(o.type!=='Text'&&!isPerson(o))o.setScale(o.scaleX*K,o.scaleY*K);}
+  for(const d of (scene.doors||[]).slice(d0)){const pd=Object.getOwnPropertyDescriptor(d,'x');if(pd&&!pd.get){d.x=ax+(d.x-ax)*K;d.y=ay+(d.y-ay)*K;}}
+}
 function drawKingdomEntrance(scene,node,base){
   const g=scene.add.graphics({x:node.x,y:base}).setDepth(3);
   const box=(color,x,y,w,h)=>g.fillStyle(color).fillRect(x,y,w,h);
@@ -579,10 +591,10 @@ function drawKingdomEntrance(scene,node,base){
       const spots=[[-90,-70],[95,-85],[-170,-190],[185,-200],[10,-300],[-440,-250],[440,-250],[0,-500]];
       (VF.folk||[]).slice(0,spots.length).forEach(([nm,lines],i)=>{
         const s=folkImg(scene,node.x+spots[i][0],base+spots[i][1],i,nm);if(!s)return;s.setDepth(3.3);
-        const tag=scene.add.text(s.x,s.y-76,nm,{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
+        const tag=scene.add.text(s.x,s.y-76/VILLAGE_SCALE,nm,{fontFamily:'Georgia',fontSize:'12px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
         const f={id:'vfolk:'+node.vid+':'+i,kind:'vfolk',nm,lines,talk:0,vid:node.vid,vname:VF.name,sp:s,tag,get x(){return s.x;},get y(){return s.y-30;},label:'Talk to '+nm};
         (scene.doors||(scene.doors=[])).push(f);(scene.vfolk||(scene.vfolk=[])).push(f);
-        const sway=()=>{if(!s.scene)return;const tx=node.x+spots[i][0]+Phaser.Math.Between(-40,40);s.setFlipX(tx<s.x);
+        const sway=()=>{if(!s.scene)return;const tx=node.x+(spots[i][0]+Phaser.Math.Between(-40,40))*(node.kind==='village'?VILLAGE_SCALE:1);s.setFlipX(tx<s.x);
           scene.tweens.add({targets:[s],x:tx,duration:Phaser.Math.Between(1800,3200),ease:'Sine.easeInOut',onUpdate:()=>{tag.setX(s.x);if(f.mark)f.mark.setX(s.x);},onComplete:()=>scene.time.delayedCall(Phaser.Math.Between(900,3000),sway)});};
         scene.time.delayedCall(i*450,sway);});
       const sx=node.x+265,sy=base-60;

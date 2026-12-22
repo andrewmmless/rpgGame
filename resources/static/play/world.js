@@ -58,12 +58,12 @@ class MapScene extends Phaser.Scene{
     });
     const estates=wn.filter(n=>n.kind==='capital'||n.kind==='village');
     const inEstate=(x,y)=>estates.some(n=>{
-      const width=n.kind==='capital'?680:367,depth=n.kind==='capital'?980:475;
+      const width=n.kind==='capital'?680:367*VILLAGE_SCALE,depth=n.kind==='capital'?980:475*VILLAGE_SCALE;
       const base=Math.floor(n.y/S)*S;
       return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
     });
     // villages are big districts now: keep trees, pools and wild events out of their whole footprint (pixel coordinates)
-    const townZone=(px,py)=>wn.some(n=>n.kind==='village'&&Math.abs(px-n.x)<700&&py>n.y-800&&py<n.y+140);
+    const townZone=(px,py)=>wn.some(n=>n.kind==='village'&&Math.abs(px-n.x)<700*VILLAGE_SCALE&&py>n.y-800*VILLAGE_SCALE&&py<n.y+140*VILLAGE_SCALE);
     const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
     const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
     const ctx=ground.getContext(),sheet=this.textures.get('kt').getSourceImage();
@@ -121,7 +121,7 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
-    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y)||inSite(x,y)||townZone(x*S,y*S),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
+    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y)||inSite(x,y),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
     this.propCells=new Map();this.propShown=new Set();this.propAt='';
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
@@ -142,7 +142,7 @@ class MapScene extends Phaser.Scene{
     this.doors=[];
     wn.forEach(n=>{
       const base=Math.floor(n.y/S)*S;
-      drawKingdomEntrance(this,n,base);
+      if(n.kind==='village')scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>drawKingdomEntrance(this,n,base));else drawKingdomEntrance(this,n,base);
       if(n.kind==='capital')this.capitalGate=royalGate(this,n.x,base);
       if(n.id==='V_saltreach')artStand(this,n.x,base-30,'town-icon-harbour',130)?.setDepth(4); // the harbour keeps its painted card; other villages show their painted houses instead
       this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
@@ -243,7 +243,7 @@ class MapScene extends Phaser.Scene{
       const [rx,ry]=rnd.pick(roads).split(',').map(Number);
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
-      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700&&y>n.y-800&&y<n.y+140)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+      if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700*VILLAGE_SCALE&&y>n.y-800*VILLAGE_SCALE&&y<n.y+140*VILLAGE_SCALE)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
