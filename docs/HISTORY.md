@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 251
+- commits: 252
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 12063
-- testLines: 2612
+- linesOfCode: 12073
+- testLines: 2618
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Finishers that hit harder. Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -114,6 +115,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `b9d2463` 2026-12-22 History: commit hash for the ranged foes entry
 - `91c7086` 2026-12-22 Combat: ranged foes keep their distance and fire bolts
 - `b3b4dce` 2026-12-22 History: commit hash for the combos entry
 - `a53c672` 2026-12-22 Combat: two-hit combos, hotbar icons load at once, painted kiln and weir

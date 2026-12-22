@@ -493,6 +493,7 @@ The game leans toward a small fantasy life: what you do between fights matters, 
   - A gold flash shows when a technique comes ready.
 - **Survey sites:** the kiln uses the painted forge and the weir the painted boathouse, so no site is code-drawn while art is loaded.
 - **Ranged foes** (client, `LiveFight.ranged`): archers, scouts, cultists, acolytes, elementals, harpies, wraiths, spirits and ghosts (not bosses) keep about 330 px away and fire a bolt that lands with the blow. Dodging is unchanged, and a strike still dashes in.
+- **Chain and finisher** (`RealTime.chain`): swings within 1.1 s chain, and every third is a finisher at 1.6× damage. Swings are 450 ms apart (was 500). The base is .15 (was .2), so a steady chain keeps the old damage rate. The counter multiplier went up to 4, so a counter still hits about as hard as before. The hero is knocked back when hit, further by a big blow.
 - **Still open:**
   - A cleaner technique set (the four-slot loadout already exists in CharacterBuild).
   - The capital's inner walls are still code-drawn (Part 12).

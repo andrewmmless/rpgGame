@@ -399,7 +399,8 @@ public final class GameSession {
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             boolean counter=claimed.remove("rt:open");
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
-            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(counter?RealTime.rule(area).counter():1)*cls*Cooking.strikeScale(claimed));
+            int place=RealTime.chain(claimed,now);
+            r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1)*cls*Cooking.strikeScale(claimed));
             require(r.accepted(),String.join(" ",r.events()));
             if(counter)say("Counter!");
             if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);

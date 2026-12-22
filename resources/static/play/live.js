@@ -71,7 +71,8 @@ class LiveFight{
     const s=this.s,eh=game.enemy?.health??0,dealt=(b.eh??eh)-eh,taken=b.ph-game.player.health;
     if(dealt>0){this.num(this.foe.x,this.foe.y-50,dealt,0xffe08a,'#ffe08a');if(!(performance.now()-(this.struckAt||0)<400)){this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());}this.foeHurt=performance.now()+220;}
     if(taken>0){this.num(this.hero.x,this.hero.y-40,taken,0xff6b6b,'#ff6b6b');FX.sfx('hurt');s.cameras.main.shake(140,.006);this.hero.setTint(0xff8080);s.time.delayedCall(160,()=>this.hero.active&&this.hero.clearTint());
-      if(game.player.health>0&&this.hero.play&&this.hero.playing!=='attack')this.hero.play('hurt');}
+      if(game.player.health>0&&this.hero.play&&this.hero.playing!=='attack')this.hero.play('hurt');
+      if(!(this.htw&&this.htw.isPlaying())){const b=s.walk.bounds,away=this.hero.x<this.foe.x?-1:1;this.slide(Phaser.Math.Clamp(this.hero.x+away*(taken>game.player.maxHealth*.12?46:22),b.left,b.right),120,false);}} // knocked back, harder by a big blow
     else if(taken<0)this.pop(this.hero.x,this.hero.y-40,'+'+(-taken),'#7bff9a');
     // New log lines: the server keeps a rolling window, so match on the old tail.
     const old=b.log,log=game.log||[];let k=0;for(let n=Math.min(old.length,log.length);n>0;n--){if(old.slice(-n).join('\u0001')===log.slice(0,n).join('\u0001')){k=n;break;}}
@@ -123,12 +124,12 @@ class LiveFight{
     if(!this.near()){this.stepIn(()=>this.strike());return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
     if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
-    this.combo=now-(this.lastSwing||0)<1100?(this.combo||0)%3+1:1;this.lastSwing=now;const fin=this.combo===3;
+    this.combo=now-(this.lastSwing||0)<=1100?(this.combo||0)%3+1:1;this.lastSwing=now;const fin=this.combo===3;
     const g=this.s.add.graphics().setDepth(45),up=this.combo===2;g.lineStyle(fin?8:5,this.counter||fin?0xffd24a:0xffffff,.9);g.beginPath();
     g.arc(this.foe.x-dir*10,this.foe.y-6,fin?60:46,up?(dir>0?.8:-2.3):(dir>0?-2.3:.8),up?(dir>0?2.3:-.8):(dir>0?-.8:2.3));g.strokePath();
     if(fin){this.s.cameras.main.shake(90,.004);}
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
-    FX.sfx('hit');this.swingAt=now+500;this.impact(dir,fin);this.send('swing');
+    FX.sfx('hit');this.swingAt=now+450;this.impact(dir,fin);this.send('swing');
   }
   /** The blow lands on screen at once (flash, a small knock, sparks); the server's reply brings the number. Waiting a round trip made hits feel late. */
   impact(dir,fin){
@@ -216,7 +217,7 @@ class LiveFight{
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(heavyHit?7:4,until<RT_GRACE+200?0xffe08a:heavyHit?0xff3a2a:0xffa040,.5+.5*(1-f)); // quick jabs orange, heavy blows red
       if(!this.foe.animated||heavyHit)this.foe.setTint(heavyHit?0xff8080:0xffc090);}
     else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
-    this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':game.action?.combo?'!! TWO HITS':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
+    this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':game.action?.twoHit?'!! TWO HITS':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
     {const sh=game.action?.shield||0,sm=game.action?.shieldMax||0,t=sm&&sh>0?'◈ SPIRIT SHIELD '+Math.ceil(100*sh/sm)+'%':'';if(this.shTxt.text!==t)this.shTxt.setText(t);this.shTxt.setPosition(this.foe.x,this.foe.y-this.foe.displayHeight-20);}

@@ -10,17 +10,25 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 251,
+    "commits": 252,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 12063,
-    "testLines": 2612,
+    "linesOfCode": 12073,
+    "testLines": 2618,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Finishers that hit harder",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -2056,6 +2064,11 @@
       "hash": "91c7086",
       "date": "2026-12-22",
       "subject": "Combat: ranged foes keep their distance and fire bolts"
+    },
+    {
+      "hash": "b9d2463",
+      "date": "2026-12-22",
+      "subject": "History: commit hash for the ranged foes entry"
     }
   ]
 }

@@ -45,6 +45,12 @@ class RealTimeFightTest {
         Enemy boss=new Enemy("Test Warlord",5,300,10,2,1,2,10,10).asBoss();Set<String> b=new HashSet<>();RealTime.set(b,"strike",5000);
         for(int i=0;i<4;i++)assertFalse(RealTime.landHit(b,boss),"bosses stagger only when their shield breaks");
     }
+    @Test void everyThirdChainedSwingIsAFinisher(){
+        Set<String> f=new HashSet<>();
+        assertEquals(1,RealTime.chain(f,1000));assertEquals(2,RealTime.chain(f,1450));assertEquals(3,RealTime.chain(f,1900));assertEquals(1,RealTime.chain(f,2350),"the chain starts over after a finisher");
+        assertEquals(2,RealTime.chain(f,2800));assertEquals(1,RealTime.chain(f,2800+RealTime.COMBO_WINDOW+1),"a pause breaks the chain");
+        assertEquals(RealTime.SWING_SCALE*(2+RealTime.FINISHER)/3/RealTime.SWING,.2/500,1e-6,"a steady chain keeps the old damage rate");
+    }
     @Test void aTwoHitComboNeedsTwoDodges(){
         Enemy e=new Enemy("Test Raider",10,400,12,2,1,2,10,10);
         assertEquals(Enemy.Move.FRENZY,e.move(2),"plain foes past the first region mix in a combo");assertEquals(Enemy.Move.ATTACK,e.move(1));

@@ -16,11 +16,19 @@ final class RealTime {
     static final long WINDOW=450, PERFECT=180;
     /** Network slack: a press that arrives this much before its timer is ready still counts, so lag never eats a swing. */
     static final long SLACK=150;
-    static final long SWING=500, DODGE_COOLDOWN=650, POTION=1500, ABILITY_LOCK=1000, MIN_COOLDOWN=1500;
+    static final long SWING=450, DODGE_COOLDOWN=650, POTION=1500, ABILITY_LOCK=1000, MIN_COOLDOWN=1500;
     /** A fight left alone this long restarts its clock instead of resolving a pile of missed strikes. */
     static final long STALE=12000;
     /** Swings are quick and light; a counter after a perfect dodge hits much harder. */
-    static final double SWING_SCALE=.2, COUNTER=3;
+    static final double SWING_SCALE=.15, COUNTER=4;
+    /** Swings within COMBO_WINDOW of each other chain; every third is a finisher that hits FINISHER times as hard.
+     *  Base damage is set so a steady chain deals what the old even swings did: (1+1+1.6)/3 x .15 per 450 ms. */
+    static final long COMBO_WINDOW=1100;static final double FINISHER=1.6;
+    /** Count this swing into the chain; returns its place (1, 2 or 3). */
+    static int chain(Set<String> flags,long now){
+        long last=get(flags,"lastSwing");int c=last>0&&now-last<=COMBO_WINDOW?(int)get(flags,"combo")%3+1:1;
+        set(flags,"combo",c);set(flags,"lastSwing",now);return c;
+    }
 
     /** One signature rule per region: how forgiving the dodge window is, and how hard a counter hits. */
     record Rule(long window,double counter,String text){}
@@ -121,7 +129,7 @@ final class RealTime {
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
         v.put("flow",flow(flags));v.put("shield",shield(flags));v.put("shieldMax",enemy.isBoss()?Math.max(1,enemy.getMaxHealth()*SHIELD_PERCENT/100):0);v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
-        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",flags.contains("rt:follow")?FOLLOW-50:tell(next));v.put("combo",next==Enemy.Move.FRENZY);v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
+        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",flags.contains("rt:follow")?FOLLOW-50:tell(next));v.put("twoHit",next==Enemy.Move.FRENZY);v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));
         v.put("potionIn",left(flags,"potion",0,now));
@@ -132,7 +140,7 @@ final class RealTime {
         v.put("window",rule(area).window());v.put("rule",rule(area).text());
         v.put("working",flags.contains("rt:work"));
         v.put("wave",RouteHazard.value(flags,"wave",0));
-        v.put("intent",get(flags,"intent"));v.put("hidden",flags.contains("rt:hidden"));
+        v.put("combo",get(flags,"combo"));v.put("intent",get(flags,"intent"));v.put("hidden",flags.contains("rt:hidden"));
         return v;
     }
 }

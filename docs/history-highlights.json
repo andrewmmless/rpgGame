@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "Finishers that hit harder",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back."
+    },
+    {
       "title": "Enemies that fight from range",
       "commit": "91c7086",
       "tags": [
