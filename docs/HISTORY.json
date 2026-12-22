@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 250,
+    "commits": 251,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,14 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Enemies that fight from range",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -700,6 +692,15 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Enemies that fight from range",
+      "commit": "91c7086",
+      "tags": [
+        "combat"
+      ],
+      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them.",
+      "date": "2026-12-22"
     },
     {
       "title": "Two-hit combos and a working hotbar",
@@ -2050,6 +2051,11 @@
       "hash": "b3b4dce",
       "date": "2026-12-22",
       "subject": "History: commit hash for the combos entry"
+    },
+    {
+      "hash": "91c7086",
+      "date": "2026-12-22",
+      "subject": "Combat: ranged foes keep their distance and fire bolts"
     }
   ]
 }
