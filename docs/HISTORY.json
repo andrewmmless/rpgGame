@@ -10,17 +10,26 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 234,
+    "commits": 236,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 11685,
+    "linesOfCode": 11710,
     "testLines": 2429,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Hits land at once, soft roads",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "map"
+      ],
+      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1893,6 +1902,16 @@
       "hash": "06eb754",
       "date": "2026-12-22",
       "subject": "Faster first screen: effects and big hero strips load after the scene shows"
+    },
+    {
+      "hash": "d7a4d13",
+      "date": "2026-12-22",
+      "subject": "History: set the commit hash for the loading entry"
+    },
+    {
+      "hash": "794239c",
+      "date": "2026-12-22",
+      "subject": "Hits land on screen at once: flash, small knock and sparks on the swing"
     }
   ]
 }

@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 234
+- commits: 236
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 11685
+- linesOfCode: 11710
 - testLines: 2429
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Hits land at once, soft roads. A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -106,6 +107,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `794239c` 2026-12-22 Hits land on screen at once: flash, small knock and sparks on the swing
+- `d7a4d13` 2026-12-22 History: set the commit hash for the loading entry
 - `06eb754` 2026-12-22 Faster first screen: effects and big hero strips load after the scene shows
 - `d2a1739` 2026-12-22 Faster return visits: game scripts cached for a year under a content hash
 - `6db1f70` 2026-12-22 Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects

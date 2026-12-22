@@ -106,11 +106,25 @@ class PaintedGround{
     const im=this.stamp[name].setFrame('c'+f).setScale(PG.PX/128).setAlpha(alpha).setFlip(false,false);
     rt.batchDraw(im,px,py);
   }
+  /** Soft round road brushes cut from a road sheet (cached as canvas textures). Roads are painted with them, overlapping, so a road reads as a worn path instead of a staircase of square tiles. */
+  brushes(name){
+    if(this.brush&&this.brush[name])return this.brush[name];
+    const sc=this.s,src=sc.textures.get(artKey(name)).getSourceImage(),out=[];
+    for(let v=0;v<4;v++){const key='pg-brush:'+name+':'+v;
+      if(!sc.textures.exists(key)){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+        g.drawImage(src,(v%2)*256+40,Math.floor(v/2)*256+40,96,96,0,0,96,96);
+        g.globalCompositeOperation='destination-in';const rg=g.createRadialGradient(48,48,0,48,48,48);
+        rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(.5,'rgba(0,0,0,.95)');rg.addColorStop(.8,'rgba(0,0,0,.45)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,96,96);
+        sc.textures.addCanvas(key,c);}
+      out.push(sc.make.image({key,add:false}).setOrigin(.5));}
+    (this.brush||(this.brush={}))[name]=out;return out;
+  }
+  softRoad(x,y){return !this.inZone(x)&&this.road(x,y)&&!this.water(x,y);}
   make(cx,cy){
     const n=PG.CH,tiles=[],need=new Set();
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){
       const x=cx*n+i,y=cy*n+j;if(x<0||x>=WORLD_COLS||y<1||this.skip(x,y))continue;
-      const [sheet,f]=this.cellFor(x,y);need.add(sheet);
+      const soft=this.softRoad(x,y),[sheet,f]=soft?[this.fillSheet(x,y),-1]:this.cellFor(x,y);need.add(sheet);if(soft)need.add(this.roadSheet(x)); // soft roads: ground underneath, brushed road on top
       // the March blends into the kingdom beside it: that ground goes underneath and the March fades in over it
       let under=null,k=1;
       if(this.inZone(x)){const d=Math.min(x-PG.X0+1,PG.X1-x);k=Math.max(0,Math.min(1,d/PG.FADE));
@@ -119,21 +133,25 @@ class PaintedGround{
       // Near a biome border the neighbour's ground fades in over two tiles (strong next to the border, faint one tile further), so borders read as a soft band, not hard squares.
       let mix=null,ma=0;
       if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x)){
-        search:for(const d of [1,2])for(const [dx,dy] of PG.AROUND){const o=this.fillSheet(x+dx*d,y+dy*d);if(o!==sheet){mix=o;ma=(d===1?.42:.18)*(.8+.4*((this.hash(x*3+dx,y*5+dy)&7)/7));need.add(o);break search;}}}
-      tiles.push([i,j,x,y,sheet,f,under,k,mix,ma]);}
+        search:for(const d of [1,2,3])for(const [dx,dy] of PG.AROUND){const o=this.fillSheet(x+dx*d,y+dy*d);if(o!==sheet){mix=o;ma=(d===1?.48:d===2?.26:.1)*(.8+.4*((this.hash(x*3+dx,y*5+dy)&7)/7));need.add(o);break search;}}}
+      tiles.push([i,j,x,y,sheet,f,under,k,mix,ma,soft]);}
     if(!tiles.length)return null;
     for(const n of [...need])if(GROUND_RE.test(n)&&!/water/.test(n)){const d=this.decalName(n);if(d)need.add(d);}
     {let wait=false;for(const name of need)if(!this.have(name))wait=true;if(wait)return undefined;} // ask for every missing sheet at once, then wait
     const rt=this.s.add.renderTexture(cx*n*this.S,cy*n*this.S,n*PG.PX,n*PG.PX).setOrigin(0).setScale(this.S/PG.PX).setDepth(.05);
     const decals=this.decalSheets(need);
     rt.beginDraw(); // one framebuffer bind for the whole chunk, not one per tile (each bind stalls the GPU)
-    for(const [i,j,x,y,sheet,f,under,k,mix,ma] of tiles){
+    for(const [i,j,x,y,sheet,f,under,k,mix,ma,soft] of tiles){
       const h=this.hash(x,y),px=i*PG.PX,py=j*PG.PX;
       if(under)this.fill(rt,under,x,y,px,py,Math.min(1,(Math.min(x-PG.X0+1,PG.X1-x))/4));
       if(f<0)this.fill(rt,sheet,x,y,px,py,k);else this.draw(rt,sheet,f,px,py,k,h);
       if(mix)this.fill(rt,mix,x,y,px,py,ma);
-      else if(f<0&&k>=.99&&decals)this.scatter(rt,decals,x,y,px,py,h);
+      else if(f<0&&k>=.99&&decals&&!soft)this.scatter(rt,decals,x,y,px,py,h);
     }
+    // roads last, with a one-tile margin so a brush from the next chunk's road spills in here too
+    for(let j=-1;j<=n;j++)for(let i=-1;i<=n;i++){const x=cx*n+i,y=cy*n+j;if(x<0||x>=WORLD_COLS||y<1||!this.softRoad(x,y))continue;
+      const rs=this.roadSheet(x);if(!this.have(rs))continue;const h=this.hash(x*7,y*13),b=this.brushes(rs)[h&3];
+      rt.batchDraw(b.setScale(PG.PX*1.9/96).setFlip(!!(h&4),!!(h&8)),i*PG.PX+PG.PX/2+((h>>4)%9)-4,j*PG.PX+PG.PX/2+((h>>8)%9)-4);}
     rt.endDraw();
     // a soft neutral wash takes the edge off the painted detail, so towns, people and paths stand out from the ground
     if(PG.WASH>0){if(!this.wash)this.wash=new Phaser.GameObjects.Rectangle(this.s,0,0,n*PG.PX,n*PG.PX,0x9c9678,PG.WASH).setOrigin(0);rt.draw(this.wash,0,0);}
@@ -150,5 +168,5 @@ class PaintedGround{
     this.doneAt=missing?'':at;
     for(const [k,rt] of this.chunks)if(!keep.has(k)){rt&&rt.destroy();this.chunks.delete(k);}
   }
-  destroy(){if(this.wash){this.wash.destroy();this.wash=null;}for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}
+  destroy(){if(this.brush){for(const k in this.brush)this.brush[k].forEach(b=>b.destroy());this.brush=null;}if(this.wash){this.wash.destroy();this.wash=null;}for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}
 }

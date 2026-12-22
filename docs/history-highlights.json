@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Hits land at once, soft roads",
+      "commit": "HEAD",
+      "tags": [
+        "combat",
+        "map"
+      ],
+      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles."
+    },
+    {
       "title": "Part 11 art and faster loading",
       "commit": "06eb754",
       "tags": [
