@@ -69,7 +69,7 @@ class LiveFight{
   }
   react(b){
     const s=this.s,eh=game.enemy?.health??0,dealt=(b.eh??eh)-eh,taken=b.ph-game.player.health;
-    if(dealt>0){this.num(this.foe.x,this.foe.y-50,dealt,0xffe08a,'#ffe08a');this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());this.foeHurt=performance.now()+220;}
+    if(dealt>0){this.num(this.foe.x,this.foe.y-50,dealt,0xffe08a,'#ffe08a');if(!(performance.now()-(this.struckAt||0)<400)){this.foe.setTintFill(0xffffff);s.time.delayedCall(70,()=>this.foe.active&&this.foe.clearTint());}this.foeHurt=performance.now()+220;}
     if(taken>0){this.num(this.hero.x,this.hero.y-40,taken,0xff6b6b,'#ff6b6b');FX.sfx('hurt');s.cameras.main.shake(140,.006);this.hero.setTint(0xff8080);s.time.delayedCall(160,()=>this.hero.active&&this.hero.clearTint());
       if(game.player.health>0&&this.hero.play&&this.hero.playing!=='attack')this.hero.play('hurt');}
     else if(taken<0)this.pop(this.hero.x,this.hero.y-40,'+'+(-taken),'#7bff9a');
@@ -119,7 +119,14 @@ class LiveFight{
     if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
     const g=this.s.add.graphics().setDepth(45);g.lineStyle(5,this.counter?0xffd24a:0xffffff,.9);g.beginPath();g.arc(this.foe.x-dir*10,this.foe.y-6,46,dir>0?-2.3:.8,dir>0?-.8:2.3);g.strokePath();
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
-    FX.sfx('hit');this.swingAt=now+500;this.send('swing');
+    FX.sfx('hit');this.swingAt=now+500;this.impact(dir);this.send('swing');
+  }
+  /** The blow lands on screen at once (flash, a small knock, sparks); the server's reply brings the number. Waiting a round trip made hits feel late. */
+  impact(dir){
+    const f=this.foe,s=this.s;if(!f||!f.active)return;this.struckAt=performance.now();
+    s.time.delayedCall(60,()=>{if(!f.active)return;f.setTintFill(0xffffff);s.time.delayedCall(60,()=>f.active&&f.clearTint());this.foeHurt=performance.now()+200;
+      if(!(performance.now()<(this.foeHit||0))&&!s.tweens.isTweening(f))s.tweens.add({targets:f,x:f.x+dir*8,duration:50,yoyo:true,ease:'Quad.easeOut'}); // never while the foe lunges
+      artPuff(s,'fx-hit-sparks',f.x-dir*14,f.y-24,f.displayHeight*.55,f.depth+.01,40,{add:true});});
   }
   /** Slide the hero along x. Only one slide runs at a time, so a lunge can never snap a dodge back (that looked like teleporting). */
   slide(x,ms,back){if(this.htw){this.htw.stop();this.htw=null;}this.htw=this.s.tweens.add({targets:this.hero,x,duration:ms,yoyo:back,ease:back?'Linear':'Quad.easeOut',onComplete:()=>{this.htw=null;}});}
