@@ -10,26 +10,17 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 248,
+    "commits": 249,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
-    "linesOfCode": 12055,
+    "linesOfCode": 12057,
     "testLines": 2612,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Two-hit combos and a working hotbar",
-      "commit": "HEAD",
-      "tags": [
-        "combat",
-        "world"
-      ],
-      "text": "Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -701,6 +692,16 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Two-hit combos and a working hotbar",
+      "commit": "a53c672",
+      "tags": [
+        "combat",
+        "world"
+      ],
+      "text": "Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too.",
+      "date": "2026-12-22"
     },
     {
       "title": "Enemies with rhythm, staggers and directional dodges",
@@ -2031,6 +2032,11 @@
       "hash": "f14ccdb",
       "date": "2026-12-22",
       "subject": "History: commit hash for the combat rhythm entry"
+    },
+    {
+      "hash": "a53c672",
+      "date": "2026-12-22",
+      "subject": "Combat: two-hit combos, hotbar icons load at once, painted kiln and weir"
     }
   ]
 }
