@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 252,
+    "commits": 253,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,14 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Finishers that hit harder",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -700,6 +692,15 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Finishers that hit harder",
+      "commit": "0a8cb7c",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back.",
+      "date": "2026-12-22"
     },
     {
       "title": "Enemies that fight from range",
@@ -2069,6 +2070,11 @@
       "hash": "b9d2463",
       "date": "2026-12-22",
       "subject": "History: commit hash for the ranged foes entry"
+    },
+    {
+      "hash": "0a8cb7c",
+      "date": "2026-12-22",
+      "subject": "Combat: chained swings with a real finisher, quicker swings, knockback"
     }
   ]
 }
