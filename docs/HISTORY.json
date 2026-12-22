@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 226,
+    "commits": 227,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Big towns and calmer ground on the map",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "art"
-      ],
-      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -701,6 +692,16 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Big towns and calmer ground on the map",
+      "commit": "dd42249",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.",
+      "date": "2026-12-22"
     }
   ],
   "next": [
@@ -1842,6 +1843,11 @@
       "hash": "dd42249",
       "date": "2026-12-22",
       "subject": "Overworld towns at walk-in size again; calmer ground"
+    },
+    {
+      "hash": "6f11814",
+      "date": "2026-12-22",
+      "subject": "History: big towns, calmer ground, Nine Peaks classes"
     }
   ]
 }
