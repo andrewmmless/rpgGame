@@ -405,6 +405,7 @@ public final class GameSession {
             if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
+            if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy))say("Staggered! "+enemy.getName()+" reels back.");
         }else if(value.equals("charge")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
@@ -415,6 +416,7 @@ public final class GameSession {
             RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
             say("Charged strike!");
+            if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy))say("Staggered! "+enemy.getName()+" reels back.");
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
             Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
@@ -483,7 +485,8 @@ public final class GameSession {
             }
             if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");RealTime.addFlow(claimed,1);say("Perfect dodge! Your next strike is a counter.");}
             if(CombatEngine.damaging(planned)&&last.outcome()==CombatResult.Outcome.ACTIVE)RealTime.afterEnemyBlow(claimed,player.getPlayerClass(),evaded,evaded&&d>=strike-RealTime.PERFECT).ifPresent(this::say);
-            strike+=beat;
+            RealTime.newExchange(claimed);
+            strike+=RealTime.gapBefore(enemy,enemy.move(combat.getRound()));
         }
         if(strike+RealTime.GRACE<=now)strike=now+beat;
         if(combat.getOutcome()==CombatResult.Outcome.ACTIVE)RealTime.set(claimed,"strike",strike);

@@ -460,3 +460,20 @@ The game leans toward a small fantasy life: what you do between fights matters, 
   - Gathering for the Nine Peaks (today only Cindergard has gathering sites; Peaks heroes cook with bought ingredients).
   - More dishes from mining finds.
   - Bond scenes in the walk-in towns (the NPC says their line in person).
+
+## Combat rework, part 1: enemy attacks and dodging (2026-12-22)
+- **Rhythm per attack** (`RealTime.gapBefore`, `RealTime.tell`):
+  - A quick jab (ATTACK) comes 250 ms sooner, with a 500 ms wind-up and an orange ring.
+  - A heavy blow, charge or dive comes 500 ms later, with a 900 ms wind-up, a red ring and "! HEAVY !".
+  - Moves that deal no damage keep the plain beat.
+  - The view sends `tell`, `heavy`, `staggered` and `hits`.
+- **Stagger** (`RealTime.landHit`): three strikes landed between two enemy blows push a regular foe's next blow back 600 ms, once per exchange. Bosses stagger only when their spirit shield breaks.
+- **Dodge** (client, `live.js`):
+  - Hold a direction to dodge that way. Holding toward a close foe rolls past it.
+  - A dodge cancels a dash-in, and the hero turns translucent for its brief untouchable moment.
+  - A perfect dodge adds a beat of slow motion.
+- **Strikes** (earlier today): they dash in from any distance, chain into a three-hit combo with a heavy finisher, and the finisher has a short hit-stop.
+- **Co-op** (`CoopDungeon`) keeps its own clock and is unchanged.
+- **Next:**
+  - Techniques and the hotbar: fewer, clearer techniques bound to 1–4, with icons for all of them.
+  - Enemy variety: a two-hit combo move, and ranged foes.

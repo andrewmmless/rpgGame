@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "Enemies with rhythm, staggers and directional dodges",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment."
+    },
+    {
       "title": "Bigger towns, a city-sized capital, quicker strikes",
       "commit": "e979f1e",
       "tags": [

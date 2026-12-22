@@ -77,13 +77,15 @@ class LiveFight{
     const old=b.log,log=game.log||[];let k=0;for(let n=Math.min(old.length,log.length);n>0;n--){if(old.slice(-n).join('\u0001')===log.slice(0,n).join('\u0001')){k=n;break;}}
     const fresh=log.slice(old.length?k:Math.max(0,log.length-2)).filter(l=>!/^Hit for \d+\.$/.test(l));
     for(const l of fresh){
-      if(/Perfect dodge/.test(l)){this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
+      if(/Perfect dodge/.test(l)){{const ts=s.tweens.timeScale;s.tweens.timeScale=.35;setTimeout(()=>{if(s.sys&&s.tweens)s.tweens.timeScale=ts;},160);}this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
       else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
       else if(/Spirit shield broken/.test(l)){artPuff(s,'fx-shield-break',this.foe.x,this.foe.y-30,170,46,60,{add:true});s.cameras.main.shake(180,.01);}
       else if(/^Sword Intent!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'SWORD INTENT','#dff6ff',22);artPuff(s,'fx-move-slash',this.foe.x,this.foe.y-20,150,44,55,{add:true});}
       else if(/^From the shadows!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'FROM THE SHADOWS','#c9a8ff',20);artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
       else if(/^You vanish/.test(l)){this.pop(this.hero.x,this.hero.y-90,'VANISH','#c9a8ff',18);artPuff(s,'fx-move-stealth',this.hero.x,this.hero.y,120,44,55,{add:true});}
       else if(/^Iron Body/.test(l))this.pop(this.hero.x,this.hero.y-90,'IRON BODY +1','#ffd98a',16);
+      else if(/^Staggered!/.test(l)){this.pop(this.foe.x,this.foe.y-95,'STAGGER','#ffe08a',22);FX.sfx('crit');s.cameras.main.shake(110,.007);
+        const f=this.foe;if(f&&f.active&&!s.tweens.isTweening(f))s.tweens.add({targets:f,angle:{from:f.flipX?-9:9,to:0},duration:420,ease:'Back.easeOut'});}
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
       this.lines.push(l);}
     this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);
@@ -111,7 +113,7 @@ class LiveFight{
   stepIn(then){const dx=this.foe.x-this.hero.x,dy=this.foe.y-this.hero.y; // any distance: a strike always reaches the foe
     if(this.stepping)return false;this.stepping=true;const dir=dx>0?1:-1;
     if(this.htw){this.htw.stop();this.htw=null;}
-    this.s.tweens.add({targets:this.hero,x:this.foe.x-dir*(this.gap()+10),y:Math.abs(dy)<90?this.hero.y:this.foe.y-Math.sign(dy)*60,duration:Math.min(220,90+Math.abs(dx)*.25),ease:'Quad.easeOut',onComplete:()=>{this.stepping=false;if(!this.over)then();}});return true;}
+    this.stepTw=this.s.tweens.add({targets:this.hero,x:this.foe.x-dir*(this.gap()+10),y:Math.abs(dy)<90?this.hero.y:this.foe.y-Math.sign(dy)*60,duration:Math.min(220,90+Math.abs(dx)*.25),ease:'Quad.easeOut',onComplete:()=>{this.stepping=false;this.stepTw=null;if(!this.over)then();}});return true;}
   strike(){
     if(this.over||this.stepping)return;const now=performance.now();if(now<this.swingAt-40){this.buffer(()=>this.strike());return;}
     if(!this.near()){this.stepIn(()=>this.strike());return;}
@@ -136,10 +138,13 @@ class LiveFight{
   slide(x,ms,back){if(this.htw){this.htw.stop();this.htw=null;}this.htw=this.s.tweens.add({targets:this.hero,x,duration:ms,yoyo:back,ease:back?'Linear':'Quad.easeOut',onComplete:()=>{this.htw=null;}});}
   dodge(){
     if(this.over)return;const now=performance.now();if(now<this.dodgeAt)return;this.dodgeAt=now+650;
-    const dir=this.foe.x>this.hero.x?-1:1,b=this.s.walk.bounds;
-    this.slide(Phaser.Math.Clamp(this.hero.x+dir*80,b.left,b.right),160,false);
+    if(this.stepTw){this.stepTw.stop();this.stepTw=null;this.stepping=false;} // a dodge cancels a dash-in
+    const k=this.s.keys,held=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),away=this.foe.x>this.hero.x?-1:1;
+    const dir=held||away,through=held&&held===-away&&Math.abs(this.foe.x-this.hero.x)<this.gap()+60,b=this.s.walk.bounds;
+    const dist=through?Math.abs(this.foe.x-this.hero.x)+this.gap()*.8:110;
+    this.slide(Phaser.Math.Clamp(this.hero.x+dir*dist,b.left,b.right),through?230:170,false);
+    this.hero.setAlpha(.55);this.s.time.delayedCall(240,()=>this.hero.active&&this.hero.setAlpha(1)); // the brief moment you can't be touched
     if(this.hero.play&&artReady(this.s,'fx-dodge-trail')){this.hero.play('dodge');artPuff(this.s,'fx-dodge-trail',this.hero.x,this.hero.y,this.hero.displayHeight*.9,this.hero.depth-.01,50,{flip:dir<0,tint:0x9ad8ff,alpha:.55});}
-    else{this.hero.setAlpha(.45);this.s.time.delayedCall(260,()=>this.hero.active&&this.hero.setAlpha(1));}
     FX.sfx('step');this.send('dodge');
   }
   /** The route's task (escort the wagons, light a signal fire...): resolves at the next enemy strike. */
@@ -160,7 +165,7 @@ class LiveFight{
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
-    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the red ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the red ring closes'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the red ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (orange quick, red heavy)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
@@ -195,15 +200,15 @@ class LiveFight{
     if(until<=0&&this.lunged<this.strikeAt&&this.danger){this.lunged=this.strikeAt;this.foeHit=now+260;
       const fx=this.foe.x;s.tweens.add({targets:this.foe,x:this.hero.x+side*this.gap()*.5,duration:110,yoyo:true,ease:'Quad.easeIn',onComplete:()=>{this.foe.x=fx;}});}
     // Telegraph: a ring closes on the hero and reaches it as the blow lands.
-    const tellTime=this.next==='HEAVY'?900:650,tellOn=this.danger&&until>0&&until<tellTime;
+    const tellTime=game.action?.tell||650,heavyHit=!!game.action?.heavy,tellOn=this.danger&&until>0&&until<tellTime&&!(game.action?.staggered&&until>tellTime-80);
     this.ring.setVisible(tellOn&&!this.ringArt);if(this.ringArt)this.ringArt.setVisible(tellOn);
     if(this.foe.pose)this.foe.pose(now<this.foeHit?2:now<this.foeHurt?3:tellOn?1:0);
     if(tellOn&&this.windFx!==this.strikeAt){this.windFx=this.strikeAt;artPuff(this.s,'fx-enemy-windup',this.foe.x,this.foe.y-this.foe.displayHeight*.35,90,this.foe.depth+.01,tellTime/((ART_FILES['fx-enemy-windup']||{}).frames||4),{add:true});}
-    if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(this.next==='HEAVY'?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
-    if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(this.next==='HEAVY'?7:4,until<RT_GRACE+200?0xffe08a:0xff5a3a,.5+.5*(1-f));
-      if(!this.foe.animated||this.next==='HEAVY')this.foe.setTint(this.next==='HEAVY'?0xff8080:0xffa0a0);}
+    if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(heavyHit?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
+    if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(heavyHit?7:4,until<RT_GRACE+200?0xffe08a:heavyHit?0xff3a2a:0xffa040,.5+.5*(1-f)); // quick jabs orange, heavy blows red
+      if(!this.foe.animated||heavyHit)this.foe.setTint(heavyHit?0xff8080:0xffc090);}
     else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
-    this.heavy.setText(tellOn&&this.next==='HEAVY'?'HEAVY':'').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
+    this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
     this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
     {const sh=game.action?.shield||0,sm=game.action?.shieldMax||0,t=sm&&sh>0?'◈ SPIRIT SHIELD '+Math.ceil(100*sh/sm)+'%':'';if(this.shTxt.text!==t)this.shTxt.setText(t);this.shTxt.setPosition(this.foe.x,this.foe.y-this.foe.displayHeight-20);}

@@ -17,8 +17,9 @@ class RealTimeFightTest {
         now+=RealTime.FIRST-1;g.command("act","tick");assertEquals(hp,g.player().getHealth(),"nothing lands early");
         now+=1+RealTime.GRACE;g.command("act","tick");assertTrue(g.player().getHealth()<hp,"an undodged strike lands");
         // Stray Wolf: ATTACK, CHARGE, HEAVY. Skip the wind-up, then dodge the heavy blow at the last moment.
-        now+=RealTime.BEAT;g.command("act","tick");
-        hp=g.player().getHealth();assertEquals("HEAVY",act(g).get("next"));
+        assertEquals("CHARGE",act(g).get("next"));assertEquals(RealTime.BEAT+RealTime.HEAVY_LATER-RealTime.GRACE,ms(act(g),"strikeIn"),"a charge takes longer to come");
+        now+=ms(act(g),"strikeIn")+RealTime.GRACE;g.command("act","tick");
+        hp=g.player().getHealth();assertEquals("HEAVY",act(g).get("next"));assertEquals(true,act(g).get("heavy"));assertEquals(900L,ms(act(g),"tell"));
         now+=ms(act(g),"strikeIn")-100;g.command("act","dodge");
         now+=100+RealTime.GRACE;g.command("act","tick");
         assertEquals(hp,g.player().getHealth(),"the dodge avoids the heavy blow");
@@ -28,6 +29,29 @@ class RealTimeFightTest {
         assertTrue(counter>plain,"counter "+counter+" should beat a plain swing "+plain);
         assertThrows(IllegalArgumentException.class,()->g.command("act","swing"),"swings have a rate limit");
         g.command("act","dodge");assertThrows(IllegalArgumentException.class,()->g.command("act","dodge"),"dodges have a cooldown");
+    }
+
+    @Test void quickBlowsComeSoonerAndThreeHitsStaggerARegularFoe(){
+        Enemy e=new Enemy("Test Bandit",5,100,10,2,1,2,10,10);
+        assertEquals(RealTime.BEAT-RealTime.QUICK_SOONER,RealTime.gapBefore(e,Enemy.Move.ATTACK));
+        assertEquals(RealTime.BEAT+RealTime.HEAVY_LATER,RealTime.gapBefore(e,Enemy.Move.HEAVY));
+        assertEquals(RealTime.BEAT,RealTime.gapBefore(e,Enemy.Move.GUARD),"moves that deal no damage keep the plain beat");
+        assertTrue(RealTime.tell(Enemy.Move.ATTACK)<RealTime.tell(Enemy.Move.HEAVY),"a heavy blow is telegraphed longer");
+        Set<String> f=new HashSet<>();RealTime.set(f,"strike",5000);
+        assertFalse(RealTime.landHit(f,e));assertFalse(RealTime.landHit(f,e));
+        assertTrue(RealTime.landHit(f,e),"the third hit staggers");assertEquals(5000+RealTime.STAGGER_MS,RealTime.get(f,"strike"));
+        assertFalse(RealTime.landHit(f,e),"only once per exchange");assertEquals(5000+RealTime.STAGGER_MS,RealTime.get(f,"strike"));
+        RealTime.newExchange(f);assertEquals(0,RealTime.get(f,"hits"));
+        Enemy boss=new Enemy("Test Warlord",5,300,10,2,1,2,10,10).asBoss();Set<String> b=new HashSet<>();RealTime.set(b,"strike",5000);
+        for(int i=0;i<4;i++)assertFalse(RealTime.landHit(b,boss),"bosses stagger only when their shield breaks");
+    }
+    @Test void aComboInAFightPushesTheNextBlowBack(){
+        GameSession g=disciple(PlayerClass.WARRIOR,10);g.command("tutorial","");g.command("act","tick");
+        long first=ms(act(g),"strikeIn");
+        for(int i=0;i<3;i++){g.command("act","swing");now+=RealTime.SWING;}
+        if(g.view().get("action")==null)return; // the foe fell to the combo: nothing left to stagger
+        assertEquals(true,act(g).get("staggered"));
+        assertEquals(first-3*RealTime.SWING+RealTime.STAGGER_MS,ms(act(g),"strikeIn"),"the stagger pushes the blow back");
     }
 
     @Test void aSwingArrivingALittleEarlyStillCounts(){

@@ -47,6 +47,28 @@ final class RealTime {
     static int flow(Set<String> flags){return (int)get(flags,"flow");}
     static void addFlow(Set<String> flags,int n){set(flags,"flow",Math.max(0,Math.min(FLOW_MAX,flow(flags)+n)));}
     static long beat(Enemy e){return e.isBoss()?BOSS_BEAT:BEAT;}
+    /** Enemy attacks have their own rhythm: a quick jab comes sooner with a short wind-up, a heavy blow or a charge
+     *  takes longer to come and is telegraphed for longer. Moves that deal no damage keep the plain beat. */
+    static final long QUICK_SOONER=250, HEAVY_LATER=500, MIN_GAP=1200;
+    static boolean heavy(Enemy.Move m){return m==Enemy.Move.HEAVY||m==Enemy.Move.CHARGE||m==Enemy.Move.DIVE;}
+    static long gapBefore(Enemy e,Enemy.Move next){
+        long b=beat(e);
+        if(heavy(next))return b+HEAVY_LATER;
+        if(next==Enemy.Move.ATTACK)return Math.max(MIN_GAP,b-QUICK_SOONER);
+        return b;
+    }
+    /** How long the wind-up shows before the blow lands (ms). */
+    static long tell(Enemy.Move m){return heavy(m)?900:m==Enemy.Move.ATTACK?500:650;}
+    /** Stagger: STAGGER_HITS strikes landed between two enemy blows knock a regular foe off balance once, pushing its next blow back. Bosses stagger only when their spirit shield breaks. */
+    static final int STAGGER_HITS=3;static final long STAGGER_MS=600;
+    /** Count a landed strike; returns true when it staggers the foe. */
+    static boolean landHit(Set<String> flags,Enemy e){
+        set(flags,"hits",get(flags,"hits")+1);
+        if(e.isBoss()||flags.contains("rt:stag")||get(flags,"hits")<STAGGER_HITS)return false;
+        flags.add("rt:stag");set(flags,"strike",get(flags,"strike")+STAGGER_MS);return true;
+    }
+    /** A new exchange starts after each enemy blow. */
+    static void newExchange(Set<String> flags){set(flags,"hits",0);flags.remove("rt:stag");}
     static long get(Set<String> flags,String key){
         String p="rt:"+key+":";
         for(String f:flags)if(f.startsWith(p))try{return Long.parseLong(f.substring(p.length()));}catch(NumberFormatException e){return 0;}
@@ -97,7 +119,7 @@ final class RealTime {
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
         v.put("flow",flow(flags));v.put("shield",shield(flags));v.put("shieldMax",enemy.isBoss()?Math.max(1,enemy.getMaxHealth()*SHIELD_PERCENT/100):0);v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
-        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));
+        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",tell(next));v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));
         v.put("potionIn",left(flags,"potion",0,now));

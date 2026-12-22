@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 245
+- commits: 246
 - activeDays: 5
 - firstCommit: 2026-12-16
 - lastCommit: 2026-12-22
-- linesOfCode: 11998
-- testLines: 2574
+- linesOfCode: 12028
+- testLines: 2598
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Enemies with rhythm, staggers and directional dodges. Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -111,6 +112,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `b7d62ff` 2026-12-22 History: commit hash for the towns and strikes entry
 - `e979f1e` 2026-12-22 Big towns, city-sized capital, painted paving and sites; strikes always reach
 - `7022080` 2026-12-22 History: set the commit hash for the bonds entry
 - `cfa1e69` 2026-12-22 Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake
