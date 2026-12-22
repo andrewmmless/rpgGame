@@ -431,3 +431,14 @@ Following `docs/OPUS_TIDY_PROMPT.md`. No new features.
   - Re-profiling on real hardware.
   - Roadmap items 16 to 19.
   - The user's decisions (item 20).
+
+## Part 11 in, loading pass, soft roads (2026-12-22)
+- **Part 11 art** is wired in. Ground-v3 sheets are seamless paintings, tiled continuously and never cut or flipped. The scatter comes from `ground-v3-objects-*`, and land beside water uses `ground-v3-shore` cells.
+- **Border strips dropped:** the `ground-v3-border-*` strips were tried across north–south seams and dropped, because their colours don't match the fills. Biomes blend over three tiles instead.
+- **Roads:** outside the March, roads are soft round brushes cut from the road sheet and drawn over the ground (`PaintedGround.brushes`). The March road keeps its edge cells.
+- **Loading:**
+  - The first scene needs only `heroArtCore` plus the backdrop and the foe. Effects and the cast, heavy and ultimate strips load just after it shows (`artLater`), and any code that uses them already checks `artReady`.
+  - Scripts in `index.html` carry `?v=<hash>` and are cached for a year. Run `python3 scripts/version_scripts.py` after any client script edit; `ScriptVersionsTest` checks this.
+  - The map requests every missing ground sheet at once.
+  - Locally, the first scene now shows at 5.8 s instead of 8.6 s. Most of what remains is the headless software renderer uploading textures; on Render, a cold start adds about a minute, which the KeepAlive ping prevents once the server is up.
+- **Combat:** a swing flashes, knocks back and sparks the foe at once (`LiveFight.impact`); the damage number still comes from the server.

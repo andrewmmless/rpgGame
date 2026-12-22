@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-22",
   "stats": {
-    "commits": 236,
+    "commits": 237,
     "activeDays": 5,
     "firstCommit": "2026-12-16",
     "lastCommit": "2026-12-22",
@@ -21,15 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Hits land at once, soft roads",
-      "commit": "HEAD",
-      "tags": [
-        "combat",
-        "map"
-      ],
-      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles."
-    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -701,6 +692,16 @@
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
       "date": "2026-12-21"
+    },
+    {
+      "title": "Hits land at once, soft roads",
+      "commit": "5ca8bf5",
+      "tags": [
+        "combat",
+        "map"
+      ],
+      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.",
+      "date": "2026-12-22"
     },
     {
       "title": "Part 11 art and faster loading",
@@ -1912,6 +1913,11 @@
       "hash": "794239c",
       "date": "2026-12-22",
       "subject": "Hits land on screen at once: flash, small knock and sparks on the swing"
+    },
+    {
+      "hash": "5ca8bf5",
+      "date": "2026-12-22",
+      "subject": "World map: roads painted as soft worn paths, biomes blend over three tiles"
     }
   ]
 }
