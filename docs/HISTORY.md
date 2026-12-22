@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 219
-- activeDays: 4
+- commits: 226
+- activeDays: 5
 - firstCommit: 2026-12-16
-- lastCommit: 2026-12-21
-- linesOfCode: 11591
-- testLines: 2355
+- lastCommit: 2026-12-22
+- linesOfCode: 11655
+- testLines: 2404
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -104,6 +105,13 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `dd42249` 2026-12-22 Overworld towns at walk-in size again; calmer ground
+- `6897797` 2026-12-21 Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body
+- `b3775c2` 2026-12-21 Each kingdom names its classes: Swordsman, Taoist, Monk, Assassin in the Nine Peaks
+- `fe1cb88` 2026-12-21 Handoff 2: items 6, 11 and 14 closed; shore redo asked in Part 11
+- `48d5532` 2026-12-21 Co-op: a partner who stays is never punished when the other leaves mid-fight
+- `31fbdc3` 2026-12-21 Ground sheets: 5.85 MB to 1.48 MB
+- `d894f95` 2026-12-21 History: real hash for the Sacred Flame names
 - `91640ca` 2026-12-21 History: Sacred Flame technique names
 - `4646856` 2026-12-21 Plan: classes per kingdom, the Academy, the Wilds; art Part 12
 - `8a9e219` 2026-12-21 Cindergard techniques renamed around the Sacred Flame

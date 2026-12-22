@@ -8,19 +8,28 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "stats": {
-    "commits": 219,
-    "activeDays": 4,
+    "commits": 226,
+    "activeDays": 5,
     "firstCommit": "2026-12-16",
-    "lastCommit": "2026-12-21",
-    "linesOfCode": 11591,
-    "testLines": 2355,
+    "lastCommit": "2026-12-22",
+    "linesOfCode": 11655,
+    "testLines": 2404,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Big towns and calmer ground on the map",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish."
+    },
     {
       "title": "Console game becomes a web RPG",
       "commit": "a040b96",
@@ -1798,6 +1807,41 @@
       "hash": "91640ca",
       "date": "2026-12-21",
       "subject": "History: Sacred Flame technique names"
+    },
+    {
+      "hash": "d894f95",
+      "date": "2026-12-21",
+      "subject": "History: real hash for the Sacred Flame names"
+    },
+    {
+      "hash": "31fbdc3",
+      "date": "2026-12-21",
+      "subject": "Ground sheets: 5.85 MB to 1.48 MB"
+    },
+    {
+      "hash": "48d5532",
+      "date": "2026-12-21",
+      "subject": "Co-op: a partner who stays is never punished when the other leaves mid-fight"
+    },
+    {
+      "hash": "fe1cb88",
+      "date": "2026-12-21",
+      "subject": "Handoff 2: items 6, 11 and 14 closed; shore redo asked in Part 11"
+    },
+    {
+      "hash": "b3775c2",
+      "date": "2026-12-21",
+      "subject": "Each kingdom names its classes: Swordsman, Taoist, Monk, Assassin in the Nine Peaks"
+    },
+    {
+      "hash": "6897797",
+      "date": "2026-12-21",
+      "subject": "Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body"
+    },
+    {
+      "hash": "dd42249",
+      "date": "2026-12-22",
+      "subject": "Overworld towns at walk-in size again; calmer ground"
     }
   ]
 }

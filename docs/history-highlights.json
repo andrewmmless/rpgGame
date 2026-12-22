@@ -10,6 +10,15 @@
   ],
   "highlights": [
     {
+      "title": "Big towns and calmer ground on the map",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish."
+    },
+    {
       "title": "Cindergard techniques get Sacred Flame names",
       "commit": "8a9e219",
       "tags": [
