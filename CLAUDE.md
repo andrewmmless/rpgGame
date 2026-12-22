@@ -43,6 +43,7 @@ Before calling an area or feature done, it needs all of these:
   Then open http://localhost:18080/play/index.html. The static-locations flag serves the client files live, so you don't need to rebuild for client edits.
 - Browser checks: Playwright with throwaway local accounts. Register through `/api/register`, then create the character with `/api/character` and `{name, playerClass, homeland:'ninepeaks'|'cindergard'}`.
 - After any client edit, run `node --check <file>`.
+- After any client script edit, also run `python3 scripts/version_scripts.py`: scripts are cached for a year under a content hash, and `ScriptVersionsTest` fails on a stale stamp.
 
 ## Layout
 - **Server:** `src/` (Java 17, Spring Boot), `src/web/` (controllers).

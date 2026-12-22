@@ -28,6 +28,10 @@ def main():
     out = text[:m.start(1)] + json.dumps(files, separators=(',', ':')) + text[m.end(1):]
     open(MANIFEST, 'w', encoding='utf-8').write(out)
     print(f'{len(files)} images versioned, {missing} missing on disk')
+    # art-manifest.js just changed: re-stamp the scripts in index.html
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('version_scripts', os.path.join(os.path.dirname(__file__), 'version_scripts.py'))
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); mod.main()
     return 0
 
 

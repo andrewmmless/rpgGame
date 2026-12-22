@@ -78,7 +78,7 @@ public class WebSecurity {
             String path=req.getRequestURI();
             if(path.startsWith("/api")){res.setHeader("Cache-Control","no-store");chain.doFilter(req,res);return;}
             String q=req.getQueryString();
-            boolean versioned=path.startsWith("/play/art/")&&q!=null&&q.startsWith("v=");
+            boolean versioned=(path.startsWith("/play/art/")||path.matches("/play/[A-Za-z0-9_/-]+\\.js"))&&q!=null&&q.startsWith("v=");
             // Versioned art (art-manifest.js stamps ?v=<content hash>) never changes under its URL: cache it for a year.
             // Unversioned art (cursors, the small fallback sheets) and the engine: an hour, so a replaced file shows up soon after a deploy.
             final String value=versioned?"public, max-age=31536000, immutable":path.startsWith("/play/art/")||path.endsWith("phaser.min.js")?"public, max-age=3600":"no-cache";

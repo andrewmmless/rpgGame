@@ -13,7 +13,9 @@ class CachePolicyTest {
     @Test void versionedArtIsCachedForAYearAndEverythingElseRevalidatesSoon()throws Exception{
         assertTrue(cache("/play/art/combat/fx-move-fire.webp","v=abc123").contains("max-age=31536000"),"a versioned URL never changes");
         assertTrue(cache("/play/art/ui/cursor-arrow.png",null).contains("max-age=3600"),"unversioned art refreshes within an hour");
-        assertEquals("no-cache",cache("/play/world.js",null),"scripts revalidate every time");
+        assertEquals("no-cache",cache("/play/world.js",null),"an unversioned script revalidates");
+        assertTrue(cache("/play/world.js","v=0123456789").contains("immutable"),"a versioned script is cached for a year");
+        assertEquals("no-cache",cache("/play/index.html",null),"the page itself always revalidates, so new stamps show at once");
         assertEquals("no-store",cache("/api/game",null),"game data is never cached");
     }
     @Test void everyImageInTheManifestCarriesAVersion()throws Exception{
