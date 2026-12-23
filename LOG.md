@@ -6,7 +6,9 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **By:** Claude Code
 - Renamed the combat and cultivation docs, split `DESIGN_REVIEW.md` between `docs/MASTER_PLAN.md` and `DECISIONS.md`, trimmed
   the old art wish list, and updated what is built in the design docs. Queued the unbuilt class mechanics.
-- **Checked:** links, and that no game file changed. Notes only; tests and the game were not run.
+- Deleted `tools/wayfarer-test-scripts.tar.gz` after saving what was useful in `docs/BROWSER_CHECKS.md`.
+- **Checked:** links, and that no game file changed. Ran the saved helper against a local server in both kingdoms and at phone
+  size, with no console errors. The Java tests were not rerun.
 - **Pushed:** `claude/amazing-cannon-q0p743` only.
 
 ## 2026-12-23 · Imported the previous chat's handoff

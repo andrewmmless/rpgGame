@@ -64,7 +64,7 @@ Before calling an area or feature done, it needs all of these:
   java -jar target/rpg-game-4.1.0.jar --server.port=18080 --spring.web.resources.static-locations=file:resources/static/
   ```
   Then open http://localhost:18080/play/index.html. The static-locations flag serves the client files live, so you don't need to rebuild for client edits.
-- Browser checks: Playwright with throwaway local accounts. Register through `/api/register`, then create the character with `/api/character` and `{name, playerClass, homeland:'ninepeaks'|'cindergard'}`.
+- Browser checks: Playwright with throwaway local accounts. `docs/BROWSER_CHECKS.md` has a ready helper. Register through `/api/register`, then create the character with `/api/character` and `{name, playerClass, homeland:'ninepeaks'|'cindergard'}`.
 - After any client edit, run `node --check <file>` on each file separately; with several files it only checks the first.
 - After any client script edit, also run `python3 scripts/version_scripts.py`: scripts are cached for a year under a content hash, and `ScriptVersionsTest` fails on a stale stamp.
 
@@ -79,7 +79,7 @@ Before calling an area or feature done, it needs all of these:
 - **Art:** `resources/static/play/art/<folder>/`, listed in `play/art-manifest.js`.
   - `scripts/optimize_art.py` cleans and slices new art and writes the manifest.
   - ChatGPT makes the art from `docs/art-packs/`, starting with `STYLE.md`. Parts 2-11 are delivered; Part 12 is not.
-- **Tests:** `web-tests/` (the Maven suite). `tests/` holds older smoke scripts. `tools/` holds an archive of throwaway browser-check scripts.
+- **Tests:** `web-tests/` (the Maven suite). `tests/` holds older smoke scripts.
 
 ## Rules
 - **Git and deploys:**

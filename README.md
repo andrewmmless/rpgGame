@@ -31,7 +31,7 @@ Run the tests with `./mvnw test` (about 5 minutes).
 | `resources/kingdoms/` | Kingdom data |
 | `resources/static/play/` | The game in the browser (Phaser 3) and its art |
 | `web-tests/`, `tests/` | The main test suite, and older smoke tests |
-| `scripts/`, `tools/` | Art, versioning and history scripts, and archived browser checks |
+| `scripts/` | Art, versioning and history scripts |
 | `docs/` | Designs and plans; `docs/MASTER_PLAN.md` lists them |
 | `QUEUE.md`, `LOG.md`, `DECISIONS.md` | Open work, finished work, and lasting choices |
 | `AGENTS.md`, `CLAUDE.md` | Rules for AI helpers |

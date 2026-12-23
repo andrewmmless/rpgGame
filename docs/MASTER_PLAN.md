@@ -42,4 +42,5 @@ Full NPC life simulation, reincarnation, daily timers and energy gates, a 2^n po
 | `docs/ideas/` | The raw idea sources |
 | `docs/art-packs/STYLE.md`, `docs/ART_ASSETS.md` | Art direction, and the first art prompts |
 | `docs/DEPLOYMENT.md` | Hosting |
+| `docs/BROWSER_CHECKS.md` | How to test the game in a browser |
 | `docs/OLD_LOG.md`, `docs/HISTORY.md` | Session notes up to 2026-12-22, and the generated history |
