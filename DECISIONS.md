@@ -1,0 +1,20 @@
+# Decisions
+
+Lasting choices and why, newest first.
+
+- **2026-12-23: What fights and progression should feel like** (Andrew's notes, brought over from ChatGPT):
+  - Each realm feels clearly stronger. Any grinding shows visible progress, and quests are never forced.
+  - Every technique has a clear job. Group attacks and single-target attacks both matter.
+  - Hard fights are hard because of skill, not huge health bars or enemies that dodge everything.
+  - Few controls and menus. Magic Emperor is an inspiration, but the system stays simple.
+  - The art should never look like a cheap, generic cultivation game.
+- **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
+
+## 2026-12-21 (moved from `docs/MASTER_PLAN.md`)
+- Each kingdom gets its own classes (about 3 each), so every homeland plays differently. Basic controls (move, strike, dodge) stay shared.
+- Order: finish the Nine Peaks first (its own classes, qi combos), then the Wilds (beast companion, tracking, Seasons ladder).
+- The Wilds is kingdom 3.
+- The Academy is a shared city, not a homeland: every hero visits it for co-op, trading and cross-kingdom teachers. No classes or ladder of its own.
+- Gate Lands: proposed as the shared endgame. Not decided yet.
+- Full plan for the classes, the Academy, the Wilds and the Gate Lands: `docs/NEW_AREAS.md` (Nine Peaks classes in `docs/NINE_PEAKS_CLASSES.md`). Art: Part 11 (rework) then Part 12 (new).
+- Cindergard classes: Holy Knight, Flamebinder, Priest, Inquisitor (existing art). Cindergard techniques renamed around the Sacred Flame (applied).
