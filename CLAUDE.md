@@ -1,9 +1,11 @@
 # Wayfarer: start here (for Claude)
 
+@AGENTS.md
+
 A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the Nine Peaks, a martial cultivation kingdom inspired by manhwa. It is one world, not a story game. Fights are real time, towns are walk-in, and there are two-player co-op dungeons.
 
 ## Where to pick up
-1. Read `docs/MASTER_PLAN.md`, then `docs/HANDOFF.md` (last two sections, including "Handoff to the next session"), then `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
+1. Read `QUEUE.md`, the newest entries in `LOG.md` and `DECISIONS.md`, then `docs/MASTER_PLAN.md` (principles), `docs/POWER_SYSTEM.md` (the power-system design) and `docs/CULTIVATION_V2.md` (the cultivation spec adapted to this game).
 2. Run the full test suite once (see Commands). It last passed in full before the realm rename and the Path screen buttons.
 3. Play it: a Nine Peaks hero (Path screen, meditate, break through at the Peak) and a Cindergard hero (rank ladder). Try it on a phone-sized screen with touch emulation.
 
@@ -14,11 +16,9 @@ A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the 
 - Stay-signed-in cookie (30 days); set `REMEMBER_ME_KEY` on Render.
 
 ## Queue
-The single ordered plan is `docs/MASTER_PLAN.md`. Short version: (1) integrate Part 8 and 9 art, (2) natal treasure, (3) realm abilities and visible power, (4) the world reacts to your strength, (5) towns (tighter, not overly cozy, huge map stays), (6) each area plays differently, (7) path-aware co-op loot, (8) Cindergard Faith path, (9) origins and a physique.
+Open work is only in `QUEUE.md`.
 
 Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.
-
-The user's open questions: keep the name "The Nine Peaks"? Keep the four shared classes in the Nine Peaks? Which kingdoms are 3 and 4 (ideas: Gate Lands, the Wilds, the Academy)?
 
 ## Checks and balances (every area, every change)
 Before calling an area or feature done, it needs all of these:
@@ -31,7 +31,7 @@ Before calling an area or feature done, it needs all of these:
 - **Phone check:** works with touch emulation (move pad, strike, dodge, action, menus readable).
 - **Client check:** `node --check` on every client file; no console errors in a Playwright run.
 - **Simple is never worse:** any new power option is a sidegrade. The default loadout and plain strike-and-dodge play must still clear the area, with no required menus (see `docs/COMBAT_V2.md`).
-- **Docs and history:** HANDOFF section for big features, `docs/history-highlights.json` entry for player-facing changes.
+- **Docs and history:** `LOG.md` entry, `docs/history-highlights.json` entry for player-facing changes.
 
 ## Commands
 - Build: `./mvnw -q package -DskipTests`
@@ -69,7 +69,7 @@ Before calling an area or feature done, it needs all of these:
   1. Add an entry to `docs/history-highlights.json` (key `highlights`, fields title/commit/tags/text) with `"commit":"HEAD"`.
   2. Run `python3 scripts/update_history.py`.
   3. In a follow-up commit, replace HEAD with the real short hash.
-- **Bigger features** get a section in `docs/HANDOFF.md`.
+- **Finished work** gets a `LOG.md` entry. `docs/HANDOFF.md` is the older record; don't add to it.
 - **Client code:** no inline scripts in HTML. The CSP is `script-src 'self'`.
 - **Things not to bring back:** the enemy warning bars, and code-drawn art wherever ChatGPT art exists.
 - **Writing:** keep dialogue short and in character.
