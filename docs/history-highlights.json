@@ -754,7 +754,7 @@
     },
     {
       "title": "Clearer fights and menus",
-      "commit": "HEAD",
+      "commit": "ed4c396",
       "tags": [
         "ui",
         "combat"
