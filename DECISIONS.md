@@ -4,7 +4,6 @@ Lasting choices and why, newest first.
 
 - **2026-12-23: Port feats, music and weather; drop Fury and daily bounties.** They come from an unmerged branch. Andrew's
   rule was to keep what fits: Fury overlaps Flow, and daily bounties break "no daily timers".
-
 - **2026-12-23: What fights and progression should feel like** (Andrew's notes, brought over from ChatGPT):
   - Each realm feels clearly stronger. Any grinding shows visible progress, and quests are never forced.
   - Every technique has a clear job. Group attacks and single-target attacks both matter.
@@ -27,6 +26,17 @@ Lasting choices and why, newest first.
   keep working without asking for approvals; pushing to `main` and `rework` was allowed without asking once the full suite
   passes. `AGENTS.md` (newer) still says to ask before pushing to both, so that rule stands until Andrew decides.
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
+- **2026-12-21 (saved 2026-12-23): Power options stay optional depth.** An evolved technique (30 uses of a starter move)
+  replaces its parent in the default loadout, so the hotbar never grows. Taught techniques (two per class per homeland, from a
+  town teacher or a page) only show in a custom four-slot loadout, so plain play never needs a menu. Blessing and Valour are
+  sidegrades that last 3 or 5 victories. Andrew's rule behind it: depth is fine if the simple choice is never worse.
+- **2026-12-21: Only `/api` is `no-store`.** Spring Security marked every response `no-store`, so each visit re-downloaded about
+  2.5 MB. Static files get their own caching rules.
+- **2026-12-21: Report failures, not successes.** When work goes fine Andrew wants only what failed or couldn't be fixed, plus a
+  push notification when a long job finishes.
+- **2026-12-21: Tried and dropped (ground):** squeezing 128 px sheet cells into 48 px tiles (looked like wallpaper), turning
+  ground cells (tips plants and waves sideways), and a third blending layer (washed out the colour). A sheet cut into 16
+  cells also showed a visible lattice; Part 11's seamless ground-v3 replaced it.
 
 ## 2026-12-21: what to take from outside ideas
 Verdicts on the notes in `docs/ideas/`. Unbuilt "yes" and "later" ideas are in `docs/MASTER_PLAN.md`.

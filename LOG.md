@@ -9,6 +9,18 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **Checked:** notes only; no game files changed.
 - **Pushed:** `claude/amazing-cannon-q0p743` only.
 
+## 2026-12-23 · Saved the 2026-12-21 checklist chat
+- **By:** Claude Code
+- Everything that chat built is already on `claude/amazing-cannon-q0p743` (branch `claude/keen-edison-zck6zy` is fully inside it
+  and inside `main`) and is described in `docs/OLD_LOG.md`: charged strike, boss Spirit Shield, the Vigil, technique evolutions,
+  teachers and the four-slot loadout, co-op Flow, 3-step character creation, the Rites of Blessing and Valour, the loading
+  pass (caching, gzip, loading screen), and wiring of Parts 10 A to H.
+- Added only the open requests, decisions and failed attempts that the notes lacked, to `QUEUE.md` and `DECISIONS.md`.
+- **Checked:** compared with the newest notes and code. Already fixed there: `blob:` in the CSP, versioned script and art
+  caching, ground lattice and borders (Part 11), shore cells and painted Flow pips; the old `OPUS_HANDOFF_2.md` is gone.
+  Notes only; no game code changed and no tests ran.
+- **Pushed:** `claude/keen-edison-zck6zy` only.
+
 ## 2026-12-23 · Notes matched to the brain's standards
 - **By:** Claude Code
 - Renamed the combat and cultivation docs, split `DESIGN_REVIEW.md` between `docs/MASTER_PLAN.md` and `DECISIONS.md`, trimmed
