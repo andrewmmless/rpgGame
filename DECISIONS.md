@@ -20,6 +20,12 @@ Lasting choices and why, newest first.
 - **2026-12-22: No widescreen, side-art or stretched-view setting.** Andrew said to drop it.
 - **2026-12-22: Tried and dropped:** border strips between biomes (colours clash), rotated road brushes (look like fish
   scales), and Phaser timers for timed presses (they stretch when the game runs slowly, so use clock time).
+  Also dropped: bond info as plain `<p>` lines (the panel is drawn on the canvas from buttons, so they never showed), a thin
+  red edge glow for low health (drew partly off-screen on the wide canvas; a full-screen pulse replaced it), and JVM flags
+  for faster server start (no gain, about 12 s locally).
+- **2026-12-22: How Andrew wants to work** (said in that chat): keep replies short and say only where feedback is needed;
+  keep working without asking for approvals; pushing to `main` and `rework` was allowed without asking once the full suite
+  passes. `AGENTS.md` (newer) still says to ask before pushing to both, so that rule stands until Andrew decides.
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
 
 ## 2026-12-21: what to take from outside ideas

@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Saved the combat-rework chat before deletion
+- **By:** Claude Code
+- Compared the chat with the notes; nearly all was already imported. Added three dropped attempts and Andrew's working
+  preferences to `DECISIONS.md`. No requests were added to `QUEUE.md`: every open one is already there.
+- **Checked:** notes only; no game files changed.
+- **Pushed:** `claude/amazing-cannon-q0p743` only.
+
 ## 2026-12-23 · Notes matched to the brain's standards
 - **By:** Claude Code
 - Renamed the combat and cultivation docs, split `DESIGN_REVIEW.md` between `docs/MASTER_PLAN.md` and `DECISIONS.md`, trimmed
