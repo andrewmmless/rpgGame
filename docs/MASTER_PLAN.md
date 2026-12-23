@@ -22,6 +22,7 @@ Real-time fights with Flow, charged strikes, ultimates and boss spirit shields; 
 - **Together:** friendly duels, quick chat, trading, a second multi-room dungeon. Reporting and blocking must come before any chat.
 - **Endgame:** harder versions of cleared regions, rotating challenge dungeons, named rare items with one special mechanic each and visible progress toward a guaranteed drop.
 - **Comfort:** rebindable keys, text size, colour-blind cues, patch notes at login.
+- **Sound:** town, map, fight and boss themes; background loops for markets, forests, caves and the sea; footsteps, hits, spells and menu sounds. Use CC0 or licensed packs, never copyrighted game music.
 - **Operations:** tests on every push, a tested database backup and restore, account recovery, a load test.
 
 ## Skipped on purpose
@@ -37,10 +38,10 @@ Full NPC life simulation, reincarnation, daily timers and energy gates, a 2^n po
 | `docs/NINE_PEAKS_CLASSES.md` | Nine Peaks classes in detail |
 | `docs/NINE_PEAKS_PLAN.md` | The four Nine Peaks regions and what is left |
 | `docs/WORLD.md` | Cindergard's story, people and places |
-| `docs/KINGDOM_MAP.md`, `docs/CAPITAL_CINDERGARD.md` | Map and town design |
+| `docs/KINGDOM_MAP.md` | Map, town and capital design |
 | `docs/NAMES_REWORK.md` | Name changes, applied and proposed |
 | `docs/ideas/` | The raw idea sources |
-| `docs/art-packs/STYLE.md`, `docs/ART_ASSETS.md` | Art direction, and the first art prompts |
+| `docs/art-packs/` | Art direction (`STYLE.md`) and the newest art packs (Parts 10 to 12; Part 12 is not made yet) |
 | `docs/DEPLOYMENT.md` | Hosting |
 | `docs/BROWSER_CHECKS.md` | How to test the game in a browser |
 | `docs/OLD_LOG.md`, `docs/HISTORY.md` | Session notes up to 2026-12-22, and the generated history |

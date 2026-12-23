@@ -61,6 +61,13 @@ exports.town = async (p, id = 'capital', zoom = 0) => {
 
 ## Useful to know
 - `window.__wf` is the Phaser game. `game` is the last view from the server, and `party` is the co-op state.
+- **Real data check:** `game.player` holds a placeholder before sign-in finishes, so a failed sign-in looks like a level 1 Warrior
+  with no `game.origin`. Too many sign-ins cause this; restarting the local server clears the limit.
+- **High-level heroes:** start the server with its own throwaway database, `DATABASE_URL="jdbc:h2:file:<temp folder>/rpg;AUTO_SERVER=TRUE"`,
+  and edit `payload` in `hearthglen.rpg_saves` while it runs (`player.level`, `claimed` flags such as `faith:60` or `asc:insight:200`).
+  Then `vigil` (Cindergard, level 40) and `breakthrough` (Nine Peaks, at a wall) start boss fights directly.
+- **Effects:** in a fight, replace `live.send` with an empty function so nothing hits you, set `time.timeScale` and `tweens.timeScale`
+  on the `route` scene to 0.08, call `moveFx(scene, hero, foe, kind, role, name)` and take the screenshot.
 - Use a new account name each run. Sign-in is limited to 30 tries per 10 minutes.
 - A new hero sees a welcome panel; press 4 to close it.
 - After jumping to a town, wait about 15 seconds before a screenshot: art keeps loading after the scene shows.

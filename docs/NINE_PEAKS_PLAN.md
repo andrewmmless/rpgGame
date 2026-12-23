@@ -4,7 +4,7 @@ Status (2026-12-23): all four regions, their twelve routes, bosses, side stories
 
 **Still open:** the conclave ladder, Heaven's Ladder, region-specific pills and manuals, level warnings in the March, Nine Peaks riding art in the game, and an end-to-end play-test. `QUEUE.md` sets the order. The text below is the original plan, so it still says "island" and "planned".
 
-The art for it is split into four packs, `docs/art-packs/PART-3.md` to `PART-6.md`. Each pack can be sent to ChatGPT on its own, in order.
+The art for it is made and in the game. Its prompts (Parts 3 to 6) are in Git history.
 
 ## Size next to Cindergard
 

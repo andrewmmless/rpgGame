@@ -140,3 +140,9 @@ The player will rent a small home in their capital and furnish it. Folder `resou
 ## E. Rework notes for later packs
 - The palm hero (`hero-palm-*`) is retired as a player class; it can become the Nine Peaks master NPC at the Academy.
 - Anything drawn before Part 11 that still looks glossy after Part 11 is in: list it for Part 13, same rules.
+
+## H. Left over from the first packs (optional, last)
+Never made; the game draws these in code or does without. Redraw them in the house style above.
+- **`ui/`:** ui-panel (empty dark-wood panel frame), ui-button (4 empty button states: normal, hover, pressed, disabled).
+- **`combat/`** (4 frames in a row): fx-levelup (golden ring opening outward), fx-qi-palm (jade-blue palm blast), fx-needles (thin
+  silver needles flying), fx-heart-demon (red and black smoke swirling into a figure).

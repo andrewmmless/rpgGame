@@ -3,15 +3,13 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"After organize repo"** (Andrew, 2026-12-23; Claude Code, `claude/dazzling-tesla-t7iiwr`): run the brain's "organize repo".
-  The file list is waiting for Andrew's OK; nothing has been moved or deleted.
 
 ## Next (in this order)
 1. **Towns that feel real:** walls and gates, animals, townsfolk at work, themed nooks. Cindergard capital and Cloud Gate
    first. Bigger towns and painted paving are in (`e979f1e`, 2026-12-22). Still looks open: tighter streets, townsfolk at
    work, themed nooks. Check in the running game first. `towns.js` has many hard-coded coordinates, so write a short
    layout plan before moving anything. Not started; the capital was only opened once on 2026-12-23 (no console errors, the
-   gate is still code-drawn). Town ideas: `docs/KINGDOM_MAP.md` and `docs/CAPITAL_CINDERGARD.md`.
+   gate is still code-drawn). Town ideas: `docs/KINGDOM_MAP.md`.
 2. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder. Both kingdoms, phone included.
 3. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
 4. **Cindergard Faith path, second half:** more rites. Mending, Blessing and Valour are built.
@@ -55,7 +53,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - **Co-op check** on real devices: one player leaves mid-fight.
 - **Decide:** keep the name "The Nine Peaks"? Should the Gate Lands be the shared endgame?
 - **Names to approve** (`docs/NAMES_REWORK.md`): Hearthglen to Emberwick, Ashen Moon to Withered Moon, and enemy renames.
-- **Update the live branches?** `main` and `rework` are behind this work branch by notes only, no game changes.
+- **Put the 2026-12-23 fixes live?** `claude/dazzling-tesla-t7iiwr` has fight, menu and co-op fixes plus the newest notes. `main` and
+  `rework` (the live game) do not. It contains `claude/amazing-cannon-q0p743` and `claude/keen-edison-zck6zy` in full.
 - **Delete leftovers?** `out/` (a compiled file) and `.idea/` (editor settings) are in the repo but look unneeded. The branch
   `claude/keen-edison-zck6zy` is fully in `main`.
 

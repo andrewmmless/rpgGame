@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Repo notes organized
+- **By:** Claude Code
+- Andrew approved the list. Merged the capital blueprint into `docs/KINGDOM_MAP.md`, without its technical frame and build order
+  (written for the old separate city map). Deleted 12 finished art prompt files: `ART_ASSETS` and packs G, H, I and Parts 2 to 9.
+- Before deleting, checked every image name against the game: all of G to I and Parts 2 to 9 are in. The first packs had 16 unmade
+  names; the 6 with no replacement are in `PART-12.md` section H, and the audio wish list is in `docs/MASTER_PLAN.md`.
+- Added today's testing tips to `docs/BROWSER_CHECKS.md`.
+- **Checked:** links, and that only notes changed. **Pushed:** `claude/dazzling-tesla-t7iiwr` only.
+
 ## 2026-12-23 · Browser checks of the untested screens, and the faults they showed
 - **By:** Claude Code
 - Combined the notes from `claude/amazing-cannon-q0p743` and `claude/keen-edison-zck6zy` on `claude/dazzling-tesla-t7iiwr`.
