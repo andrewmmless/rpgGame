@@ -1,6 +1,6 @@
 # Wayfarer: world identity
 
-This is the story bible for realm one, the Kingdom of Cindergard. Everything marked **(in game)** already exists in the game or its text. Everything marked **(proposed)** is new canon for us to review and change. When something is approved, move it to "in game" and update the roadmap.
+This is the story bible for realm one, the Kingdom of Cindergard. Everything marked **(in game)** already exists in the game or its text. Everything marked **(proposed)** is new canon for us to review and change. When something is approved, move it to "in game".
 
 ## The one-line pitch
 
@@ -17,7 +17,7 @@ A noble kingdom is quietly breaking its oldest promise, and a company of frontie
 
 **The Kingdom of Cindergard** (in game) is a mountain kingdom built around an ember-ward: a ring of old magic that keeps the corruption (the Ash) out. Its capital, **Cindergard**, sits at the heart of the **Crown District** (in game). To the east is the frontier settlement of **Hearthglen** (in game), fed by wagons along the eastern road. Past the woods lies the mountain of **Stonefang**, beneath it the **Forgotten Ruins** of the old royal quarter, and above everything the storm-wrapped **Dragon's Spire** where **Ashwing, the Red Wyrm** (in game) keeps watch.
 
-The world beyond the kingdom exists but is rarely seen. Traders mention the northern clans, the desert caravans, the harbour cities and the shadow courts; we meet them after launch (see the realm plan in `GAME_PLAN.md`).
+The world beyond the kingdom exists but is rarely seen. Traders mention the northern clans, the desert caravans, the harbour cities and the shadow courts; we meet them after launch (see `NEW_AREAS.md`).
 
 ## History (the secret the story uncovers)
 
@@ -114,7 +114,7 @@ Each region is a chapter with its own mood, people, secrets and boss. Levels mat
 
 ## How multiplayer fits
 
-Wayfarers are one company. Seeing others on the road is seeing fellow volunteers. Shared events are the company's emergencies. Guilds are named "houses" or "companies" within the company. Co-op dungeons are two Wayfarers taking the same order. Later realms (see `GAME_PLAN.md`) will be other kingdoms with their own oaths and companies.
+Wayfarers are one company. Seeing others on the road is seeing fellow volunteers. Shared events are the company's emergencies. Guilds are named "houses" or "companies" within the company. Co-op dungeons are two Wayfarers taking the same order. Later realms (see `NEW_AREAS.md`) will be other kingdoms with their own oaths and companies.
 
 ## Open questions to decide
 
@@ -123,3 +123,12 @@ Wayfarers are one company. Seeing others on the road is seeing fellow volunteers
 3. How much does the player's side matter: crown loyalist, company rebel, or independent?
 4. What is the final reveal that makes players want a second playthrough?
 5. How dark can the ending be before it stops being fun?
+
+## The four chapters as planned
+The core question: what makes someone worthy of serving a kingdom: inheritance, obedience, or protecting its people?
+1. **Woods:** relief wagons stop arriving. Elin sends you to secure the eastern road. Someone deliberately removed a royal ward.
+2. **Caves:** you reopen the mine and break the blockade. Keeper Rowan Flint links missing ward-stone to a sealed noble order. Cedric finds his family seal on it.
+3. **Ruins:** you secure an evacuation and recover testimony. The Archive shows what the pact required. Cedric first hides the evidence, then helps save the witnesses.
+4. **Spire:** you hold a supply camp and reach the ruined pact sanctuary. Cedric chooses service over his house's cover-up, and you face Ashwing.
+
+**Story rules:** no chosen one and no instant royal favour. Human wrongdoing explains the crisis without excusing the dragon. Scenes play once and can be reread. Rival bouts never cost XP or items. Helping a partner never skips your own story.

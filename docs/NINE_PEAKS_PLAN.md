@@ -1,6 +1,8 @@
 # The Nine Peaks: full island plan
 
-Status: plan, 2026-12-21. The first region (Cloudfoot Valley, levels 1–15) and Cloud Gate are built. This plan takes the Nine Peaks to the same size as Cindergard: four regions, twelve routes, levels 1–60, five towns, a hidden cave in every region, and a final boss.
+Status (2026-12-23): all four regions, their twelve routes, bosses, side stories, hidden caves, towns and the Gull Harbour ferry are built. Everything stands on one continent: Cindergard in the west, the Wayfarers' March between, and the Nine Peaks regions running east.
+
+**Still open:** the conclave ladder, Heaven's Ladder, region-specific pills and manuals, level warnings in the March, Nine Peaks riding art in the game, and an end-to-end play-test. `QUEUE.md` sets the order. The text below is the original plan, so it still says "island" and "planned".
 
 The art for it is split into four packs, `docs/art-packs/PART-3.md` to `PART-6.md`. Each pack can be sent to ChatGPT on its own, in order.
 

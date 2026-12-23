@@ -1,6 +1,6 @@
 # The Kingdom of Cindergard: world map design
 
-Design document for the future huge overworld. It keeps every place already in the game (Cindergard, Whispering Woods, Stonefang Caves, Forgotten Ruins, Dragon's Spire, Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach, plus the gathering grounds) and adds the towns, roads and geography a real kingdom would have. Coordinates are in **tiles** (48 px each at current scale) on a proposed **360 x 260 tile** map (about 17,000 x 12,500 px), roughly 25 times today's 38 x 30 map. North is up.
+Design document for the overworld. The big map and walk-in towns are built (2026-12-22); treat the rest as ideas, and check the code first. It keeps every place already in the game (Cindergard, Whispering Woods, Stonefang Caves, Forgotten Ruins, Dragon's Spire, Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach, plus the gathering grounds) and adds the towns, roads and geography a real kingdom would have. Coordinates are in **tiles** (48 px each at current scale) on a proposed **360 x 260 tile** map (about 17,000 x 12,500 px), roughly 25 times today's 38 x 30 map. North is up.
 
 ## Geography
 - **The Ember Basin** (centre): a broad river valley around the capital, rich farmland, the oldest roads. The **Cinder River** runs from the mountains in the north-east down through the capital to the sea in the south-west.
@@ -80,7 +80,7 @@ Distances are in tiles from Cindergard (a walker covers about 6 tiles per second
 - **The Royal Road**: paved, fastest, links the capital to each of the four great directions (King's Gate south to Brinewick and Saltreach, Lantern Gate west to Hearthglen and the Woods, Stone Gate east to Stonebridge and Ironhold, River Gate north to Fairhollow and Frostgate).
 - **Cross roads** link towns of the same ring; **tracks** lead to hamlets and camps; **trails** to ruins and dungeons (slow, dangerous).
 - **Rivers**: Cinder River crossed by bridges at Stonebridge and Millbrook; ferries elsewhere.
-- **Transport** (see the transport ideas in HANDOFF.md): **caravan and coach lines** along the Royal Road (pay coins, skip travel time, random road events at the cost of nothing but time), **ferries** along the coast and river, **mounts** (horse earned at level 10, faster and carries more), and **signposts and waystation fast travel** that unlock as you visit. Distant towns (Ironhold, Ashwatch, Saltreach) unlock after story progress.
+- **Transport**: **caravan and coach lines** along the Royal Road (pay coins, skip travel time, random road events at the cost of nothing but time), **ferries** along the coast and river, **mounts** (horse earned at level 10, faster and carries more), and **signposts and waystation fast travel** that unlock as you visit. Distant towns (Ironhold, Ashwatch, Saltreach) unlock after story progress.
 - **Travel time target:** about 3 to 4 minutes by foot between neighbouring ring towns, about 20 s by coach; crossing the whole kingdom about 20 minutes on foot, about 3 minutes by chained coaches.
 
 ## ASCII overview (north up, one character is about 15 tiles)
@@ -101,7 +101,7 @@ Distances are in tiles from Cindergard (a walker covers about 6 tiles per second
 ## Mapping to the existing game
 - Existing region routes (12 story routes) stay as they are; they become expeditions that start from the nearest town or camp instead of from Cindergard's gate.
 - Current overworld node positions (`POS` in `VILLAGE_NODES`, region node percentages in `regionPos`) should be replaced with the coordinates above, scaled to the final map size.
-- Build order: (1) fixed-size 360 x 260 map data and a tile-baking pipeline, (2) the Royal Road and the four neighbouring villages, (3) Cindergard as a grand scrolling capital, (4) each ring outward with its specialty town, (5) transport. Each town follows the tier table and the building, services and specialty rules already in `HANDOFF.md`.
+- Build order: (1) fixed-size 360 x 260 map data and a tile-baking pipeline, (2) the Royal Road and the four neighbouring villages, (3) Cindergard as a grand scrolling capital, (4) each ring outward with its specialty town, (5) transport. Each town follows the tier table and the building, services and specialty rules below.
 
 ## Making it feel like a real world
 Places should exist for reasons, and the reasons should be visible. Rules for whoever builds it:
@@ -115,3 +115,11 @@ Places should exist for reasons, and the reasons should be visible. Rules for wh
 8. **The world reacts.** Clearing a route lets caravans return; losing a battle at a pass cuts supply; rebuilding Hearthglen fills its streets; your rank changes how guards and merchants treat you. Other players' actions in the shared overworld (presence, guild houses) leave visible marks.
 9. **Scale and rhythm.** Mix dense towns with long empty stretches that still have things to see (shrines, camps, wildlife, travellers). Keep a point of interest every 20 to 40 tiles, an event every few minutes, and a town every 60 to 100 tiles.
 10. **No dead ends.** Roads lead somewhere, every building has a purpose or an occupant, and every named person has a home, a job and one thing they want.
+
+## What towns should feel like (Andrew's direction, 2026-12-16)
+- **Basics everywhere:** every town has an inn, a general store and someone who gives local quests, so nobody has to trek back to the capital.
+- **Specialties by location:** mining towns have the best smithing, ports have boats and trade, farm towns have food and herbs, scholar towns have scrolls and training. A town's stock and prices follow its trade, checked by the server.
+- **Lots of buildings and homes:** rows of houses mixed with workshops, a tavern, a chapel, stables and a well. Each named villager has a home.
+- **Its own identity:** every town has its own layout, not a shared template.
+- **Population by size:** camps 8-12, villages 20-40, the capital 100 or more. Only some are named; the rest are walkers. Cap how many are drawn at once.
+- **Towns react:** residents respond to the story and to what you have done.

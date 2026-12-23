@@ -2,6 +2,9 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-23: Port feats, music and weather; drop Fury and daily bounties.** They come from an unmerged branch. Andrew's
+  rule was to keep what fits: Fury overlaps Flow, and daily bounties break "no daily timers".
+
 - **2026-12-23: What fights and progression should feel like** (Andrew's notes, brought over from ChatGPT):
   - Each realm feels clearly stronger. Any grinding shows visible progress, and quests are never forced.
   - Every technique has a clear job. Group attacks and single-target attacks both matter.

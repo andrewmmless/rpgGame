@@ -9,7 +9,7 @@ This is everything the game is planned to need, written so you can paste it into
 **Is the game's art code art or image art?** Both. Characters, enemies, buildings and floor tiles are **image files**: a free 16×16 pixel-art pack (Kenney, CC0) plus some simple SVG drawings, scaled up three times. Backdrops (mountains, mist, sky), the Heart Demon's red tint and most effects are **drawn in code** from plain shapes, which is why they look flat. ChatGPT image generation can replace both.
 
 ### How to use it
-**Easiest:** each pack is also a ready-to-paste file in `docs/art-packs/` (`A-ninepeaks.md` … `F-world-title.md`). Open one, copy everything below its line into a new ChatGPT chat, and say "next" after each image. The steps below are the manual version.
+**Packs A-F below are delivered** (checked 2026-12-23), except some combat effects and interface frames that the game draws in code or that later packs replaced. Newer packs are in `docs/art-packs/`. The steps here are for remaking an image.
 
 1. Start a new ChatGPT chat **for each pack** and paste **Step 1** first. If you have a screenshot of the game, attach it.
 2. Paste the pack's **pack line**, then each prompt one at a time. Download every image.

@@ -1,4 +1,4 @@
-// Design simulation for docs/WORLD_PLAN.md. Not part of the build. Run against target/classes:
+// Design simulation for docs/POWER_SYSTEM.md. Not part of the build. Run against target/classes:
 //   javac -cp target/classes:<deps> -d /tmp/sim docs/design-sims/HeartDemonSim.java && java -cp /tmp/sim:target/classes:<deps> HeartDemonSim
 import java.util.*;
 /** Design check for the cultivation kingdom: realm pacing and a Heart Demon breakthrough duel, using the real game classes. */

@@ -90,3 +90,13 @@ Borrow mechanics and feelings from many games, never names, characters, maps or 
 | Hidden caves, shrines, secrets | Caves built; add themed town nooks | Guardian fights and new manuals |
 
 Fun checks for every feature: is it clear in five seconds, does it give a reward within a minute, does it change how I play (not only my numbers), and can I fail without losing hours.
+
+## Heart Demon tuning (from `docs/design-sims/HeartDemonSim.java`)
+100 duels per class at levels 10 to 50, without potions, comparing careful play with attack-only play.
+- **First wall:** 1.8x your health and 1.1x your attack. At 1.2x attack, an ungeared Cleric lost even with careful play.
+- **Later walls:** 2x health and 1.2x attack.
+- **Result:** careful play wins for every class with or without gear, and attack-only always loses. At 2.5-3x health and 1.3-1.6x attack, many careful runs lost too.
+- **Lesson:** a trial tests reading the pattern, not luck, so failing must stay cheap.
+
+## Mixing powers (idea, not built)
+Your homeland sets your power system and your class sets how you fight. Around level 60, a hero could study a second kingdom's system.

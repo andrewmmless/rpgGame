@@ -1,4 +1,8 @@
-# Handoff: Wayfarer, Chronicles of Cindergard
+# Old log: sessions up to 2026-12-22
+
+Background only. Current work is in `QUEUE.md` and `LOG.md`. Some files named here were merged or removed on 2026-12-23 and are still in Git history.
+
+## Original handoff
 
 Last updated 2026-12-16 (end of session, branch `rework` at the latest push) so another engineer (or ChatGPT) can continue without the earlier conversation.
 

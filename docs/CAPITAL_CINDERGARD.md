@@ -1,6 +1,6 @@
 # Cindergard, the capital: build blueprint
 
-Build specification for a large, realistic, walkable capital. It replaces the current one-screen town (19 x 15 tiles: four shops, a lodge, a noticeboard and a gate in `TownScene`). It sits at the heart of the kingdom (see `KINGDOM_MAP.md`, tile 180,130 on the world map) and should feel like a real royal city: layered, busy, historic and grand, in clear contrast with the outskirts.
+Original blueprint for a large, realistic, walkable capital. A big walk-in capital is now built on the open map, so use this for ideas and not as a list of what is missing. It sits at the heart of the kingdom (see `KINGDOM_MAP.md`, tile 180,130 on the world map) and should feel like a real royal city: layered, busy, historic and grand, in clear contrast with the outskirts.
 
 ## Scale and technical frame
 - **City map: 140 x 100 tiles** (6,720 x 4,800 px at 48 px), about 50 times the current town, with a scrolling camera and fog-free but distance-faded lighting. Hero speed about 250 px/s, so crossing the city gate to gate takes about 25 seconds; add a **city coach and a "walk to marker" auto-path** so errands stay short.
@@ -77,5 +77,5 @@ Inn and rest, general store, Hearthforge (best crafting), apothecary, bank and s
 3. Districts one by one: Market, Guild, Craft Row, Lowtown, Noble, Crown Hill, each with its buildings, props and ambient life.
 4. Residents: named NPCs with homes and schedules, then ambient crowds with a visible-sprite cap.
 5. Interiors for the shops, inn, guild hall, keep and chapel; entering uses a quick fade.
-6. Sound, weather, festivals, story scenes in the throne room; then connect to the world map's seamless entrance (see the continuous-world section of `HANDOFF.md`).
+6. Sound, weather, festivals, story scenes in the throne room; then connect to the world map's seamless entrance .
 7. Performance pass and tests (each service still reachable, no soft-locks, collision, pathing, Tab and Enter prompts remain sticky as fixed earlier).
