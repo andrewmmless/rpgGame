@@ -1,0 +1,100 @@
+# Wayfarer: rules for every AI
+
+A browser RPG made of connected kingdoms: Cindergard, the holy kingdom, and the Nine Peaks, a martial cultivation kingdom
+inspired by manhwa. It is one world, not a story game. Fights are real time, towns are walk-in, and there are two-player
+co-op dungeons.
+
+Read `docs/MASTER_PLAN.md` for the principles and an index of the design docs.
+
+<!-- standard-files:start. Same text in every project. Change it in the brain repo's template/AGENTS.md first. -->
+## Project files
+
+| File | What goes in it | When to update it |
+|---|---|---|
+| `README.md` | For people: what this is and how to run it | When either changes |
+| `AGENTS.md` | Rules, commands and layout for every AI | When Andrew sets a lasting rule or a command changes |
+| `CLAUDE.md` | Loads `AGENTS.md`, plus Claude-only notes | Rarely |
+| `QUEUE.md` | Only what is still open | Before starting a request, and when finishing or stopping |
+| `LOG.md` | What was done and by which AI, newest first | With every finished piece of work |
+| `DECISIONS.md` | Lasting choices and why, newest first | When Andrew makes a choice that affects later work |
+| `docs/` | Long designs and plans | Only when something won't fit above |
+
+Put each fact in one file. Don't create other handoff, roadmap, checkpoint or to-do files.
+
+## Queue and log
+
+1. **Starting:** pull, then read `QUEUE.md` and the newest few entries in `LOG.md`. If they disagree with the code, trust
+   the code and fix the note.
+2. **When Andrew asks for something:** add it to `QUEUE.md` before starting, in their words, one item per request. Quick
+   questions don't need an item.
+3. **While working:** move the item to "In progress" with the AI and branch. If a new request arrives, queue it too;
+   don't drop the old one.
+4. **Finished and checked:** add a `LOG.md` entry and remove the item, in the same commit as the work. If only Andrew
+   can check it, move it to "Waiting on Andrew" instead.
+5. **Stopping early, or Andrew says "handoff":** write on the item what works, what's left and what already failed. Then
+   commit and push.
+6. **Never remove an unfinished item** unless Andrew says to drop it. End your reply with what is still open from the
+   request.
+
+Never put passwords or keys in these files. If the repo is public, keep personal details out too.
+<!-- standard-files:end -->
+
+## Design rule
+
+Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.
+
+## Checks and balances (every area, every change)
+Before calling an area or feature done, it needs all of these:
+- **Server rule + test:** the rule lives in the server and has a test in `web-tests/` (structure, a locked state, a full win).
+- **Bot playthrough:** a skilled bot clears the area for all four classes with few deaths; an attack-only bot loses on bosses. Heart Demon style trials get a sim in `docs/design-sims/`.
+- **Difficulty band:** an area's enemies sit in its level band. Going back to an easier area should feel easy; going early to a harder one should be possible but risky. No auto-scaling to the player.
+- **Rewards in line:** XP, coins, drops and Insight per trip are checked against the next wall (Insight need grows 25, 35, 45, 55, 65). No area is a farm that beats every other area.
+- **Failure is mild:** a loss costs a little (30% Insight, half health), never hours of progress.
+- **Both kingdoms:** a change to a shared system (Ascension, Ranks, loot, HUD, touch) is checked with a Cindergard hero and a Nine Peaks hero.
+- **Phone check:** works with touch emulation (move pad, strike, dodge, action, menus readable).
+- **Client check:** `node --check` on every client file; no console errors in a Playwright run.
+- **Simple is never worse:** any new power option is a sidegrade. The default loadout and plain strike-and-dodge play must still clear the area, with no required menus (see `docs/COMBAT.md`).
+- **Docs and history:** `LOG.md` entry, `docs/history-highlights.json` entry for player-facing changes.
+
+## Commands
+- Build: `./mvnw -q package -DskipTests`
+- Tests: `./mvnw -q test`. This takes about 5 minutes. For failures, run `grep -l "<failure\|<error " target/surefire-reports/*.xml`.
+- Run locally:
+  ```bash
+  java -jar target/rpg-game-4.1.0.jar --server.port=18080 --spring.web.resources.static-locations=file:resources/static/
+  ```
+  Then open http://localhost:18080/play/index.html. The static-locations flag serves the client files live, so you don't need to rebuild for client edits.
+- Browser checks: Playwright with throwaway local accounts. `docs/BROWSER_CHECKS.md` has a ready helper. Register through `/api/register`, then create the character with `/api/character` and `{name, playerClass, homeland:'ninepeaks'|'cindergard'}`.
+- After any client edit, run `node --check <file>` on each file separately; with several files it only checks the first.
+- After any client script edit, also run `python3 scripts/version_scripts.py`: scripts are cached for a year under a content hash, and `ScriptVersionsTest` fails on a stale stamp.
+
+## Layout
+- **Server:** `src/` (Java 17, Spring Boot), `src/web/` (controllers).
+  - `GameSession.java` holds all solo game commands and the view.
+  - Other key files: `RealTime.java` (fight clock), `CoopDungeon.java`, `Cultivation.java` / `Ascension.java` / `SectLife.java` (Nine Peaks).
+- **Kingdom data:** `resources/kingdoms/*.json`. Routes 0–11 are Cindergard and 12+ are the Nine Peaks. Areas are listed in `src/Area.java`.
+- **Client:** `resources/static/play/`. These are Phaser 3 classic scripts that share globals; the load order is set in `index.html`.
+  - Scenes: `route.js` (roads), `live.js` (real-time fight), `town.js` / `village.js` (towns), `world.js` (map), `dungeon.js` and `coop-live.js` (co-op), `menus.js`.
+  - Per-kingdom client data is in `play/kingdoms/`.
+- **Art:** `resources/static/play/art/<folder>/`, listed in `play/art-manifest.js`.
+  - `scripts/optimize_art.py` cleans and slices new art and writes the manifest.
+  - ChatGPT makes the art from `docs/art-packs/`, starting with `STYLE.md`. Parts 2-11 are delivered; Part 12 is not.
+- **Tests:** `web-tests/` (the Maven suite). `tests/` holds older smoke scripts.
+
+## Rules
+- **Git and deploys:**
+  - Work on branch `claude/amazing-cannon-q0p743` and push it after each piece of work.
+  - Render deploys from the **`rework`** branch, not main.
+  - After a major part, ask the user before pushing `HEAD` to both `main` and `rework`. Only fast-forward, never force-push.
+  - Before pushing, run `git fetch origin <branch> && git merge --ff-only FETCH_HEAD`.
+- **Commit messages:** never put model names in commits or code.
+- **History entries** for player-facing changes:
+  1. Add an entry to `docs/history-highlights.json` (key `highlights`, fields title/commit/tags/text) with `"commit":"HEAD"`.
+  2. Run `python3 scripts/update_history.py`.
+  3. In a follow-up commit, replace HEAD with the real short hash.
+- **Finished work** gets a `LOG.md` entry. `docs/OLD_LOG.md` is the record up to 2026-12-22; don't add to it.
+- **Client code:** no inline scripts in HTML. The CSP is `script-src 'self'`.
+- **Things not to bring back:** the enemy warning bars, and code-drawn art wherever ChatGPT art exists.
+- **Writing:** keep dialogue short and in character.
+- **Originality:** no recreations of existing games.
+- **Privacy:** no real personal data in tests or requests.
