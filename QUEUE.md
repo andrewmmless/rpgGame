@@ -53,8 +53,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - **Co-op check** on real devices: one player leaves mid-fight.
 - **Decide:** keep the name "The Nine Peaks"? Should the Gate Lands be the shared endgame?
 - **Names to approve** (`docs/NAMES_REWORK.md`): Hearthglen to Emberwick, Ashen Moon to Withered Moon, and enemy renames.
-- **Put the 2026-12-23 fixes live?** `claude/dazzling-tesla-t7iiwr` has fight, menu and co-op fixes plus the newest notes. `main` and
-  `rework` (the live game) do not. It contains `claude/amazing-cannon-q0p743` and `claude/keen-edison-zck6zy` in full.
+- **Try one fight on a real phone** (boss bar, move pad, technique bar): the 2026-12-23 layout fixes were only checked in an
+  emulated phone.
 - **Delete leftovers?** `out/` (a compiled file) and `.idea/` (editor settings) are in the repo but look unneeded. The branch
   `claude/keen-edison-zck6zy` is fully in `main`.
 

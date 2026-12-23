@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Browser-check fixes sent live
+- **By:** Claude Code
+- Andrew approved it. Fast-forwarded `main` and `rework` to `claude/dazzling-tesla-t7iiwr` after the full test suite passed on
+  the final code. The live site itself was not opened from the cloud session.
+
 ## 2026-12-23 · Repo notes organized
 - **By:** Claude Code
 - Andrew approved the list. Merged the capital blueprint into `docs/KINGDOM_MAP.md`, without its technical frame and build order
