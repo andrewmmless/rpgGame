@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Pushing no longer needs an OK
+- **By:** Claude Code. Andrew approved it: tested work is pushed without asking, live included, unless it could seriously break things.
+- Rules only, no game change.
+- **Pushed:** `claude/amazing-cannon-q0p743`.
+
 ## 2026-12-23 · Saved the combat-rework chat before deletion
 - **By:** Claude Code
 - Compared the chat with the notes; nearly all was already imported. Added three dropped attempts and Andrew's working

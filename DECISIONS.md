@@ -25,7 +25,7 @@ Lasting choices and why, newest first.
   for faster server start (no gain, about 12 s locally).
 - **2026-12-22: How Andrew wants to work** (said in that chat): keep replies short and say only where feedback is needed;
   keep working without asking for approvals; pushing to `main` and `rework` was allowed without asking once the full suite
-  passes. `AGENTS.md` (newer) still says to ask before pushing to both, so that rule stands until Andrew decides.
+  passes. Andrew confirmed this on 2026-12-23; `AGENTS.md` now says so.
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
 
 ## 2026-12-21: what to take from outside ideas

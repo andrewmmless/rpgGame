@@ -85,7 +85,8 @@ Before calling an area or feature done, it needs all of these:
 - **Git and deploys:**
   - Work on branch `claude/amazing-cannon-q0p743` and push it after each piece of work.
   - Render deploys from the **`rework`** branch, not main.
-  - After a major part, ask the user before pushing `HEAD` to both `main` and `rework`. Only fast-forward, never force-push.
+  - After a major part, push `HEAD` to both `main` and `rework` once the full suite passes, without asking. Ask first only if it
+    could seriously break things (lost saves, database changes, broken login or game). Only fast-forward, never force-push.
   - Before pushing, run `git fetch origin <branch> && git merge --ff-only FETCH_HEAD`.
 - **Commit messages:** never put model names in commits or code.
 - **History entries** for player-facing changes:
