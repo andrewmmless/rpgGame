@@ -60,7 +60,7 @@ class UIScene extends Phaser.Scene{
     this.layer.removeAll(true);
     const y0=H+6,h=DOCK-12,L=this.layer,add=o=>{L.add(o);return o;};
     // keep the corner buttons above an open menu instead of on top of its buttons
-    {const open=this.entries.length>0&&!this.hud?.techOn,cmp=this.scene.isActive('combat')||this.registry.get('noNav'),cy=open?H-(cmp?43:103)-40:H-42;(this.corner||[]).forEach(c=>c.y=cy);}
+    {const open=this.entries.length>0&&!this.hud?.techOn,cmp=this.scene.isActive('combat')||this.registry.get('noNav'),cy=open?H-(cmp?43:103)-40:H-42;(this.corner||[]).forEach((c,i)=>{c.y=cy;if(i)c.setVisible(!this.hud?.techOn);});} // hidden in fights: they sat on the last technique slots
     const GOLD=0xd9a441,GOLDS='#ffd98a',CREAM='#f3e6d3',MUTED='#a89a86';
     const g=add(this.add.graphics());
     const text=(x,y,s,size,color,bold,o={})=>add(this.add.text(x,y,s,{fontFamily:UFONT,fontSize:size+'px',fontStyle:bold?'bold':'normal',color,...o}));

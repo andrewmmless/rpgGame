@@ -11,7 +11,7 @@ class Hud{
   }
   // The frame, in source pixels (1006x235): portrait circle, the two bar slots, the potion socket.
   static F={w:1006,h:235,por:[150,128,76],hp:[268,112,564,36],rs:[268,168,564,38],pot:[882,124,64,64]};
-  static E={w:970,h:284,norm:{crop:[0,0,970,112],slot:[132,50,782,38]},boss:{crop:[0,118,970,166],slot:[100,206,770,30]}};
+  static E={w:970,h:284,norm:{crop:[0,0,970,134],slot:[132,50,782,38]},boss:{crop:[0,150,970,134],slot:[100,206,770,30]}};
   activeScene(){return this.s.scene.manager.getScenes(true).find(x=>HUD_SCENES.includes(x.sys.settings.key));}
   load(){
     if(this.loading)return;this.loading=true;
@@ -59,14 +59,14 @@ class Hud{
   }
   drawTech(list){
     const s=this.s,sig=list.map(t=>t.base+t.e.disabled+t.key).join('|');
-    {const miss=[...new Set(list.map(t=>(iconFor(t.base)||'').split('#')[0]).filter(n=>n&&artOk(n)&&!artReady(s,n)))]; // every missing icon in one request
+    {const miss=[...new Set(list.map(t=>(techIcon(t.base)||'').split('#')[0]).filter(n=>n&&artOk(n)&&!artReady(s,n)))]; // every missing icon in one request
      if(miss.length&&!this.iw){this.iw=true;artLoad(s,miss,()=>{this.iw=false;this.tsig='';});}}
     if(sig!==this.tsig){this.tsig=sig;this.tb&&this.tb.destroy(true);
-      const n=list.length,gap=10,sw=Math.min(84,Math.floor((W-260)/n)-gap),sh=50,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
+      const n=list.length,gap=10,touch=TouchPad.supported(),room=touch?Math.min(W-260,2*(234+TouchPad.shift())):W-260,sw=Math.min(84,Math.floor(room/n)-gap),sh=50,tot=n*sw+(n-1)*gap,x0=W/2-tot/2,y0=H-sh-34;
       this.tb=s.add.container(0,0);this.cds=[];
       list.forEach((t,i)=>{const x=x0+i*(sw+gap),sel=false;
         const fr=s.add.image(x,y0,artKey('ui-technique-slot')).setOrigin(0).setCrop(0,0,216,165).setScale(sw/216,sh/165);fr.setPosition(x,y0);
-        const icon=(iconFor(t.base)||'').split('#')[0],fi=(iconFor(t.base)||'').split('#')[1];
+        const icon=(techIcon(t.base)||'').split('#')[0],fi=(techIcon(t.base)||'').split('#')[1];
         const parts=[fr];
         if(icon&&artReady(s,icon))parts.push(s.add.image(x+sw/2,y0+sh/2,artKey(icon),fi!==undefined?+fi:undefined).setDisplaySize(30,30));
         else{
@@ -101,7 +101,7 @@ class Hud{
     const e=game.enemy,fighting=game.mode==='COMBAT'&&e&&['route','combat'].includes(sc.sys.settings.key);
     this.eBox.setVisible(!!fighting);
     if(fighting){
-      const E=Hud.E,v=e.boss?E.boss:E.norm,w=e.boss?560:430,ek=w/E.w,ch=v.crop;
+      const E=Hud.E,v=e.boss?E.boss:E.norm,w=e.boss?480:430,ek=w/E.w,ch=v.crop;
       const nk=(e.boss?'b':'n')+w;
       if(this.key!==nk){this.key=nk;this.eImg.setScale(ek).setCrop(ch[0],ch[1],ch[2],ch[3]);this.eImg.setPosition(-ch[0]*ek,-ch[1]*ek);
         this.eBox.setPosition(W-14-ch[2]*ek,10);this.eName.setPosition(ch[2]*ek/2,ch[3]*ek+1);this.eNum.setPosition(ch[2]*ek/2,(v.slot[1]-ch[1]+v.slot[3]/2)*ek);}

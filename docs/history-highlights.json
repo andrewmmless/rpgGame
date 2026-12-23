@@ -751,6 +751,15 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Clearer fights and menus",
+      "commit": "HEAD",
+      "tags": [
+        "ui",
+        "combat"
+      ],
+      "text": "The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set."
     }
   ],
   "next": [

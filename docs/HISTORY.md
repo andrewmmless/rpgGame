@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 255
-- activeDays: 5
-- firstCommit: 2026-12-16
-- lastCommit: 2026-12-22
-- linesOfCode: 12084
+- commits: 352
+- activeDays: 11
+- firstCommit: 2026-08-24
+- lastCommit: 2026-12-23
+- linesOfCode: 12097
 - testLines: 2618
 - regions: 4
 - routes: 12
@@ -18,18 +18,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
-- ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
-- ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
-- ****: 2D Phaser client. In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box.
-- ****: Full in-world menus. Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas.
-- ****: Exploration overworld. Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets.
-- ****: Fullscreen, help panel, wide-screen canvas. F for fullscreen, in-game How to Play, and a canvas that matches the window shape.
-- ****: Shared map presence. Guild mates appear as walking heroes with name tags in the overworld and town.
-- ****: Action box redesign. Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows.
-- ****: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
-- ****: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
+- ****: Clearer fights and menus. The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.
+- **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
+- **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
+- **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
+- **2026-12-15**: 2D Phaser client. In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box.
+- **2026-12-15**: Full in-world menus. Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas.
+- **2026-12-15**: Exploration overworld. Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets.
+- **2026-12-15**: Fullscreen, help panel, wide-screen canvas. F for fullscreen, in-game How to Play, and a canvas that matches the window shape.
+- **2026-12-15**: Shared map presence. Guild mates appear as walking heroes with name tags in the overworld and town.
+- **2026-12-15**: Action box redesign. Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows.
+- **2026-12-15**: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
+- **2026-12-15**: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -116,6 +117,22 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0c6059a` 2026-12-23 Notes: combine the two chats' notes and queue the browser checks
+- `5fb3e5c` 2026-12-23 Notes: save the last details from the combat-rework chat
+- `127ba90` 2026-12-23 Notes: save the 2026-12-21 checklist chat (open requests, decisions, log)
+- `b7e79f8` 2026-12-23 Queue: save open questions before closing the chat
+- `5d98f90` 2026-12-23 Replace the archived browser scripts with a short guide
+- `ab06c61` 2026-12-23 Notes: match the brain's standards
+- `1cf5595` 2026-12-23 Notes: import the previous chat's handoff
+- `2c008b3` 2026-12-23 Clean up project notes: one place for each fact
+- `1d5aebc` 2026-12-23 Merge branch 'claude/amazing-cannon-q0p743' of https://github.com/andrewmmless/rpgGame into claude/amazing-cannon-q0p743
+- `f60e122` 2026-12-23 Add the session's Playwright test scripts as an archive (tools/)
+- `75b4d69` 2026-12-23 Decisions: combat and progression preferences
+- `e1c5988` 2026-12-23 Log: note where the standard files were pushed
+- `c240bdd` 2026-12-23 Standard project files: queue, log, decisions and shared AI rules
+- `94b09a9` 2026-12-22 Hints: 'as the ring closes' everywhere
+- `c05a7c1` 2026-12-22 Co-op fights: buffered presses, instant hit flash and combo arcs, directional dodge
+- `3cfcf4c` 2026-12-22 History: commit hash for the techniques entry
 - `6dc6e3f` 2026-12-22 Combat: techniques buffer and dash in, shorter cast lock, danger cues
 - `0652a39` 2026-12-22 History: commit hash for the finisher entry
 - `0a8cb7c` 2026-12-22 Combat: chained swings with a real finisher, quicker swings, knockback
@@ -371,3 +388,84 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `477828b` 2026-12-16 Co-op balance: early-route threat curve and regression tests for careful and mashing pairs
 - `7a8e372` 2026-12-16 Day and night cycle on the overworld
 - `1a757e0` 2026-12-16 Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix
+- `f8160ae` 2026-12-16 First-run story intro and one-time teaching tips
+- `28c220a` 2026-12-16 Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates
+- `297dd7d` 2026-12-16 Enemy weaknesses and resistances (shown in combat), roaming road events with choices (daily cap), tree collision
+- `9a149b7` 2026-12-16 Difficulty modes (Story / Standard / Heroic) with server-side scaling and a menu toggle
+- `ce2f9b7` 2026-12-16 Walkable expedition roads replace the slideshow trail: visible encounters, waystation, boss gate, in-world objectives; combat action animations
+- `3ea942e` 2026-12-16 World bible: identity, history, cast, regions, factions, magic, tone
+- `20e6d7b` 2026-12-15 Baseline roadmap (11 milestones), realm expansion moved post-launch
+- `6bd26a4` 2026-12-15 Plan: realm and side expansion beyond Cindergard
+- `da3f243` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
+- `e20d532` 2026-12-15 One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors
+- `f302e09` 2026-12-15 Fix sign-in: shortcut keys no longer steal typing (h, f, ?), clearer account errors, native key handling
+- `6ec14a9` 2026-12-15 Redesign action and dialogue boxes (dark gold panels, card buttons, number badges, keycap chips), colour grading, hero shadows, wider fog reveal
+- `6f5ddeb` 2026-12-15 Shared map: guild mates appear as walking heroes with name tags in the overworld and town (presence service)
+- `f9849f2` 2026-12-15 Wide-screen canvas that matches the window shape, side scenery, smoother sign-in (type immediately, Enter/Tab, paste, caret)
+- `4c255db` 2026-12-15 Fullscreen button and F key, in-game How to Play panel (? / H), clearer controls strip
+- `e5511c7` 2026-12-15 Town: six talkable villagers with rotating dialogue, five hidden secrets, dusk lighting with glowing lanterns, footstep dust
+- `db8bee6` 2026-12-15 Exploration overworld: 4x scrolling world with fog of war, minimap, hidden discoveries with lore, roaming chasing monsters, day/night, footstep dust
+- `e5f69fd` 2026-12-15 Guild hall screens in the in-game menu: create/join, treasury, house, projects, guestbook, settings
+- `ba14e87` 2026-12-15 In-canvas menu hub: journal and quests, build, forge crafting, gathering trips, rival bouts, adventurers board
+- `912f145` 2026-12-15 2D is now the default: in-game title/login, account and hero creation; classic UI at /?classic=1
+- `c364570` 2026-12-15 In-canvas Pokemon-style dialogue box and menu: panels mirror into the game, interact with Enter, Esc/Menu button opens the main menu
+- `085d91b` 2026-12-15 Boss jump dodges: telegraphed heavy blows and sweeps in the boss room can be jumped; timed jump reported by the client, ledge no longer stops heavy hits
+- `73473b2` 2026-12-15 Side-on rooms: red target marker and sweep warning strip; ledges moved clear of the party
+- `ec3aca0` 2026-12-15 Make position matter in side-on dungeons: ledge dodges single hits and hazard damage, cannot disarm, weaker attacks; partner must stay on the ground
+- `c60102c` 2026-12-15 Side-on Terraria-style dungeon rooms: ground, platforms, walk/jump hero, lunge attacks, rising hazards
+- `d40485f` 2026-12-15 Pixel-art gear icons, better ruins and spire, coloured hazard shapes; verified two-player four-room dungeon in 2D
+- `fcf40c3` 2026-12-15 Replace flat SVG art with Kenney CC0 pixel art; walkable pixel-art town and overworld
+- `995c493` 2026-12-15 Rebuild contract dungeons as four rooms: guard, vault-or-shrine, hazard, boss task
+- `49b399d` 2026-12-15 Add polish: synthesised sound and music, particles, screen shake, vignette, wandering villagers, victory/defeat animations, level-up banner
+- `3f8f302` 2026-12-15 Add 2D equipment screen: equip, improve, protect, sell, open chests
+- `e1cc4b3` 2026-12-15 Add walkable 2D town: inn, forge, apothecary, noticeboard, Captain Elin and gate
+- `de716ad` 2026-12-15 Add 2D combat scene and objective handling; full expedition playable in /play
+- `83c0d40` 2026-12-15 Add self-ping keepalive (DB query + own /health every 10 min) for free-tier hosting
+- `5589452` 2026-12-15 Add 2D expedition trail scene to /play; combat still opens in classic UI
+- `637b3ef` 2026-12-15 Link 2D map from classic header; show expedition resume on map
+- `52a50e8` 2026-12-15 Add original SVG map art, hero sprite and drifting clouds to /play
+- `4f1b104` 2026-12-15 Add Phaser 2D Cindergard map prototype at /play
+- `170a053` 2026-09-16 Polish shared chapter and add level-synced dungeon contracts
+- `3345db9` 2026-09-16 Render building icons inline and verify campaign playthrough
+- `40443c3` 2026-09-16 Add Cedric rival duels and fix quest screen after company acceptance
+- `1352f38` 2026-09-15 Add profession tools collections and building icons
+- `384f350` 2026-09-15 Add confirmed character deletion and resident requests
+- `1847d28` 2026-09-15 Deepen story choices boss counters rewards and campaign progression
+- `fc2c02e` 2026-09-15 Add boss phases mission approaches guild projects and Crownward gear
+- `b829db1` 2026-09-15 Add lightweight enemy artwork and clearer combat arenas
+- `1f9d77f` 2026-09-15 Polish Forge browsing and equipment feedback
+- `e4627c7` 2026-09-15 Add regional boss trophies and legendary crafting goals
+- `6755017` 2026-09-15 Add character builds specialisations loadouts and co-op combinations
+- `4d8c18a` 2026-09-15 Add lightweight class-specific weapon and armour artwork
+- `d9701d5` 2026-09-15 Improve enemy tactics combat feedback and guild leadership transfer
+- `075362f` 2026-09-15 Add solo objectives material crafting and meaningful death penalties
+- `92aee5d` 2026-09-15 Add shared story objectives capital gathering sites and eight-member guilds
+- `a510443` 2026-09-15 Make the main quest prominent with readable dialogue and direct progression
+- `c0a2602` 2026-09-15 Apply crimson and ember theme throughout the interface
+- `e2a5faf` 2026-09-15 Add crimson kingdom presentation dark mode and world service buildings
+- `7c22a2b` 2026-09-15 Add twelve story routes through level sixty and illustrated kingdom map
+- `cc19339` 2026-09-15 Fix Focus defend expectation after resource recovery rebalance
+- `a2c1115` 2026-09-15 Center adventure on Cindergard and story-gated region routes
+- `729ee93` 2026-09-15 Apply Cindergard naming and milestone rank titles
+- `bc0749f` 2026-09-15 Tune recovery and combat difficulty and improve bulk selling
+- `eee5e1b` 2026-09-15 Add four character slots and preserve development plan
+- `043993b` 2026-09-15 Add private guild housing, bond rewards and regional loot tiers
+- `157b7a2` 2026-09-15 Add partner rescue, protected equipment and development handoff
+- `bfae4fc` 2026-09-15 Improve co-op invites, reward summaries and equipment management
+- `7101462` 2026-09-14 Add persistent two-player co-op dungeon with atomic rewards
+- `15aca4c` 2026-09-14 Add town shops, equipment and chest UI, weapon attributes and isolated developer lab
+- `ef4a398` 2026-09-14 Changed
+- `10d7a64` 2026-09-14 Remove web save imports and verify leaderboard tamper protection
+- `a040b96` 2026-09-14 Rename game branding to Wayfarer
+- `ea44377` 2026-09-14 Build browser RPG campaign, autosaves, and player leaderboard
+- `b79870f` 2026-09-14 Optimized
+- `0a141d0` 2026-09-14 Optimized
+- `449f489` 2026-08-24 Add leveling system and rebalance enemies into areas
+- `ab99374` 2026-08-24 VIBE CODED added Save Data
+- `402c9b8` 2026-08-24 VIBE CODED after learning OOP to not go back Split all into different classes and categorized Added 3 new classes Added 2 new mobs Added Special attacks MORE...
+- `2749082` 2026-08-24 ept the main game and game loop in Main.java
+- `426c99a` 2026-08-24 Created Attack.java for games attack methods Moved stabAttack, killAttack, normalAttack, and koSlash into Attack.
+- `ad3901d` 2026-08-24 Created Character.java for character information
+- `0719b9a` 2026-08-24 refactor: organize warrior game and add sword upgrades
+- `4198f4f` 2026-08-24 Add shop system and expand combat
+- `e853f82` 2026-08-24 Initial commit

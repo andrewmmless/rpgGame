@@ -24,7 +24,7 @@ function openPath(ui){
     A.tiers.forEach((t,i)=>{const x=x0+i*sp,done=i<A.tierIndex,cur=i===A.tierIndex;
       G.fillStyle(done?PATH_COL.gold:cur?PATH_COL.jade:0x2a2030,1).fillCircle(x,y+22,cur?15:11).lineStyle(2,cur?0xffffff:0x6a5638,1).strokeCircle(x,y+22,cur?15:11);
       T(x,y+22,done?'✓':String(i+1),12,done||cur?'#1a1018':PATH_COL.mut,{ox:.5,oy:.5,st:0});
-      T(x,y+42,t,12,cur?'#ffe9b0':PATH_COL.mut,{ox:.5});});
+      T(x,y+42,t.length>16?t.replace(' ','\n'):t,12,cur?'#ffe9b0':PATH_COL.mut,{ox:.5}).setAlign('center');});
     y+=76;
     // stage bar
     const lo=10*A.tierIndex,cap=A.levelCap;T(60,y,A.tier+' — Layer '+A.layer+(A.stage>=10?' · Peak':''),15,PATH_COL.cream);
@@ -91,8 +91,8 @@ function openPath(ui){
   }
   if(!A&&game.ranks&&game.ranks.faith!=null&&game.player.level>=10){// order: one oath at Knight rank
     const R=game.ranks,ON={dawn:'Dawn',shield:'Shield',lance:'Lance'},OT={dawn:'+1 Faith per win',shield:'rites cost 6',lance:'heal 2% per win'};
-    if(R.order)T(W/2,H+DOCK-196,'Order of the '+ON[R.order]+' ('+OT[R.order]+')',13,'#bfe6ff',{ox:.5});
-    else if(game.mode==='TOWN'){T(W/2,H+DOCK-246,'Swear an oath (once)',13,'#bfe6ff',{ox:.5});
+    if(R.order)T(W/2,H+DOCK-(game.heroOrigin||game.mode!=='TOWN'?196:218),'Order of the '+ON[R.order]+' ('+OT[R.order]+')',13,'#bfe6ff',{ox:.5});
+    else if(game.mode==='TOWN'){T(W/2,H+DOCK-259,'Swear an oath (once)',13,'#bfe6ff',{ox:.5});
       ['dawn','shield','lance'].forEach((o,i)=>{const cx=W/2+(i-1)*150,t=T(cx,H+DOCK-220,ON[o]+'\n'+OT[o],13,'#fff',{ox:.5,oy:.5});
         G.lineStyle(2,0x7fb8e8,1).strokeRoundedRect(cx-68,H+DOCK-238,136,36,8);
         t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'order',o,'You swear to the Order of the '+ON[o]);openPath(ui);});});}
@@ -101,7 +101,7 @@ function openPath(ui){
     const peaks=!!A,NAMES={hardy:peaks?'Iron Body':'Shield-born',keen:peaks?'Sword Heart':'Keen-eyed',swift:peaks?'Wind Step':'Light-footed'},TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
     const og=NAMES[game.heroOrigin]?game.heroOrigin:null; // game.origin is the homeland
     if(og){T(W/2,H+DOCK-176,'Origin: '+NAMES[og]+' ('+TXT[og]+')',13,'#e8d6a8',{ox:.5});}
-    else if(game.mode==='TOWN'){T(W/2,H+DOCK-186,'Choose your origin (once)',13,'#e8d6a8',{ox:.5});
+    else if(game.mode==='TOWN'){T(W/2,H+DOCK-199,'Choose your origin (once)',13,'#e8d6a8',{ox:.5});
       ['hardy','keen','swift'].forEach((o,i)=>{const cx=W/2+(i-1)*150,t=T(cx,H+DOCK-160,NAMES[o]+'\n'+TXT[o],13,'#fff',{ox:.5,oy:.5});
         G.lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(cx-68,H+DOCK-178,136,36,8);
         t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'origin',o,'Origin set: '+NAMES[o]);openPath(ui);});});}

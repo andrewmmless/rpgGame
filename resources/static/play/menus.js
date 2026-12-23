@@ -74,7 +74,7 @@ class CreateScene extends Phaser.Scene{
       const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
       const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
       const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.noWalk=true;/* the bob is not walking: keep the chosen homeland picture */s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
-      this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+      this.classNames=this.classNames||[];this.classNames[i]=this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
     });
     this.glow=this.add.text(W/2,250,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
     this.pick('WARRIOR');this.pickHome('cindergard');
@@ -87,16 +87,17 @@ class CreateScene extends Phaser.Scene{
   }
   pickHome(h){const ne=$('c-name');if(ne)this.nameVal=ne.value;this.home=h;
     this.sprites.forEach((s,i)=>{const n=heroArtName(this.classes[i][0],false,h);if(s.artIdle&&artReady(this,n)){s.artIdle=n;s.setTexture(artKey(n));artFit(s,n,s.artH);}});
+    this.classNames.forEach((t,i)=>t.setText(this.paths[h][this.classes[i][0]]));
     this.homeCards.forEach(c=>{const on=c.id===h;c.card.setFillStyle(on?0x3a2440:0x1a1020,.9).setStrokeStyle(on?4:2,c.col,on?1:.45);c.t.setAlpha(on?1:.6);c.sub.setAlpha(on?1:.6);});
     this.describe();this.panelFor();FX.sfx('click');}
   describe(){const h=this.homes.find(x=>x[0]===this.home)||this.homes[0],c=this.classes.find(x=>x[0]===this.cls);
     this.glow.setText(this.paths[this.home][this.cls]+' · '+((this.pathText[this.home]||{})[this.cls]||c[2])+'\n'+h[3]);}
   panelFor(){
-    const home=this.home||'cindergard',st=this.step||1,hn=(this.homes.find(x=>x[0]===home)||[])[1],cn=(this.classes.find(x=>x[0]===this.cls)||[])[1];
+    const home=this.home||'cindergard',st=this.step||1,hn=(this.homes.find(x=>x[0]===home)||[])[1],cn=this.paths[home][this.cls];
     const nav=(back,next,nl)=>`<div class="row">${back?`<button id="c-back">← Back</button>`:''}<button id="c-next">${nl}</button></div>`;
     let h;
     if(st===1)h=`<h2>1 of 3 · Choose a homeland</h2><p>Where you start, and how you grow strong.</p>`+this.homes.map(([id,n])=>`<button id="h-${id}">${id===home?'● ':'○ '}${n}</button>`).join('')+nav(false,true,'Next: class →');
-    else if(st===2)h=`<h2>2 of 3 · Choose a class</h2><p>How you fight.</p>`+this.classes.map(([k,n])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${n}</button>`).join('')+nav(true,true,'Next: name →');
+    else if(st===2)h=`<h2>2 of 3 · Choose a class</h2><p>How you fight.</p>`+this.classes.map(([k])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${this.paths[home][k]}</button>`).join('')+nav(true,true,'Next: name →');
     else h=`<h2>3 of 3 · Name your hero</h2><p>${esc(hn||'')} · ${esc(cn||'')}</p><input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+`<div class="row"><button id="c-back">← Back</button><button id="c-go">${home==='ninepeaks'?'Climb to Cloud Gate →':'Enter crown service →'}</button></div>`;
     $('panel').innerHTML=h;
     if(st===1)this.homes.forEach(([id])=>$('h-'+id).onclick=()=>this.pickHome(id));
@@ -332,9 +333,9 @@ const SCREENS={
     if(tl.length&&game.player.level>=(game.teachLevel||12)){h+='<p>Teacher: extra techniques. A new boss may leave a free page.</p>';
       tl.forEach((t,i)=>{h+=BTN('t'+i,(t.known?'✓ ':'')+t.name+(t.known?'':' · '+t.price+' coins'),{dis:!town||t.known||game.player.coins<t.price,desc:t.role+' · '+t.cost+' resource. '+(t.known?'Known. Add it in the loadout below.':'Learn it from your teacher, or find it as a page after a boss.')});binds.push(['t'+i,()=>sact(scene,'learn',t.id,'Technique learned.')]);});}
     const ab=(b.abilities||[]).filter(a=>a.unlocked);
-    if(ab.length>4){scene._lo=scene._lo||new Set(b.loadout||[]);
+    if(ab.length>4){scene._lo=scene._lo||new Set((b.loadout||[]).length>4?[]:b.loadout||[]); // the default set can hold more than four: start empty then, or saving would be refused
       h+='<p>Loadout: pick up to 4 techniques, or keep the default (everything you know). Evolved techniques replace their parent automatically.</p>';
-      ab.forEach((a,i)=>{const on=scene._lo.has(a.id);h+=BTN('l'+i,(on?'● ':'○ ')+a.name,{dis:!town,desc:on?'In your loadout.':'Click to add.'});binds.push(['l'+i,()=>{if(on)scene._lo.delete(a.id);else if(scene._lo.size<4)scene._lo.add(a.id);else flash('Four techniques at most.');scene.screenRefresh&&scene.screenRefresh();}]);});
+      ab.forEach((a,i)=>{const on=scene._lo.has(a.id);h+=BTN('l'+i,(on?'● ':'○ ')+a.name,{dis:!town,desc:on?'In your loadout.':'Click to add.'});binds.push(['l'+i,()=>{if(on)scene._lo.delete(a.id);else if(scene._lo.size>=4){flash('Four at most. Take one out first.');FX.sfx('deny');return;}else if(scene._lo.size<4)scene._lo.add(a.id);else flash('Four techniques at most.');scene.screenRefresh&&scene.screenRefresh();}]);});
       h+=BTN('l-save','Save loadout',{dis:!town||!scene._lo.size,desc:'Use only the selected techniques.'});binds.push(['l-save',()=>sact(scene,'loadout',[...scene._lo].join(','),'Loadout saved.')]);
       h+=BTN('l-def','Use the default loadout',{dis:!town,desc:'Everything you know, evolved forms included.'});binds.push(['l-def',()=>{scene._lo=null;sact(scene,'default_loadout','','Default loadout.');}]);}
     h+=BTN('s-reset','Reset build (free)',{dis:!town,desc:'Take back every attribute point and respec.'});binds.push(['s-reset',()=>sact(scene,'reset_build','','Build reset.')]);

@@ -2,6 +2,23 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Browser checks of the untested screens, and the faults they showed
+- **By:** Claude Code
+- Combined the notes from `claude/amazing-cannon-q0p743` and `claude/keen-edison-zck6zy` on `claude/dazzling-tesla-t7iiwr`.
+- **Fixed:** the Vigil foe was drawn as a bandit (now the mirror figure); the boss bar covered the hero's bars; labels on the
+  Path screen overlapped their buttons; "Save loadout" was refused because every technique started selected; the ? and
+  full-screen buttons covered the last fight slots (hidden in fights); phone controls covered the technique bar (now at the
+  screen edges); the CHARGE button showed in co-op, where it does nothing; the co-op log covered the technique bar; some
+  techniques had no icon; character creation used "Mage" where the kingdom says "Taoist".
+- **Checked in a browser:** 3-step creation, Path, Build and loadout, the rites, the Vigil and Heart Demon fights won with a
+  charged strike and a broken Spirit Shield, the touch charge button, co-op Flow pips, natal weapon stages 1 and 2, every
+  technique kind, all four ultimates, and the technique poses of all eight heroes. Both kingdoms, desktop and phone size. The
+  `kd` placeholder boxes did not appear: the sheet loaded each time. `RitesSim` was rerun: plain play still wins 100%.
+- **Not checked:** real phones, speed, and natal stage 3. High-level heroes were made by editing throwaway local saves.
+- **Tests:** full suite passed (214). Two small client edits (co-op log, CHARGE button) came during that run; the script and
+  cache tests were rerun after them.
+- **Pushed:** `claude/dazzling-tesla-t7iiwr` only. Not live.
+
 ## 2026-12-23 · Saved the combat-rework chat before deletion
 - **By:** Claude Code
 - Compared the chat with the notes; nearly all was already imported. Added three dropped attempts and Andrew's working

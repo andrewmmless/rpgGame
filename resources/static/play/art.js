@@ -118,7 +118,7 @@ const ENEMY_ART=[
   [/Ashen Moon Cultist/i,'enemy-ashen-moon-cultist'],[/Moon Assassin/i,'enemy-moon-assassin'],[/Sword Puppet/i,'enemy-sword-puppet'],[/Hungry Ghost/i,'enemy-hungry-ghost'],[/Corrupted Monk/i,'enemy-corrupted-monk'],[/Lotus Thrall/i,'enemy-lotus-thrall'],
   [/Thunder Hawk/i,'enemy-thunder-hawk'],[/Cloud Spirit/i,'enemy-cloud-spirit'],[/Palace Sentinel/i,'enemy-palace-sentinel'],[/Demon Tiger/i,'enemy-demon-tiger'],[/Ashen Moon Elite/i,'enemy-ashen-moon-elite'],[/Elder Fox/i,'enemy-elder-fox'],
   [/Mountain Bear/i,'enemy-mountain-bear'],[/Fox Spirit/i,'enemy-fox-spirit'],[/Guardian Lion/i,'enemy-stone-guardian-lion'],[/Archer/i,'enemy-bandit-archer'],
-  [/Heart Demon/i,'boss-heart-demon'],[/Black Wind Bandit King/i,'boss-black-wind-king'],[/Bamboo Sea Bandit Captain/i,'boss-bamboo-captain'],[/Mist Wolf/i,'boss-mist-wolf'],
+  [/Heart Demon/i,'boss-heart-demon'],[/Your Doubt/i,'boss-mirror-self'],[/Black Wind Bandit King/i,'boss-black-wind-king'],[/Bamboo Sea Bandit Captain/i,'boss-bamboo-captain'],[/Mist Wolf/i,'boss-mist-wolf'],
   [/Bamboo Boar/i,'enemy-bamboo-boar'],[/Black Wind Bandit/i,'enemy-black-wind-bandit'],[/Cliff Spider/i,'enemy-cliff-spider'],[/Mountain Wolf/i,'enemy-mountain-wolf'],[/Rogue Disciple/i,'enemy-rogue-disciple'],
   [/Alpha Wolf|Watchhound/i,'boss-alpha-wolf'],[/Ashwing|Victoria/i,'boss-ashwing'],[/Drowned Castellan/i,'boss-drowned-castellan'],[/Lich/i,'boss-lich-acolyte'],[/Orc Chieftain/i,'boss-orc-chieftain'],
   [/Timberline Packleader/i,'boss-timberline-packleader'],[/Broodmother|Grey Widow/i,'boss-tunnel-broodmother'],[/Cedric Ashford/i,'npc-cedric-ashford'],
@@ -194,6 +194,10 @@ const ICON_ALIAS=[[/silent blade/,'icon-rogue-backstab'],[/azure crane/,'sect-em
   [/iron bell|bulwark|barrier/,'icon-cultivation-iron-bell-body'],[/cloud step|steps/,'icon-cultivation-drifting-cloud-steps'],[/crane/,'icon-cultivation-crane-descends'],[/slash|saber/,'icon-warrior-cleave'],
   [/heal|light\b/,'icon-cleric-holy-light'],[/fire|flame|ember/,'icon-mage-fireball'],[/frost|ice/,'icon-mage-frostbolt'],[/poison|venom/,'icon-rogue-poison-blade'],[/shop|buy|sell|merchant/,'icon-items-gem'],
   [/gear|equip|armou?r/,'icon-items-plate-armour'],[/pack|inventory|bag/,'icon-items-scroll'],[/rest\b|inn\b|tea/,'icon-items-herb']];
+/** Techniques whose name matches no icon still get one that fits what they do. */
+const KIND_ICON={slash:'icon-warrior-cleave',bash:'icon-warrior-shield-bash',fire:'icon-mage-fireball',ice:'icon-mage-frostbolt',sky:'icon-mage-meteor',pillar:'icon-cleric-judgement',blades:'icon-rogue-twin-strike',heal:'icon-cleric-holy-light',guard:'icon-warrior-guard',focus:'icon-mage-focus',stealth:'icon-rogue-shadow-step',poison:'icon-rogue-poison-blade'};
+function techIcon(name){const n=iconFor(name);if(n)return n;const a=(game.abilities||[]).find(x=>x.name===name);if(!a)return null;
+  return a.kind==='slash'&&a.role!=='opener'?'icon-warrior-execute':KIND_ICON[a.kind]||null;}
 const iconCache={};
 function iconFor(label){
   if(typeof ART_FILES==='undefined')return null;

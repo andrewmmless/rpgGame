@@ -3,8 +3,8 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **Check the screens and effects that were never tested in a browser** (Claude Code, `claude/dazzling-tesla-t7iiwr`): the
-  "2026-12-21 checklist chat" section below, desktop and phone, both kingdoms, before the towns work.
+- **"After organize repo"** (Andrew, 2026-12-23; Claude Code, `claude/dazzling-tesla-t7iiwr`): run the brain's "organize repo".
+  The file list is waiting for Andrew's OK; nothing has been moved or deleted.
 
 ## Next (in this order)
 1. **Towns that feel real:** walls and gates, animals, townsfolk at work, themed nooks. Cindergard capital and Cloud Gate
@@ -28,18 +28,11 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 12. **Class mechanics:** the Taoist's Seals (`docs/NINE_PEAKS_CLASSES.md`), then the four Cindergard ones. After that, the
     Academy and the Wilds (`docs/NEW_AREAS.md`).
 
-## From the 2026-12-21 checklist chat (saved 2026-12-23; may be done, check first)
-- **Browser-check the new screens** on desktop and phone, both kingdoms: 3-step character creation, Build screen (Teacher and
-  Loadout), Path rites row (Mending, Blessing, Valour, Vigil), charged strike (C and the touch button), boss spirit shield text,
-  the Vigil fight, and the co-op Flow pips. In that chat they were only syntax-checked, and the server rules were unit-tested.
-- **Look at every painted effect:** each technique kind, all four ultimates (`fx-ult-*`, drawn about 300 px tall: do they fit
-  and read on a phone?), each hero's heavy and ultimate strip (feet alignment: `cx` differs from `attack4`), the crit flash,
-  shield-break, charge ring and natal companion above stage 0. Only a mage's Fireball was seen.
-- **Placeholder boxes:** `kload()` queues the Kenney sheets `kd` and `kt`, but in headless runs `textures.exists('kd')` was
-  false, so every `'kd'` fallback (townsfolk, enemies, gear icons, arenas, dungeon) drew a green placeholder box whenever
-  painted art wasn't ready. `town.js` townsfolk now use a painted fallback; the rest were not touched.
-- **Sim for the Rites of Blessing and Valour** (+attack and +armour for 3 or 5 victories). `docs/design-sims/TechniquesSim.java`
-  covers techniques and the Spirit Shield but not the rites. Check the default loadout still clears every area.
+## Found in the 2026-12-23 browser checks
+- **Co-op shows a partner from the other kingdom in your own kingdom's look** (a Taoist appears as a Flamebinder), and a Nine
+  Peaks hero sees Cindergard technique names in co-op. The server must send each member's homeland.
+- **Vigil and Heart Demon fights** still show road signs meant for walking ("Back to camp", "Guardian", "Training at the gate").
+- **Co-op help text on phones** still names keys (Space, Shift, W, Tab).
 - **Unwired art:** `bridge-wood-plank-v2` and `bridge-stone-long-v2` (3 cells wide, to lay across rivers).
 
 ## Known problems (reported 2026-12-22, not yet rechecked)
