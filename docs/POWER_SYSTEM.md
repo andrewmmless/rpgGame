@@ -7,7 +7,7 @@ Goal: levelling should feel like becoming something, not like a number going up.
 | Layer | Question it answers | Nine Peaks (built) |
 |---|---|---|
 | **Level** | How far along am I? | Levels 1-60, a stage (1-10) inside a tier |
-| **Tier** | What kind of being am I now? | Realm: Third-rate to Mystic, a wall every 10 levels |
+| **Tier** | What kind of being am I now? | Realm: Foundation Establishment to Ethereal, a wall every 10 levels |
 | **Gather** | What do I do to earn the right to climb? | Insight: win fights, beat bosses, meditate |
 | **Trial** | What proves it? | Heart Demon duel, one per wall |
 | **Build** | Who am I, specifically? | Sect (one, for life) |
@@ -15,7 +15,7 @@ Goal: levelling should feel like becoming something, not like a number going up.
 | **Signature** | What can only this path do in a fight? | Qi techniques, guard and drain, true damage at the top |
 | **Reward** | What do I feel at each step? | +4% health and attack per realm, a new technique, a new look |
 
-A kingdom is a data block (`ascension` in `resources/kingdoms/<id>.json`) plus a few flags. If a kingdom has no block, it has no walls (Cindergard today). Adding a kingdom means filling the table above, not writing new systems.
+A kingdom is a data block (`ascension` in `resources/kingdoms/<id>.json`) plus a few flags. If a kingdom has no block, it has no walls (Cindergard uses level ranks in `Ranks.java` instead). Adding a kingdom means filling the table above, not writing new systems.
 
 ## Rules for a good power system
 
@@ -30,22 +30,18 @@ A kingdom is a data block (`ascension` in `resources/kingdoms/<id>.json`) plus a
 
 | Kingdom | Genre | Tiers | Gather | Trial | Build | Mastery | Signature |
 |---|---|---|---|---|---|---|---|
-| **Cindergard** (to build) | Holy order | Squire, Knight, Paladin, Saint | **Faith**: oaths kept, healing given, undead slain | Vigil: survive a night wave | Order (Dawn, Ember, Vow) | Rites: use to deepen | Blessings, smite, party auras |
-| **Nine Peaks** (built) | Martial cultivation | Third-rate to Mystic | **Insight** | Heart Demon | Sect | Manuals, stars | Qi techniques, drain, guard |
+| **Cindergard** (built) | Holy order | Squire, Knight, Paladin, Champion, Saint | **Faith**: won in fights, more from bosses | Vigil: survive a night wave | Order (Dawn, Shield, Lance) | Rites, paid with Faith | Mending, Blessing, Valour |
+| **Nine Peaks** (built) | Martial cultivation | Foundation Establishment to Ethereal | **Insight** | Heart Demon | Sect | Manuals, stars | Qi techniques, drain, guard |
 | **Gate Lands** (idea) | Runes and gates | Initiate to Gatewright | **Attunement**: open gates, solve rune locks | Gate Trial: a timed puzzle fight | Rune school | Rune slots, combine two for a third | Place runes in a fight, they trigger later |
 | **The Wilds** (idea) | Bond and beast | Tracker to Packlord | **Bond**: tame, feed, ride | Hunt: a boss with your companion | Totem | Companion levels with you | Companion acts alongside you |
 | **The Academy** (idea) | Spell research | Student to Archmage | **Research**: scrolls, experiments | Thesis defence: a spell-combo fight | Faculty | Formula crafting | Build your own spell by mixing parts |
 
-The Cindergard Faith path is the next one to build. It uses the same server class as `Ascension.java` with a different flag prefix, so the walls, trial, view and Path screen come for free.
+The Gate Lands, Wilds and Academy rows are early ideas. `docs/NEW_AREAS.md` is newer and wins where they differ.
 
-## Build order
-
-1. **Done:** Nine Peaks realms, walls, Heart Demon, sects, manuals, caves, side stories.
-2. **Done:** Path screen (`play/path.js`): realm ladder, stage bar, Insight bar, bonus, sect and manual stars. Server `Ascension.view` now sends tiers, cap and bonus.
-3. **Next:** make tier-ups visible. A breakthrough effect, a new aura colour on the hero per realm, and a tier badge in the HUD frame.
-4. **Next:** a second build choice at realm 3 (a school inside the sect) and a third at realm 5.
-5. **Then:** generalise `Ascension` to read its flags from the kingdom data, then add Cindergard's Faith path.
-6. **Later:** a new kingdom is: data block, trial enemy, six tier names, one signature mechanic, art pack.
+## Status (2026-12-23)
+- **Built:** Nine Peaks realms, walls, Heart Demon, sects and manuals; the Path screen; the realm aura; Cindergard ranks, Faith, rites, Orders and the Vigil.
+- **Not built:** a second build choice at realm 3 (a school inside the sect) and a third at realm 5; more Cindergard rites.
+- **A new kingdom needs:** a data block, a trial enemy, its tier names, one signature mechanic and an art pack.
 
 ## Balance notes
 
@@ -62,15 +58,7 @@ The Cindergard Faith path is the next one to build. It uses the same server clas
 
 ## Every area plays differently
 
-Each region gets one **signature rule** that changes how you fight, on top of its art and enemies. Examples to build, one per region:
-
-| Region | Rule |
-|---|---|
-| Cloudfoot Valley | Open road fights, dodge timing is the whole lesson |
-| Jade River Gorges | Water: currents push you; fight on rafts and ledges |
-| Sect Peaks | Duels: one strong rival at a time, stances and counters |
-| Heaven's Ridge | Altitude: wind and thin air drain resource; fights climb upward |
-| Cindergard roads | Party and holy aura: stand in light to heal |
+Each region has one **signature rule** that changes the dodge window and how hard counters hit (`RealTime.rule`). Bigger ideas, not built: river currents that push you, one-on-one sect duels with stances, wind that drains resource, and holy light to stand in.
 
 The route hazards system (`RouteHazard`) is the hook: a region picks its hazard and rule in its kingdom data, so a new area is data first.
 

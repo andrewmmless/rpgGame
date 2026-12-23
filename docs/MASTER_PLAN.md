@@ -3,18 +3,18 @@
 Principles, what is built, and later ideas. `QUEUE.md` is the only list of open work. Each step says what it is in one line. Detail lives in the linked doc.
 
 ## Principles (so everything stays balanced)
-- **Fun first.** Every feature must pass the feature test in `docs/DESIGN_REVIEW.md`.
+- **Fun first.** Before building a feature, ask: is it more fun, does it strengthen the fantasy, does it connect to what exists, will it be used, will it stay interesting for hundreds of hours, and is it worth the cost? If it fails several, cut or simplify it.
 - **Keep it simple.** One ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no daily timers.
 - **Never lose progress.** Saves migrate; failure is mild.
 - **Two kingdoms, two feels.** The Nine Peaks (cultivation) leads; Cindergard (holy) catches up later, not by copying.
 - **Big map stays.** Not overly cozy: dangerous roads, tight towns, a huge world.
-- **Every area has checks.** See "Checks and balances" in `CLAUDE.md`.
+- **Every area has checks.** See "Checks and balances" in `AGENTS.md`.
 
 ## Done
 Real-time fights with Flow, charged strikes, ultimates and boss spirit shields; technique mastery, evolutions and teachers; HUD and touch controls; Path screen, realms and Cindergard ranks; Faith, Rite of Mending, Orders and the Vigil; origins; charm slot and the natal weapon; realm techniques at 25 and 45 and the power aura; one signature rule per region; path-aware co-op loot; the continent with Nine Peaks regions 2-4, side stories, hidden caves, landmarks and the ferry; walk-in buildings and interiors; the tidy, speed and phone pass (2026-12-21); three Nine Peaks class mechanics, the combat rework, big towns, cooking, hands-on gathering and townsfolk bonds (2026-12-22).
 
 ## Later (not started; checked against the code 2026-12-23)
-- **Growth:** technique grades, artifacts, alchemy and refinement, sect management, orthodox or demonic reputation, companions, secret realms, Sacred Domain realms.
+- **Growth:** technique grades, artifacts (start with a shield, a mirror and storage), pills and weapon refinement, a lightning trial at late realms, optional automated sect management, orthodox or demonic reputation, companions, secret realms, Sacred Domain realms.
 - **Places:** new kingdoms and shared lands (`docs/NEW_AREAS.md`), an Endless Tower whose floors change each run, a Crossroads Fair event town, more ferries and coaches.
 - **Living world:** townsfolk with daily routines, shared world events, seasons, a town that rebuilds from your choices, prices that follow each town's trade.
 - **Hero:** appearance choices, cosmetic looks separate from gear, pets, a personal home, emotes.
@@ -31,15 +31,14 @@ Full NPC life simulation, reincarnation, daily timers and energy gates, a 2^n po
 | Doc | What it holds |
 |---|---|
 | `docs/POWER_SYSTEM.md` | The power-system skeleton every kingdom shares |
-| `docs/CULTIVATION_V2.md` | Nine Peaks cultivation rules |
-| `docs/COMBAT_V2.md` | Real-time fight rules |
+| `docs/CULTIVATION.md` | Nine Peaks cultivation rules |
+| `docs/COMBAT.md` | Real-time fight rules |
 | `docs/NEW_AREAS.md` | Classes per kingdom, the Wilds, the Academy, the Gate Lands |
 | `docs/NINE_PEAKS_CLASSES.md` | Nine Peaks classes in detail |
 | `docs/NINE_PEAKS_PLAN.md` | The four Nine Peaks regions and what is left |
 | `docs/WORLD.md` | Cindergard's story, people and places |
 | `docs/KINGDOM_MAP.md`, `docs/CAPITAL_CINDERGARD.md` | Map and town design |
 | `docs/NAMES_REWORK.md` | Name changes, applied and proposed |
-| `docs/DESIGN_REVIEW.md` | Verdicts on outside ideas, and the feature test |
 | `docs/ideas/` | The raw idea sources |
 | `docs/art-packs/STYLE.md`, `docs/ART_ASSETS.md` | Art direction, and the first art prompts |
 | `docs/DEPLOYMENT.md` | Hosting |

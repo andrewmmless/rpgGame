@@ -1,6 +1,6 @@
 # Idea source 1: ChatGPT "Cultivation System Overhaul" spec
 
-Pasted by the user as inspiration. Not a requirement; it lacks this game's context. The adapted version is `docs/CULTIVATION_V2.md`.
+Pasted by the user as inspiration. Not a requirement; it lacks this game's context. The adapted version is `docs/CULTIVATION.md`.
 
 ---
 

@@ -22,6 +22,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
    Flow) and daily bounties (breaks "no daily timers"), plus the feats that depend on them. Keep the branch until this is done.
 10. **Make the world look good everywhere,** towns a little nicer. A full map redo is allowed.
 11. **Keep reducing loading times.**
+12. **Class mechanics:** the Taoist's Seals (`docs/NINE_PEAKS_CLASSES.md`), then the four Cindergard ones. After that, the
+    Academy and the Wilds (`docs/NEW_AREAS.md`).
 
 ## Known problems (reported 2026-12-22, not yet rechecked)
 - Cloud Gate paving shows tile seams, and town paving has hard edges.

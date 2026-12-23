@@ -22,6 +22,14 @@ Lasting choices and why, newest first.
   scales), and Phaser timers for timed presses (they stretch when the game runs slowly, so use clock time).
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
 
+## 2026-12-21: what to take from outside ideas
+Verdicts on the notes in `docs/ideas/`. Unbuilt "yes" and "later" ideas are in `docs/MASTER_PLAN.md`.
+- **Adapt, small:** one physique and a few elements, as a bonus and not a second progression tree. Pills and weapon refinement only. Secret places: fewer, each with one unique reward.
+- **Not everyone worships you:** townsfolk react to your strength, but some don't care.
+- **No full townsfolk simulation:** large cost, little visible effect. A few scripted rivals instead.
+- **No forced reincarnation, daily timers or energy gates:** they break persistent progress.
+- **No free-form estate building:** one home that upgrades, later.
+
 ## 2026-12-21 (moved from `docs/MASTER_PLAN.md`)
 - Each kingdom gets its own classes (about 3 each), so every homeland plays differently. Basic controls (move, strike, dodge) stay shared.
 - Order: finish the Nine Peaks first (its own classes, qi combos), then the Wilds (beast companion, tracking, Seasons ladder).

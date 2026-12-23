@@ -1,6 +1,6 @@
 # Idea source 3: Murim RPG, martial arts, combat and ability design
 
-Pasted by the user as inspiration for improving combat. Not a requirement: parts of it may be too complicated, and that is the reason it is kept as ideas only. The adapted plan is `docs/COMBAT_V2.md`.
+Pasted by the user as inspiration for improving combat. Not a requirement: parts of it may be too complicated, and that is the reason it is kept as ideas only. The adapted plan is `docs/COMBAT.md`.
 
 ---
 

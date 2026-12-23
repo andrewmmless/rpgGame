@@ -1,4 +1,4 @@
-# Cultivation v2: the ChatGPT spec, adapted to this game
+# Cultivation: the rules, adapted from the ChatGPT spec
 
 The spec (Magic Emperor style, ManhuaPlus realm terms) is the vocabulary and the feel. The rules below say what we keep, change and defer, because the game already has 100 levels, fixed enemies per route, Insight, Heart Demon trials, sects and manuals.
 
@@ -31,11 +31,6 @@ Layers 1-9 are shown as "Radiant — Layer 7". The tenth level of each realm is 
 - **XP uses the existing formula** (`Balance.xpNeeded`), not a new one, so every route and test stays valid.
 - **Spirit Stones = coins for now.** Splitting currencies adds menus the spec itself wants to avoid.
 
-## Build order
-1. **Done:** realm names, Layer display, Combat Power, Path screen.
-2. Meditation and a Break Through button on the Path screen (the logic exists as `meditate` and the trial).
-3. Realm-unlock abilities from the spec's table, reusing existing techniques: a dash at Profound Heaven, an area strike at Radiant, and so on. One new ability per realm, using existing effects.
-4. Technique grades (Mortal to Divine) as a rarity tag on manuals and gear.
-5. Physiques as one choice at character creation (small, complementary bonuses).
-6. Auras and breakthrough animation, with a setting to turn auras off.
-7. Sacred Domain realms with the next regions and levels.
+## Status (2026-12-23)
+- **Built:** realm names, layers, Combat Power, the Path screen with meditation and Break Through, realm techniques at levels 25 and 45, and the power aura with its off switch.
+- **Not built:** a new ability at every realm, technique grades (Mortal to Divine), one physique choice, and Sacred Domain realms with new regions and levels.

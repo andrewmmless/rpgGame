@@ -1,4 +1,4 @@
-# Combat v2 (real-time fights)
+# Combat (real-time fights)
 
 Design goals (from the owner): cooler, customizable, **not complicated, not tedious**. Ideas came from `docs/ideas/03-murim-combat-and-ability-design.md`; most of that file is deliberately NOT used.
 
@@ -24,15 +24,13 @@ Strike to build **Flow**, spend Flow on **techniques**, dodge at the last moment
 ## Unlocking techniques (kept simple)
 - Class techniques open by level (existing). Realm techniques at 25 and 45 (the 45 one is the ultimate).
 - Sect manuals (Nine Peaks) add techniques that gain stars with use (existing mastery, 10 stars).
-- Next, not built: sect library ranks and master NPCs that teach one signature technique each; enemy drops of manuals.
+- Teachers in town and first boss defeats give taught techniques. Not built: sect library ranks.
 
-## Not built yet (in priority order)
-1. Technique mastery for class techniques (stars from use, like manuals) with one visible upgrade at 3, 6 and 10 stars (more hits, wider arc, lower cost).
-2. Charged strike (hold) for finishers; show a ring while charging.
-3. Natal weapon stages (more floating blades at each realm) tied to the aura.
-4. Enemy types that favour a kind (armoured: pierce; shielded: sustained). `Weakness.java` and `BossCounters.java` already exist and can carry this.
-5. Spiritual shield on bosses with a clear break moment.
-6. Co-op real-time uses its own rules; Flow is solo only for now.
+## Added since this was written
+Technique mastery with evolutions, charged strikes, natal weapon stages, boss spirit shields, Flow in co-op, and the 2026-12-22 rework (chains, quick and heavy blows, stagger, two-hit combos). Numbers are in `src/RealTime.java`; session details are in `docs/OLD_LOG.md`.
+
+## Not built yet
+Enemy types that favour a kind of move in real-time fights (armoured: pierce; shielded: sustained). `Weakness.java` and `BossCounters.java` could carry this.
 
 ## Deliberately left out
 Toggles, channeling, summons, twelve martial paths, hidden elemental maths, many keybinds, training-dummy grinding. They are in the ideas file if we ever want them.

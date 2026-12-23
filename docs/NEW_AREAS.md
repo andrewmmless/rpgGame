@@ -89,11 +89,11 @@ Also to finish the Nine Peaks:
 The dangerous frontier at the edge of the world, where the strongest heroes of every kingdom end up: Heaven's Ladder (Nine Peaks), Saint (Cindergard) and Old Growth (Wilds) all lead here. Secret realms, legendary foes and the Gates. Designed after the Wilds; no art yet.
 
 ## Build order
-1. **Part 11 art rework** (the look).
-2. **Nine Peaks classes** (server, client, sims, tests), then the region play-test.
+1. **Part 11 art rework:** done.
+2. **Nine Peaks classes:** names and the Swordsman, Assassin and Monk mechanics are built. Still open: the Taoist's Seals, the full class arts, and the region play-test.
 3. **Cindergard class mechanics** (Oath, Kindling, Sanctity, Mark of the Pyre).
 4. **The Academy** (Party Board and Teachers' Court first; trading last).
 5. **The Wilds**, one region at a time, Mossfall Wood first.
 6. **The Gate Lands.**
 
-Each step meets the checks in `CLAUDE.md` (server rule and test, bots for all classes, difficulty band, rewards in line, mild failure, both kingdoms, phone, client check, simple is never worse, docs).
+Each step meets the checks in `AGENTS.md` (server rule and test, bots for all classes, difficulty band, rewards in line, mild failure, both kingdoms, phone, client check, simple is never worse, docs).

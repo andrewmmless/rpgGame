@@ -1,6 +1,6 @@
 # Idea source 2: modpack notes and game-design survey
 
-Pasted by the user as inspiration: use parts, ignore parts. The verdicts are in `docs/DESIGN_REVIEW.md`.
+Pasted by the user as inspiration: use parts, ignore parts. The verdicts are in `DECISIONS.md`.
 
 ---
 

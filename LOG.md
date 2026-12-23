@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Notes matched to the brain's standards
+- **By:** Claude Code
+- Renamed the combat and cultivation docs, split `DESIGN_REVIEW.md` between `docs/MASTER_PLAN.md` and `DECISIONS.md`, trimmed
+  the old art wish list, and updated what is built in the design docs. Queued the unbuilt class mechanics.
+- **Checked:** links, and that no game file changed. Notes only; tests and the game were not run.
+- **Pushed:** `claude/amazing-cannon-q0p743` only.
+
 ## 2026-12-23 · Imported the previous chat's handoff
 - **By:** Claude Code
 - Added what the notes were missing: the 2026-12-22 entry below, known problems and open requests in `QUEUE.md`, and combat

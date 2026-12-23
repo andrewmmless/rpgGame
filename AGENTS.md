@@ -53,7 +53,7 @@ Before calling an area or feature done, it needs all of these:
 - **Both kingdoms:** a change to a shared system (Ascension, Ranks, loot, HUD, touch) is checked with a Cindergard hero and a Nine Peaks hero.
 - **Phone check:** works with touch emulation (move pad, strike, dodge, action, menus readable).
 - **Client check:** `node --check` on every client file; no console errors in a Playwright run.
-- **Simple is never worse:** any new power option is a sidegrade. The default loadout and plain strike-and-dodge play must still clear the area, with no required menus (see `docs/COMBAT_V2.md`).
+- **Simple is never worse:** any new power option is a sidegrade. The default loadout and plain strike-and-dodge play must still clear the area, with no required menus (see `docs/COMBAT.md`).
 - **Docs and history:** `LOG.md` entry, `docs/history-highlights.json` entry for player-facing changes.
 
 ## Commands
