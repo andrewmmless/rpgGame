@@ -2,6 +2,12 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-23: What fights and progression should feel like** (Andrew's notes, brought over from ChatGPT):
+  - Each realm feels clearly stronger. Any grinding shows visible progress, and quests are never forced.
+  - Every technique has a clear job. Group attacks and single-target attacks both matter.
+  - Hard fights are hard because of skill, not huge health bars or enemies that dodge everything.
+  - Few controls and menus. Magic Emperor is an inspiration, but the system stays simple.
+  - The art should never look like a cheap, generic cultivation game.
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
 
 ## 2026-12-21 (moved from `docs/MASTER_PLAN.md`)
