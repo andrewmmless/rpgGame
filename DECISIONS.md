@@ -11,6 +11,15 @@ Lasting choices and why, newest first.
   - Hard fights are hard because of skill, not huge health bars or enemies that dodge everything.
   - Few controls and menus. Magic Emperor is an inspiration, but the system stays simple.
   - The art should never look like a cheap, generic cultivation game.
+- **2026-12-22: Combat timing** (the numbers are in `src/RealTime.java`):
+  - Co-op keeps a steady enemy beat. With the varied solo rhythm, pairs who only mashed attack won every contract.
+  - Blows in a two-hit enemy combo are weakened. At full strength they broke `PacingTest`.
+  - Chained swings keep the old damage rate, so the finisher adds feel, not power.
+- **2026-12-22: Town scale.** The capital is a huge city with endless shops. Villages are smaller and plainer. The ground
+  stays calm, and the whole map may be redone if that makes it look better.
+- **2026-12-22: No widescreen, side-art or stretched-view setting.** Andrew said to drop it.
+- **2026-12-22: Tried and dropped:** border strips between biomes (colours clash), rotated road brushes (look like fish
+  scales), and Phaser timers for timed presses (they stretch when the game runs slowly, so use clock time).
 - **2026-12-23: Use the standard project files.** The same files in every project, so any AI knows what goes where.
 
 ## 2026-12-21 (moved from `docs/MASTER_PLAN.md`)

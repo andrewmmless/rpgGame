@@ -11,7 +11,7 @@ Principles, what is built, and later ideas. `QUEUE.md` is the only list of open 
 - **Every area has checks.** See "Checks and balances" in `CLAUDE.md`.
 
 ## Done
-Real-time fights with Flow, charged strikes, ultimates and boss spirit shields; technique mastery, evolutions and teachers; HUD and touch controls; Path screen, realms and Cindergard ranks; Faith, Rite of Mending, Orders and the Vigil; origins; charm slot and the natal weapon; realm techniques at 25 and 45 and the power aura; one signature rule per region; path-aware co-op loot; the continent with Nine Peaks regions 2-4, side stories, hidden caves, landmarks and the ferry; walk-in buildings and interiors; the tidy, speed and phone pass (2026-12-21).
+Real-time fights with Flow, charged strikes, ultimates and boss spirit shields; technique mastery, evolutions and teachers; HUD and touch controls; Path screen, realms and Cindergard ranks; Faith, Rite of Mending, Orders and the Vigil; origins; charm slot and the natal weapon; realm techniques at 25 and 45 and the power aura; one signature rule per region; path-aware co-op loot; the continent with Nine Peaks regions 2-4, side stories, hidden caves, landmarks and the ferry; walk-in buildings and interiors; the tidy, speed and phone pass (2026-12-21); three Nine Peaks class mechanics, the combat rework, big towns, cooking, hands-on gathering and townsfolk bonds (2026-12-22).
 
 ## Later (not started; checked against the code 2026-12-23)
 - **Growth:** technique grades, artifacts, alchemy and refinement, sect management, orthodox or demonic reputation, companions, secret realms, Sacred Domain realms.

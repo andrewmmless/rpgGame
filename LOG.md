@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Imported the previous chat's handoff
+- **By:** Claude Code
+- Added what the notes were missing: the 2026-12-22 entry below, known problems and open requests in `QUEUE.md`, and combat
+  choices in `DECISIONS.md`. Commits and the main combat numbers were checked against the repo; the known problems were not reproduced.
+
 ## 2026-12-23 · Notes cleanup
 - **By:** Claude Code
 - Removed or merged the old handoff, roadmap, checkpoint and plan files. Open work is in `QUEUE.md`, unbuilt ideas are in
@@ -15,3 +20,15 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - Added `AGENTS.md`, `QUEUE.md`, `LOG.md` and `DECISIONS.md`. Moved open work and decisions out of `docs/MASTER_PLAN.md`.
 - **Checked:** open items compared with the latest handoff notes and commits. Docs only; the game was not run.
 - **Pushed:** `claude/amazing-cannon-q0p743`, `main` and `rework`.
+
+## 2026-12-22 · Combat rework, big towns and town life
+- **By:** Claude Code (entry added 2026-12-23 from its handoff; details in `docs/OLD_LOG.md`)
+- **Art and loading:** Part 11 art, soft painted roads, blended biomes, script caching and a faster first screen (8.6 s to
+  5.8 s locally).
+- **Town life:** cooking, hands-on gathering and townsfolk bonds.
+- **Towns:** a city-sized capital, village outskirts, painted paving and survey sites.
+- **Combat:** strikes reach from any distance, three-hit chains with a finisher, quick and heavy enemy attacks, stagger,
+  two-hit enemy combos, ranged foes, directional dodge, buffered techniques and danger cues. Co-op got the client-side parts.
+- **Checked, as reported:** the full suite passed at `94b09a9`; bots cleared every area with all four classes in both
+  kingdoms; screenshots in a slow cloud browser, including one phone-sized fight.
+- **Not checked:** timing at real speed, a real ranged enemy, stagger in a browser, real phones, Render.

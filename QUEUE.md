@@ -14,21 +14,34 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 4. **Cindergard Faith path, second half:** more rites. Mending, Blessing and Valour are built.
 5. **Trading between players:** server rules and abuse protection first.
 6. **Choices:** one physique and a few elements.
-7. **Combat:** a cleaner technique set.
-8. **Town life:** gathering sites for the Nine Peaks, more dishes from mining finds, bond scenes in the walk-in towns.
+7. **Combat:** a cleaner technique set. Waiting on the hotbar answer below.
+8. **Town life:** gathering sites for the Nine Peaks, more dishes from mining finds, bond scenes in the walk-in towns,
+   and the active meal shown in the fight HUD.
 9. **Bring over what fits from `claude/project-thread-mwprz5`** (commit `1726997`, 2026-12-20, never merged): feats with
    titles, mood music and weather. That branch is far behind, so port by hand and don't merge it. Leave out Fury (overlaps
    Flow) and daily bounties (breaks "no daily timers"), plus the feats that depend on them. Keep the branch until this is done.
+10. **Make the world look good everywhere,** towns a little nicer. A full map redo is allowed.
+11. **Keep reducing loading times.**
+
+## Known problems (reported 2026-12-22, not yet rechecked)
+- Cloud Gate paving shows tile seams, and town paving has hard edges.
+- The weir in Cindergard uses Nine Peaks-style boathouse art.
+- The low-health pulse looked faint in screenshots. Check it at real speed.
+- One browser fight logged a single 400 (a press rejected as too early). It didn't happen again, and the client handles it.
 
 ## Waiting on art (`docs/art-packs/PART-12.md`)
 - Section F redesigns first: roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter.
-- The capital's inner walls, which are still code-drawn.
+- The capital's inner walls and royal gate, which are still code-drawn.
+- Wide fight backdrops; today they repeat as mirrored copies.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
+- **Hotbar:** show only the 4 chosen techniques in each fight? (Asked 2026-12-22.)
+- **Combat feel at real speed,** both kingdoms and a phone: stagger, the two-hit dodge, ranged foes, the low-health pulse.
 - **Speed check** on a real phone and computer. The cloud browser can't measure it.
 - **Co-op check** on real devices: one player leaves mid-fight.
 - **Decide:** keep the name "The Nine Peaks"? Should the Gate Lands be the shared endgame?
+- **Names to approve** (`docs/NAMES_REWORK.md`): Hearthglen to Emberwick, Ashen Moon to Withered Moon, and enemy renames.
 
 ## Ideas, not started
 - See "Later" in `docs/MASTER_PLAN.md`. Check the code before starting one.
