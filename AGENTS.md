@@ -25,8 +25,8 @@ Put each fact in one file. Don't create other handoff, roadmap, checkpoint or to
 
 1. **Starting:** pull, then read `QUEUE.md` and the newest few entries in `LOG.md`. If they disagree with the code, trust
    the code and fix the note.
-2. **When Andrew asks for something:** add it to `QUEUE.md` before starting, in their words, one item per request. Quick
-   questions don't need an item.
+2. **When Andrew asks for something, or mentions an idea or bug for later:** add it to `QUEUE.md` before starting, in
+   their words, one item per request. Quick questions don't need an item.
 3. **While working:** move the item to "In progress" with the AI and branch. If a new request arrives, queue it too;
    don't drop the old one.
 4. **Finished and checked:** add a `LOG.md` entry and remove the item, in the same commit as the work. If only Andrew
@@ -37,6 +37,17 @@ Put each fact in one file. Don't create other handoff, roadmap, checkpoint or to
    request.
 
 Never put passwords or keys in these files. If the repo is public, keep personal details out too.
+
+## If the brain repo isn't available
+Skip this section if the `brain` repo is open in the chat.
+- Keep replies short and plain. Search before opening files, and don't reread unchanged ones.
+- Test before saying something works. Say what wasn't done.
+- **"start":** read the queue and newest 3 log entries, check other branches for unfinished work, then recommend one next step
+  and wait for an OK.
+- **"handoff" or "close chat":** save open work to the queue and finished work to the log, push to a branch, then say what
+  exists only in this chat.
+- Push without asking, including to a live `main`, once it's tested. Ask first only if it could seriously break things (lost
+  data or saves, database changes, broken login or app, anything hard to undo). Still ask before deleting anything.
 <!-- standard-files:end -->
 
 ## Design rule
