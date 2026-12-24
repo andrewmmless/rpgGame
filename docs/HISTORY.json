@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-24",
   "stats": {
-    "commits": 359,
+    "commits": 360,
     "activeDays": 12,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-24",
@@ -29,15 +29,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Cindergard and Cloud Gate are real towns",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "ui"
-      ],
-      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero."
     },
     {
       "title": "Console game becomes a web RPG",
@@ -838,6 +829,16 @@
       ],
       "text": "The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.",
       "date": "2026-12-23"
+    },
+    {
+      "title": "Cindergard and Cloud Gate are real towns",
+      "commit": "5c0227d",
+      "tags": [
+        "world",
+        "ui"
+      ],
+      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.",
+      "date": "2026-12-24"
     }
   ],
   "next": [
@@ -2644,6 +2645,11 @@
       "hash": "3f80b24",
       "date": "2026-12-24",
       "subject": "Merge the push-without-asking rule"
+    },
+    {
+      "hash": "5c0227d",
+      "date": "2026-12-24",
+      "subject": "Rebuild the capital and Cloud Gate as real towns"
     }
   ]
 }
