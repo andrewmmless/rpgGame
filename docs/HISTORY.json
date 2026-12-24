@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-24",
   "stats": {
-    "commits": 101,
+    "commits": 102,
     "activeDays": 4,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-24",
@@ -345,14 +345,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "Stats for every hero",
-      "commit": "HEAD",
-      "tags": [
-        "ui"
-      ],
-      "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -808,6 +800,15 @@
         "ui"
       ],
       "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.",
+      "date": "2026-12-24"
+    },
+    {
+      "title": "Stats for every hero",
+      "commit": "ee514b4",
+      "tags": [
+        "ui"
+      ],
+      "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.",
       "date": "2026-12-24"
     }
   ],
@@ -1325,6 +1326,11 @@
       "hash": "43bf894",
       "date": "2026-12-24",
       "subject": "Queue: note the unmerged planning-chat branch"
+    },
+    {
+      "hash": "ee514b4",
+      "date": "2026-12-24",
+      "subject": "Stats screen: time played and fight records per hero"
     }
   ]
 }

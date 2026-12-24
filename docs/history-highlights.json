@@ -772,7 +772,7 @@
     },
     {
       "title": "Stats for every hero",
-      "commit": "HEAD",
+      "commit": "ee514b4",
       "tags": [
         "ui"
       ],
