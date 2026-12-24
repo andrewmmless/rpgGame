@@ -266,7 +266,8 @@ const SCREENS={
           const node=scene.wn.find(n=>n.id===quest.node);
           if(node){
             scene.waypoint={x:node.x,y:node.y+45,label:node.label};
-            scene.target={x:node.x,y:node.kind==='capital'?scene.capitalGate.y-24:node.y+45};
+            const door=(scene.doors||[]).find(d=>quest.place==='vgate'?d.id==='road:'+node.vid:d.kind==='door'&&d.town===node.label&&d.svc===quest.place); // go right to the person's door when the town has one
+            scene.target=door?{x:door.x,y:door.y+30}:{x:node.x,y:node.y+45};if(door)scene.waypoint={x:door.x,y:door.y+30,label:node.label};
           }
         }
       }]);

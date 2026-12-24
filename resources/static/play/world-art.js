@@ -315,7 +315,7 @@ function paveTown(scene,n,base,g){
   if(!scene.textures.exists(key)){ // the top row of each sheet is four seamless fill tiles
     const img=scene.textures.get(artKey(src)).getSourceImage(),c=scene.textures.createCanvas(key,512,128);
     c.getContext().drawImage(img,0,0,512,128,0,0,512,128);c.refresh();}
-  const K=VILLAGE_SCALE,hw=(n.kind==='capital'?700:390)*K,depth=(n.kind==='capital'?1000:500)*K;
+  const K=VILLAGE_SCALE,plan=townPlan(n),hw=plan?plan.hw:390*K,depth=plan?plan.dep-plan.oy:500*K;
   const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(.75);
   t.setMask(g.createGeometryMask());
 }
@@ -420,7 +420,8 @@ function scaledDraw(scene,ax,ay,K,fn){
   const n0=scene.children.list.length,d0=(scene.doors||[]).length,walk=scene.walk,add=walk.add;
   walk.add=function(x,y,w,h){return add.call(this,ax+(x-ax)*K,ay+(y-ay)*K,w*K,h*K);};
   try{fn();}finally{walk.add=add;}
-  for(const o of scene.children.list.slice(n0)){o.x=ax+(o.x-ax)*K;o.y=ay+(o.y-ay)*K;if(o.type!=='Text'&&!isPerson(o))o.setScale(o.scaleX*K,o.scaleY*K);}
+  for(const o of scene.children.list.slice(n0)){o.x=ax+(o.x-ax)*K;o.y=ay+(o.y-ay)*K;if(o.type!=='Text'&&!isPerson(o))o.setScale(o.scaleX*K,o.scaleY*K);
+    if((o.depth===3.2||o.depth===3.3)&&o.type!=='Text'){ySort(o);if(o.displayHeight>150)(scene.tallArt||(scene.tallArt=[])).push(o);}} // sorted by the feet, so the hero can walk behind a house
   for(const d of (scene.doors||[]).slice(d0)){const pd=Object.getOwnPropertyDescriptor(d,'x');if(pd&&!pd.get){d.x=ax+(d.x-ax)*K;d.y=ay+(d.y-ay)*K;}}
 }
 /** Outskirts around a town core: rows of homes at walk-in size, thinning with distance, with yards and carts between them.
@@ -435,15 +436,17 @@ function townOutskirts(scene,n,base,{S,road,water,inEstate}){
   const peaks=PEAKS_VIDS.includes(n.vid),K=VILLAGE_SCALE,cap=n.kind==='capital';
   const homes=(cap?CAPITAL_DISTRICT:OUTSKIRT_HOMES[peaks?'peaks':'cind']).filter(a=>artReady(scene,a)),yard=(cap?CAPITAL_STREET:OUTSKIRT_YARD[peaks?'peaks':'cind']).filter(a=>artReady(scene,a));
   if(!homes.length)return;
-  const hw=(cap?680:367)*K,depth=(cap?980:475)*K,band=cap?3400:900,stepX=cap?300:330,stepY=cap?250:300; // the capital sprawls: a city of districts, villages a ring of homes
+  const plan=townPlan(n),hw=plan?plan.hw+60:610*K,depth=plan?plan.dep-plan.oy+60:750*K,band=cap?3400:900,stepX=cap?350:330,stepY=cap?450:300; // the capital sprawls: a city of districts, villages a ring of homes
   const rnd=new Phaser.Math.RandomDataGenerator(['outskirts',n.id]);
   const near=(x,y)=>{const c=Math.floor(x/S),r=Math.floor(y/S);for(let dy=-2;dy<=1;dy++)for(let dx=-3;dx<=3;dx++){const k=(c+dx)+','+(r+dy);if(road.has(k)||water.has(k))return true;}return false;};
-  const add=im=>{im.setDepth(3.2);const k=Math.floor(im.x/PROP_CELL)+','+Math.floor(im.y/PROP_CELL);if(scene.propCells)(scene.propCells.get(k)||scene.propCells.set(k,[]).get(k)).push(im);return im;};
+  const add=im=>{ySort(im);if(im.displayHeight>150)(scene.tallArt||(scene.tallArt=[])).push(im);const k=Math.floor(im.x/PROP_CELL)+','+Math.floor(im.y/PROP_CELL);if(scene.propCells)(scene.propCells.get(k)||scene.propCells.set(k,[]).get(k)).push(im);return im;};
   for(let y=base-depth-band;y<=base+band*.75;y+=stepY)for(let x=n.x-hw-band;x<=n.x+hw+band;x+=stepX){
-    const inner=Math.abs(x-n.x)<hw+120&&y>base-depth-120&&y<base+200;if(inner)continue;
+    const inner=Math.abs(x-n.x)<hw+120&&y>base-depth-120&&y<base+720; // nothing stands in the town or in front of its gate
+    if(inner)continue;
     const dx=Math.max(0,Math.abs(x-n.x)-hw),dy=y<base-depth?base-depth-y:Math.max(0,y-base),d=Math.max(dx,dy)/band;
     if(d>1||rnd.frac()>(cap?.97-.45*d:.85-.6*d))continue; // dense by the core, thinning toward the fields
     const jit=cap?14:60,px=x+rnd.between(-jit,jit),py=y+rnd.between(-jit*.6,jit*.6); // city blocks stand in straight rows
+    if(scene.wn.some(m=>m!==n&&m.kind==='village'&&Math.abs(px-m.x)<1400&&py>m.y-1750&&py<m.y+720))continue; // not over a neighbouring town or its entrance
     if(near(px,py)||inEstate(Math.floor(px/S),Math.floor(py/S))||scene.walk.blocked(px,py-20)||scene.walk.blocked(px-120,py-20)||scene.walk.blocked(px+120,py-20))continue;
     if(rnd.frac()<(cap?.18:.22)&&yard.length){const a=rnd.pick(yard),f=ART_FILES[a];add(scene.add.image(px,py,artKey(a)).setOrigin(.5,1).setScale(110/f.h*K/2*1.6));scene.walk.add(px-40,py-30,80,26);continue;}
     const a=rnd.pick(homes),f=ART_FILES[a],w=rnd.between(270,340);
@@ -488,15 +491,16 @@ function drawKingdomEntrance(scene,node,base){
   // Painted buildings stand in place of the drawn manors when their art is loaded (the drawn ones are the fallback).
   const PAINT=['bldg-house-a','bldg-inn','bldg-house-b','bldg-shop','bldg-house-c','bldg-smithy','bldg-chapel','bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library'];
   const PEAKS_PAINT=['bldg-house','bldg-teahouse','bldg-house-2','bldg-herb-shop','bldg-house-3','bldg-sect-hall','bldg-pilgrim-inn','bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse'];
-  const CAPITAL_PAINT=['bldg-keep','bldg-cind-guild-estate','bldg-inn','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-royal-stable','bldg-cind-lodge'];
-  let manorN=0;
+  let manorN=0;const roofs=[]; // picture boxes of the buildings so far, so no bench or lantern is set down on a roof
+  const onRoof=(x,y)=>roofs.some(([l,t,r,b])=>x>l&&x<r&&y>t&&y<b);
   const manor=(x,y,w,h,roof,wall)=>{
-    const list=node.kind==='capital'?CAPITAL_PAINT:PEAKS_VIDS.includes(node.vid)?PEAKS_PAINT:PAINT,art=list[manorN++%list.length];
+    const list=PEAKS_VIDS.includes(node.vid)?PEAKS_PAINT:PAINT,art=list[manorN++%list.length];
     if(artReady(scene,art)){
       const f=ART_FILES[art],dw=Math.min(Math.max(w*1.3,100),340);
       scene.add.image(node.x+x+w/2,base+y+6,artKey(art)).setOrigin(.5,1).setDepth(3.2).setScale(dw/f.w);
+      roofs.push([x+w/2-dw/2,y+6-dw*f.h/f.w,x+w/2+dw/2,y+6]);
       solid(x,y-22,w,22);
-      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art,node.kind==='capital'),town:node.label,vid:node.kind==='village'?node.vid:null,cap:node.kind==='capital',svc:node.kind==='village'?VILLAGE_SERVICE[art]||null:node.kind==='capital'?CAPITAL_SERVICE[art]||null:null,label:'Go into '+doorLabel(art,node.kind==='capital')});
+      (scene.doors||(scene.doors=[])).push({id:'door:'+node.id+':'+manorN,kind:'door',x:node.x+x+w/2,y:base+y+10,art,int:INTERIOR_FOR[art]||null,name:doorLabel(art,false),town:node.label,vid:node.kind==='village'?node.vid:null,cap:false,svc:node.kind==='village'?VILLAGE_SERVICE[art]||null:null,label:'Go into '+doorLabel(art,false)});
       return;
     }
     masonry(x,y-h,w,h,wall);
@@ -506,65 +510,6 @@ function drawKingdomEntrance(scene,node,base){
     lamp(x+w/2+19,y-28);
     solid(x,y-22,w,22);
   };
-  if(node.kind==='capital'){
-    {
-        // the waystone beside the fountain, and the named townsfolk of the old capital scene (same talk lines)
-        const sx=node.x-190,sy=base-250;
-        scene.add.circle(sx,sy,30,0x9ad7ff,.2).setDepth(3.1);
-        if(artReady(scene,'prop-cind-waystone')){const im=artStand(scene,sx,sy+14,'prop-cind-waystone',92);if(im)im.setDepth(3.3);}
-        else scene.add.text(sx,sy-6,'◈',{fontSize:'44px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
-        if(artReady(scene,'prop-cind-coach')){const im=artStand(scene,node.x+250,base-170,'prop-cind-coach',90);if(im)im.setDepth(3.3);}
-        if(artReady(scene,'prop-cind-noticeboard')){const im=artStand(scene,node.x-30,base-175,'prop-cind-noticeboard',84);if(im)im.setDepth(3.3);}
-        (scene.doors||(scene.doors=[])).push({id:'stone:capital',kind:'stone',x:sx,y:sy-30,sid:'capital',label:'Touch the waystone'});
-        [['Old Wick',-80,-30],['Tilda',100,-95],['Brannoch',-215,-160],['Mira',60,-250],['Pell',200,-200],['Sister Oona',-110,-330]].forEach(([nm,fx,fy],i)=>{
-          const s=folkImg(scene,node.x+fx,base+fy,i,nm);if(!s)return;s.setDepth(3.3);
-          const tag=scene.add.text(s.x,s.y-76,nm,{fontFamily:'Georgia',fontSize:'13px',color:'#ffe4a0',stroke:'#30232e',strokeThickness:4}).setOrigin(.5,1).setDepth(13);
-          const f={id:'folk'+i,kind:'folk',nm,talk:0,sp:s,get x(){return s.x;},get y(){return s.y-30;},label:'Talk to '+nm};
-          (scene.doors||(scene.doors=[])).push(f);
-          const sway=()=>{if(!s.scene)return;const tx=node.x+fx+Phaser.Math.Between(-45,45);s.setFlipX(tx<s.x);
-            scene.tweens.add({targets:[s],x:tx,duration:Phaser.Math.Between(1800,3200),ease:'Sine.easeInOut',onUpdate:()=>tag.setX(s.x),onComplete:()=>scene.time.delayedCall(Phaser.Math.Between(900,3000),sway)});};
-          scene.time.delayedCall(i*400,sway);});
-      }
-    // Northwest barracks, northeast palace gardens, and the lower guild wards.
-    poly(0x514a50,[[-630,-190],[-630,-800],[-520,-954],[490,-954],[640,-800],[640,-194],[474,-113],[-470,-113]]);
-    poly(0xa49986,[[-600,-220],[-600,-790],[-505,-920],[480,-920],[612,-788],[612,-217],[458,-146],[-460,-146]]);
-    box(0xc0a789,-75,-916,150,771);
-    for(const y of [-740,-520,-319])box(0xc4aa8a,-530,y,1060,55);
-    const crownRoof=0x744452,westRoof=0x6c606c;
-    manor(-230,-715,460,150,crownRoof,light);
-    manor(-500,-737,181,112,westRoof,stone);
-    manor(320,-735,181,103,crownRoof,light);
-    manor(-486,-513,216,109,westRoof,stone);
-    manor(270,-507,216,105,crownRoof,light);
-    manor(-434,-313,195,101,crownRoof,light);
-    manor(244,-317,195,106,westRoof,stone);
-    manor(-519,-237,108,64,westRoof,stone);
-    manor(418,-237,108,64,crownRoof,light);
-    for(const x of [-155,155]){
-      for(const y of [-686,-476,-275]){
-        box(0x60545a,x-45,y,90,60);box(light,x-42,y+2,84,54);
-        box(0x617053,x-36,y+9,72,42);
-        for(let i=0;i<5;i++)box(i%2?0xcba366:0x944f64,x-30+i*13,y+22,8,8);
-      }
-    }
-    for(const x of [-625,598]){
-      masonry(x,-792,32,547);
-      for(let y=-782;y<-249;y+=31)box(light,x-4,y,40,8);
-    }
-    for(const [x,y] of [[-616,-740],[614,-740],[-619,-270],[613,-270]]){
-      masonry(x-37,y-110,74,110,stone);
-      masonry(x-43,y-121,86,18,light);
-      for(let i=-36;i<40;i+=19)box(light,x+i,y-135,12,18);
-      lamp(x,y-79);
-    }
-    masonry(-550,-248,270,65);masonry(280,-248,270,65);
-    // The rear city represents the interior scene. Block its footprint while
-    // leaving the front courtyard and the threshold's north/south lane open.
-    // The compound is open inside now: only its outer wall blocks, and the gate gap in the south wall lets you in.
-    solid(-636,-951,1272,34);solid(-636,-951,40,800);solid(596,-951,40,800);solid(-636,-196,303,46);solid(333,-196,303,46);
-    solid(-547,-152,217,130);solid(330,-152,217,130);
-    return;
-  }
   g.fillStyle(outline,.28).fillEllipse(0,4,250,28);
   if(node.id==='DRAGONS_SPIRE'){
     // Receding basalt faces and a single visible entrance at the base.
@@ -633,8 +578,8 @@ function drawKingdomEntrance(scene,node,base){
     {// street furniture and life from Part 7, placed on the crossroads and verges
       const PK={'prop-cind-fountain':'prop-peaks-statue','prop-cind-lamppost':'prop-peaks-lantern','prop-cind-bench':'prop-peaks-bench','prop-cind-signpost':'prop-peaks-noticeboard','prop-cind-cart':'prop-peaks-cart','life-cind-children':'life-peaks-disciples','life-cind-sweeper':'life-peaks-tea','life-pigeons':'life-crane-bird'};
       const pk=PEAKS_VIDS.includes(node.vid),nm=n=>pk&&PK[n]||n;
-      const prop=(n,x,y,h,sw)=>{n=nm(n);if(!artReady(scene,n))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
-      const life=(n,x,y,h,flip)=>{n=nm(n);const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
+      const prop=(n,x,y,h,sw)=>{n=nm(n);if(!artReady(scene,n)||onRoof(x,y))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
+      const life=(n,x,y,h,flip)=>{n=nm(n);if(onRoof(x,y))return;const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
       prop('prop-cind-fountain',0,-228,96,50);
       prop('prop-cind-lamppost',-62,-70,84);prop('prop-cind-lamppost',62,-70,84);prop('prop-cind-lamppost',-62,-300,84);prop('prop-cind-lamppost',62,-300,84);
       prop('prop-cind-bench',-150,-226,46);prop('prop-cind-bench',150,-226,46,40);

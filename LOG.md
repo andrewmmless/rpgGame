@@ -2,6 +2,18 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-24 · The capital and Cloud Gate rebuilt as real towns
+- **By:** Claude Code
+- New `town-plans.js`: painted walls, towers and gates, streets with buildings in rows, a market square, a smithy yard, a training
+  yard, gardens, people at work, patrols and strolling townsfolk. It uses painted art that was made but never used. The capital was
+  a plaza with nine buildings. Its code-drawn gate is now only in the opening scene, as a fallback.
+- All towns: heroes walk behind buildings, which fade when they cover you; benches and lanterns no longer sit on roofs; suburbs no
+  longer cover a town or its entrance. "Guide me" leads to the right door. Purple shadows removed from 11 pictures.
+- **Checked:** walked to every door, person and waystone in all 11 towns, and through every gate of the two new ones, with heroes of
+  both kingdoms; entered and left the keep; opened the mountain roads at phone size; no console errors. Full suite passed (214).
+- **Not checked:** speed on a real phone or computer. Some undiscovered map finds may have moved, because town sizes changed.
+- **Pushed:** the work branch, `main` and `rework`.
+
 ## 2026-12-23 · Browser-check fixes sent live
 - **By:** Claude Code
 - Andrew approved it. Fast-forwarded `main` and `rework` to `claude/dazzling-tesla-t7iiwr` after the full test suite passed on

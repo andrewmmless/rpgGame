@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 353
-- activeDays: 11
+- commits: 359
+- activeDays: 12
 - firstCommit: 2026-08-24
-- lastCommit: 2026-12-23
-- linesOfCode: 12097
+- lastCommit: 2026-12-24
+- linesOfCode: 12301
 - testLines: 2618
 - regions: 4
 - routes: 12
@@ -19,6 +19,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
+- ****: Cindergard and Cloud Gate are real towns. Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -117,6 +118,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `3f80b24` 2026-12-24 Merge the push-without-asking rule
+- `468de3c` 2026-12-24 Notes: update the standard section from the brain's template
+- `76766c0` 2026-12-23 Notes: browser-check fixes sent live
+- `734e5ba` 2026-12-23 Allow pushing tested work without asking
+- `b4f322f` 2026-12-23 Notes: organize the repo, merge the capital doc and drop finished art prompts
+- `036e586` 2026-12-23 History: link the fight and menu fixes
 - `ed4c396` 2026-12-23 Fix overlaps and missing art found in browser checks
 - `0c6059a` 2026-12-23 Notes: combine the two chats' notes and queue the browser checks
 - `5fb3e5c` 2026-12-23 Notes: save the last details from the combat-rework chat

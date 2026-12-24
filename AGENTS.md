@@ -85,7 +85,7 @@ Before calling an area or feature done, it needs all of these:
   - Other key files: `RealTime.java` (fight clock), `CoopDungeon.java`, `Cultivation.java` / `Ascension.java` / `SectLife.java` (Nine Peaks).
 - **Kingdom data:** `resources/kingdoms/*.json`. Routes 0–11 are Cindergard and 12+ are the Nine Peaks. Areas are listed in `src/Area.java`.
 - **Client:** `resources/static/play/`. These are Phaser 3 classic scripts that share globals; the load order is set in `index.html`.
-  - Scenes: `route.js` (roads), `live.js` (real-time fight), `town.js` / `village.js` (towns), `world.js` (map), `dungeon.js` and `coop-live.js` (co-op), `menus.js`.
+  - Scenes: `route.js` (roads), `live.js` (real-time fight), `world.js` (map, with the walk-in towns: `town-plans.js` for the capital and Cloud Gate, `world-art.js` for the villages), `town.js` / `village.js` (older separate town scenes, whose panels are still used), `dungeon.js` and `coop-live.js` (co-op), `menus.js`.
   - Per-kingdom client data is in `play/kingdoms/`.
 - **Art:** `resources/static/play/art/<folder>/`, listed in `play/art-manifest.js`.
   - `scripts/optimize_art.py` cleans and slices new art and writes the manifest.

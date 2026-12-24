@@ -68,6 +68,8 @@ exports.town = async (p, id = 'capital', zoom = 0) => {
   Then `vigil` (Cindergard, level 40) and `breakthrough` (Nine Peaks, at a wall) start boss fights directly.
 - **Effects:** in a fight, replace `live.send` with an empty function so nothing hits you, set `time.timeScale` and `tweens.timeScale`
   on the `route` scene to 0.08, call `moveFx(scene, hero, foe, kind, role, name)` and take the screenshot.
+- **Town check:** after moving anything in a town, walk to every entry in the map scene's `doors` list with `walk.advance` and a
+  stand-in hero (`{x, y, setPosition, setFlipX}`), starting outside the south gate. It should end within 50 px of `y + 30`.
 - Use a new account name each run. Sign-in is limited to 30 tries per 10 minutes.
 - A new hero sees a welcome panel; press 4 to close it.
 - After jumping to a town, wait about 15 seconds before a screenshot: art keeps loading after the scene shows.

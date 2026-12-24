@@ -8,13 +8,13 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "stats": {
-    "commits": 353,
-    "activeDays": 11,
+    "commits": 359,
+    "activeDays": 12,
     "firstCommit": "2026-08-24",
-    "lastCommit": "2026-12-23",
-    "linesOfCode": 12097,
+    "lastCommit": "2026-12-24",
+    "linesOfCode": 12301,
     "testLines": 2618,
     "regions": 4,
     "routes": 12,
@@ -29,6 +29,15 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Cindergard and Cloud Gate are real towns",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "ui"
+      ],
+      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero."
     },
     {
       "title": "Console game becomes a web RPG",
@@ -2605,6 +2614,36 @@
       "hash": "ed4c396",
       "date": "2026-12-23",
       "subject": "Fix overlaps and missing art found in browser checks"
+    },
+    {
+      "hash": "036e586",
+      "date": "2026-12-23",
+      "subject": "History: link the fight and menu fixes"
+    },
+    {
+      "hash": "b4f322f",
+      "date": "2026-12-23",
+      "subject": "Notes: organize the repo, merge the capital doc and drop finished art prompts"
+    },
+    {
+      "hash": "734e5ba",
+      "date": "2026-12-23",
+      "subject": "Allow pushing tested work without asking"
+    },
+    {
+      "hash": "76766c0",
+      "date": "2026-12-23",
+      "subject": "Notes: browser-check fixes sent live"
+    },
+    {
+      "hash": "468de3c",
+      "date": "2026-12-24",
+      "subject": "Notes: update the standard section from the brain's template"
+    },
+    {
+      "hash": "3f80b24",
+      "date": "2026-12-24",
+      "subject": "Merge the push-without-asking rule"
     }
   ]
 }

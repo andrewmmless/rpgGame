@@ -760,6 +760,15 @@
         "combat"
       ],
       "text": "The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set."
+    },
+    {
+      "title": "Cindergard and Cloud Gate are real towns",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "ui"
+      ],
+      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero."
     }
   ],
   "next": [

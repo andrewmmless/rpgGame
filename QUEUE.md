@@ -5,11 +5,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 
 ## Next (in this order)
-1. **Towns that feel real:** walls and gates, animals, townsfolk at work, themed nooks. Cindergard capital and Cloud Gate
-   first. Bigger towns and painted paving are in (`e979f1e`, 2026-12-22). Still looks open: tighter streets, townsfolk at
-   work, themed nooks. Check in the running game first. `towns.js` has many hard-coded coordinates, so write a short
-   layout plan before moving anything. Not started; the capital was only opened once on 2026-12-23 (no console errors, the
-   gate is still code-drawn). Town ideas: `docs/KINGDOM_MAP.md`.
+1. **Towns that feel real, the other nine villages:** the capital and Cloud Gate are rebuilt (2026-12-24). Give each village its own
+   street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first. They still share one
+   old layout in `world-art.js`, with flat ground at the edges. Town ideas: `docs/KINGDOM_MAP.md`.
 2. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder. Both kingdoms, phone included.
 3. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
 4. **Cindergard Faith path, second half:** more rites. Mending, Blessing and Valour are built.
@@ -41,7 +39,6 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## Waiting on art (`docs/art-packs/PART-12.md`)
 - Section F redesigns first: roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter.
-- The capital's inner walls and royal gate, which are still code-drawn.
 - Wide fight backdrops; today they repeat as mirrored copies.
 - A home to furnish (section G).
 

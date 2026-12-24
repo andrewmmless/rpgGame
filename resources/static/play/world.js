@@ -56,8 +56,11 @@ class MapScene extends Phaser.Scene{
       trailheads.push(nearest);
       return {id:'survey-'+id,kind:'poi',x:(tx+.5)*S,y:ty*S,title,style,text:story,tx,ty};
     });
-    const estates=wn.filter(n=>n.kind==='capital'||n.kind==='village');
+    const estates=wn.filter(n=>n.kind==='capital'||n.kind==='village'),baseOf=n=>Math.floor(n.y/S)*S;
+    const walled=(x,y)=>estates.some(n=>inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S)); // inside a planned town the streets replace the roads
+    for(const n of estates)if(townPlan(n))planRing(n,baseOf(n),S,(x,y)=>road.add(x+','+y));
     const inEstate=(x,y)=>estates.some(n=>{
+      if(townPlan(n))return inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S,150);
       const width=(n.kind==='capital'?680:367)*VILLAGE_SCALE,depth=(n.kind==='capital'?980:475)*VILLAGE_SCALE;
       const base=Math.floor(n.y/S)*S;
       return Math.abs(n.x-x*S)<width&&y*S>base-depth&&y*S<base+75;
@@ -121,7 +124,7 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
-    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y),(x,y)=>inEstate(x,y),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
+    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y)&&!walled(x,y),(x,y)=>inEstate(x,y)&&!estates.some(n=>townPlan(n)&&inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S,200)),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
     this.propCells=new Map();this.propShown=new Set();this.propAt='';
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){
@@ -139,13 +142,13 @@ class MapScene extends Phaser.Scene{
       if(biome.prop!=='reed')this.walk.add(px-12,py-17,24,16);
     }
     // landmarks
-    this.doors=[];
+    this.doors=[];this.vfolk=[];this.tallArt=[];this.walkers=[];
     wn.forEach(n=>{
       const base=Math.floor(n.y/S)*S;
       // every town, the capital too, is drawn at walk-in house size
       this._townG=null;
-      if(n.kind==='village')scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>drawKingdomEntrance(this,n,base));
-      else scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>{drawKingdomEntrance(this,n,base);if(n.kind==='capital'){this.capitalGate=royalGate(this,n.x,base);this.capitalGate.halfWidth*=VILLAGE_SCALE;}});
+      if(townPlan(n)){const gate=drawTownPlan(this,n,base);if(n.kind==='capital')this.capitalGate=gate;}
+      else scaledDraw(this,n.x,base,VILLAGE_SCALE,()=>drawKingdomEntrance(this,n,base));
       n._g=this._townG;
       if(n.id==='V_saltreach')artStand(this,n.x,base-30,'town-icon-harbour',130)?.setDepth(4); // the harbour keeps its painted card; other villages show their painted houses instead
       this.add.text(n.x,base+8,n.label+(n.open?'':' 🔒'),{
@@ -372,7 +375,7 @@ class MapScene extends Phaser.Scene{
     $('start-story').onclick=begin(()=>{
       if(peaks){flash('Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.');this.game.events.emit('uiClose');return;}
       this.registry.set('guideToCaptain',true);
-      if(OPEN_CAPITAL)flash('Walk into the keep and speak to Captain Elin to begin.');else this.enterCapital();
+      if(OPEN_CAPITAL){const keep=this.doors.find(d=>d.cap&&d.svc==='barracks');if(keep)this.waypoint={x:keep.x,y:keep.y+30,label:'The Ember Keep'};flash('Walk into the keep and speak to Captain Elin to begin.');}else this.enterCapital();
     });
   }
   queueTips(){
@@ -494,6 +497,7 @@ class MapScene extends Phaser.Scene{
   update(time,dt){
     if(this.paintedGround)this.paintedGround.update();
     if(this.propCells)this.cullProps();
+    updateTownLife(this,time,dt);
     if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.28-.04+(warm*.06)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
