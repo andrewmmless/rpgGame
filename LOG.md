@@ -2,6 +2,17 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-23 · Saved an earlier planning chat before deletion
+- **By:** Claude Code
+- The chat was a long planning session: a build-order roadmap, the Cindergard naming and rank lines, the grind-and-story rule,
+  and hosting questions. Nearly all of it is already built or noted. Checked against the code: bulk selling with rare select and
+  scroll kept, level-ups that heal only the gain, no item level cap below 100, sub-areas, four character slots, 6-character
+  party codes, rival fights, NPC quests, the Endless Tower, and the three gathering areas under the chat's names.
+- Added only what the notes lacked: two open decisions and a "may be done" item to `QUEUE.md`, and two lasting choices to
+  `DECISIONS.md`. Left out the chat's sub-area and rank names, which the game already replaced with its own.
+- **Checked:** notes only; no game files changed and no tests ran.
+- **Pushed:** `claude/wayfarer-planning-chat-save` only.
+
 ## 2026-12-23 · Browser-check fixes sent live
 - **By:** Claude Code
 - Andrew approved it. Fast-forwarded `main` and `rework` to `claude/dazzling-tesla-t7iiwr` after the full test suite passed on

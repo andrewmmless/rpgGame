@@ -57,9 +57,21 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   emulated phone.
 - **Delete leftovers?** `out/` (a compiled file) and `.idea/` (editor settings) are in the repo but look unneeded. The branch
   `claude/keen-edison-zck6zy` is fully in `main`.
+- **Gambling in taverns and inns** (asked in an earlier planning chat, saved 2026-12-23): drop the separate casino idea and
+  put small gambling games in bars and inns instead. `docs/MASTER_PLAN.md` lists "gambling and casino games" under Skipped on
+  purpose. Keep it skipped, or allow a tavern-only version? Not started.
+- **Stronger death penalty** (same chat): lose some EXP and unequipped items on death, never equipped gear, only the player
+  who died in co-op, and none in rival fights. This conflicts with "Failure is mild" in `AGENTS.md` (30% Insight, half health,
+  never lose progress). The current rule stands until Andrew decides.
 
 ## Ideas, not started
 - **Desktop program with no online server** (Andrew asked 2026-12-21; only an answer, nothing built). Bundle the Java server
   with a runtime (`jpackage`) and show the game in an app window (Electron, Tauri or an embedded browser). Swap the hosted
   database for a local file database. Co-op would need a relay or peer-to-peer. Phones are harder.
+- **From the earlier planning chat, may already be done, check the code first:**
+  - A balanced auto-attack toggle (basic strikes only, off when a boss telegraphs). It was asked for in the turn-based game;
+    fights are real time now and held keys deliberately don't auto-attack (`docs/HISTORY.md`, 2026-12-16), so it may be dropped.
+  - A "run complete" summary after a dungeon listing everything gained (items, coins, XP, drops). No such screen found.
+  - Class-specific weapon names, and lower sell prices (`Equipment.value()` is `2 + level + 4 per rarity + 2 per upgrade`).
+  - Co-op combo attacks between classes, a bond meter for a pair, and short combat banter lines.
 - See "Later" in `docs/MASTER_PLAN.md`. Check the code before starting one.
