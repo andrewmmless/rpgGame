@@ -5,9 +5,11 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 
 ## Next (in this order)
+- **First, combine notes** from `claude/wayfarer-planning-chat-save` (one commit from another chat, not in `main`). Check each item
+  against `LOG.md` and the code, and leave out what is done.
 1. **Towns that feel real, the other nine villages:** the capital and Cloud Gate are rebuilt (2026-12-24). Give each village its own
    street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first.
-   Claude asked Andrew on 2026-12-24; recommended yes once the new Cindergard runs smoothly on his phone. They still share one
+   Claude asked Andrew on 2026-12-24; recommended yes once the new Cindergard runs smoothly on a phone. They still share one
    old layout in `world-art.js`, with flat ground at the edges. Town ideas: `docs/KINGDOM_MAP.md`.
 2. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder. Both kingdoms, phone included.
 3. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
