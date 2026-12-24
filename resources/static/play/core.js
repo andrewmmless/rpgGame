@@ -18,6 +18,15 @@ async function api(path,body){
   if(!res.ok){const e=new Error(data?.error||(res.status===401?'You were signed out. Reload the page to sign in again.':res.status===403?'The session expired. Try that again.':res.status===429?'Too many requests. Wait a moment.':'The server hit a problem ('+res.status+'). Try again in a moment.'));e.status=res.status;throw e;}
   return data;
 }
+
+// Time played: while the tab is showing and someone has touched it lately, tell the server twice a minute.
+let lastInput=Date.now();
+for(const e of ['keydown','pointerdown','pointermove','touchstart','touchmove'])window.addEventListener(e,()=>{lastInput=Date.now();},{capture:true,passive:true});
+async function beat(){
+  if(!csrf||!game?.player?.name||document.visibilityState!=='visible'||Date.now()-lastInput>120000)return;
+  try{const s=await api('/api/playtime',{});if(s&&s.millis!==undefined)game.stats=s;}catch(e){} // never worth interrupting play for
+}
+setInterval(beat,30000);setTimeout(beat,5000);
 function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.display='none',4000);}
 let me=null,bootScene=null; // set by boot.js
 

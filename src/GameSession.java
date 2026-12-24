@@ -62,6 +62,44 @@ public final class GameSession {
     private int totalXp(){int total=player.getXp();for(int level=1;level<player.getLevel();level++)total+=Balance.xpNeeded(level);return total;}
     private void rewardAdd(String key,int value){if(claimed.contains("mission:ledger")&&value>0)setMissionValue("reward_"+key,missionValue("reward_"+key,0)+value);}
     public void command(String action,String value) {
+        Mode before=mode;CombatEngine fight=combat;Enemy foe=enemy;int coins=player.getCoins(),fallen=deaths;
+        apply(action,value);
+        record(action,value==null?"":value,before,fight,foe,coins,deaths>fallen);
+    }
+    /** Counts a command that was accepted, for the hero's stats. */
+    private void record(String action,String value,Mode before,CombatEngine fight,Enemy foe,int coins,boolean died){
+        HeroStats.started(claimed,clock.getAsLong());
+        int change=player.getCoins()-coins;
+        if(change>0)HeroStats.add(claimed,"earned",change);else if(!died)HeroStats.add(claimed,"spent",-change);
+        if(before==Mode.COMBAT&&fight!=null){
+            CombatResult.Outcome o=fight.getOutcome();
+            if(o==CombatResult.Outcome.VICTORY){
+                HeroStats.add(claimed,"won",1);HeroStats.add(claimed,"streak",1);HeroStats.max(claimed,"beststreak",HeroStats.get(claimed,"streak"));
+                if(foe.isBoss())HeroStats.add(claimed,"bosses",1);
+                if(foe.isElite())HeroStats.add(claimed,"elites",1);
+            }else if(o==CombatResult.Outcome.DEFEAT||mode==Mode.DEFEAT){HeroStats.add(claimed,"lost",1);HeroStats.set(claimed,"streak",0);}
+            else if(o==CombatResult.Outcome.FLED)HeroStats.add(claimed,"fled",1);
+        }
+        switch(action){
+            case "adventure","tower" -> HeroStats.add(claimed,"expeditions",1);
+            case "gather","survey","reel" -> HeroStats.add(claimed,"gathered",1);
+            case "cook" -> HeroStats.add(claimed,"cooked",1);
+            case "craft" -> HeroStats.add(claimed,"crafted",1);
+            case "drink" -> HeroStats.add(claimed,"potions",1);
+            case "act","combat" -> {
+                if(value.equalsIgnoreCase("potion"))HeroStats.add(claimed,"potions",1);
+                if(value.startsWith("ability:")){HeroStats.add(claimed,"techniques",1);HeroStats.add(claimed,"tech."+value.substring(8),1);}
+                if(value.equals("charge"))HeroStats.add(claimed,"charged",1);
+            }
+            default -> { }
+        }
+    }
+    /** A heartbeat from the browser, for time played. */
+    public void beat(){HeroStats.beat(claimed,clock.getAsLong());}
+    public Map<String,Object> stats(){return HeroStats.view(claimed);}
+    private void hurt(int healthBefore){HeroStats.add(claimed,"taken",healthBefore-player.getHealth());}
+    private void struck(int dealt){HeroStats.add(claimed,"damage",dealt);HeroStats.max(claimed,"biggest",dealt);}
+    private void apply(String action,String value) {
         int xpBefore=totalXp(),coinsBefore=player.getCoins();boolean rivalWasActive=rivalActive();
         require(action!=null,"Choose an action.");
         if (value == null) value = "";
@@ -309,8 +347,10 @@ public final class GameSession {
         Enemy.Move planned=enemy.move(combat.getRound());
         if(hz!=null){hz.beforeRound(claimed,enemy,work&&able);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
         if(work&&able&&StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
+        int healthBefore=player.getHealth(),foeBefore=enemy.getHealth();
         CombatResult result=combat.performAction(action,id);
         require(result.accepted(),String.join(" ",result.events()));
+        struck(foeBefore-enemy.getHealth());if(action!=CombatAction.POTION)hurt(healthBefore);
         result.events().forEach(this::say);
         if(action==CombatAction.ABILITY&&id!=null){String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);}
         afterResult(result,action,hz,work,able,planned);
@@ -402,11 +442,11 @@ public final class GameSession {
             int place=RealTime.chain(claimed,now);
             r=combat.playerMove(CombatAction.ATTACK,null,RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1)*cls*Cooking.strikeScale(claimed));
             require(r.accepted(),String.join(" ",r.events()));
-            if(counter)say("Counter!");
+            if(counter){say("Counter!");HeroStats.add(claimed,"counters",1);}
             if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
-            if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy))say("Staggered! "+enemy.getName()+" reels back.");
+            if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
         }else if(value.equals("charge")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
@@ -415,9 +455,10 @@ public final class GameSession {
             r=combat.playerMove(CombatAction.ATTACK,null,RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1)*cls*Cooking.strikeScale(claimed));
             require(r.accepted(),String.join(" ",r.events()));
             RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
+            if(counter)HeroStats.add(claimed,"counters",1);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
             say("Charged strike!");
-            if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy))say("Staggered! "+enemy.getName()+" reels back.");
+            if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
             Ability a=player.getAvailableAbilities().stream().filter(x->x.id().equals(id)).findFirst().orElse(null);
@@ -460,7 +501,7 @@ public final class GameSession {
                 RealTime.set(claimed,"shield",sh-absorbed);enemy.heal(give);
                 if(sh-absorbed==0){say("Spirit shield broken! "+enemy.getName()+" staggers.");RealTime.addFlow(claimed,1);RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+700);}
             }}
-        if(enemy.getHealth()<before)RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());
+        if(enemy.getHealth()<before){RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());struck(before-enemy.getHealth());}
         r.events().forEach(this::say);
         if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,hazard(),false,true,null);
     }
@@ -474,14 +515,16 @@ public final class GameSession {
             boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()-("swift".equals(Ranks.origin(claimed))?80:0)-Cooking.dodgeBonus(claimed)&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
-                last=combat.enemyFirstSwing(evaded);last.events().forEach(this::say);
+                int hp=player.getHealth();last=combat.enemyFirstSwing(evaded);hurt(hp);if(evaded)HeroStats.add(claimed,"dodges",1);last.events().forEach(this::say);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
                 claimed.add("rt:follow");RealTime.set(claimed,"dodge",0);strike+=RealTime.FOLLOW;continue;
             }
             boolean work=claimed.remove("rt:work")&&!player.hasStatus(StatusEffect.Kind.STUN);
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
+            int hp=player.getHealth();
             last=combat.enemyBeat(evaded,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
-            RealTime.set(claimed,"dmg",0);
+            RealTime.set(claimed,"dmg",0);hurt(hp);
+            if(evaded&&CombatEngine.damaging(planned)){HeroStats.add(claimed,"dodges",1);if(d>=strike-RealTime.PERFECT)HeroStats.add(claimed,"perfect",1);}
             last.events().forEach(this::say);
             if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
             if(hz!=null){
@@ -543,6 +586,7 @@ public final class GameSession {
         Equipment item=boss&&random.nextInt(100)<15?Equipment.charm(random,Math.min(player.getLevel(),enemy.getLevel()),Kingdoms.from(claimed,"ninepeaks")):towerFloor>0
             ? Equipment.drop(random,Math.min(player.getLevel(),enemy.getLevel()),boss,player.getPlayerClass())
             : route()!=null?routeDrop(boss,route()):Equipment.regionalDrop(random,player.getLevel(),boss,player.getPlayerClass(),area);
+        HeroStats.add(claimed,"loot",1);if(item.rarity()==Equipment.Rarity.LEGENDARY)HeroStats.add(claimed,"legendary",1);
         if(inventory.size()>=30) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
         else {inventory.add(item);if(claimed.contains("mission:ledger"))claimed.add("mission:loot:"+item.id());say("Found "+item.rarity().name().toLowerCase(Locale.ROOT)+" "+item.name()+". Equip it when you return to town.");}
     }
@@ -591,7 +635,7 @@ public final class GameSession {
     }
     public void returnFromCoop(int health,int resource,int potionsUsed,int xp,int coins,Equipment reward,boolean won) {
         inTown();if(health<=0)applyDeathPenalty();player.setHealth(Math.max(1,health));player.setResource(resource);player.setPotions(Math.max(0,player.getPotions()-potionsUsed));
-        if(won){player.gainXp(xp);player.addCoins(coins);kills++;if(inventory.size()<30)inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
+        if(won){player.gainXp(xp);player.addCoins(coins);kills++;HeroStats.add(claimed,"coop",1);HeroStats.add(claimed,"earned",coins);if(inventory.size()<30)inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
         else say("Returned from the co-op dungeon. Rest before another expedition.");
     }
     public int completeCoopStory(int index) {
@@ -644,7 +688,7 @@ public final class GameSession {
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
-        view.put("kills",kills);view.put("deaths",deaths);view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
+        view.put("kills",kills);view.put("deaths",deaths);view.put("stats",stats());view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
         view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());

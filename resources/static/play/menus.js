@@ -200,7 +200,7 @@ function hub(scene,section='main'){
   const heading=section==='main'?'Menu':section==='adventure'?'Adventure tools':'Hero & settings';
   const options={
     main:()=> (town?BTN('h-coop','Play together'):'')+
-      BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+
+      BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+BTN('h-stats','Stats')+
       (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
@@ -216,6 +216,7 @@ function hub(scene,section='main'){
     (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
+  on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
   on('h-path',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
   on('h-wmap',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openAtlas(ui);});
   on('h-adventure',()=>hub(scene,'adventure'));
@@ -254,6 +255,26 @@ function journalQuests(){
     ...game.regions.filter(r=>r.unlocked).map((r,i)=>({id:r.id,name:r.quest,desc:'Defeat '+r.boss+' in '+r.name+'.',complete:game.cleared.includes(r.id),progress:game.cleared.includes(r.id)?'Complete':'In progress',reward:(50+20*(r.minLevel-1)+Math.floor((r.minLevel-1)**2/2))+' XP + '+(40+i*40)+' coins'}))];
 }
 const SCREENS={
+  stats(scene){
+    const s=game.stats||{},n=v=>Number(v||0).toLocaleString('en-GB'),mins=Math.floor((s.millis||0)/60000);
+    const time=mins<60?mins+' min':Math.floor(mins/60)+' h '+mins%60+' min';
+    const since=s.since?new Date(s.since*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'today';
+    const fav=s.favourite?((game.abilities||[]).find(a=>a.id===s.favourite)?.name||s.favourite.replace(/[_-]+/g,' ')):'none yet';
+    const rows=[['Time played',time,'Counted while the game is on screen and you are playing.'],
+      ['Foes defeated',n(game.kills),'All time.'],['Times fallen',n(game.deaths),'All time.'],
+      ['Fights won',n(s.won),'Lost '+n(s.lost)+', fled '+n(s.fled)+'.'],['Win streak',n(s.streak),'Best: '+n(s.beststreak)+'.'],
+      ['Bosses beaten',n(s.bosses),'Elites beaten: '+n(s.elites)+'.'],
+      ['Damage dealt',n(s.damage),'By your strikes and techniques.'],['Biggest hit',n(s.biggest),'One blow.'],['Damage taken',n(s.taken),'From enemy blows.'],
+      ['Dodges',n(s.dodges),'Perfect: '+n(s.perfect)+'.'],['Counters',n(s.counters),'Strikes after a perfect dodge.'],['Staggers',n(s.staggers),'Foes sent reeling.'],
+      ['Charged strikes',n(s.charged),'Each spends 1 Flow.'],['Techniques used',n(s.techniques),'Favourite: '+fav+(s.favouriteUses?' ('+n(s.favouriteUses)+')':'')+'.'],
+      ['Potions drunk',n(s.potions),'Bottoms up.'],
+      ['Coins earned',n(s.earned),'Spent: '+n(s.spent)+'.'],['Loot found',n(s.loot),'Legendary: '+n(s.legendary)+'.'],
+      ['Expeditions',n(s.expeditions),'Times you set out.'],['Co-op clears',n(s.coop),'Dungeons finished together.'],
+      ['Gathering trips',n(s.gathered),'Meals cooked: '+n(s.cooked)+'. Items crafted: '+n(s.crafted)+'.']];
+    let h='<h2>Stats</h2><p>Everything but foes and falls is counted from '+since+'.</p>';
+    rows.forEach((r,i)=>{h+=BTN('sr'+i,r[0]+': '+r[1],{desc:r[2]});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>hub(scene)]]};
+  },
   journal(scene){
     const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
     const quest=nextQuest();

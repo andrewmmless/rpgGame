@@ -86,6 +86,17 @@ public class GameRepository {
             return response(user,game,expectedVersion+1);
         });
     }
+    /** Adds time played. The save version is left alone, so a heartbeat never makes an open tab stale. */
+    public Map<String,Object> beat(String user,long generation) {
+        return transactions.execute(status -> {
+            SocialStore.lock(jdbc);CharacterSlots.validate(jdbc,user,generation);
+            Row row=row(user);
+            if(row==null)return Map.of();
+            GameSession game=decode(row.payload());game.beat();
+            jdbc.update("UPDATE hearthglen.rpg_saves SET payload=? WHERE username=? AND version=?",encode(game),user,row.version());
+            return game.stats();
+        });
+    }
     void scores(String user,GameSession game,Boolean ranked) {
         GameSave save=game.snapshot();
         int count=jdbc.update("UPDATE hearthglen.rpg_scores SET character_name=?,player_class=?,level=?,kills=?,bosses=?,tower=? WHERE username=?",

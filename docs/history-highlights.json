@@ -769,6 +769,14 @@
         "ui"
       ],
       "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero."
+    },
+    {
+      "title": "Stats for every hero",
+      "commit": "HEAD",
+      "tags": [
+        "ui"
+      ],
+      "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more."
     }
   ],
   "next": [

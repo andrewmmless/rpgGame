@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-24 · Stats screen: time played and fight records
+- **By:** Claude Code
+- Menu > Stats, per hero: time played, foes, falls, fights, streaks, bosses, damage, dodges, techniques, coins, loot and more.
+  Time counts only while the tab shows and was touched in the last two minutes, measured on the server clock.
+- Kept as `stat:` flags in the save (`src/HeroStats.java`), so no database change. Foes and falls are all time; the rest
+  start now.
+- **Checked:** full suite with the new `HeroStatsTest`; the screen and the clock in a browser with a Cindergard hero and a
+  Nine Peaks hero (phone emulation), no console errors. Not checked on a real phone.
+
 ## 2026-12-24 · The capital and Cloud Gate rebuilt as real towns
 - **By:** Claude Code
 - New `town-plans.js`: painted walls, towers and gates, streets with buildings in rows, a market square, a smithy yard, a training
