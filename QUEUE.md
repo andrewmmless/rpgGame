@@ -6,7 +6,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## Next (in this order)
 1. **Towns that feel real, the other nine villages:** the capital and Cloud Gate are rebuilt (2026-12-24). Give each village its own
-   street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first. They still share one
+   street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first.
+   Claude asked Andrew on 2026-12-24; recommended yes once the new Cindergard runs smoothly on his phone. They still share one
    old layout in `world-art.js`, with flat ground at the edges. Town ideas: `docs/KINGDOM_MAP.md`.
 2. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder. Both kingdoms, phone included.
 3. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
@@ -46,14 +47,18 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - **Hotbar:** show only the 4 chosen techniques in each fight? (Asked 2026-12-22. Claude recommends yes: it fits "few controls",
   and the four-slot loadout already exists.)
 - **Combat feel at real speed,** both kingdoms and a phone: stagger, the two-hit dodge, ranged foes, the low-health pulse.
-- **Speed check** on a real phone and computer. The cloud browser can't measure it.
+- **Speed check, first thing:** walk through the rebuilt Cindergard on a real phone and computer. More is on screen since 2026-12-24.
+  The cloud browser can't measure it. If it stutters, look at `updateTownLife` and the number of pictures first. To undo, `git revert`
+  `5c0227d` (the live version before it was `76766c0`).
 - **Co-op check** on real devices: one player leaves mid-fight.
 - **Decide:** keep the name "The Nine Peaks"? Should the Gate Lands be the shared endgame?
 - **Names to approve** (`docs/NAMES_REWORK.md`): Hearthglen to Emberwick, Ashen Moon to Withered Moon, and enemy renames.
 - **Try one fight on a real phone** (boss bar, move pad, technique bar): the 2026-12-23 layout fixes were only checked in an
   emulated phone.
-- **Delete leftovers?** `out/` (a compiled file) and `.idea/` (editor settings) are in the repo but look unneeded. The branch
-  `claude/keen-edison-zck6zy` is fully in `main`.
+- **Delete leftovers?** `out/` (a compiled file) and `.idea/` (editor settings) are in the repo but look unneeded. The branches
+  `claude/keen-edison-zck6zy` and `claude/amazing-cannon-q0p743` are fully in `main`.
+- **Work branch rule:** `AGENTS.md` and `PART-12.md` still name `claude/amazing-cannon-q0p743`, which is behind `main`. Recommended:
+  start from `main` and use each chat's own branch.
 
 ## Ideas, not started
 - **Desktop program with no online server** (Andrew asked 2026-12-21; only an answer, nothing built). Bundle the Java server

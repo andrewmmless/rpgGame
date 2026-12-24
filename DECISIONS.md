@@ -2,6 +2,8 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-24: Walk-in towns are street plans written as data** (`town-plans.js`). Buildings stand in rows with the door on the
+  street below, so no door is hidden. Heroes walk behind buildings, which fade. Claude's choice; Andrew has not reviewed the look yet.
 - **2026-12-23: Port feats, music and weather; drop Fury and daily bounties.** They come from an unmerged branch. Andrew's
   rule was to keep what fits: Fury overlaps Flow, and daily bounties break "no daily timers".
 - **2026-12-23: What fights and progression should feel like** (Andrew's notes, brought over from ChatGPT):
