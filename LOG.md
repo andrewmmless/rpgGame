@@ -14,7 +14,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - Prompts teach parry, dodge, interrupt and finisher at the moment they matter, then stop.
 - Walking breaks into a jog. Hearthglen is now Emberwick, the Whispering Woods area The King's Forest (ids unchanged).
 - **Checked:** full suite; fight screen in a browser for both kingdoms. Phone and real-speed feel not checked.
-- **Not live:** on `claude/funny-heisenberg-1rb16p` only.
+- Live: pushed to `main` and `rework` with Andrew's OK.
 
 ## 2026-12-25 · Heaven's Ladder; plans for combat, long play and things to do
 - **By:** Claude Code

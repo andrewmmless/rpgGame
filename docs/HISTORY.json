@@ -10,17 +10,112 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 116,
+    "commits": 82,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12843,
-    "testLines": 2931,
+    "linesOfCode": 13018,
+    "testLines": 2978,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Techniques that fire when you press them",
+      "commit": "6dc6e3f",
+      "tags": [
+        "combat"
+      ],
+      "text": "Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase."
+    },
+    {
+      "title": "Finishers that hit harder",
+      "commit": "0a8cb7c",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back."
+    },
+    {
+      "title": "Enemies that fight from range",
+      "commit": "91c7086",
+      "tags": [
+        "combat"
+      ],
+      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them."
+    },
+    {
+      "title": "Two-hit combos and a working hotbar",
+      "commit": "a53c672",
+      "tags": [
+        "combat",
+        "world"
+      ],
+      "text": "Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too."
+    },
+    {
+      "title": "Enemies with rhythm, staggers and directional dodges",
+      "commit": "0d79971",
+      "tags": [
+        "combat"
+      ],
+      "text": "Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment."
+    },
+    {
+      "title": "Bigger towns, a city-sized capital, quicker strikes",
+      "commit": "e979f1e",
+      "tags": [
+        "world",
+        "towns",
+        "combat"
+      ],
+      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable."
+    },
+    {
+      "title": "Townsfolk bonds",
+      "commit": "cfa1e69",
+      "tags": [
+        "life",
+        "towns"
+      ],
+      "text": "Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake."
+    },
+    {
+      "title": "Hands-on gathering",
+      "commit": "3c41e8d",
+      "tags": [
+        "life"
+      ],
+      "text": "Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before."
+    },
+    {
+      "title": "Cooking at the inn",
+      "commit": "bf513e9",
+      "tags": [
+        "life",
+        "towns"
+      ],
+      "text": "Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes."
+    },
+    {
+      "title": "Hits land at once, soft roads",
+      "commit": "5ca8bf5",
+      "tags": [
+        "combat",
+        "map"
+      ],
+      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles."
+    },
+    {
+      "title": "Part 11 art and faster loading",
+      "commit": "06eb754",
+      "tags": [
+        "art",
+        "performance"
+      ],
+      "text": "The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once."
+    },
     {
       "title": "Big towns and calmer ground on the map",
       "commit": "dd42249",
@@ -56,6 +151,16 @@
         "combat"
       ],
       "text": "Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack."
+    },
+    {
+      "title": "Smoother map, phone polish, fairer fights",
+      "commit": "0f0c2f1",
+      "tags": [
+        "performance",
+        "mobile",
+        "fix"
+      ],
+      "text": "The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate."
     },
     {
       "title": "Nine Peaks welcome fixed",
@@ -356,6 +461,57 @@
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
     },
     {
+      "title": "Charms and a natal weapon",
+      "commit": "4ea9ab2",
+      "tags": [
+        "items",
+        "power"
+      ],
+      "text": "A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom."
+    },
+    {
+      "title": "Faith, Rites and origins",
+      "commit": "4ea9ab2",
+      "tags": [
+        "cindergard",
+        "power"
+      ],
+      "text": "Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it)."
+    },
+    {
+      "title": "Each region fights a little differently",
+      "commit": "4ea9ab2",
+      "tags": [
+        "combat"
+      ],
+      "text": "Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen."
+    },
+    {
+      "title": "Painted March ground and world atlas",
+      "commit": "4ea9ab2",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable."
+    },
+    {
+      "title": "Flow and technique animations",
+      "commit": "03afc5a",
+      "tags": [
+        "combat"
+      ],
+      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Read your foe",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
+    },
+    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -617,171 +773,6 @@
       "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
     },
     {
-      "title": "Smoother map, phone polish, fairer fights",
-      "commit": "0f0c2f1",
-      "tags": [
-        "performance",
-        "mobile",
-        "fix"
-      ],
-      "text": "The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Charms and a natal weapon",
-      "commit": "4ea9ab2",
-      "tags": [
-        "items",
-        "power"
-      ],
-      "text": "A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Faith, Rites and origins",
-      "commit": "4ea9ab2",
-      "tags": [
-        "cindergard",
-        "power"
-      ],
-      "text": "Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it).",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Each region fights a little differently",
-      "commit": "4ea9ab2",
-      "tags": [
-        "combat"
-      ],
-      "text": "Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Painted March ground and world atlas",
-      "commit": "4ea9ab2",
-      "tags": [
-        "world",
-        "art"
-      ],
-      "text": "The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Flow and technique animations",
-      "commit": "03afc5a",
-      "tags": [
-        "combat"
-      ],
-      "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.",
-      "date": "2026-12-21"
-    },
-    {
-      "title": "Techniques that fire when you press them",
-      "commit": "6dc6e3f",
-      "tags": [
-        "combat"
-      ],
-      "text": "Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Finishers that hit harder",
-      "commit": "0a8cb7c",
-      "tags": [
-        "combat"
-      ],
-      "text": "Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Enemies that fight from range",
-      "commit": "91c7086",
-      "tags": [
-        "combat"
-      ],
-      "text": "Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Two-hit combos and a working hotbar",
-      "commit": "a53c672",
-      "tags": [
-        "combat",
-        "world"
-      ],
-      "text": "Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Enemies with rhythm, staggers and directional dodges",
-      "commit": "0d79971",
-      "tags": [
-        "combat"
-      ],
-      "text": "Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Bigger towns, a city-sized capital, quicker strikes",
-      "commit": "e979f1e",
-      "tags": [
-        "world",
-        "towns",
-        "combat"
-      ],
-      "text": "The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Townsfolk bonds",
-      "commit": "cfa1e69",
-      "tags": [
-        "life",
-        "towns"
-      ],
-      "text": "Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Hands-on gathering",
-      "commit": "3c41e8d",
-      "tags": [
-        "life"
-      ],
-      "text": "Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Cooking at the inn",
-      "commit": "bf513e9",
-      "tags": [
-        "life",
-        "towns"
-      ],
-      "text": "Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Hits land at once, soft roads",
-      "commit": "5ca8bf5",
-      "tags": [
-        "combat",
-        "map"
-      ],
-      "text": "A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.",
-      "date": "2026-12-22"
-    },
-    {
-      "title": "Part 11 art and faster loading",
-      "commit": "06eb754",
-      "tags": [
-        "art",
-        "performance"
-      ],
-      "text": "The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once.",
-      "date": "2026-12-22"
-    },
-    {
       "title": "Clearer fights and menus",
       "commit": "ed4c396",
       "tags": [
@@ -914,121 +905,6 @@
   ],
   "commits": [
     {
-      "hash": "a65102d",
-      "date": "2026-12-21",
-      "subject": "Charm and natal effects, charm icons, natal blade beside hero, horse placement"
-    },
-    {
-      "hash": "bba5722",
-      "date": "2026-12-21",
-      "subject": "Bridge landmark: moves to nearest open cell and stays walkable"
-    },
-    {
-      "hash": "8d757ec",
-      "date": "2026-12-21",
-      "subject": "World atlas: landmark icons and fog of war; handoff"
-    },
-    {
-      "hash": "7107b45",
-      "date": "2026-12-21",
-      "subject": "March borders: blend sheet underlay fades into the neighbouring ground"
-    },
-    {
-      "hash": "ebcf1c0",
-      "date": "2026-12-21",
-      "subject": "Level-45 techniques, aura toggle, path-aware co-op charms, handoff"
-    },
-    {
-      "hash": "6785646",
-      "date": "2026-12-21",
-      "subject": "Area signature rules, Faith and Rite of Mending for Cindergard"
-    },
-    {
-      "hash": "4ea9ab2",
-      "date": "2026-12-21",
-      "subject": "Origins, victory flavour, history entries; Faith test"
-    },
-    {
-      "hash": "1f14859",
-      "date": "2026-12-21",
-      "subject": "History entries: real hash"
-    },
-    {
-      "hash": "53af7cb",
-      "date": "2026-12-21",
-      "subject": "Handoff pass 3"
-    },
-    {
-      "hash": "8bc8b60",
-      "date": "2026-12-21",
-      "subject": "Painted ground for every region with block-scale painting and biome mixing; ideas files"
-    },
-    {
-      "hash": "22d5ff5",
-      "date": "2026-12-21",
-      "subject": "Combat v2: Flow, ultimates, move kinds and animations; COMBAT_V2 and Part 10 docs"
-    },
-    {
-      "hash": "03afc5a",
-      "date": "2026-12-21",
-      "subject": "Combat v2 docs, Flow tests, history entry"
-    },
-    {
-      "hash": "d4cab14",
-      "date": "2026-12-21",
-      "subject": "History: real hash"
-    },
-    {
-      "hash": "fc47ee1",
-      "date": "2026-12-21",
-      "subject": "Technique mastery, Orders, Flow pips on the hotbar, natal blade stages"
-    },
-    {
-      "hash": "0da3121",
-      "date": "2026-12-21",
-      "subject": "Charged strike, boss spirit shield, the Vigil trial, path button, docs"
-    },
-    {
-      "hash": "dc26a8f",
-      "date": "2026-12-21",
-      "subject": "Character creation in three steps; fix oversized selected hero"
-    },
-    {
-      "hash": "9f73438",
-      "date": "2026-12-21",
-      "subject": "Mastery evolutions, teachers and taught techniques, loadout UI, co-op Flow, Opus tidy prompt"
-    },
-    {
-      "hash": "d507eb1",
-      "date": "2026-12-21",
-      "subject": "Fight state: an idle boss keeps its broken shield, Flow and used ultimate; every new fight starts clean; co-op Flow resets per fight"
-    },
-    {
-      "hash": "297132c",
-      "date": "2026-12-21",
-      "subject": "Faster world map: batch each ground chunk into one draw, cull off-screen props, skip idle work"
-    },
-    {
-      "hash": "0db8f2b",
-      "date": "2026-12-21",
-      "subject": "Phone and touch polish: touch hints, a Skip button in the opening, compact header sideways, a turn-sideways hint"
-    },
-    {
-      "hash": "04aa499",
-      "date": "2026-12-21",
-      "subject": "First fights fit the homeland; touch Charge button and touch fight hints; aura switch in Settings; Part 10 map scenery brief"
-    },
-    {
-      "hash": "0f0c2f1",
-      "date": "2026-12-21",
-      "subject": "Tidy pass docs and two small dedupes"
-    },
-    {
-      "hash": "4b8a578",
-      "date": "2026-12-21",
-      "subject": "History: real hash for the tidy pass"
-    },
-    {
       "hash": "6ff576e",
       "date": "2026-12-21",
       "subject": "MASTER_PLAN: Done/Now/Next match what is built"
@@ -1087,121 +963,6 @@
       "hash": "f4827a7",
       "date": "2026-12-21",
       "subject": "Handoff for the next Opus pass: all open problems"
-    },
-    {
-      "hash": "d2a1739",
-      "date": "2026-12-22",
-      "subject": "Faster return visits: game scripts cached for a year under a content hash"
-    },
-    {
-      "hash": "06eb754",
-      "date": "2026-12-22",
-      "subject": "Faster first screen: effects and big hero strips load after the scene shows"
-    },
-    {
-      "hash": "d7a4d13",
-      "date": "2026-12-22",
-      "subject": "History: set the commit hash for the loading entry"
-    },
-    {
-      "hash": "794239c",
-      "date": "2026-12-22",
-      "subject": "Hits land on screen at once: flash, small knock and sparks on the swing"
-    },
-    {
-      "hash": "5ca8bf5",
-      "date": "2026-12-22",
-      "subject": "World map: roads painted as soft worn paths, biomes blend over three tiles"
-    },
-    {
-      "hash": "633fe15",
-      "date": "2026-12-22",
-      "subject": "Handoff notes for Part 11, loading and soft roads; history hash"
-    },
-    {
-      "hash": "6ecb46b",
-      "date": "2026-12-22",
-      "subject": "Part 12: redesign list from the Part 11 play-test (roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter)"
-    },
-    {
-      "hash": "bf513e9",
-      "date": "2026-12-22",
-      "subject": "Cooking: every inn has a kitchen; one meal lasts the next outing"
-    },
-    {
-      "hash": "143450e",
-      "date": "2026-12-22",
-      "subject": "Hands-on gathering: cast, wait for the cue, act on it for one extra material"
-    },
-    {
-      "hash": "3c41e8d",
-      "date": "2026-12-22",
-      "subject": "Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake"
-    },
-    {
-      "hash": "cfa1e69",
-      "date": "2026-12-22",
-      "subject": "Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake"
-    },
-    {
-      "hash": "7022080",
-      "date": "2026-12-22",
-      "subject": "History: set the commit hash for the bonds entry"
-    },
-    {
-      "hash": "e979f1e",
-      "date": "2026-12-22",
-      "subject": "Big towns, city-sized capital, painted paving and sites; strikes always reach"
-    },
-    {
-      "hash": "b7d62ff",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the towns and strikes entry"
-    },
-    {
-      "hash": "0d79971",
-      "date": "2026-12-22",
-      "subject": "Combat: enemy attack rhythm, staggers, directional dodges"
-    },
-    {
-      "hash": "f14ccdb",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the combat rhythm entry"
-    },
-    {
-      "hash": "a53c672",
-      "date": "2026-12-22",
-      "subject": "Combat: two-hit combos, hotbar icons load at once, painted kiln and weir"
-    },
-    {
-      "hash": "b3b4dce",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the combos entry"
-    },
-    {
-      "hash": "91c7086",
-      "date": "2026-12-22",
-      "subject": "Combat: ranged foes keep their distance and fire bolts"
-    },
-    {
-      "hash": "b9d2463",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the ranged foes entry"
-    },
-    {
-      "hash": "0a8cb7c",
-      "date": "2026-12-22",
-      "subject": "Combat: chained swings with a real finisher, quicker swings, knockback"
-    },
-    {
-      "hash": "0652a39",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the finisher entry"
-    },
-    {
-      "hash": "6dc6e3f",
-      "date": "2026-12-22",
-      "subject": "Combat: techniques buffer and dash in, shorter cast lock, danger cues"
     },
     {
       "hash": "3cfcf4c",
@@ -1492,6 +1253,66 @@
       "hash": "78abb74",
       "date": "2026-12-25",
       "subject": "Heaven's Ladder; plans for combat, long play and things to do"
+    },
+    {
+      "hash": "336b7f2",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
+    },
+    {
+      "hash": "5d35e70",
+      "date": "2026-12-25",
+      "subject": "Queue: hand off to a new chat"
+    },
+    {
+      "hash": "dc625cd",
+      "date": "2026-12-25",
+      "subject": "Queue: note the failing test in the combat draft"
+    },
+    {
+      "hash": "33ae93c",
+      "date": "2026-12-25",
+      "subject": "Decision: keep the painted pixel art style"
+    },
+    {
+      "hash": "24a0c15",
+      "date": "2026-12-25",
+      "subject": "Decisions: put the art style entry in its place"
+    },
+    {
+      "hash": "e00bc31",
+      "date": "2026-12-25",
+      "subject": "Queue: test the hand-painted style before any new art"
+    },
+    {
+      "hash": "88c304e",
+      "date": "2026-12-25",
+      "subject": "Decisions: the art style is under test"
+    },
+    {
+      "hash": "0e4a9b6",
+      "date": "2026-12-25",
+      "subject": "Close chat: save today's guidelines; non-stop work only when asked"
+    },
+    {
+      "hash": "334f1af",
+      "date": "2026-12-25",
+      "subject": "Parry, break and finisher; fight scenes with depth; jog; Emberwick and the King's Forest; sandbox plan"
+    },
+    {
+      "hash": "5e6a60e",
+      "date": "2026-12-25",
+      "subject": "Queue: order around the art arriving tomorrow night"
+    },
+    {
+      "hash": "b7b899f",
+      "date": "2026-12-25",
+      "subject": "Log: fight scenes, prompts and jog"
+    },
+    {
+      "hash": "9303b3b",
+      "date": "2026-12-25",
+      "subject": "Queue: gameplay before graphics"
     }
   ]
 }

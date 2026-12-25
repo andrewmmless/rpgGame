@@ -859,6 +859,12 @@
         "combat"
       ],
       "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen."
+    },
+    {
+      "title": "Read your foe",
+      "commit": "HEAD",
+      "tags": ["combat"],
+      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
     }
   ],
   "next": [
