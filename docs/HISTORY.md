@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 99
+- commits: 100
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
@@ -75,7 +75,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
-- ****: Readable menus on a sideways phone. Held sideways, menus now open as a full sheet with big buttons.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -123,6 +122,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Crafting, a Deeds book and new dishes. Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather.
 - **2026-12-25**: Trades teach too. Gathering, cooking something new and crafting now give a little XP.
 - **2026-12-25**: Treasure maps. Now and then a beaten foe carries a torn map. Find the place it names, out in the world, and dig.
+- **2026-12-25**: Readable menus on a sideways phone. Held sideways, menus now open as a full sheet with big buttons.
 
 ## Up next
 
@@ -136,6 +136,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `59f5f18` 2026-12-25 Readable menus on a sideways phone
 - `1fae386` 2026-12-25 History: hash
 - `c361516` 2026-12-25 Treasure maps
 - `268c2ab` 2026-12-25 History: hash

@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 99,
+    "commits": 100,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Readable menus on a sideways phone",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Held sideways, menus now open as a full sheet with big buttons."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -945,6 +937,15 @@
         "world"
       ],
       "text": "Now and then a beaten foe carries a torn map. Find the place it names, out in the world, and dig.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Readable menus on a sideways phone",
+      "commit": "59f5f18",
+      "tags": [
+        "world"
+      ],
+      "text": "Held sideways, menus now open as a full sheet with big buttons.",
       "date": "2026-12-25"
     }
   ],
@@ -1452,6 +1453,11 @@
       "hash": "1fae386",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "59f5f18",
+      "date": "2026-12-25",
+      "subject": "Readable menus on a sideways phone"
     }
   ]
 }
