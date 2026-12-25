@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Cindergard class abilities in co-op
+- **By:** Claude Code
+- Oath (strike bonus, and a heal when kept; Faith stays solo only), embers, sanctity and marks work in two-player dungeons,
+  per player (`Member.art` in `CoopDungeon`). Perfect-dodge light is solo only. The co-op screen shows them in the log only.
+- **Checked:** co-op tests here, full run in the test chat. Not played by hand.
+
 ## 2026-12-25 · Faster load: animals arrive after the world
 - **By:** Claude Code
 - Villager and animal strips are no longer loaded before the map is shown. Throttled returning-player test: 4.4 MB to 3.1 MB

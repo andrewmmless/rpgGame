@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 146,
+    "commits": 148,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13674,
-    "testLines": 3320,
+    "linesOfCode": 13692,
+    "testLines": 3342,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,15 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Class abilities in co-op",
+      "commit": "HEAD",
+      "tags": [
+        "coop",
+        "combat"
+      ],
+      "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1841,6 +1850,16 @@
       "hash": "79d0948",
       "date": "2026-12-25",
       "subject": "Faster first load: animals and passers-by arrive after the world"
+    },
+    {
+      "hash": "b30cb6b",
+      "date": "2026-12-25",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "ee9f7fa",
+      "date": "2026-12-25",
+      "subject": "Queue: what waits for the next deploy [skip render]"
     }
   ]
 }
