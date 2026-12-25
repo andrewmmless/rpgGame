@@ -48,7 +48,45 @@ function peaksQuest(){
   return at('The road west is open','vgate','Cloudfoot is safe. Travel to Cindergard and the shared lands from the village gate.');
 }
 
+/** Horizons: a few things worth doing now, read from the hero. A direction, not a quest list: nothing is handed out, and
+ *  pinning one only changes where "Guide me" and the tracker point. */
+function horizons(){
+  const out=[],peaks=inPeaks(),lv=game.player?.level||1,home=peaks?'cloudgate':'capital',node=peaks?'V_cloudgate':'CAPITAL';
+  const add=(id,kind,label,detail,place,town=home,at=node)=>out.push({id,kind,label,detail,place,town,node:at});
+  const story=storyQuest();if(story)out.push({id:'story',kind:'Your story',...story});
+  // grow stronger: the nearest thing the next levels bring
+  const gate=peaks?'vgate':'barracks',next=(game.abilities||[]).filter(a=>a.unlockLevel>lv).sort((a,b)=>a.unlockLevel-b.unlockLevel)[0],r=game.ranks,as=game.ascension;
+  if(peaks&&as?.atWall&&!as.ready)add('grow','Grow stronger','Break through: '+as.insight+'/'+as.need+' '+as.resource,as.gather,'vinn');
+  else if(!peaks&&r?.next&&r.nextLevel>lv&&(!next||r.nextLevel<=next.unlockLevel))add('grow','Grow stronger','Level '+r.nextLevel+': become a '+r.next,'You are level '+lv+'. Fights, gathering and crafts all move you on.',gate);
+  else if(next)add('grow','Grow stronger','Level '+next.unlockLevel+': learn '+next.name,'You are level '+lv+'.',gate);
+  else if(peaks&&game.cultivation&&!game.cultivation.sect)add('grow','Grow stronger',lv<game.cultivation.sectLevel?'Level '+game.cultivation.sectLevel+': join a sect':'Choose your sect','Each sect teaches its own technique.','velder');
+  else if(peaks&&as)add('grow','Grow stronger',as.title+': toward '+(as.next||'the peak'),as.gather,'vinn');
+  // make or find something: a dish you can cook now, else the gathering trade you have done least
+  const dish=(game.cooking?.recipes||[]).find(c=>c.have),spot=(game.gathering||[]).filter(g=>g.open).sort((a,b)=>a.level-b.level)[0];
+  if(dish)add('make','Make something','Cook '+dish.name,dish.effect+' You have what it needs.',peaks?'vinn':'inn');
+  else if(spot)add('make','Find something',spot.label+' · skill '+spot.level,'Materials for cooking and crafting.','gate',home,spot.id);
+  else if(game.cooking)add('make','Make something','See what you can cook','A meal before the road helps in the next fight.',peaks?'vinn':'inn');
+  // something close to finished
+  const friend=(game.bonds||[]).filter(b=>b.hearts<5&&(game.cooking?.recipes||[]).some(c=>c.id===b.favourite&&c.dishes>0))[0];
+  const cave=(game.caves||[]).find(c=>c.unlocked&&!c.complete&&c.level<=lv+2),side=(game.sideStories||[]).find(q=>!q.complete&&(q.accepted||q.level<=lv||!q.level));
+  const vid=name=>Object.keys(VILLAGES).find(k=>VILLAGES[k].name===name);
+  if(friend)add('finish','Someone to see','Bring '+friend.name+' their favourite',friend.name+' the '+friend.role+' · '+friend.hearts+' of 5 hearts.',peaks?'vinn':'inn');
+  else if(cave)add('finish','A secret',cave.name+' · level '+cave.level,'A hidden cave off '+cave.route+'.',gate);
+  else if(side&&vid(side.village))add('finish','A story nearby',side.title,side.giver+' in '+side.village+'.','velder',vid(side.village),'V_'+vid(side.village));
+  else add('finish','Wander',peaks?'Look for what the valley hides':'Look for what the roads hide','Glints and landmarks off the paths hold finds and stories.','gate');
+  return out;
+}
+const pinKey=()=>'wf-pin-'+(game.player?.name||'');
+function pinned(){try{return localStorage.getItem(pinKey())||'';}catch(e){return '';}}
+function pinHorizon(id){try{localStorage.setItem(pinKey(),id);}catch(e){}}
+
+/** Where the tracker and "Guide me" point: the horizon you pinned, else your story. */
 function nextQuest(){
+  const pin=pinned();if(pin&&pin!=='story'){const h=horizons().find(x=>x.id===pin);if(h)return h;}
+  return storyQuest();
+}
+
+function storyQuest(){
   if(inPeaks())return peaksQuest();
   const story=game.story;
   if(game.storyDecision?.available)

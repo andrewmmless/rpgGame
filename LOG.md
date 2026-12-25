@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · What's worth doing
+- **By:** Claude Code
+- Journal: "Horizons" (client only) reads your hero and offers four directions; the picked one drives the tracker and Guide me.
+- **Checked:** in a browser for both kingdoms. Guiding across towns not walked through.
+
 ## 2026-12-25 · Parry, break and finisher (combat stage 1); the sandbox plan
 - **By:** Claude Code
 - A well-timed strike after a short rest parries a quick blow. Each foe has a break bar; when it fills, the foe drops and the

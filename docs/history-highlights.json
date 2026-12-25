@@ -865,6 +865,14 @@
       "commit": "54fcf45",
       "tags": ["combat"],
       "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
+    },
+    {
+      "title": "What's worth doing",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
     }
   ],
   "next": [

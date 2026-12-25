@@ -256,6 +256,14 @@ function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
     ...game.regions.filter(r=>r.unlocked).map((r,i)=>({id:r.id,name:r.quest,desc:'Defeat '+r.boss+' in '+r.name+'.',complete:game.cleared.includes(r.id),progress:game.cleared.includes(r.id)?'Complete':'In progress',reward:(50+20*(r.minLevel-1)+Math.floor((r.minLevel-1)**2/2))+' XP + '+(40+i*40)+' coins'}))];
 }
+/** Walk the hero toward a quest or horizon, in a town or on the world map. */
+function guideTo(scene,quest){
+  if(scene.city){scene.guideQuest(quest);return;}
+  const node=scene.wn.find(n=>n.id===quest.node);if(!node)return;
+  scene.waypoint={x:node.x,y:node.y+45,label:node.label};
+  const door=(scene.doors||[]).find(d=>quest.place==='vgate'?d.id==='road:'+node.vid:d.kind==='door'&&d.town===node.label&&d.svc===quest.place); // go right to the person's door when the town has one
+  scene.target=door?{x:door.x,y:door.y+30}:{x:node.x,y:node.y+45};if(door)scene.waypoint={x:door.x,y:door.y+30,label:node.label};
+}
 const SCREENS={
   stats(scene){
     const s=game.stats||{},n=v=>Number(v||0).toLocaleString('en-GB'),mins=Math.floor((s.millis||0)/60000);
@@ -280,21 +288,11 @@ const SCREENS={
   },
   journal(scene){
     const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
-    const quest=nextQuest();
-    if(quest && (scene.city||scene.wn)){
-      h='<h2>Journal · Next quest</h2><p>'+esc(quest.label)+(quest.detail?'\n'+esc(quest.detail):'')+'</p>'+BTN('j-track','Guide me',{desc:quest.label});
-      binds.push(['j-track',()=>{
-        scene.game.events.emit('uiClose');
-        if(scene.city)scene.guideQuest(quest);
-        else{
-          const node=scene.wn.find(n=>n.id===quest.node);
-          if(node){
-            scene.waypoint={x:node.x,y:node.y+45,label:node.label};
-            const door=(scene.doors||[]).find(d=>quest.place==='vgate'?d.id==='road:'+node.vid:d.kind==='door'&&d.town===node.label&&d.svc===quest.place); // go right to the person's door when the town has one
-            scene.target=door?{x:door.x,y:door.y+30}:{x:node.x,y:node.y+45};if(door)scene.waypoint={x:door.x,y:door.y+30,label:node.label};
-          }
-        }
-      }]);
+    if(scene.city||scene.wn){
+      const list=horizons(),pin=pinned()||'story';
+      if(list.length)h='<h2>Journal · What’s worth doing</h2><p>Pick one to be guided there, or ignore them and wander.</p>';
+      list.forEach((quest,i)=>{h+=BTN('j-h'+i,(quest.id===pin?'◆ ':'')+quest.kind+': '+quest.label,{desc:shortLine(quest.detail||quest.label,140)});
+        binds.push(['j-h'+i,()=>{pinHorizon(quest.id);scene.game.events.emit('uiClose');guideTo(scene,quest);}]);});
     }
     qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
       h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});
