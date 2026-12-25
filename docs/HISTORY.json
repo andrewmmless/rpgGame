@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 153,
+    "commits": 154,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,15 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Class arts in co-op",
-      "commit": "HEAD",
-      "tags": [
-        "coop",
-        "combat"
-      ],
-      "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1118,6 +1109,16 @@
         "combat"
       ],
       "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Class arts in co-op",
+      "commit": "3470306",
+      "tags": [
+        "coop",
+        "combat"
+      ],
+      "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
     }
   ],
@@ -1895,6 +1896,11 @@
       "hash": "9d0585f",
       "date": "2026-12-25",
       "subject": "No keyboard hints on phone town screens"
+    },
+    {
+      "hash": "3470306",
+      "date": "2026-12-25",
+      "subject": "Nine Peaks arts keep their names and follow-ups in co-op"
     }
   ]
 }
