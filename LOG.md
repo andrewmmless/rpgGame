@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Bot play-test of all twelve Nine Peaks routes
+- **By:** Claude Code
+- New `NinePeaksRoadsTest`: a bot that dodges 80% of blows clears every route first try with all four classes, no deaths.
+  A bot that only strikes stalls by route 15 with all four, after many deaths. No numbers changed. It may be easy for a
+  careful player; that needs a person to judge.
+
 ## 2026-12-25 · Nine Peaks named moves and ultimates
 - **By:** Claude Code
 - Existing techniques carry the designed Nine Peaks names (ids and saves unchanged), including the four ultimates, which
