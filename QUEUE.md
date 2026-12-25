@@ -50,11 +50,14 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - "Also when someone plays they shouldn't have to be taught all the combat system etc form someone else should learn in the
   game / be natural as well" (fight prompts done; apply the same to every new system)
 
+- "Don't worry too much about graphics now since I think I'm going to rework": gameplay first; no more scenery polish.
+
 ### Order of work
 The plan and its reasons: section 13 of `docs/NEW_AREAS.md` (numbers below are its tasks). Andrew: ChatGPT can't make all
 the designs until the night of 2026-12-26, so everything that needs no new art comes first.
 1. **Combat stage 1 and the fight scene:** built; full test run, then live.
-2. **Look at every region, town and screen** (both kingdoms, phone too); fix the worst first.
+2. **Look at every screen for play problems** (not looks: graphics may be reworked). Town ground looks bad; leave it for the
+   rework.
 3. **Movement and speed:** jog (done), quick travel, touch, loading and frame time.
 4. **Direction:** Horizons panel, Deeds book, bestiary. Teach everything at the moment it is used, no tutorial pages.
 5. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts.
