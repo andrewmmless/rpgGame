@@ -889,6 +889,14 @@
         "world"
       ],
       "text": "Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather."
+    },
+    {
+      "title": "Trades teach too",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Gathering, cooking something new and crafting now give a little XP."
     }
   ],
   "next": [

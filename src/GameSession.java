@@ -153,14 +153,14 @@ public final class GameSession {
             case "cast" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering g=Gathering.valueOf(parts[0]);
                 g.cast(Integer.parseInt(parts[1]),player,claimed,cleared,random,clock.getAsLong());}
             case "reel" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering g=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);
-                boolean clean=g.reel(tier,claimed,clock.getAsLong());say(g.gather(tier,player,claimed,cleared,random)+(clean?g.bonus(tier,claimed):" Your timing was off, but you still bring something home."));{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
-            case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
+                boolean clean=g.reel(tier,claimed,clock.getAsLong());say(g.gather(tier,player,claimed,cleared,random)+(clean?g.bonus(tier,claimed):" Your timing was off, but you still bring something home."));tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
+            case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));if(action.equals("gather"))tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
-            case "cook" -> {inTown();say(Cooking.cook(value,player,claimed));}
+            case "cook" -> {inTown();say(Cooking.cook(value,player,claimed));if(claimed.add("cooked:"+value))tradeXp(20);}
             case "eat" -> {inTown();say(Cooking.eat(value,claimed));}
             case "gift" -> {inTown();say(Bonds.gift(value,player,claimed));}
             case "temper" -> {inTown();Crafting.temper(value,player,claimed,cleared,inventory.size(),random,clock.getAsLong());}
-            case "craft" -> {inTown();boolean clean=Crafting.struck(value,claimed,clock.getAsLong());Equipment item=Crafting.craft(value,player,claimed,cleared,inventory.size(),clean);if(item!=null){inventory.add(item);if(item.rarity()==Equipment.Rarity.LEGENDARY)claimed.add("keep:"+item.id());}say("Crafted "+(item==null?Crafting.recipe(value).name():item.name()+(clean?", struck true":""))+".");}
+            case "craft" -> {inTown();boolean clean=Crafting.struck(value,claimed,clock.getAsLong());Equipment item=Crafting.craft(value,player,claimed,cleared,inventory.size(),clean);if(item!=null){inventory.add(item);if(item.rarity()==Equipment.Rarity.LEGENDARY)claimed.add("keep:"+item.id());}say("Crafted "+(item==null?Crafting.recipe(value).name():item.name()+(clean?", struck true":""))+".");if(item!=null)tradeXp(8+Crafting.recipe(value).level()/2);}
             case "objective" -> workObjective();
             case "story_catchup" -> {inTown();int xp=StoryConsequences.catchupXp(player,claimed,cleared);require(xp>0,"Your campaign training is already current.");player.gainXp(xp);say("Campaign training catches up your completed story: +"+xp+" XP.");}
             case "story_choice" -> {inTown();StoryConsequences.choose(value,claimed,cleared);say("The company records your decision: "+value+" the sealed order.");}
@@ -570,6 +570,8 @@ public final class GameSession {
         int e=ArtTiers.echo(claimed,ArtTiers.tier(claimed,PlayerClass.ROGUE),technique,dealt);
         if(e>0)say("Your shadow repeats it for "+enemy.receiveDamage(e,DamageType.TRUE)+".");
     }
+    /** Life outside fights moves the hero on too, at well under half the pace of fighting. */
+    private void tradeXp(int amount){player.gainXp(amount);say("+"+amount+" XP.");}
     /** A Cindergard mechanic going off: shattered embers, sanctity or burning marks. */
     private void cinder(Optional<CinderArts.Burst> burst){
         burst.ifPresent(b->{if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");});

@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 94,
+    "commits": 95,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13247,
-    "testLines": 3059,
+    "linesOfCode": 13249,
+    "testLines": 3069,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Trades teach too",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Gathering, cooking something new and crafting now give a little XP."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1401,6 +1409,11 @@
       "hash": "1b97f2e",
       "date": "2026-12-25",
       "subject": "Crafting, a Deeds book and new dishes"
+    },
+    {
+      "hash": "39703e8",
+      "date": "2026-12-25",
+      "subject": "History: hash"
     }
   ]
 }

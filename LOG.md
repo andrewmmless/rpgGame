@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Trades teach too
+- **By:** Claude Code
+- Hero XP for gathering (4 to 16), the first cooking of each dish (20) and crafted gear (8+).
+- **Checked:** full suite (one test fixed and rerun alone). On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Crafting, a Deeds book and new dishes
 - **By:** Claude Code
 - Crafting: timed strike at the forge (Fine +1, Masterwork +2 from Artisan), maker ranks. Deeds book (14 records, no rewards). Two dishes discovered by holding their ingredients.
