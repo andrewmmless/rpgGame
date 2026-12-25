@@ -5,7 +5,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 ## 2026-12-25 · Path and help readable on a phone
 - **By:** Claude Code
 - Phones (upright or sideways): the path/cultivation screen and help are plain menu screens; desktop keeps the drawn ones.
-- **Checked:** emulated iPhone, Nine Peaks hero. The Cindergard path screen on a phone not looked at. On `main`, not yet on `rework`.
+- **Checked:** emulated iPhone, Nine Peaks hero. Both kingdoms looked at. On `main`, not yet on `rework`.
 
 ## 2026-12-25 · Sideways phone: the strike cue shows
 - **By:** Claude Code
