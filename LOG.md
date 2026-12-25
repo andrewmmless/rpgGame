@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Outgrown foes teach less
+- **By:** Claude Code
+- XP from a foe drops 15% per level past a three-level gap (floor 25%). Coins unchanged. Punching up pays as before.
+- **Checked:** full suite, bot playthroughs included (one reward test's expected values updated). On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Readable menus on a sideways phone
 - **By:** Claude Code
 - Landscape phones: menus open as a thumb-sized sheet (they were about 6px text).

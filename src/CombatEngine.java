@@ -68,7 +68,7 @@ public final class CombatEngine {
     }
     private void win(List<String> events){
         outcome=CombatResult.Outcome.VICTORY;
-        int xp=enemy.rollXpReward(random), coins=enemy.rollCoinReward(random), oldLevel=player.getLevel();
+        int xp=Balance.outgrown(enemy.rollXpReward(random),player.getLevel(),enemy.getLevel()), coins=enemy.rollCoinReward(random), oldLevel=player.getLevel();
         player.addCoins(coins);player.gainXp(xp);
         events.add("Victory! +"+xp+" XP, +"+coins+" coins.");
         if(player.getLevel()>oldLevel)events.add("Level up! Now level "+player.getLevel()+"; maximum health and resource increased.");

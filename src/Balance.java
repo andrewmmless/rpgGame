@@ -13,6 +13,8 @@ public final class Balance {
     /** Route enemy health. Grows with player damage so fights stay 4 to 6 turns at every level; the first levels stay gentle. */
     public static int enemyHealth(int level) { return 28 + 6 * (level - 1) + (int)Math.round(6 * (level - 1) * Math.max(0.0, Math.min(1.0, (level - 6) / 16.0))); }
     public static int enemyXp(int level) { return 10 + 4 * (level - 1); }
+    /** A foe well below you teaches less (15% per level past a three-level grace, never under a quarter), so moving on beats farming. */
+    public static int outgrown(int xp,int playerLevel,int foeLevel){int over=playerLevel-foeLevel-3;return over<=0?xp:Math.max(1,(int)Math.round(xp*Math.max(.25,1-.15*over)));}
     public static int damage(int raw, int defence, DamageType type) {
         if (raw <= 0) return 0;
         return Math.max(1, (int)Math.round(raw * (type == DamageType.TRUE ? 1.0 : 50.0 / (50 + defence))));
