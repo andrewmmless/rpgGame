@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 145,
+    "commits": 146,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Quicker first load",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Animals and passers-by now load just after you arrive, so the world appears sooner."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1098,6 +1090,15 @@
         "world"
       ],
       "text": "On phones, health and goals are now in readable panels with real buttons, upright or sideways. The opening scene and the world map are made for small screens.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Quicker first load",
+      "commit": "79d0948",
+      "tags": [
+        "world"
+      ],
+      "text": "Animals and passers-by now load just after you arrive, so the world appears sooner.",
       "date": "2026-12-25"
     }
   ],
@@ -1835,6 +1836,11 @@
       "hash": "65d8c5d",
       "date": "2026-12-25",
       "subject": "Phone co-op: the status card shows the party fight and the buttons leave room for the pad"
+    },
+    {
+      "hash": "79d0948",
+      "date": "2026-12-25",
+      "subject": "Faster first load: animals and passers-by arrive after the world"
     }
   ]
 }

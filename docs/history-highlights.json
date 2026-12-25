@@ -1046,7 +1046,7 @@
     },
     {
       "title": "Quicker first load",
-      "commit": "HEAD",
+      "commit": "79d0948",
       "tags": [
         "world"
       ],
