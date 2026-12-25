@@ -6,6 +6,8 @@ const Handheld={
   SIGNUP:['title','create'], // before there is a hero: only the menu shows
   ZOOM:1.6, // the walking map is drawn closer, or people are a few pixels tall
   portrait(){return TouchPad.supported()&&innerWidth<=700&&innerHeight>innerWidth;},
+  /** A phone held sideways keeps the full-screen game; only its menus come up as a thumb-sized sheet. */
+  sideways(){return TouchPad.supported()&&innerHeight<=500&&innerWidth>innerHeight;},
   ui(){const g=window.__wf,u=g&&g.scene&&g.scene.getScene('ui');return u&&u.sys.isActive()&&u.hud?u:null;},
   world(){const u=this.ui();return u&&u.scene.manager.getScenes(true).find(s=>this.SCENES.includes(s.sys.settings.key));},
   signup(){const u=this.ui();return !!(u&&u.entries.length&&u.scene.manager.getScenes(true).some(s=>this.SIGNUP.includes(s.sys.settings.key)));},
@@ -53,11 +55,12 @@ const Handheld={
     const on=this.on(),d=this.deck,root=document.documentElement,was=root.classList.contains('handheld');
     // any full-screen overlay drawn by the game (help) needs the whole canvas
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
-    d.hidden=!on||covered;root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden);
+    const sheet=!covered&&this.sideways()&&!!u&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open);
+    d.hidden=(!on||covered)&&!sheet;root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet);root.classList.toggle('deck-sheet',sheet);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');
     if(map&&map.hero){const z=this.portrait()?this.ZOOM:1,c=map.cameras.main;if(c.zoom!==z)c.setZoom(z);}
     if(on!==this.was||was!==this.portrait()){this.was=on;if(u){u.sig='';u.rebuild(true);}}
-    if(!on)return;
+    if(!on&&!sheet)return;
     const fight=!!u.hud.techOn,menu=!fight&&u.entries.length>0;
     const m=d.querySelector('#deck-menu'),play=d.querySelector('#deck-play');
     m.hidden=!menu;play.hidden=menu;

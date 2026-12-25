@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Readable menus on a sideways phone
+- **By:** Claude Code
+- Landscape phones: menus open as a thumb-sized sheet (they were about 6px text).
+- **Checked:** emulated iPhone, sideways and upright. Not on a real phone. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Treasure maps
 - **By:** Claude Code
 - A map every 19th win (none held): 20 possible spots among the world-map sights; dig for coins and materials. New deed.

@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 98,
+    "commits": 99,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13283,
+    "linesOfCode": 13288,
     "testLines": 3082,
     "regions": 4,
     "routes": 12,
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Readable menus on a sideways phone",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Held sideways, menus now open as a full sheet with big buttons."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1439,6 +1447,11 @@
       "hash": "c361516",
       "date": "2026-12-25",
       "subject": "Treasure maps"
+    },
+    {
+      "hash": "1fae386",
+      "date": "2026-12-25",
+      "subject": "History: hash"
     }
   ]
 }

@@ -905,6 +905,14 @@
         "world"
       ],
       "text": "Now and then a beaten foe carries a torn map. Find the place it names, out in the world, and dig."
+    },
+    {
+      "title": "Readable menus on a sideways phone",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Held sideways, menus now open as a full sheet with big buttons."
     }
   ],
   "next": [
