@@ -55,7 +55,7 @@ const Handheld={
     const on=this.on(),d=this.deck,root=document.documentElement,was=root.classList.contains('handheld');
     // any full-screen overlay drawn by the game (help) needs the whole canvas
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
-    const sheet=!covered&&this.sideways()&&!!u&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open);
+    const sheet=!covered&&this.sideways()&&!!u&&!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open);
     d.hidden=(!on||covered)&&!sheet;root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet);root.classList.toggle('deck-sheet',sheet);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');
     if(map&&map.hero){const z=this.portrait()?this.ZOOM:1,c=map.cameras.main;if(c.zoom!==z)c.setZoom(z);}

@@ -945,6 +945,14 @@
         "world"
       ],
       "text": "Rebuild the villages of your kingdom with what you gather. Each village made whole adds a material to every gathering trip."
+    },
+    {
+      "title": "Sideways phone: the strike cue shows",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Gathering and forging on a sideways phone now show the cue instead of hiding it behind the menu."
     }
   ],
   "next": [

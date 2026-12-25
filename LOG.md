@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Sideways phone: the strike cue shows
+- **By:** Claude Code
+- Fixes a bug from the same day: the landscape menu sheet covered the timed strike.
+- **Checked:** emulated sideways iPhone. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Village works
 - **By:** Claude Code
 - Three works per village, funded with timber, ore, fish and coins (Adventure tools > Village works). XP on each; +1 gathered material per rebuilt village, up to two. New deed.
