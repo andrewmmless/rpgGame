@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Faster server replies, and two bugs from the list
+- **By:** Claude Code
+- A solo command now makes 3 database queries instead of 9 (4 when the leaderboard changes). The database is remote, so this cuts
+  the lag on every strike, purchase and quest step. Loading a hero takes 2 instead of 4.
+- Fixed: duels (Vigil, Heart Demon, rivals) no longer show road signs; co-op help on phones names the on-screen buttons.
+- Measured, no change needed: the first load is 1.2 MB, and off-screen map art is already hidden.
+- **Checked:** full suite; the Vigil in a browser (title right, signs gone), before a last one-line change that also hides its campfire. Not measured on the live site or a real phone, and
+  the co-op help text was not opened on a phone.
+
 ## 2026-12-24 · Stats screen: time played and fight records
 - **By:** Claude Code
 - Menu > Stats, per hero: time played, foes, falls, fights, streaks, bosses, damage, dodges, techniques, coins, loot and more.

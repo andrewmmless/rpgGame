@@ -23,15 +23,14 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
    titles, mood music and weather. That branch is far behind, so port by hand and don't merge it. Leave out Fury (overlaps
    Flow) and daily bounties (breaks "no daily timers"), plus the feats that depend on them. Keep the branch until this is done.
 10. **Make the world look good everywhere,** towns a little nicer. A full map redo is allowed.
-11. **Keep reducing loading times.**
+11. **Speed and bug pass, the rest** (Andrew asked 2026-12-25; the first part is in `LOG.md`): the map keeps about 7,000 pictures
+    in its list with about 900 showing, so check it on a real phone; look for more bugs in fights, shops and co-op.
 12. **Class mechanics:** the Taoist's Seals (`docs/NINE_PEAKS_CLASSES.md`), then the four Cindergard ones. After that, the
     Academy and the Wilds (`docs/NEW_AREAS.md`).
 
 ## Found in the 2026-12-23 browser checks
 - **Co-op shows a partner from the other kingdom in your own kingdom's look** (a Taoist appears as a Flamebinder), and a Nine
   Peaks hero sees Cindergard technique names in co-op. The server must send each member's homeland.
-- **Vigil and Heart Demon fights** still show road signs meant for walking ("Back to camp", "Guardian", "Training at the gate").
-- **Co-op help text on phones** still names keys (Space, Shift, W, Tab).
 - **Unwired art:** `bridge-wood-plank-v2` and `bridge-stone-long-v2` (3 cells wide, to lay across rivers).
 
 ## Known problems (reported 2026-12-22, not yet rechecked)

@@ -777,6 +777,15 @@
         "ui"
       ],
       "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more."
+    },
+    {
+      "title": "Quicker fights and shops",
+      "commit": "HEAD",
+      "tags": [
+        "performance",
+        "fixes"
+      ],
+      "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons."
     }
   ],
   "next": [

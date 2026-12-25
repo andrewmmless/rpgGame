@@ -111,11 +111,13 @@ class RouteScene extends Phaser.Scene{
     this.add.rectangle(WW/2,WH/2,WW,WH,BIOME.ov,BIOME.oa).setDepth(30);
     if(area==='CLOUDFOOT_VALLEY')for(let i=0;i<6;i++)this.add.rectangle(WW/2,80+i*110,WW,26,0xffffff,.07+.03*(i%2)).setDepth(31); // mountain mist
     // start sign: walk here and press Enter to return to town
-    this.signX=150;this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
-    this.add.text(this.signX,ROAD0*S-22,'Back to camp',{fontFamily:UFONT,fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(5);
+    const duel=live&&!route.name; // trials, the Vigil, rivals and lessons are not a walk: no road signs
+    this.signX=150;if(!duel)this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
+    if(!duel)this.add.text(this.signX,ROAD0*S-22,'Back to camp',{fontFamily:UFONT,fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(5);
     // stops
     const names=['Departure','Front line','Waystation','Final approach','Guardian'];
     xs.forEach((sx,i)=>{
+      if(duel&&i!==room)return;
       const y=ROAD0*S+S*1.5;
       if(i<room||((game.mode==='OBJECTIVE'||game.mode==='COMPLETE')&&i===room)){this.add.text(sx,y+36,'✔',{fontSize:'26px',color:'#7bff9a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);return;}
       if(i===2){ // waystation: campfire and spring
@@ -130,7 +132,7 @@ class RouteScene extends Phaser.Scene{
       if(boss){ // gate
         for (const x of [sx-130, sx+90]) this.walk.add(x, ROAD0*S+108, 40, 32);
         const g=this.add.graphics().setDepth(4);if(painted)g.setAlpha(0);g.fillStyle(0x2a2230,1).fillRect(sx-130,ROAD0*S-90,40,230).fillRect(sx+90,ROAD0*S-90,40,230).fillRect(sx-130,ROAD0*S-120,260,36);g.lineStyle(3,0xffd24a,1).strokeRect(sx-130,ROAD0*S-120,260,36);
-        this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
+        if(!duel)this.add.text(sx,ROAD0*S-102,route.guardian?'☠ '+route.guardian:'☠ Guardian',{fontFamily:UFONT,fontSize:'17px',color:'#ffd24a',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(6);
       }
       if(i===room&&game.mode==='OBJECTIVE'){
         const esc2=mo&&mo.escort;const prop=this.add.text(sx,y,esc2?'🛒':'✦',{fontSize:esc2?'54px':'60px',color:'#9ad8ff',stroke:'#1a4a7a',strokeThickness:5}).setOrigin(.5).setDepth(8);
@@ -158,7 +160,7 @@ class RouteScene extends Phaser.Scene{
     this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||this.live||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
     // HUD
     const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,4,hudW,game.routeHazard&&!inPeaks()?60:56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
-    const hud=this.add.text(14,128,live&&!route.name?(game.ascension?.inTrial?'Your '+(game.ascension.trial||'trial')+' · inner duel':'Training at the gate'):(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
+    const hud=this.add.text(14,128,live&&!route.name?(game.ascension?.inTrial?'Your '+(game.ascension.trial||'trial')+' · inner duel':game.tutorial?'Training at the gate':game.enemy.name):(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
     this.add.text(14,152,live?(TouchPad.supported()?'⚔ strike · DODGE as the ring closes · pad to move':'Space strike · Shift dodge as the ring closes · WASD move · number keys for techniques'):room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     if(game.routeHazard&&!inPeaks())this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
     {const kids=this.children.list.filter(o=>o.depth===60&&o.scrollFactorX===0&&o.type==='Text');const bottom=Math.max(...kids.map(o=>o.y+o.height),40);const right=Math.max(...kids.map(o=>o.x+o.width),hudW);hudBg.setSize(Math.min(right+12,CW-20),bottom+8-4);}

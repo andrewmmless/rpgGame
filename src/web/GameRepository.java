@@ -40,6 +40,13 @@ public class GameRepository {
     private Row row(String user) {
         return jdbc.query("SELECT version,payload FROM hearthglen.rpg_saves WHERE username=?",(rs,n)->new Row(rs.getLong(1),rs.getString(2)),user).stream().findFirst().orElse(null);
     }
+    private record Account(Row row,long generation,boolean coop) {}
+    /** Everything a request needs, in one trip: the database is remote, so each extra query adds lag to every strike. Call it after the lock. */
+    private Account account(String user) {
+        return jdbc.queryForObject("SELECT s.version,s.payload,COALESCE(g.generation,0),(SELECT COUNT(*) FROM hearthglen.rpg_coop_members m JOIN hearthglen.rpg_coop p ON p.id=m.party_id WHERE m.username=u.username AND p.active=TRUE) "
+            +"FROM hearthglen.rpg_users u LEFT JOIN hearthglen.rpg_saves s ON s.username=u.username LEFT JOIN hearthglen.rpg_slot_state g ON g.username=u.username WHERE u.username=?",
+            (rs,n)->new Account(rs.getString(2)==null?null:new Row(rs.getLong(1),rs.getString(2)),rs.getLong(3),rs.getInt(4)>0),user);
+    }
     private GameSession decode(String text) {
         try {return GameSession.restore(json.readValue(text,GameSave.class),new Random());}
         catch(Exception e){throw new IllegalStateException("Could not read your save. Your stored progress has not been changed.",e);}
@@ -48,11 +55,11 @@ public class GameRepository {
         try {return json.writeValueAsString(game.snapshot());}
         catch(Exception e){throw new IllegalStateException("Could not prepare save.",e);}
     }
-    private Map<String,Object> response(String user,GameSession game,long version) {
-        Map<String,Object> result=new LinkedHashMap<>(game.view());result.put("coopActive",jdbc.queryForObject("SELECT COUNT(*) FROM hearthglen.rpg_coop_members m JOIN hearthglen.rpg_coop p ON p.id=m.party_id WHERE m.username=? AND p.active=TRUE",Integer.class,user)>0);result.put("version",version);result.put("generation",CharacterSlots.generation(jdbc,user));return result;
+    private Map<String,Object> response(Account account,GameSession game,long version) {
+        Map<String,Object> result=new LinkedHashMap<>(game.view());result.put("coopActive",account.coop());result.put("version",version);result.put("generation",account.generation());return result;
     }
     public Map<String,Object> load(String user) {
-        return transactions.execute(status->{SocialStore.lock(jdbc);Row row=row(user);return row==null?Map.of("needsCharacter",true,"generation",CharacterSlots.generation(jdbc,user)):response(user,decode(row.payload()),row.version());});
+        return transactions.execute(status->{SocialStore.lock(jdbc);Account a=account(user);return a.row()==null?Map.of("needsCharacter",true,"generation",a.generation()):response(a,decode(a.row().payload()),a.row().version());});
     }
     public Map<String,Object> create(String user,String name,String className,long generation) {return create(user,name,className,generation,null);}
     public Map<String,Object> create(String user,String name,String className,long generation,String homeland) {
@@ -67,36 +74,36 @@ public class GameRepository {
             try {jdbc.update("INSERT INTO hearthglen.rpg_saves(username,version,payload) VALUES (?,0,?)",user,encode(game));}
             catch(DuplicateKeyException e){throw new IllegalArgumentException("You already have a character. Reload to continue.");}
             scores(user,game,ranked);
-            return response(user,game,0);
+            return response(account(user),game,0);
         });
     }
     public Map<String,Object> command(String user,long expectedVersion,String action,String value,long generation) {
         return transactions.execute(status -> {
-            SocialStore.lock(jdbc);CharacterSlots.validate(jdbc,user,generation);
-            jdbc.queryForList("SELECT username FROM hearthglen.rpg_saves WHERE username=? FOR UPDATE",user);
-            int active=jdbc.queryForObject("SELECT COUNT(*) FROM hearthglen.rpg_coop_members m JOIN hearthglen.rpg_coop p ON p.id=m.party_id WHERE m.username=? AND p.active=TRUE",Integer.class,user);
-            if(active>0)throw new IllegalArgumentException("Leave or finish your co-op party before playing solo.");
-            Row row=row(user);
+            SocialStore.lock(jdbc);Account account=account(user);
+            if(account.generation()!=generation)throw new StaleGameException();
+            if(account.coop())throw new IllegalArgumentException("Leave or finish your co-op party before playing solo.");
+            Row row=account.row();
             if(row==null)throw new IllegalArgumentException("Create a character first.");
             if(row.version()!=expectedVersion)throw new StaleGameException();
-            GameSession game=decode(row.payload());game.command(action,value);
+            GameSession game=decode(row.payload());List<Object> ranking=ranking(game);game.command(action,value);
             int updated=jdbc.update("UPDATE hearthglen.rpg_saves SET payload=?,version=version+1 WHERE username=? AND version=?",encode(game),user,expectedVersion);
             if(updated!=1)throw new StaleGameException();
-            scores(user,game,null);
-            return response(user,game,expectedVersion+1);
+            if(!ranking.equals(ranking(game)))scores(user,game,null); // most strikes change nothing on the leaderboard
+            return response(account,game,expectedVersion+1);
         });
     }
     /** Adds time played. The save version is left alone, so a heartbeat never makes an open tab stale. */
     public Map<String,Object> beat(String user,long generation) {
         return transactions.execute(status -> {
-            SocialStore.lock(jdbc);CharacterSlots.validate(jdbc,user,generation);
-            Row row=row(user);
+            SocialStore.lock(jdbc);Account account=account(user);Row row=account.row();
+            if(account.generation()!=generation)throw new StaleGameException();
             if(row==null)return Map.of();
             GameSession game=decode(row.payload());game.beat();
             jdbc.update("UPDATE hearthglen.rpg_saves SET payload=? WHERE username=? AND version=?",encode(game),user,row.version());
             return game.stats();
         });
     }
+    private static List<Object> ranking(GameSession game) {GameSave s=game.snapshot();return List.of(s.player().level(),s.kills(),s.cleared().size(),s.towerBest());}
     void scores(String user,GameSession game,Boolean ranked) {
         GameSave save=game.snapshot();
         int count=jdbc.update("UPDATE hearthglen.rpg_scores SET character_name=?,player_class=?,level=?,kills=?,bosses=?,tower=? WHERE username=?",
