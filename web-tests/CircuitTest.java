@@ -45,4 +45,20 @@ class CircuitTest {
         System.out.println("Second Circuit wins "+won+"/"+all+" lost"+lost);
         assertTrue(won>=all*3/4,"a careful hero should usually finish: "+won+"/"+all+lost);
     }
+    @Test void theNinePeaksRoadsCanBeWalkedAgainToo(){
+        int won=0,all=0;StringBuilder lost=new StringBuilder();
+        for(PlayerClass type:PlayerClass.values())for(int route=12;route<SubArea.ALL.size();route++){
+            RealTimeFightTest bot=new RealTimeFightTest();GameSession start=NinePeaksTest.disciple(type,route);start.player().setLevel(SubArea.get(route).maxLevel());start.player().setHealth(start.player().getMaxHealth());
+            GameSave s=start.snapshot();Set<String> flags=new HashSet<>(s.claimed());for(int i=12;i<=route;i++)flags.add(SubArea.get(i).key());
+            GameSession g=GameSession.restore(new GameSave(1,s.player(),"TOWN",s.area(),0,0,0,0,0,s.cleared(),flags,s.inventory(),s.equipped(),List.of(),null),new Random(route));g.useClock(()->bot.now);Random r=new Random(route);
+            g.command("circuit",String.valueOf(route));
+            for(int n=0;n<300;n++){String m=g.snapshot().mode();
+                if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))break;
+                switch(m){case "TRAIL"->g.command("continue","");case "OBJECTIVE"->g.command("objective","");case "SHRINE"->g.command("spring","");default->bot.fight(g,.8,r);}
+            }
+            all++;if(g.snapshot().mode().equals("COMPLETE"))won++;else lost.append(" ").append(type).append(":").append(route).append(":").append(g.snapshot().mode());
+        }
+        System.out.println("Second Circuit Nine Peaks wins "+won+"/"+all+" lost"+lost);
+        assertTrue(won>=all*3/4,"a careful disciple should usually finish: "+won+"/"+all+lost);
+    }
 }

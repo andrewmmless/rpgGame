@@ -5,7 +5,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 ## 2026-12-25 · Second Circuit
 - **By:** Claude Code
 - **Second Circuit** (`docs/NEW_AREAS.md` 51): command `circuit`, screen under Adventure tools, one fixed twist per road.
-- **Checked:** full suite, new `CircuitTest` (locked until cleared, each twist winnable, pays once; careful bot 48/48 on Cindergard roads at road level). The Nine Peaks roads have no bot run and nothing was walked by hand. On `main`, not yet on `rework`.
+- **Checked:** full suite, new `CircuitTest` (locked until cleared, each twist winnable, pays once; careful bot 48/48 on Cindergard roads at road level). A careful bot also wins 48/48 on the Nine Peaks roads. Nothing was walked by hand. On `main`, not yet on `rework`.
 
 ## 2026-12-25 · Disciples gather near Cloud Gate
 - **By:** Claude Code
