@@ -5,7 +5,7 @@ Everything the next stage needs, in build order: **A** the Nine Peaks classes, *
 **Do Part 11 first.** Part 11 (`docs/art-packs/PART-11.md`) redoes the small art that made the game look cheap: icons, HUD frames, hit effects and a few characters. Part 12 is drawn in that same house style from the start, so nothing in it will need redoing.
 
 **If ChatGPT can read and push to the repo**, send it:
-> Read `docs/art-packs/STYLE.md` and `docs/art-packs/PART-12.md` in the rpgGame repo on branch `claude/amazing-cannon-q0p743`. Generate every image Part 12 lists, in order, in the house style. Skip any file that already exists under `resources/static/play/art/`. Save each into the folder named. Only add new image files. Pull the latest branch right before each push.
+> Read `docs/art-packs/STYLE.md` and `docs/art-packs/PART-12.md` in the rpgGame repo on branch `main`. Generate every image Part 12 lists, in order, in the house style. Skip any file that already exists under `resources/static/play/art/`. Save each into the folder named. Only add new image files. Pull the latest branch right before each push.
 
 **If it can't reach the repo:** start a new chat, paste the Style block, then one section at a time. Ask for the images one by one and say "next" after each. Put them in the folders named and tell Claude "Part 12 <section> is in".
 
@@ -136,6 +136,19 @@ The player will rent a small home in their capital and furnish it. Folder `resou
 2. Furniture, one transparent PNG each, about 128 to 256 px, same angle, soft contact shadow, for both kingdoms where it makes sense (suffix `-peaks` for the Peaks version): `furn-bed`, `furn-table`, `furn-chair`, `furn-rug`, `furn-chest`, `furn-shelf-books`, `furn-plant`, `furn-lantern`, `furn-weapon-rack`, `furn-cookpot`, `furn-fish-trophy`, `furn-ore-display`, `furn-window-box`, `furn-painting`.
 3. Keepsakes on a shelf, 64×64 each: `keep-ladle` (Mara's), `keep-iron-charm` (Iven's), `keep-pressed-flower` (Nell's), `keep-celadon-cup` (Granny Sook's), `keep-abacus-bead` (Merchant Dal's), `keep-sword-tassel` (Senior Sister Yeon's).
 4. Dish icons, 64×64: `dish-hearth-stew`, `dish-ember-trout`, `dish-wildleaf-tea`, `dish-ginseng-broth`, `dish-pepper-carp`, `dish-cloudmist-tea`.
+
+## I. Combat and clarity upgrades (Andrew, 2026-12-25; do after F, with A)
+Never the look of a cheap mobile gacha game (no gold piles, glare or sparkle) and never a blocky pixel-3D look. Simple,
+clean and well made. Ground, wide backdrops and the lighter HUD are in F; class-art effects are in A2.
+1. `combat/fx-tell-quick.png`, `fx-tell-heavy.png`, `fx-tell-charge.png`: 6-cell strips, the warning above a foe before a
+   blow. Three clearly different shapes as well as colours: an orange spark, a red wedge, a blue gathering ring.
+2. `combat/fx-ground-warning.png`: 6 cells, a soft flat circle filling up on the ground (where a heavy blow will land).
+3. `combat/fx-parry.png` and `fx-break.png`: 6 cells each, a short clash of ink and light; a shell cracking apart.
+4. `combat/fx-finisher-swordsman.png`, `-monk`, `-taoist`, `-assassin`, `-warrior`, `-mage`, `-cleric`, `-rogue`: 10 cells
+   (384 wide), one big clear move each.
+5. `ui/ui-bar-break.png` (empty and full, thin, under the health bar) and `ui/ui-technique-slot.png` (normal, ready,
+   cooling down), large enough to read on a phone.
+6. Fight ground: `tiles/fight-ground-<area>.png`, 1920x256, calm and tileable left to right, one for each backdrop in F4.
 
 ## E. Rework notes for later packs
 - The palm hero (`hero-palm-*`) is retired as a player class; it can become the Nine Peaks master NPC at the Academy.

@@ -851,6 +851,14 @@
         "combat"
       ],
       "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts."
+    },
+    {
+      "title": "Heaven's Ladder",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen."
     }
   ],
   "next": [

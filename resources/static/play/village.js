@@ -54,9 +54,9 @@ class VillageScene extends TownScene{
       (L.wares||[]).forEach((x,i)=>{html+=b('t-w'+i,esc(x.name)+' · '+x.merit+(x.owned?' · ✓':''),x.owned||(L.merit||0)<x.merit||!town,false).replace('<button ','<button data-desc="'+esc(x.text)+'" ');binds.push(['t-w'+i,()=>this.act('treasury',x.id,x.name+'.')]);});
       html+=b('t-back','← Sect Hall',false,false);binds.push(['t-back',()=>this.showPanel('velder')]);}
     else if(id==='vyard'){const D=(C.life||{}).ladder||{};
-      html=head('Training Yard','Old Master Lim',D.champion?'Champion of the yard. Exhibition bouts keep you honest.':'Five bouts, five sects. Win them in order. Nobody dies on my sand.');
-      html+='<p><small>Rounds won: '+(D.won||0)+'/'+(D.rounds||5)+' · Next: '+esc(D.next||'')+'. Health and potions are given back after each bout.</small></p>';
-      html+=b('t-lad',(D.champion?'Exhibition bout':'Step onto the sand')+' →',!D.open||!town);if(!D.open)html+='<p><small>The yard takes fighters from stage 5.</small></p>';
+      html=head('Training Yard','Old Master Lim',D.heavenOpen?'The yard is yours. Now climb: every rank of Heaven\'s Ladder is stronger than the last.':D.champion?'Champion of the yard. Exhibition bouts keep you honest. Heaven\'s Ladder opens at level 40.':'Five bouts, five sects. Win them in order. Nobody dies on my sand.');
+      html+='<p><small>Rounds won: '+(D.won||0)+'/'+(D.rounds||5)+(D.heavenOpen?' · Heaven\'s Ladder rank '+(D.heaven||0):' · Next: '+esc(D.next||''))+'. Health and potions are given back after each bout.</small></p>';
+      html+=b('t-lad',(D.heavenOpen?'Climb to rank '+((D.heaven||0)+1):D.champion?'Exhibition bout':'Step onto the sand')+' →',!D.open||!town);if(!D.open)html+='<p><small>The yard takes fighters from stage 5.</small></p>';
       binds.push(['t-lad',()=>this.act('ladder','','')]);}
     else if(id==='vgate'){
       const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks');

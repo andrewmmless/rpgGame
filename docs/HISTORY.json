@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 112,
+    "commits": 115,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12823,
-    "testLines": 2797,
+    "linesOfCode": 12843,
+    "testLines": 2931,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -354,6 +354,14 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
+    },
+    {
+      "title": "Heaven's Ladder",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1463,6 +1471,21 @@
       "hash": "2041f6e",
       "date": "2026-12-25",
       "subject": "Nine Peaks: named moves and ultimates"
+    },
+    {
+      "hash": "00d7a95",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
+    },
+    {
+      "hash": "f4df185",
+      "date": "2026-12-25",
+      "subject": "Tests: bots walk all twelve Nine Peaks routes"
+    },
+    {
+      "hash": "da64f28",
+      "date": "2026-12-25",
+      "subject": "Tests: every side story and hidden cave can be finished"
     }
   ]
 }

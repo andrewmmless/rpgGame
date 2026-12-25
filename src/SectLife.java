@@ -9,7 +9,7 @@ import java.util.*;
  */
 public final class SectLife {
     private SectLife(){}
-    public static final int LADDER_ROUNDS=5,QI_INSIGHT=4,FOUNDATION_PERCENT=15;
+    public static final int LADDER_ROUNDS=5,QI_INSIGHT=4,FOUNDATION_PERCENT=15,HEAVEN_LEVEL=40,CONCLAVE_EVERY=5;
 
     public record Task(String id,String name,String text,int route,int wins,int merit,int coins){}
     public static final List<Task> TASKS=List.of(
@@ -94,6 +94,19 @@ public final class SectLife {
     /** Heart Demon health multiplier; uses up a held Foundation Pill. */
     public static double trialHealth(Set<String> flags){return flags.remove("np:pill:foundation")?1-FOUNDATION_PERCENT/100.0:1;}
 
+    /** Heaven's Ladder: what a yard champion of level 40 climbs, one rank per win, without end. */
+    public static int heaven(Set<String> flags){return value(flags,"heaven");}
+    static boolean heavenOpen(Player p,Set<String> flags){return ladder(flags)>=LADDER_ROUNDS&&p.getLevel()>=HEAVEN_LEVEL;}
+    private static boolean conclave(int rank){return rank%CONCLAVE_EVERY==0;}
+    private static String heavenName(int rank){return conclave(rank)?"Conclave Elder":LADDER.get((rank-1)%LADDER.size()).name();}
+    /** Strength comes from the rank alone, never from the challenger, so growing stronger really does carry you higher. */
+    static Enemy heavenFoe(int rank){
+        int level=Math.min(Balance.MAX_LEVEL,HEAVEN_LEVEL+(rank-1)*2);
+        int health=(int)(Balance.enemyHealth(level)*(conclave(rank)?2.2:1.7)*(1+.12*(rank-1)));
+        int attack=(int)((9+2*(level-1))*(1+.1*(rank-1))*(conclave(rank)?1.15:1));
+        return new Enemy(heavenName(rank),level,health,attack,3+level/2,0,0,0,0).asBoss();
+    }
+
     public static boolean ladderActive(Set<String> flags){return flags.contains("np:bout");}
 
     /** Starts the next ladder bout (or an exhibition bout against the champion once you hold the yard). */
@@ -103,18 +116,24 @@ public final class SectLife {
         CoopDungeon.require(!p.isDead(),"Rest first.");
         int r=Math.min(LADDER_ROUNDS-1,ladder(flags));
         flags.add("np:bout");set(flags,"ladder_hp",p.getHealth());set(flags,"ladder_res",p.getResource());set(flags,"ladder_pot",p.getPotions());
+        if(heavenOpen(p,flags)){flags.add("np:ladder_heaven:1");return heavenFoe(heaven(flags)+1);}
         Rival rv=LADDER.get(r);int level=Math.max(1,Math.min(Balance.MAX_LEVEL,p.getLevel()));
         return new Enemy(rv.name(),level,(int)(p.getMaxHealth()*(0.9+0.15*r)),(int)(p.getAttackPower()*(0.7+0.08*r)),3+level/2,0,0,0,0).asBoss();
     }
-    public static String ladderLine(Set<String> flags){return LADDER.get(Math.min(LADDER_ROUNDS-1,ladder(flags))).line();}
+    public static String ladderLine(Set<String> flags){if(value(flags,"ladder_heaven")>0){int n=heaven(flags)+1;return "Heaven's Ladder, rank "+n+(conclave(n)?". The sect elders gather to watch: a conclave match.":". The bell rings once.");}return LADDER.get(Math.min(LADDER_ROUNDS-1,ladder(flags))).line();}
 
     /** Ends a bout: restores health, resource and potions; first wins pay merit and coins. */
     public static List<String> endLadder(Player p,Set<String> flags,boolean won){
-        int hp=value(flags,"ladder_hp"),res=value(flags,"ladder_res"),pot=value(flags,"ladder_pot"),r=ladder(flags);
+        int hp=value(flags,"ladder_hp"),res=value(flags,"ladder_res"),pot=value(flags,"ladder_pot"),r=ladder(flags);boolean sky=value(flags,"ladder_heaven")>0;
         flags.removeIf(f->f.equals("np:bout")||f.startsWith("np:ladder_"));
         p.clearStatuses();p.setHealth(Math.max(1,hp));p.setResource(res);p.setPotions(pot);
         List<String> out=new ArrayList<>();
         if(!won){out.add("You are carried off the sand. Bruised pride only: health, resource and potions are restored.");return out;}
+        if(sky){
+            int n=heaven(flags)+1,merit=conclave(n)?20:8,coins=40+n*5;
+            set(flags,"heaven",n);set(flags,"merit",merit(flags)+merit);p.addCoins(coins);HeroStats.max(flags,"heaven",n);
+            out.add("Rank "+n+" of Heaven's Ladder is yours: +"+merit+" merit, +"+coins+" coins.");return out;
+        }
         Rival rv=LADDER.get(Math.min(LADDER_ROUNDS-1,r));out.add(rv.win());
         if(r>=LADDER_ROUNDS){set(flags,"merit",merit(flags)+5);out.add("Exhibition bout: +5 merit.");return out;}
         int merit=10+5*r,coins=15+10*r;set(flags,"ladder",r+1);set(flags,"merit",merit(flags)+merit);p.addCoins(coins);
@@ -130,7 +149,7 @@ public final class SectLife {
         m.put("tasks",TASKS.stream().map(x->Map.of("id",x.id(),"name",x.name(),"text",x.text(),"merit",x.merit(),"coins",x.coins(),"open",SubArea.get(x.route()).unlocked(flags,cleared))).toList());
         m.put("wares",WARES.stream().map(x->Map.of("id",x.id(),"name",x.name(),"text",x.text(),"merit",x.merit(),"owned",flags.contains("np:manual:"+x.id())||x.id().equals("foundation_pill")&&flags.contains("np:pill:foundation")||x.id().equals("qi_pill")&&flags.contains("np:qi"))).toList());
         int r=ladder(flags);
-        m.put("ladder",Map.of("won",r,"rounds",LADDER_ROUNDS,"next",LADDER.get(Math.min(LADDER_ROUNDS-1,r)).name(),"champion",r>=LADDER_ROUNDS,"open",p.getLevel()>=Cultivation.SECT_LEVEL));
+        m.put("ladder",Map.of("won",r,"rounds",LADDER_ROUNDS,"next",LADDER.get(Math.min(LADDER_ROUNDS-1,r)).name(),"champion",r>=LADDER_ROUNDS,"open",p.getLevel()>=Cultivation.SECT_LEVEL,"heaven",heaven(flags),"heavenOpen",heavenOpen(p,flags)));
         return m;
     }
 }

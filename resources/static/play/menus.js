@@ -270,6 +270,7 @@ const SCREENS={
       ['Potions drunk',n(s.potions),'Bottoms up.'],
       ['Coins earned',n(s.earned),'Spent: '+n(s.spent)+'.'],['Loot found',n(s.loot),'Legendary: '+n(s.legendary)+'.'],
       ['Expeditions',n(s.expeditions),'Times you set out.'],['Co-op clears',n(s.coop),'Dungeons finished together.'],
+      ...(s.heaven?[['Heaven\'s Ladder','rank '+n(s.heaven),'Your best climb.']]:[]),
       ['Gathering trips',n(s.gathered),'Meals cooked: '+n(s.cooked)+'. Items crafted: '+n(s.crafted)+'.']];
     let h='<h2>Stats</h2><p>Everything but foes and falls is counted from '+since+'.</p>';
     rows.forEach((r,i)=>{h+=BTN('sr'+i,r[0]+': '+r[1],{desc:r[2]});});

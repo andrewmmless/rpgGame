@@ -162,3 +162,68 @@ Done so far: Part 11 art, the names, and the Swordsman, Assassin and Monk mechan
 ### 10. The Gate Lands
 49. (M) Design doc first, from the three finished ladders.
 50. (L) The first Gate region and its trial.
+
+### 11. Long play (Andrew, 2026-12-25: "play a super great amount of time without getting bored")
+
+More story alone runs out. What lasts is a loop where each session is a bit different and always moves a visible goal. No
+daily chores, energy gates, extra currencies or required grinding; a careful first playthrough stays as it is.
+Aim (a guess to check against the Stats screen): 10 to 15 hours now, 40 to 80 with this section.
+
+**First, because it reuses what exists**
+51. (M) Second Circuit: every cleared road can be walked again, tougher, with one stated twist (swift foes, poisoned
+    ground, two elites). Better drops.
+52. (L) Endless Tower floors that change each climb: a random room type, a twist, and a choice of one boon out of three
+    that lasts until you leave.
+53. (M) Named treasures: each has one special effect that changes how you play, a known source and visible progress toward
+    a sure drop.
+54. (M) Deeds book: foes, bosses, manuals, dishes and caves found, with titles and looks as rewards (never power).
+
+**Then new things to chase**
+55. (M) A home to furnish with trophies from 53 and 54.
+56. (M) Companions and pets (the Wilds builds the first).
+57. (L) Secret realms: short hand-made dungeons with one puzzle or gimmick each, one added at a time.
+58. (M) Weekly challenge: the same seeded climb for everyone, with a best score. Optional, nothing lost by skipping.
+
+**With another player**
+59. (M) A second multi-room dungeon, then one more per kingdom.
+60. (S) Friendly duels.
+
+**A world that moves**
+61. (M) Seasons that change roads, foes and market stock.
+62. (L) Towns that rebuild from your choices.
+63. (M) Townsfolk daily routines and short events on the road.
+
+**Check as it goes**
+64. (S) After each group, have Andrew or a friend play a week and read the Stats screen. Keep what they return to; cut what
+    they skip.
+
+Order: kingdom three comes first (tasks 41 to 48), except 51 to 54, which can go in before the Wilds because they make the
+two finished kingdoms last.
+
+
+### 12. Things to do besides fighting (Andrew, 2026-12-25)
+
+Cooking, gathering, crafting, mounts, townsfolk bonds and a guild house already exist but are shallow. Deepen those
+first. Everything here is optional, pays in looks, comfort or story (not required power), and uses the same coins.
+
+**Deepen what exists**
+65. (M) Cooking: recipes found in the world, favourite dishes of townsfolk, a feast for the guild house.
+66. (M) Gathering: each region has rare finds with their own timing trick.
+67. (M) Crafting: make looks and furnishings; dyes for clothes.
+68. (L) Bonds: each main townsperson gets a short story that opens in steps and changes their town.
+
+**Explore**
+69. (M) Treasure maps and riddles that point to places already on the map.
+70. (M) Fishing, with a different catch for water, season and time.
+71. (M) Mount races on the roads, with best times.
+
+**Build something of your own**
+72. (L) Home and guild house you furnish, with visitors (extends 55).
+73. (L) Sect or order of your own: recruit a few disciples or squires, send them on errands, watch them grow.
+74. (M) Restore a ruined village with materials and favours; it opens shops and stories.
+
+**Play in town**
+75. (L) An original board game of the two kingdoms, played against townsfolk and friends, no wagers.
+76. (M) Festivals: a few days each season with their own small games and foods.
+
+First picks: 68, 69, 72 and 70. They give the most reasons to come back for the least new art.

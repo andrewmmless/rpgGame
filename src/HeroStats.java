@@ -27,7 +27,7 @@ final class HeroStats {
         Map<String,Object> v=new LinkedHashMap<>();
         for(String n:List.of("since","millis","won","lost","fled","streak","beststreak","bosses","elites","damage","biggest","taken",
                 "dodges","perfect","counters","staggers","charged","techniques","potions","earned","spent","loot","legendary",
-                "expeditions","coop","gathered","cooked","crafted"))v.put(n,get(flags,n));
+                "expeditions","coop","gathered","cooked","crafted","heaven"))v.put(n,get(flags,n));
         String favourite="";long most=0;
         for(String f:flags)if(f.startsWith(PREFIX+"tech.")){int cut=f.lastIndexOf(':');long n=Long.parseLong(f.substring(cut+1));String id=f.substring(PREFIX.length()+5,cut);
             if(n>most||n==most&&id.compareTo(favourite)<0){most=n;favourite=id;}}

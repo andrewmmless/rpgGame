@@ -34,3 +34,41 @@ Enemy types that favour a kind of move in real-time fights (armoured: pierce; sh
 
 ## Deliberately left out
 Toggles, channeling, summons, twelve martial paths, hidden elemental maths, many keybinds, training-dummy grinding. They are in the ideas file if we ever want them.
+
+## Next system: Read, Break, Finish (2026-12-25, to build)
+
+**Andrew (2026-12-25):** it must feel super fun and not be a headache when grinding; no trial needed first. So: ordinary
+foes stay quick and relaxed (break in a few hits, finisher ends it; no tell ever has to be answered), elites and bosses use
+the full system, and a setting switches back to today's fights.
+
+**Feel is a requirement (Andrew, 2026-12-25: "good to use, clean, responsive and nice"):** a press shows on screen at once,
+before the server answers, and a press made slightly early is remembered; tells read at a glance on a phone (colour plus
+shape, for colour-blind players); nothing covers the fighters; every parry, break and finisher has its own sound, short
+freeze and shake; no new menus. Test with a slow connection.
+
+**Why fights feel flat:** every blow has the same answer (dodge when the ring closes), strike is pressed nonstop, and where
+you stand hardly matters.
+
+**Borrowed ideas:** Sekiro (a break bar that rewards good defence), Punch-Out!! (read the tell, pick the answer), Hades
+(marked ground, a dash that matters), Octopath Traveler (each foe has a weakness that breaks it faster).
+
+**The system, on the same three buttons:**
+
+| The foe shows | Your answer | Reward |
+|---|---|---|
+| Orange flash: quick blow | Strike just before it lands (parry), or dodge | Parry fills the break bar a lot |
+| Red flash: heavy blow | Dodge (cannot be parried) | Counter, some break |
+| Blue glow: gathering power | Charged strike or a technique to interrupt | Big break, the move is cancelled |
+| Marked ground | Walk or dash out | Free hits while it recovers |
+
+- **Break bar** on every foe (today's boss shield grows into it). Full: the foe drops for 3 seconds and you land a
+  **finisher**, one per class, using the class art's look.
+- **Foe families** want different answers: armoured (break with charged hits), swift (parry), caster (interrupt).
+- **Bosses** have two phases with their own patterns.
+- **Co-op:** one breaks, both finish together for more.
+- **Unchanged:** Flow, techniques, ultimates, class mechanics. No new buttons.
+- **Simple is never worse:** dodging and striking still wins; reading just wins faster.
+- **Lag:** the parry window is as wide as today's dodge window (about 450 ms), so a slow connection is not punished.
+
+**Build order:** (1) one boss with all four tells, to try on a phone; (2) if it is more fun, all foes and the break bar;
+(3) families, boss phases, co-op. Stop after step 1 if it is not clearly better.

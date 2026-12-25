@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Heaven's Ladder; plans for combat, long play and things to do
+- **By:** Claude Code
+- A training-yard champion of level 40 now climbs Heaven's Ladder: one rank per win, each foe stronger, a conclave match
+  every fifth, best rank on the Stats screen. A careful bot stops between ranks 27 and 34.
+- Written, not built: a new combat system (`docs/COMBAT.md`), long play and non-combat content (`docs/NEW_AREAS.md` 11, 12).
+- **Checked:** full suite with `HeavensLadderTest`. The yard panel was not looked at in a browser.
+
 ## 2026-12-25 · Side stories and caves can all be finished
 - **By:** Claude Code
 - New `SideContentTest`: all 21 side stories are played on their roads and handed in, and all four hidden caves are won at
