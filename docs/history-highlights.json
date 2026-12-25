@@ -873,6 +873,14 @@
         "world"
       ],
       "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
+    },
+    {
+      "title": "Cindergard class abilities",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Holy Knights swear an oath, Flamebinders shatter embers, Priests store light, Inquisitors stack marks and burn them. No new buttons."
     }
   ],
   "next": [

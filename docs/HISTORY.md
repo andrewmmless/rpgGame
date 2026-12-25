@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 86
+- commits: 90
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 13054
-- testLines: 2978
+- linesOfCode: 13156
+- testLines: 3012
 - regions: 4
 - routes: 12
 - classes: 4
@@ -75,6 +75,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
+- ****: Cindergard class abilities. Holy Knights swear an oath, Flamebinders shatter embers, Priests store light, Inquisitors stack marks and burn them. No new buttons.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -131,6 +132,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `c7af007` 2026-12-25 Cindergard class abilities: oath, kindling, sanctity, marks (full suite still running)
+- `5f1a804` 2026-12-25 Render builds skip tests; run them before pushing to rework [skip render]
+- `bb221a2` 2026-12-25 Rule: Render build minutes [skip render]
+- `41815a5` 2026-12-25 History: hash
 - `ceb4d34` 2026-12-25 What's worth doing
 - `64e5ca7` 2026-12-25 Decision: push tested work and report errors
 - `19bd03f` 2026-12-25 History: hash

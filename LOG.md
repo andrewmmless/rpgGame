@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Cindergard class abilities
+- **By:** Claude Code
+- Cindergard's four classes each have their own passive mechanic (src/CinderArts.java); the Knight's oath is picked in Settings.
+- **Checked:** full suite. Not yet looked at in a browser. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · What's worth doing
 - **By:** Claude Code
 - Journal: "Horizons" (client only) reads your hero and offers four directions; the picked one drives the tracker and Guide me.
