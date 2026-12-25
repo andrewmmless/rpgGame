@@ -87,7 +87,7 @@ final class RealTime {
     static void set(Set<String> flags,String key,long value){String p="rt:"+key+":";flags.removeIf(f->f.startsWith(p));flags.add(p+value);}
     static void clear(Set<String> flags){flags.removeIf(f->f.startsWith("rt:"));}
     /** A fight left alone restarts its timers, but keeps what the player earned or spent: Flow, the boss shield and the used ultimate. */
-    private static final List<String> KEEP=List.of("rt:flow:","rt:shield:","rt:shieldInit:","rt:ult:","rt:art");
+    private static final List<String> KEEP=List.of("rt:flow:","rt:shield:","rt:shieldInit:","rt:ult:","rt:art","rt:brk");
     static void restartClock(Set<String> flags){flags.removeIf(f->f.startsWith("rt:")&&KEEP.stream().noneMatch(f::startsWith));}
     private static long left(Set<String> flags,String key,long plus,long now){long t=get(flags,key);return t==0?0:Math.max(0,t+plus-now);}
 
@@ -157,7 +157,7 @@ final class RealTime {
         v.put("window",rule(area).window());v.put("rule",rule(area).text());
         v.put("working",flags.contains("rt:work"));
         v.put("wave",RouteHazard.value(flags,"wave",0));
-        v.put("combo",get(flags,"combo"));v.put("intent",get(flags,"intent"));v.put("seals",seals(flags));v.put("blades",ArtTiers.blades(flags));v.put("sword",ArtTiers.swordStrikes(flags));v.put("hidden",flags.contains("rt:hidden"));
+        v.put("combo",get(flags,"combo"));if(BreakSystem.on(flags)){v.put("brk",BreakSystem.meter(flags));v.put("brkMax",BreakSystem.max(enemy));v.put("down",BreakSystem.down(flags));}v.put("intent",get(flags,"intent"));v.put("seals",seals(flags));v.put("blades",ArtTiers.blades(flags));v.put("sword",ArtTiers.swordStrikes(flags));v.put("hidden",flags.contains("rt:hidden"));
         return v;
     }
 }
