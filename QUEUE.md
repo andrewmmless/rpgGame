@@ -3,13 +3,12 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **The long build is paused until Andrew asks.** The last chat was closed 2026-12-25. On "start", follow the normal rule in
-  `AGENTS.md`: recommend one next step (combat stage 1) and wait.
-  - **Only if Andrew says "keep going" / "don't stop" in that chat:** work down the order below without waiting for OKs, never
-    ask to push, keep working during test runs (use a separate `git worktree`), set up an hourly scheduled task into that chat
-    (the old one, `trig_01G38ay7dDVJcyt57BScicrG`, is disabled), and keep a short "while you were away" summary in the chat.
-    Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
-  - Answer Andrew in short plain words.
+- **Non-stop build (Andrew, 2026-12-25: "do NOT stop or ask", for the next 2 days).** Claude Code,
+  `claude/funny-heisenberg-1rb16p`. Work down the order below. Two scheduled tasks wake that chat at :07 and :37
+  (`trig_01Pe38ZBN27LgW9H25C9JXFN`, `trig_01WVbNoNroikhz8SdTz2DTWB`); turn both off when Andrew stops the build.
+  Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
+  Answer Andrew in short plain words.
+- **Combat stage 1** (order item 1).
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -20,15 +19,58 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
    calmer background and clearer technique buttons; effects need painted art (Part 12 A2 and I).
 4. **Three kingdoms** (Claude recommended stopping at three), then Academy and Gate Lands.
 
+### Said 2026-12-25 (during the non-stop build)
+- "I wanna ramp up content make more stuff outside of fighting since it's almost like a life sim for whatever world you
+  pick. I want to improve and optimize not only fighting but movement and all other aspects of the game more tasks more
+  content to play through but also not drag as a game or be boring keep in mind I wanna have a long term playability with
+  enough stuff throughout to keep playing but NOT make it overly grinding or make a bunch of side quests I honestly hate
+  quests and like sandboxes but also need enough direction to know what you're doing"
+
+- "I don't want it to be too easy and wipe everything nor too hard like Elden ring think of a balanced system even kinda
+  like pokemon (if you think it's a good idea) like where it's medium hard but you can spend the time to overlevel and
+  progress easier but it will be more time since you're hunting unoptimally but make sure it's NOT boring"
+  Plan: medium by default; levelling past a wall is possible but slower (weaker foes pay less); check XP by level gap and
+  boss win rates at under, on and over level with bots; some XP from non-fight activities.
+
+- "I think our other areas are kinda weak (I haven't looked in over 2 days) and can be improved I wanna improve systems for
+  other things besides combat almost like overgeared manhwa but I wanna keep the playthrough true to the area you start in
+  like murim isn't gonna be shooting guns etc"
+
+- "I think we should overhaul attacks to make the different areas and classes play different without having 1 billion moves
+  and weapons that get confusing maybe even do add certain weapons that do better against certain things etc"
+
+- "Just like make it a full in depth game not just a fighting sim etc"
+- "Queue buying property like houses and stuff and animal crossing feel to decorate low priority maybe also a storage for
+  your items and add like things since it's not realistic to carry everything on you always etc. upgraded bags etc you know
+  all small stuff like that think of more things" (low priority)
+- "Also make sure names of towns etc isn't corn ball names important should feel realistic but not too hard to understand"
+- "Also I'm still not a huge fan of this long strip of road they have and the enemy 2 feet in front with nothing behind"
+- "You don't have to rename everything only if it's bad and should make sense for the rest"
+
+- "Also when someone plays they shouldn't have to be taught all the combat system etc form someone else should learn in the
+  game / be natural as well" (fight prompts done; apply the same to every new system)
+
 ### Order of work
-1. **Combat stage 1.** A first server draft (`src/BreakSystem.java`, parry, break bar, finisher, interrupt) is commit
-   `fe4ce2f` on `origin/claude/sharp-clarke-r5debz`, not on `main`. It makes mashing too strong: the Heart Demon test
-   fails (a strike-only bot wins 6 of 12, limit 3). Fix that first. Left: that fix, client (tell colours and shapes,
-   break bar, finisher look, instant feedback, a setting to switch back: flag `fight:plain` has no command yet), balance,
-   then co-op, foe families and boss phases.
-2. Long build tasks 11 onward in `docs/NEW_AREAS.md`; 51 to 54 and 65 to 76 as noted there. 41 to 48 bring the Wilds.
-3. Open from earlier tasks: 1 loading; 3 village and dungeon screens on a phone; class art and named moves in co-op; a
-   balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in a browser.
+The plan and its reasons: section 13 of `docs/NEW_AREAS.md` (numbers below are its tasks).
+1. **Combat stage 1:** server and fight screen (from `fe4ce2f`, mashing fixed). Then class rhythms, three weapon types and foe families (end of `docs/COMBAT.md`), boss phases, co-op.
+1b. **Names:** review every town, place and key name (realistic, easy to say); apply `docs/NAMES_REWORK.md`, display names only.
+1c. **Fight and road scene:** a real place with depth: foe stands back and rushes in, scenery behind and in front, no
+   flat tiled strip.
+2. **Look at every region, town and screen** in a browser; list what is weak and fix the worst first.
+2b. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts (the Faith path itself is built).
+3. **Movement and speed:** run and dash outside fights, tap to walk, quick travel, touch, loading and frame time.
+4. **Direction:** Horizons panel, Deeds book, bestiary.
+5. **Crafts, Overgeared style,** true to each homeland: timing at the work, maker ranks, named pieces.
+6. **Life:** fishing, rare gathering, cooking discoveries, a home.
+7. **People and places:** routines, townsfolk stories without errands, treasure riddles, restoring a village.
+8. **Balance pass:** boss win rates by level gap, XP per activity, both kingdoms.
+9. **Replayable fights:** Second Circuit, Tower twists, named treasures, secret realms.
+10. **More to own:** pets, mounts, your own sect or order, festivals, board game, seasons.
+11. **Low priority, small life things** (section 13 of `docs/NEW_AREAS.md`): property to buy and decorate, storage, bags.
+12. **Deeper kingdoms:** tasks 11 to 24. Then the Academy, data-driven kingdoms, the Wilds (needs art), the Gate Lands.
+- Still open from earlier tasks, fitted in where they belong: 3 village and dungeon screens on a phone; class art and named
+  moves in co-op; a balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in
+  a browser.
 
 ### Done in the old chat (all live)
 Handheld mode, faster map start, Taoist Seals, class art tiers, named moves and ultimates, Nine Peaks bot play-test, side
@@ -66,7 +108,8 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
   river yet. They go in with the rivers in `docs/KINGDOM_MAP.md`.
 
-## Waiting on art (`docs/art-packs/PART-12.md`)
+## Waiting on art (`docs/art-packs/PART-12.md`, then `PART-13.md`)
+- Part 13 (in parts 13A to 13F): weapons, crafts, fishing and gathering, foe badges, running, guide icons. Nothing waits on it.
 - Section F redesigns first: roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter.
 - Wide fight backdrops; today they repeat as mirrored copies.
 - A home to furnish (section G).

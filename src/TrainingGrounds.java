@@ -6,7 +6,7 @@ import java.util.Scanner;
 // ==========================================================
 // A safe way to earn XP with zero risk of dying — meant for a
 // fresh level 1 character to get a level or two under their
-// belt before wandering into Whispering Woods half-dead.
+// belt before wandering into the King’s Forest half-dead.
 //
 // It's a Simon Says-style combo game: the trainer calls out a
 // sequence of moves, it gets printed once, and you have to

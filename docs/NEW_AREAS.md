@@ -228,3 +228,60 @@ first. Everything here is optional, pays in looks, comfort or story (not require
 76. (M) Festivals: a few days each season with their own small games and foods.
 
 First picks: 68, 69, 72 and 70. They give the most reasons to come back for the least new art.
+
+## 13. The plan now: a sandbox life sim (2026-12-25)
+
+Andrew wants a life in whichever kingdom you pick: long to play, never a grind, no pile of side quests, enough direction to
+know what to do. This section sets the order; the task numbers above stay as the detail.
+
+**Rules for everything new**
+- **You choose.** Activities are there to do at will. No quest chains, checklists, daily chores or timers.
+- **Direction without quests.** A short "Horizons" panel (and map pins) reads your hero and shows three things worth doing
+  now: your next step in power, something near you to find or gather, and a collection or project close to done. Pin one or
+  ignore it. It hands out nothing by itself.
+- **Every activity feeds something you can see:** your hero (some XP, medium amounts), your home, your collections, a
+  townsperson or your town. No activity is required, and none beats fighting and everything else at once.
+- **Fresh, not longer.** New kinds of thing to do and twists on old places, never bigger numbers to farm.
+
+**Crafts, in the spirit of Overgeared (Andrew, 2026-12-25)**
+- A craft is a second path: rank up as a maker, learn recipes and materials in the world, make pieces that carry your name,
+  and be known for it (townsfolk react, commissions you may take or leave, display at home).
+- Quality comes from your materials and your timing at the work, never from a random failure.
+- True to the homeland: Nine Peaks forges sect weapons, refines pills and inks talismans; Cindergard smiths arms, blesses
+  relics and brews from herbs; the Wilds carve bone, horn and hide. Nothing foreign to the world.
+- Crafted gear is a sidegrade to found gear, so fighters are never forced to craft.
+
+**Balance (like Pokemon: medium, and you may overlevel)**
+- On level, a careless player can lose a boss and a careful one wins. No auto-scaling.
+- Spending time to outlevel a wall works. Foes far below you pay less, so moving on is faster than farming.
+- Activities outside fights pay enough XP to matter for someone who prefers them, about half the rate of fighting.
+- Bots check boss win rates at three levels under, on level and three over, and the XP rate of each activity.
+
+**Order**
+0. **Look first:** screenshot every region, town and screen for all homelands, list what looks or plays weak, fix the worst
+   along the way.
+1. **Fight feel:** Read, Break, Finish (`docs/COMBAT.md`), then foe families (25) and boss phases.
+2. **Movement and speed:** run and dash outside fights, tap or click to walk there, quick travel between towns you know,
+   smoother touch controls, faster loading (1) and frame time in the big towns.
+3. **Direction:** the Horizons panel, then the Deeds book (54) and bestiary (30).
+4. **Crafts:** forge and pill or relic work with timing, maker ranks, named pieces (builds on tasks 12, 29, 67).
+5. **Life, first set:** fishing by water, season and time (70), rare gathering finds (66), cooking discoveries (65), a home
+   you furnish (55, 72).
+6. **People and places:** town routines and road events (18, 63), townsfolk stories that open by spending time with them,
+   not by errands (68), treasure maps and riddles (69), restoring a village (74).
+7. **Balance pass:** the checks above, both kingdoms.
+8. **Replayable fights:** Second Circuit (51), Endless Tower twists (52), named treasures (53), secret realms (57).
+9. **More to own:** pets and mounts (56, 71), your own sect or order (73), festivals (76), the board game (75), seasons (61).
+10. **Deeper kingdoms:** tasks 11 to 24 (library ranks, pills, the map, the villages, Cindergard class arts).
+11. **Bigger steps:** the Academy (31 to 34), data-driven kingdoms (41, 42), the Wilds (43 to 48, needs art), the Gate Lands.
+Comfort items (35 to 40) go in between, when a change nearby makes them cheap.
+
+**Small life things (Andrew, 2026-12-25, low priority; ideas beyond his are Claude's)**
+- **Property:** buy a room, then a house, a plot or a shop stall in towns you like. Decorate freely (Animal Crossing feel):
+  place, turn and move furniture; friends can visit.
+- **Storage and bags:** carried space is limited but generous; a chest at home and in town banks; bags upgrade with coins or
+  crafting. Migration keeps everything a hero already owns: nothing is dropped or locked away.
+- More: a garden to grow herbs and food; animals that live at home; outfits and dyes, saved as looks; a mailbox for letters
+  from people you know; a journal that fills itself; a photo spot or two for pictures of your hero; a market stall that sells
+  your crafted goods while you're away; shelves and racks that show trophies, named weapons and fish.
+

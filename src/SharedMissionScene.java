@@ -4,14 +4,14 @@ import java.util.*;
 public final class SharedMissionScene {
     private SharedMissionScene() {}
     private static final String[][] TITLES={
-        {"The wagons leave Hearthglen","A wheel in the mud","The last bend"},
+        {"The wagons leave Emberwick","A wheel in the mud","The last bend"},
         {"The silent watchpost","Marks beneath the claw scars","A witness in the ruins"},
         {"Cedric holds the road","The stripped ward","The pack's source"}
     };
     private static final String[][] SCENES={
         {"Tessa walks beside the flour wagon. ‘One of you keep the road clear. The other stays with me.’ Beyond the tree line, something follows the wheels.",
          "A wheel sinks beside a broken milestone. Cedric reaches for the reins, then looks to you. ‘Tell me where you need me.’ Keep the supplies moving while your partner holds the attackers.",
-         "Hearthglen's lamps appear through the branches. The packleader bars the final bend. Tessa grips the reins: ‘We are not leaving the food here.’"},
+         "Emberwick's lamps appear through the branches. The packleader bars the final bend. Tessa grips the reins: ‘We are not leaving the food here.’"},
         {"Three signal fires have gone dark. Tessa finds a watchman's scarf beside a splintered door. Search while your partner keeps the creatures away.",
          "Under the claw marks are clean cuts from royal tools. Cedric kneels beside the empty ward socket. ‘That was removed before the attack.’ Recover the evidence together.",
          "A survivor shelters beneath the fallen stairs. The watchhound circles the doorway. Hold its attention while your partner searches for the seal that explains the missing ward."},

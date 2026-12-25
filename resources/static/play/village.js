@@ -1,4 +1,4 @@
-// Village scenes (Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach).
+// Village scenes (Emberwick, Stonefang Camp, Lanternfall, Ashwatch, Saltreach).
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals. boot.js starts the game.
 class VillageScene extends TownScene{
   constructor(){super('village');}

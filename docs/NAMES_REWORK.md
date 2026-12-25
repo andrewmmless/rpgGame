@@ -1,5 +1,6 @@
 # Name rework proposal (2026-12-21)
 
+**Applied 2026-12-25:** Hearthglen is now Emberwick and the Whispering Woods area is The King’s Forest (ids and saves unchanged).
 **Applied:** the Cindergard techniques (Dec 2026; Nine Peaks heroes keep the older names, `src/MoveNames.java`). Everything else here is still a proposal. Display names only: art file names and save data keys stay the same, so renaming is cheap and safe.
 
 ## Rules

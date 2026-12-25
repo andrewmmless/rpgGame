@@ -2,6 +2,12 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-25: Medium difficulty, overlevelling allowed.** Not too easy, not Elden Ring hard. Spending time to outlevel a
+  wall makes it easier but is slower than moving on, and must not be boring.
+- **2026-12-25: Art can change gradually.** If the style changes, mixed old and new art is fine; no full redraw first. New
+  pieces go live as they arrive, most-seen first, one screen or area at a time.
+- **2026-12-25: A sandbox life sim, not a quest list.** Andrew hates quests and likes sandboxes, but needs enough direction
+  to know what to do. New content is things to do at will (outside fighting too) with a light guide, not side-quest chains or grind.
 - **2026-12-25: Art style is under test** (not decided). Claude recommends clean hand-painted 2D if a one-hero test holds
   up; pixel art stays until then. See `QUEUE.md`.
 - **2026-12-25: Non-stop, no-asking work only when Andrew says so in that chat.** While it is on, keep working and push without

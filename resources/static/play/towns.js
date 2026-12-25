@@ -11,7 +11,7 @@ const TOWNS = {
     secrets: [[32,51],[76,53],[135,34],[63,42],[74,94]]
   },
   hearthglen: {
-    name: 'Hearthglen', size: [96,72], square: [48,36], streets: [15,48,79], lanes: [15,36,57],
+    name: 'Emberwick', size: [96,72], square: [48,36], streets: [15,48,79], lanes: [15,36,57],
     ground: '#89ac53', road: '#d9b476', roof: '#ad4d32', wall: '#eac894', trim: '#f5ce64',
     wards: [['Village Green',48,36],['Mill Lane',15,15],['Applecross',79,15],['Harvest Fields',48,57]],
     secrets: [[19,57],[52,38],[78,15]]

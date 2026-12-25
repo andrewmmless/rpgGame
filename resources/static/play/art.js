@@ -194,7 +194,7 @@ const ICON_ALIAS=[[/silent blade/,'icon-rogue-backstab'],[/azure crane/,'sect-em
   [/breakthrough|break through/,'icon-cultivation-breakthrough-crack'],[/heart demon/,'icon-cultivation-heart-demon-mask'],[/sect\b|manual/,'icon-cultivation-sect-seal'],[/palm/,'icon-cultivation-azure-wave-palm'],
   [/iron bell|bulwark|barrier/,'icon-cultivation-iron-bell-body'],[/cloud step|steps/,'icon-cultivation-drifting-cloud-steps'],[/crane/,'icon-cultivation-crane-descends'],[/slash|saber/,'icon-warrior-cleave'],
   [/heal|light\b/,'icon-cleric-holy-light'],[/fire|flame|ember/,'icon-mage-fireball'],[/frost|ice/,'icon-mage-frostbolt'],[/poison|venom/,'icon-rogue-poison-blade'],[/shop|buy|sell|merchant/,'icon-items-gem'],
-  [/gear|equip|armou?r/,'icon-items-plate-armour'],[/pack|inventory|bag/,'icon-items-scroll'],[/rest\b|inn\b|tea/,'icon-items-herb']];
+  [/gear|equip|armou?r/,'icon-items-plate-armour'],[/pack|inventory|bag/,'icon-items-scroll'],[/^(escort|light a|cleanse|relight|silence|hold|guide|open a|douse|brace|rescue)\b/,'icon-items-scroll'],[/rest\b|inn\b|tea/,'icon-items-herb']];
 /** Techniques whose name matches no icon still get one that fits what they do. */
 const KIND_ICON={slash:'icon-warrior-cleave',bash:'icon-warrior-shield-bash',fire:'icon-mage-fireball',ice:'icon-mage-frostbolt',sky:'icon-mage-meteor',pillar:'icon-cleric-judgement',blades:'icon-rogue-twin-strike',heal:'icon-cleric-holy-light',guard:'icon-warrior-guard',focus:'icon-mage-focus',stealth:'icon-rogue-shadow-step',poison:'icon-rogue-poison-blade'};
 function techIcon(name){const n=iconFor(name);if(n)return n;const a=(game.abilities||[]).find(x=>x.name===name);if(!a)return null;

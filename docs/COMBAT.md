@@ -72,3 +72,13 @@ you stand hardly matters.
 
 **Build order:** (1) one boss with all four tells, to try on a phone; (2) if it is more fun, all foes and the break bar;
 (3) families, boss phases, co-op. Stop after step 1 if it is not clearly better.
+
+## Next after stage 1: classes, weapons and areas that play differently (Andrew, 2026-12-25)
+
+Same buttons, no big move lists. Three things differ:
+- **Class rhythm:** each class's strike chain and charged strike behave their own way (quick chains, a heavy guard breaker,
+  placed marks or traps, bursts from stealth), per homeland.
+- **Three weapon types:** cut, crush, pierce. Each is better against one foe family (swift, armoured, caster) and breaks its
+  bar faster. The wrong type still works (no penalty). Crafted and found weapons come in these types.
+- **Areas:** each region leans on its own mix of foe families and tells, on top of its dodge rule.
+

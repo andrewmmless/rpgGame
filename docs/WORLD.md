@@ -15,7 +15,7 @@ A noble kingdom is quietly breaking its oldest promise, and a company of frontie
 
 ## The world in brief
 
-**The Kingdom of Cindergard** (in game) is a mountain kingdom built around an ember-ward: a ring of old magic that keeps the corruption (the Ash) out. Its capital, **Cindergard**, sits at the heart of the **Crown District** (in game). To the east is the frontier settlement of **Hearthglen** (in game), fed by wagons along the eastern road. Past the woods lies the mountain of **Stonefang**, beneath it the **Forgotten Ruins** of the old royal quarter, and above everything the storm-wrapped **Dragon's Spire** where **Ashwing, the Red Wyrm** (in game) keeps watch.
+**The Kingdom of Cindergard** (in game) is a mountain kingdom built around an ember-ward: a ring of old magic that keeps the corruption (the Ash) out. Its capital, **Cindergard**, sits at the heart of the **Crown District** (in game). To the east is the frontier settlement of **Emberwick** (in game), fed by wagons along the eastern road. Past the woods lies the mountain of **Stonefang**, beneath it the **Forgotten Ruins** of the old royal quarter, and above everything the storm-wrapped **Dragon's Spire** where **Ashwing, the Red Wyrm** (in game) keeps watch.
 
 The world beyond the kingdom exists but is rarely seen. Traders mention the northern clans, the desert caravans, the harbour cities and the shadow courts; we meet them after launch (see `NEW_AREAS.md`).
 
@@ -59,14 +59,14 @@ Each region is a chapter with its own mood, people, secrets and boss. Levels mat
 
 | Region | Levels | Mood | Story job | Boss and revelation |
 |---|---|---|---|---|
-| **Whispering Woods** (in game) | 1 to 15 | Autumn forest, fireflies, mist, quiet dread | Reopen the road; find the missing patrol; meet the company | **Alpha Wolf.** Wolves flee something worse than hunters; first sign of the Ash |
+| **The King’s Forest** (in game) | 1 to 15 | Autumn forest, fireflies, mist, quiet dread | Reopen the road; find the missing patrol; meet the company | **Alpha Wolf.** Wolves flee something worse than hunters; first sign of the Ash |
 | **Stonefang Caves** (in game) | 16 to 30 | Torchlight, ore, echoing drums, pride | Reach the miners; open the mountain road | **Orc Chieftain.** The tunnels were sealed by the order; the "enemy" is people left below |
 | **Forgotten Ruins** (in game) | 31 to 45 | Drowned halls, cold lantern light, bells | Break the ritual; read the Archive | **Lich Acolyte.** The Archive holds the kingdom's oaths; the pact is named and the first proof appears |
 | **Dragon's Spire** (in game) | 46 to 60 | Ash, storm, a broken stair, grief | Climb to the summit; decide what the kingdom owes | **Ashwing.** A dragon keeping a promise nobody else remembers |
 
 **Named routes (in game):** Old Timberline, Hollow Reach, Blighted Grove (Woods); Entrance Tunnels, Deep Shaft, The Fracture (Caves); Outer Colonnade, Sunken Hall, The Drowned Archive (Ruins); Ashen Approach, The Scarred Path, The Wyrm's Hollow (Spire). Each route has its own mission title (for example "Food for the frontier", "The sealed order", "What the kingdom swore", "The duty that remains").
 
-**Places to add (proposed):** the woodcutters' camp, Hearthglen's rebuildable village, the miners' camp at Stonefang, the ghost residents of the Outer Colonnade, the refugee camp at the base of the Spire, Saltreach port (the mid-game gateway to the wider world), and the Crossroads Fair (a rotating event town).
+**Places to add (proposed):** the woodcutters' camp, Emberwick's rebuildable village, the miners' camp at Stonefang, the ghost residents of the Outer Colonnade, the refugee camp at the base of the Spire, Saltreach port (the mid-game gateway to the wider world), and the Crossroads Fair (a rotating event town).
 
 ## Factions
 
@@ -107,7 +107,7 @@ Each region is a chapter with its own mood, people, secrets and boss. Levels mat
 
 ## Naming rules
 
-- Places: old compound names (Hearthglen, Stonefang, Cindergard); no apostrophes.
+- Places: old compound names (Emberwick, Stonefang, Cindergard); no apostrophes.
 - People: short given names with noble surnames (Ward, Ashford, Vael, Hale).
 - Titles: Captain, Warden, Keeper, Lady, Sister, Foreman.
 - Magic terms: ember, ward, oath, ledger, seal.

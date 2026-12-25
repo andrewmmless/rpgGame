@@ -32,7 +32,11 @@ const sfxs={
   victory:()=>[0,4,7,12,16].forEach((s,i)=>tone(N(s,262),.4,'triangle',.1,{delay:i*.11})),
   defeat:()=>[7,4,0,-5].forEach((s,i)=>tone(N(s,196),.5,'sine',.1,{delay:i*.22})),
   level:()=>[0,4,7,12,16,19,24].forEach((s,i)=>tone(N(s,330),.5,'triangle',.1,{delay:i*.09})),
-  deny:()=>tone(160,.12,'square',.06)
+  deny:()=>tone(160,.12,'square',.06),
+  clink:()=>{tone(2200,.07,'square',.05);noise(.05,.1,{lp:6000});},
+  parry:()=>{tone(1568,.22,'triangle',.14);tone(2349,.3,'sine',.09,{delay:.02});noise(.08,.16,{lp:7000});},
+  break:()=>{noise(.3,.28,{lp:2500});tone(110,.35,'sawtooth',.16,{slide:-60});tone(660,.18,'square',.07,{slide:-400});},
+  finish:()=>{noise(.35,.32,{lp:3500});tone(70,.5,'sine',.2,{slide:-30});[0,7,12].forEach((s,i)=>tone(N(s,440),.3,'triangle',.08,{delay:.04+i*.05}));}
 };
 const moods={
   map:{root:146.8,scale:[0,2,3,5,7,9,10],bpm:48,vol:.045},      // D dorian, calm

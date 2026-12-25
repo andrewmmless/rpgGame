@@ -131,7 +131,16 @@ class WalkSpace {
     return path;
   }
 
-  advance(scene, dx, dy, speed) {
+  /** Keep walking and the hero breaks into a jog: no button to hold, so it works the same on keys, touch and tap-to-walk.
+   *  Returns the speed multiple, 1 to JOG, ramping up after JOG_AFTER ms of unbroken movement. */
+  jog(now) {
+    const JOG = 1.4, JOG_AFTER = 800, RAMP = 500;
+    if (!(now - this.movedAt < 120)) this.startedAt = now; // stopped (or first step): walk again
+    this.movedAt = now;
+    return 1 + (JOG - 1) * Math.max(0, Math.min(1, (now - this.startedAt - JOG_AFTER) / RAMP));
+  }
+
+  advance(scene, dx, dy, speed, jog) {
     const hero = scene.hero;
     if (dx || dy) {
       scene.target = null;
@@ -144,7 +153,7 @@ class WalkSpace {
       dx = path[0].x - hero.x;
       dy = path[0].y - hero.y;
       const distance = Math.hypot(dx, dy);
-      if (distance <= speed) {
+      if (distance <= speed * (jog ? 1.4 : 1)) {
         speed = distance;
         path.shift();
         if (!path.length) scene.target = null;
@@ -152,6 +161,7 @@ class WalkSpace {
     }
     const length = Math.hypot(dx, dy);
     if (!length || !speed) return;
+    if (jog) speed *= this.jog(performance.now());
     const {x, y} = hero;
     this.move(hero, dx / length * speed, dy / length * speed);
     if (dx) hero.setFlipX(dx < 0);

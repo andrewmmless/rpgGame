@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Parry, break and finisher (combat stage 1); the sandbox plan
+- **By:** Claude Code
+- A well-timed strike after a short rest parries a quick blow. Each foe has a break bar; when it fills, the foe drops and the
+  next strike is a finisher. Charged gathering can be interrupted. Ordinary foes also break from plain strikes; elites and
+  bosses only from reading them. Heavy blows show a diamond, gathering power a blue hexagon. Settings, "Fights", switches
+  back to the old fights.
+- Mashing no longer wins the Heart Demon trial too often (3 of 12, was 6 in the draft). Co-op fights are unchanged.
+- Planned from Andrew's notes: `docs/NEW_AREAS.md` section 13, end of `docs/COMBAT.md`, `docs/art-packs/PART-13.md`.
+- **Checked:** full suite. Not yet looked at in a browser.
+
 ## 2026-12-25 · Heaven's Ladder; plans for combat, long play and things to do
 - **By:** Claude Code
 - A training-yard champion of level 40 now climbs Heaven's Ladder: one rank per win, each foe stronger, a conclave match

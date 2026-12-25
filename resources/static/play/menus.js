@@ -210,6 +210,7 @@ function hub(scene,section='main'){
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
+      BTN('h-fights','Fights · '+((game.claimed||[]).includes('fight:plain')?'plain':'parry & break'),{dis:!town})+
       BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-back','‹ Main menu')
   };
   $('panel').innerHTML='<h2>'+heading+'</h2><p>'+esc(pl.name)+' · Lv '+pl.level+
@@ -233,6 +234,7 @@ function hub(scene,section='main'){
   });
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
+  on('h-fights',async()=>{const n=(game.claimed||[]).includes('fight:plain')?'full':'plain';try{game=await api('/api/command',{version:game.version,action:'fight_style',value:n});flash(n==='plain'?'Plain fights: just strike and dodge.':'Parry, break and finish.');}catch(e){flash(e.message);}hub(scene,'settings');});
   on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});
 }
 /** Delete a hero: pick one, then confirm. The server also requires confirmed:true and no co-op party. */

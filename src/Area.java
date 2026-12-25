@@ -11,7 +11,7 @@ public enum Area {
 
     // Cindergard. A new kingdom appends its four regions here, in story order, with its id
     // from resources/kingdoms/index.json. Routes are numbered three per region in this order.
-    WHISPERING_WOODS("cindergard", "Whispering Woods", 1, 15),
+    WHISPERING_WOODS("cindergard", "The King’s Forest", 1, 15),
     STONEFANG_CAVES("cindergard", "Stonefang Caves", 16, 30),
     FORGOTTEN_RUINS("cindergard", "Forgotten Ruins", 31, 45),
     DRAGONS_SPIRE("cindergard", "Dragon's Spire", 46, 60),

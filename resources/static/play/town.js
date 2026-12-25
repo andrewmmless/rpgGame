@@ -230,7 +230,7 @@ class TownScene extends Phaser.Scene{
   talk(f){
     const pl=game.player,cleared=(game.cleared||[]).length;
     const L={
-      folk0:['Seventy winters I have watched this gate, and I have buried more heroes than I can name. Do me a kindness and be the exception.','Mara\u2019s soup beats guard rations by a mile. I would know, I have eaten both for sixty years.',cleared?'You cleared a region? Hm. Maybe you are the one who finally proves me wrong.':'Not past the Whispering Woods yet? Everyone starts there. Few finish.'],
+      folk0:['Seventy winters I have watched this gate, and I have buried more heroes than I can name. Do me a kindness and be the exception.','Mara\u2019s soup beats guard rations by a mile. I would know, I have eaten both for sixty years.',cleared?'You cleared a region? Hm. Maybe you are the one who finally proves me wrong.':'Not past the King’s Forest yet? Everyone starts there. Few finish.'],
       folk1:['I sell nothing, but I hear everything, and what I hear from the Hollow Reach is silence. That worries me more than howling.','Have you spotted the glints? Little lights in town and out on the road. Travellers leave pieces of themselves behind.','Level '+pl.level+'? Well. Captain Elin will find a use for you, and she is not easy to impress.'],
       folk2:['Wolves are bolder every week. Whatever drives them, it is not hunger. They look afraid.','The forge keeps me in barrels and Iven in coin. Honest work, honest sweat, and I do not ask where the iron comes from.','Walk the roads at dusk and you will see the lanterns wake up. Pretty. Right up until the howling starts.'],
       folk3:['I swear the well is whispering. No, do not look! It stops when you look. It is shy, like my husband.','Someone carved a message on the east wall. I dare you to read it without getting a chill.'],
@@ -263,7 +263,7 @@ class TownScene extends Phaser.Scene{
   update(time,dt){
     const k=this.keys,sp=(k.sprint.isDown?465:275)*dt/1000;let dx=(k.right.isDown||k.d.isDown)-(k.left.isDown||k.a.isDown),dy=(k.down.isDown||k.s.isDown)-(k.up.isDown||k.w.isDown);
     if(!this.open && (dx || dy || this.target)){
-      this.walk.advance(this, dx, dy, sp);
+      this.walk.advance(this, dx, dy, sp, !k.sprint.isDown);
       this.puff=(this.puff||0)+dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}}
     if(!this.open && !this.vid){
       const gate=this.places.find(place=>place.id==='gate');
@@ -380,13 +380,13 @@ class TownScene extends Phaser.Scene{
       html=head('Captain Elin Ward','frontier company',conv?esc(st.text):'Your orders are on the kingdom map. Go to the gate when you are ready.')+(conv?b('t-s',esc(st.button||'Speak'),!town):'');
       binds=[['t-s',()=>this.act('story',st.action,'You speak with the Captain.')]];
       if(town && timberline() && !timberlineRestored()){
-        html+='<p>Hearthglen is waiting on its grain wagons. Find Elder Marl at the village green.</p>'+b('t-hearthglen','Mark Hearthglen on the map',false,false);
+        html+='<p>Emberwick is waiting on its grain wagons. Find Elder Marl at the village green.</p>'+b('t-hearthglen','Mark Emberwick on the map',false,false);
         binds.push(['t-hearthglen',()=>{
           this.registry.set('roadDestination','V_hearthglen');
           const gate=(this.places||[]).find(place=>place.id==='gate');
           this.game.events.emit('uiClose');
           if(gate){this.target={x:gate.x,y:gate.y+70};flash('Follow the avenue to King’s Gate.');}
-          else flash('Hearthglen is marked on your map. Take the road east from the capital.');
+          else flash('Emberwick is marked on your map. Take the road east from the capital.');
         }]);
       }
       }
@@ -408,7 +408,7 @@ class TownScene extends Phaser.Scene{
         binds=[['t-horse',()=>this.act('buy_mount','horse','You bought a riding horse. Hold Shift on the kingdom roads.')]];
       }
     }else if(id==='gate'){
-      html=head('The city gate','road to the kingdom','Out the gate: Whispering Woods, Stonefang Caves and beyond.')+b('t-g','Leave for the kingdom map →',false);
+      html=head('The city gate','road to the kingdom','Out the gate: the King’s Forest, Stonefang Caves and beyond.')+b('t-g','Leave for the kingdom map →',false);
       binds=[['t-g',()=>this.leaveCapital()]];
     }
     p.innerHTML=html;binds.forEach(([bid,fn])=>{const el=$(bid);if(el)el.onclick=fn;});

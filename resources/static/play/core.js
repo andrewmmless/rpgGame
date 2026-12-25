@@ -60,7 +60,7 @@ function nextQuest(){
   if(game.gearAdvice&&(game.player?.level||1)>=3)return {label:/Equip it/.test(game.gearAdvice)?'Equip your new gear':'Upgrade your gear',town:'capital',place:'forge',node:'CAPITAL',detail:game.gearAdvice};
   const route=game.routes?.find(r=>r.kingdom!=='ninepeaks'&&r.unlocked&&!r.complete);
   if(!route){const pg=game.postGame;if(pg?.unlocked&&pg.left>0&&[...(pg.bounties||[]),...(pg.rematches||[])].some(b=>!b.done))return {label:'Take a bounty at the Noticeboard',town:'capital',place:'board',node:'CAPITAL',detail:'Bounties and boss rematches for the Dragonbane.'};return null;}
-  if(route.index===0)return {label:'Find Elder Marl in Hearthglen',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
+  if(route.index===0)return {label:'Find Elder Marl in Emberwick',town:'hearthglen',place:'velder',node:'V_hearthglen',detail:route.mission};
   return {label:route.name,node:route.area,detail:route.mission};
 }
 

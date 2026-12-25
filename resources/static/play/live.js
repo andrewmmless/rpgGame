@@ -4,6 +4,11 @@
 const RT_GRACE=250;
 const MOVE_TELL={CHARGE:'Gathering strength…',GUARD:'Guarding',RECOVER:'Healing! Hit it with a technique',HOWL:'Calling the pack',TAKEOFF:'Taking flight'};
 
+// Learned by doing: each prompt shows at the moment it matters until the move has worked LEARNED times, then never again.
+const LEARNED=3;
+const learn={count(k){try{return +(JSON.parse(localStorage.getItem('wf-learn')||'{}')[k])||0;}catch(e){return 0;}},
+  did(k){try{const o=JSON.parse(localStorage.getItem('wf-learn')||'{}');o[k]=(o[k]||0)+1;localStorage.setItem('wf-learn',JSON.stringify(o));}catch(e){}},
+  knows(k){return this.count(k)>=LEARNED;}};
 const FOE_BAR=92; // width of the slim health bar over the foe
 const TECH_MELEE=/^(slash|bash|blades|stealth|poison)$/;
 class LiveFight{
@@ -27,6 +32,11 @@ class LiveFight{
     this.heavy=s.add.text(0,0,'',txt(18,'#ff6b4a')).setOrigin(.5).setDepth(43);
     this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.sealG=s.add.graphics().setDepth(44);
+    this.tellG=s.add.graphics().setDepth(40); // tell shapes (diamond, hexagon), so the answer reads without colour
+    this.brkBg=s.add.rectangle(0,0,FOE_BAR+4,5,0x1a1410,.6).setDepth(41).setVisible(false);
+    this.brkBar=s.add.rectangle(0,0,FOE_BAR,2,0xe8e2d0).setOrigin(0,.5).setDepth(42).setVisible(false);
+    this.finTxt=s.add.text(0,0,'',txt(20,'#fff2a0')).setOrigin(.5).setDepth(44);
+    this.teach=s.add.text(0,0,'',txt(17,'#ffffff')).setOrigin(.5).setDepth(45);
     this.flowTxt=s.add.text(0,0,'',txt(16,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.shTxt=s.add.text(0,0,'',txt(13,'#9ad8ff')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
@@ -80,6 +90,7 @@ class LiveFight{
     const old=b.log,log=game.log||[];let k=0;for(let n=Math.min(old.length,log.length);n>0;n--){if(old.slice(-n).join('\u0001')===log.slice(0,n).join('\u0001')){k=n;break;}}
     const fresh=log.slice(old.length?k:Math.max(0,log.length-2)).filter(l=>!/^Hit for \d+\.$/.test(l));
     for(const l of fresh){
+      {const k=/^Parry!/.test(l)?'parry':/slip past|Perfect dodge/.test(l)?'dodge':/^Interrupted!/.test(l)?'interrupt':/^Finisher!/.test(l)?'finish':'';if(k)learn.did(k);}
       if(/Perfect dodge/.test(l)){{const ts=s.tweens.timeScale;s.tweens.timeScale=.35;setTimeout(()=>{if(s.sys&&s.tweens)s.tweens.timeScale=ts;},160);}this.pop(this.hero.x,this.hero.y-70,'PERFECT DODGE','#9ad8ff',22);FX.sfx('crit');artPuff(s,'fx-perfect-dodge',this.hero.x,this.hero.y,120,44,55,{add:true});}
       else if(/^Counter!/.test(l)){this.pop(this.foe.x,this.foe.y-90,'COUNTER!','#ffd24a',24);s.cameras.main.shake(120,.008);artPuff(s,'fx-counter',this.foe.x,this.foe.y-20,150,44,55,{add:true});artPuff(s,'fx-hit-crit',this.foe.x,this.foe.y-30,120,45,50,{add:true});}
       else if(/Spirit shield broken/.test(l)){artPuff(s,'fx-shield-break',this.foe.x,this.foe.y-30,170,46,60,{add:true});s.cameras.main.shake(180,.01);}
@@ -91,17 +102,35 @@ class LiveFight{
       else if(/A second swing follows/.test(l))this.pop(this.hero.x,this.hero.y-70,'dodge again!','#ffd27a',17);
       else if(/^Staggered!/.test(l)){this.pop(this.foe.x,this.foe.y-95,'STAGGER','#ffe08a',22);FX.sfx('crit');s.cameras.main.shake(110,.007);
         const f=this.foe;if(f&&f.active&&!s.tweens.isTweening(f))s.tweens.add({targets:f,angle:{from:f.flipX?-9:9,to:0},duration:420,ease:'Back.easeOut'});}
+      else if(/^Parry!/.test(l))this.clash('PARRY','#fff2a0','parry',this.hero.x+(this.foe.x>this.hero.x?34:-34),this.hero.y-30);
+      else if(/^Broken!/.test(l))this.clash('BROKEN','#e8e2d0','break',this.foe.x,this.foe.y-30);
+      else if(/^Finisher!/.test(l))this.pop(this.foe.x,this.foe.y-100,'FINISHER','#ffd24a',30);
+      else if(/^Interrupted!/.test(l))this.clash('INTERRUPTED','#9ad8ff','parry',this.foe.x,this.foe.y-50);
       else if(/slip past/.test(l))this.pop(this.hero.x,this.hero.y-60,'dodged','#cfe8ff',16);
       this.lines.push(l);}
     this.lines=this.lines.slice(-3);this.feed.setText(this.lines.map(x=>shortLine(x,90)).join('\n'));this.feed.setY(H-20-this.feed.height);
     this.drawBar();
+  }
+  /** A parry, break or interrupt: its own word, sound, spark, short freeze and shake. */
+  clash(word,color,sound,x,y){
+    const s=this.s;this.pop(x,y-50,word,color,24);FX.sfx(sound);s.cameras.main.shake(120,.008);this.freeze(70);
+    artPuff(s,sound==='break'?'fx-shield-break':'fx-hit-sparks',x,y,sound==='break'?170:110,46,55,{add:true});
+  }
+  freeze(ms){const s=this.s,ts=this.ts??(this.ts=s.tweens.timeScale);s.tweens.timeScale=.1;setTimeout(()=>{if(s.sys&&s.tweens)s.tweens.timeScale=ts;},ms);}
+  /** The finisher's blow, on screen as the strike is pressed: a wide class-coloured cut, a flash and a freeze. */
+  finisher(dir){
+    const s=this.s,x=this.foe.x,y=this.foe.y-20,col={WARRIOR:0xcfeaff,MAGE:0x9fd0ff,CLERIC:0xf0c464,ROGUE:0xc9a8ff}[game.player.type]||0xffffff;
+    const g=s.add.graphics().setDepth(46);g.lineStyle(14,col,.9).lineBetween(x-dir*80,y+55,x+dir*80,y-55);g.lineStyle(5,0xffffff,1).lineBetween(x-dir*92,y+63,x+dir*92,y-63);
+    s.tweens.add({targets:g,alpha:0,duration:320,delay:90,onComplete:()=>g.destroy()});
+    FX.sfx('finish');s.cameras.main.shake(220,.014);s.cameras.main.flash(120,255,240,200);this.freeze(110);
+    artPuff(s,'fx-hit-crit',x,y,190,47,55,{add:true});
   }
   num(x,y,n,tint,color){if(!digitPop(this.s,x,y,n,tint))this.pop(x,y,(color==='#ff6b6b'?'-':'')+n,color);}
   pop(x,y,t,color,size=26){const o=this.s.add.text(x,y,t,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:6}).setOrigin(.5).setDepth(70);
     this.s.tweens.add({targets:o,y:y-50,alpha:0,duration:900,ease:'Quad.easeOut',onComplete:()=>o.destroy()});}
   /** Casters, scouts and spirits fight from range: they keep their distance and fire a bolt that lands with the blow. */
   ranged(){const n=game.enemy?.name||'';return !game.enemy?.boss&&/scout|cultist|acolyte|elemental|harpy|archer|wraith|witch|sorcer|spirit|ghost|shade|adept|monk of|talisman/i.test(n);}
-  gap(){return Math.max(game.enemy.boss?130:110,this.foe.displayWidth*.5+45);}
+  gap(){return Math.max(game.enemy.boss?170:145,this.foe.displayWidth*.5+70);}
   near(){return Math.abs(this.hero.x-this.foe.x)<this.gap()+45&&Math.abs(this.hero.y-this.foe.y)<90;}
   /** Charged strike (C): a short gathering ring, then one heavy blow that costs a Flow pip. */
   charge(){
@@ -112,7 +141,7 @@ class LiveFight{
     const ring=this.s.add.circle(this.hero.x,this.hero.y-20,60,0xffd24a,0).setStrokeStyle(4,0xffd24a).setDepth(45);
     if(artReady(this.s,'fx-charge-ring')){ring.setStrokeStyle(0);artPuff(this.s,'fx-charge-ring',this.hero.x,this.hero.y-20,150,44,70,{add:true});}
     this.s.tweens.add({targets:ring,scale:.2,alpha:.9,duration:420,onComplete:()=>{ring.destroy();this.charging=false;if(this.over)return;
-      moveFx(this.s,this.hero,this.foe,'slash','finisher','');FX.sfx('hit');this.swingAt=performance.now()+900;this.send('charge');}});
+      moveFx(this.s,this.hero,this.foe,'slash','finisher','');FX.sfx('hit');if(game.action?.down){this.finisher(this.foe.x>this.hero.x?1:-1);game.action.down=false;}this.lastAct=this.swingAt=performance.now();this.swingAt+=900;this.send('charge');}});
   }
   /** A press a little early is remembered and fires the moment the swing is ready, instead of being dropped. */
   buffer(fn){const wait=this.swingAt-40-performance.now();if(wait>380||this.buffered)return;this.buffered=true;this.s.time.delayedCall(Math.max(0,wait)+5,()=>{this.buffered=false;if(!this.over)fn();});}
@@ -131,7 +160,9 @@ class LiveFight{
     g.arc(this.foe.x-dir*10,this.foe.y-6,fin?60:46,up?(dir>0?.8:-2.3):(dir>0?-2.3:.8),up?(dir>0?2.3:-.8):(dir>0?-.8:2.3));g.strokePath();
     if(fin){this.s.cameras.main.shake(90,.004);}
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
-    FX.sfx('hit');this.swingAt=now+450;this.impact(dir,fin);this.send('swing');
+    if(game.action?.down){this.finisher(dir);game.action.down=false;}
+    else if(game.action?.brkMax&&this.danger&&!game.action.heavy&&this.next!=='CHARGE'&&this.strikeAt-now<=450&&this.strikeAt-now>=0&&now-(this.lastAct||0)>=1200){FX.sfx('clink');artPuff(this.s,'fx-hit-sparks',this.hero.x+dir*30,this.hero.y-30,70,46,40,{add:true});}
+    this.lastAct=now;FX.sfx('hit');this.swingAt=now+450;this.impact(dir,fin);this.send('swing');
   }
   /** The blow lands on screen at once (flash, a small knock, sparks); the server's reply brings the number. Waiting a round trip made hits feel late. */
   impact(dir,fin){
@@ -173,7 +204,7 @@ class LiveFight{
     if(TECH_MELEE.test(a.kind||'')&&!this.near()){this.stepIn(()=>this.tech(i));return;}
     moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);
     if(/River Cut$/.test(a.name))for(const ms of [130,260])this.s.time.delayedCall(ms,()=>{if(!this.over)moveFx(this.s,this.hero,this.foe,'slash','opener','');});
-    this.swingAt=now+700;this.send('ability:'+a.id);
+    this.lastAct=now;this.swingAt=now+700;this.send('ability:'+a.id);
   }
   // Class arts from Adept up: crossing arcs, a shockwave ring, chained lightning or a puff of smoke and needles.
   artFx(a){
@@ -197,7 +228,7 @@ class LiveFight{
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
     const p=$('panel');
-    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (orange quick, red heavy)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
+    p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (red diamond: heavy, dodge it; strike just before a quick blow to parry)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
       (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
@@ -237,7 +268,7 @@ class LiveFight{
       else if(h)this.blade(g,this.hero.x-(this.hero.x<this.foe.x?34:-34),this.hero.y-this.hero.displayHeight*.5+Math.sin(now/300)*5,this.hero.x<this.foe.x?.6:-.6);}
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
-    if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;
+    if(!game.action?.down&&until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;
       this.foe.x+=Phaser.Math.Clamp(tx-this.foe.x,-1,1)*Math.min(Math.abs(tx-this.foe.x),95*dt/1000);
       this.foe.y+=Phaser.Math.Clamp(ty-this.foe.y,-1,1)*Math.min(Math.abs(ty-this.foe.y),70*dt/1000);}
     this.foe.setFlipX(side>0);
@@ -255,9 +286,9 @@ class LiveFight{
     if(tellOn&&this.ringArt){const f=until/tellTime,r=34+70*f;this.ringArt.setFrame(heavyHit?1:0).setPosition(this.hero.x,this.hero.y+20).setDisplaySize(r*2.3,r*1.15).setAlpha(.55+.45*(1-f)).setTint(until<RT_GRACE+200?0xffe08a:0xffffff);}
     if(tellOn){const f=until/tellTime;this.ring.setPosition(this.hero.x,this.hero.y).setRadius(34+70*f).setStrokeStyle(heavyHit?7:4,until<RT_GRACE+200?0xffe08a:heavyHit?0xff3a2a:0xffa040,.5+.5*(1-f)); // quick jabs orange, heavy blows red
       if(!this.foe.animated||heavyHit)this.foe.setTint(heavyHit?0xff8080:0xffc090);}
-    else if(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff)this.foe.clearTint();
+    else if(!game.action?.down&&(!this.foe.isTinted||this.foe.tintTopLeft!==0xffffff))this.foe.clearTint();
     this.heavy.setText(tellOn?(heavyHit?'! HEAVY !':game.action?.twoHit?'!! TWO HITS':'!'):'').setColor(heavyHit?'#ff5a3a':'#ffb04a').setPosition(this.foe.x,this.foe.y-(game.enemy.boss?120:80));
-    this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||''):'').setPosition(this.foe.x,this.foe.y+56);
+    this.tell.setText(!this.danger&&until>0&&until<1400?(MOVE_TELL[this.next]||'')+(this.next==='CHARGE'&&game.action?.brkMax?' Interrupt it!':''):'').setPosition(this.foe.x,this.foe.y+56);
     this.ready.setText(this.counter?'COUNTER READY':'').setPosition(this.hero.x,this.hero.y-56);
     {const sh=game.action?.shield||0,sm=game.action?.shieldMax||0,t=sm&&sh>0?'◈ SPIRIT SHIELD '+Math.ceil(100*sh/sm)+'%':'';if(this.shTxt.text!==t)this.shTxt.setText(t);this.shTxt.setPosition(this.foe.x,this.foe.y-this.foe.displayHeight-20);}
     {const f=game.action?.flow||0,mx=game.action?.flowMax||3,t='◆'.repeat(f)+'◇'.repeat(mx-f);if(this.flowTxt.text!==t){this.flowTxt.setText(t);if(f>(this.lastFlow||0))this.s.tweens.add({targets:this.flowTxt,scale:{from:1.5,to:1},duration:160});this.lastFlow=f;}this.flowTxt.setPosition(this.hero.x,this.hero.y+44).setColor(f>=mx?'#fff2a0':'#ffd24a');}
@@ -268,6 +299,26 @@ class LiveFight{
     const top=this.foe.y-(game.enemy.boss?100:62);
     this.name.setPosition(this.foe.x,top-12);this.barBg.setPosition(this.foe.x,top);this.bar.setPosition(this.foe.x-FOE_BAR/2,top);
     this.shadow.setPosition(this.foe.x,this.foe.y+40);
+    {const bm=game.action?.brkMax||0,down=!!game.action?.down,b=bm?Math.min(1,(game.action?.brk||0)/bm):0;
+      this.brkBg.setVisible(!!bm).setPosition(this.foe.x,top+7);this.brkBar.setVisible(!!bm&&b>0).setPosition(this.foe.x-FOE_BAR/2,top+7);this.brkBar.width=FOE_BAR*b;
+      this.brkBar.setFillStyle(down?0xffd24a:0xe8e2d0);
+      this.finTxt.setText(down?'▼ STRIKE ▼':'').setPosition(this.foe.x,top-34+Math.sin(now/110)*3);
+      if(down!==!!this.wasDown){this.wasDown=down;this.foe.setAngle(down?(this.foe.flipX?-14:14):0);}
+      if(down)this.foe.setTint(0x9fb0d0);}
+    { // teach at the moment: what answers what the foe is doing right now
+      const a=game.action||{},full=!!a.brkMax,touch=TouchPad.supported();
+      let t='';
+      if(a.down)t=learn.knows('finish')?'':'It is broken. Strike it!';
+      else if(this.danger&&until>0&&until<(a.tell||650)){
+        if(a.heavy||!full)t=learn.knows('dodge')?'':(touch?'Tap DODGE!':'Dodge: press Shift!');
+        else if(until<550&&!learn.knows('parry'))t=touch?'Tap ⚔ now to parry!':'Press Space now to parry!';
+      }else if(full&&this.next==='CHARGE'&&until>0&&until<1400&&!learn.knows('interrupt'))t=a.flow>0?(touch?'Hit it with CHARGE or a technique!':'Press C or a technique to stop it!'):'';
+      if(this.teach.text!==t)this.teach.setText(t);this.teach.setPosition(this.hero.x,this.hero.y-86);}
+    // shapes: a quick blow is the closing circle alone (strike or dodge), a heavy one adds a diamond (dodge), gathering power a blue hexagon (interrupt)
+    {const g=this.tellG.clear(),reading=!!game.action?.brkMax&&!game.action?.down&&until>0;
+      if(reading&&tellOn&&heavyHit){const r=38+70*until/tellTime;g.lineStyle(4,0xff3a2a,.9).strokePoints([{x:this.hero.x,y:this.hero.y-r},{x:this.hero.x+r,y:this.hero.y},{x:this.hero.x,y:this.hero.y+r},{x:this.hero.x-r,y:this.hero.y}],true,true);}
+      else if(reading&&this.next==='CHARGE'&&until<1400){const r=Math.max(48,this.foe.displayHeight*.55)+Math.sin(now/90)*5,cy=this.foe.y-this.foe.displayHeight*.25,pts=[0,1,2,3,4,5].map(i=>({x:this.foe.x+Math.cos(i*Math.PI/3)*r,y:cy+Math.sin(i*Math.PI/3)*r}));
+        g.fillStyle(0x4aa8ff,.16).fillPoints(pts,true).lineStyle(5,0x6fc0ff,.95).strokePoints(pts,true,true);}}
     // a boss turning desperate gets its own moment; low health tints the screen edge
     {const ph=game.enemy?.phase||'';if(this.phase!==undefined&&ph!==this.phase&&/Desperate/.test(ph)){FX.banner(game.enemy.name,'Desperate phase: it hits harder and faster. Watch the rings.');s.cameras.main.shake(260,.012);s.cameras.main.flash(260,255,90,60);}this.phase=ph;}
     {const low=game.player.health>0&&game.player.health<=game.player.maxHealth*.3;
@@ -278,7 +329,7 @@ class LiveFight{
   }
   static key(){const e=game.enemy||{};return e.name+'|'+e.maxHealth+'|'+(game.action?.wave||0);}
   end(){
-    this.over=true;this.vig&&this.vig.setVisible(false);this.sealG&&this.sealG.clear();(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    this.over=true;this.tellG.clear();this.brkBg.setVisible(false);this.brkBar.setVisible(false);this.finTxt.setText('');this.teach.setText('');this.foe.setAngle(0);this.vig&&this.vig.setVisible(false);this.sealG&&this.sealG.clear();(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
     $('panel').innerHTML='';s.registry.set('coHotbar',false);
     if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');if(this.hero.play&&artReady(s,heroAnim(game.player.type).hurt))this.hero.play('death');else s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
     FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);this.foe.pose&&this.foe.pose(3);this.hero.stance='front';

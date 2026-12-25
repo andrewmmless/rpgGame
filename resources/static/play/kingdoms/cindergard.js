@@ -30,7 +30,7 @@ const ECHOES={
   ashwatch:[
     [()=>has('side:done:wishing_stones'),'+Refugee child','Tam found my stone! It had my name on it and everything.'],
     [()=>cleared('DRAGONS_SPIRE'),'Veteran Kol','Ashwing is gone and the stair is quiet. I might climb it again, just to look.'],
-    [()=>cleared('DRAGONS_SPIRE'),'Refugee Tam','Some of us walk home tomorrow. Hearthglen first, if the road holds. It will.']]
+    [()=>cleared('DRAGONS_SPIRE'),'Refugee Tam','Some of us walk home tomorrow. Emberwick first, if the road holds. It will.']]
 };
 const introKey=()=>'wf-intro-'+(game.player.name||'x');
 const echoesFor=scope=>(ECHOES[scope]||[]).filter(e=>{try{return e[0]();}catch(x){return false;}}).map(e=>[e[1],typeof e[2]==='function'?e[2]():e[2]]);
@@ -40,8 +40,8 @@ const echoFolk=scope=>{const m=new Map();echoesFor(scope).filter(e=>e[0].startsW
 const SURVEY_SITES=[
   ['northwatch',.34,.13,'Northwatch Signal Tower','watch','Three braziers once passed warnings from Stonefang to the capital. The middle brazier still holds fresh pine pitch.'],
   ['limekilns',.71,.15,'Whitechalk Limekilns','kiln','The masons fed limestone into these kilns to make mortar for Cindergard. A tally scratched into the wall counts forty cartloads.'],
-  ['widow-wood',.12,.40,'Woodcutters’ Winter Camp','camp','The cutters stacked wood here before the first frost. Their shelter faces away from the wind, toward Hearthglen.'],
-  ['royal-orchard',.37,.47,'Crown Orchard','orchard','Old grafting tags mark the pear trees. The finest fruit went to the palace and the windfalls went into cider at Hearthglen.'],
+  ['widow-wood',.12,.40,'Woodcutters’ Winter Camp','camp','The cutters stacked wood here before the first frost. Their shelter faces away from the wind, toward Emberwick.'],
+  ['royal-orchard',.37,.47,'Crown Orchard','orchard','Old grafting tags mark the pear trees. The finest fruit went to the palace and the windfalls went into cider at Emberwick.'],
   ['reed-station',.64,.57,'South Road Courier Station','camp','Couriers changed horses here before riding east. A worn peg still holds the board for messages that could wait until morning.'],
   ['silt-chapel',.24,.75,'Chapel of the High Water','shrine','The chapel steps stand above the spring floods. Reed cutters still leave a lamp here to guide boats home at dusk.'],
   ['fallen-aqueduct',.46,.73,'Broken Aqueduct','ruin','Water once ran from the foothills to the royal gardens. The broken arches now shelter swallows and shepherds.'],
@@ -50,10 +50,10 @@ const SURVEY_SITES=[
 ];
 
 const VILLAGES={
-  hearthglen:{name:'Hearthglen',sub:'The farm village the road forgot',region:'WHISPERING_WOODS',pos:[30,40],tint:null,trees:.12,roof:'red',dusk:.2,
+  hearthglen:{name:'Emberwick',sub:'The farm village the road forgot',region:'WHISPERING_WOODS',pos:[30,40],tint:null,trees:.12,roof:'red',dusk:.2,
     inn:{label:'The Wheatsheaf',who:'Hana, innkeeper',line:'Plain beds, hot stew, and a door that locks. After the wagons stopped coming, we kept the lamp lit anyway.'},
-    shop:{label:'Hearthglen Stores',who:'Odo, grocer',line:'Mostly turnips these days, but I keep a few potions under the counter for the brave.'},
-    elder:{label:'Elder Marl',who:'Marl, village elder',line:'Our granaries are half empty and the wolves grow bold. Clear the Timberline road and Hearthglen will remember you.'},
+    shop:{label:'Emberwick Stores',who:'Odo, grocer',line:'Mostly turnips these days, but I keep a few potions under the counter for the brave.'},
+    elder:{label:'Elder Marl',who:'Marl, village elder',line:'Our granaries are half empty and the wolves grow bold. Clear the Timberline road and Emberwick will remember you.'},
     folk:[['Farmer Brisk',['Wheat does not grow itself and, lately, neither do wagons arrive.','Tessa Reed passes through now and then. She says the fires on the Hollow Reach went dark.']],['Little Pip',['I found a feather that glows! Do not tell the elder.','Are you a hero? Heroes should have bigger hats.']],['Wren the Shepherd',['My flock will not graze near the Blighted Grove. Sheep know.','Nights are loud now. Howling, then quiet. The quiet is worse.']],['Old Dunmore',['I was a Cindergard watchman once. The ward hummed like a kettle back then.','It hums lower now. Listen at the standing stone, if you dare.']]],
     secrets:[['The scarecrow','Its coat is a Cindergard Watch jacket. A name is stitched inside: Edda Vane.'],['The village well','A rope hangs down into the dark. Far below, something taps back.'],['A buried lunchbox','Inside: a medal, a ribbon, and a note reading "For the one who comes back."']]},
   stonefang:{name:'Stonefang Camp',sub:'Lamps at the mouth of the mountain',region:'STONEFANG_CAVES',pos:[58,30],tint:0xcdb596,trees:.03,roof:'grey',dusk:.3,
@@ -72,7 +72,7 @@ const VILLAGES={
     inn:{label:'The Last Hearth',who:'Greta, camp mother',line:'Everyone here lost something. We share what is left, and the fire.'},
     shop:{label:'Salvage Stall',who:'Jory, salvager',line:'Scraps of the old world, a few potions, and a hat I will not sell.'},
     elder:{label:'Captain Elin',who:'Elin Ward',line:'We hold this camp because no one else will. When you climb, remember who is waiting below.'},
-    folk:[['Refugee Tam',['We walked three days from Hearthglen. The road was cold, then ash.','The dragon does not hunt us. It watches. That is its own kind of fear.']],['Ash Nurse Dree',['I heal burns that do not burn. Ask no more.','Rest. The Spire will still be there.']],['Veteran Kol',['I climbed the stair once. It is broken above the second ledge.','Ashwing keeps a promise nobody else remembers.']],['Child with a drawing',['That is you! And that is a dragon. It is smiling.','I made it for luck.']]],
+    folk:[['Refugee Tam',['We walked three days from Emberwick. The road was cold, then ash.','The dragon does not hunt us. It watches. That is its own kind of fear.']],['Ash Nurse Dree',['I heal burns that do not burn. Ask no more.','Rest. The Spire will still be there.']],['Veteran Kol',['I climbed the stair once. It is broken above the second ledge.','Ashwing keeps a promise nobody else remembers.']],['Child with a drawing',['That is you! And that is a dragon. It is smiling.','I made it for luck.']]],
     secrets:[['A burned banner','The Cindergard sigil, half melted. Beneath it, an older mark: two hands clasped.'],['The wishing stones','Piled by those who left. Each has a name scratched on the underside.'],['A scorched ledger','Supply counts in two hands. The second hand adds: "We will not run out. We will not."']]},
   saltreach:{name:'Saltreach',sub:'A port at the edge of the known world',region:'STONEFANG_CAVES',pos:[62,70],tint:0xe2d4a4,trees:.04,roof:'redgrey',dusk:.15,
     inn:{label:'The Gull and Anchor',who:'Pike, landlord',line:'Salt on the sheets and a story in every cup. Beds are free for those with the Ward seal.'},

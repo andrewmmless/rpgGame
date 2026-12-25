@@ -8,7 +8,7 @@
     {
       "area": "WHISPERING_WOODS",
       "subtitle": "Where the road begins",
-      "story": "Corruption has driven the woodland packs onto Cindergard’s eastern road. Track the Alpha Wolf to its den to reopen the passage from Hearthglen to Stonefang.",
+      "story": "Corruption has driven the woodland packs onto Cindergard’s eastern road. Track the Alpha Wolf to its den to reopen the passage from Emberwick to Stonefang.",
       "boss": "Alpha Wolf",
       "quest": "Silence in the Woods",
       "enemies": [
@@ -83,7 +83,7 @@
       "maxLevel": 5,
       "captain": "Captain Elin Ward",
       "mission": "Food for the frontier",
-      "opening": "Elin: ‘Walk beside the wagons. If the road falls, Hearthglen goes hungry.’ Tessa takes the lead rope. Cedric rides ahead without looking back.",
+      "opening": "Elin: ‘Walk beside the wagons. If the road falls, Emberwick goes hungry.’ Tessa takes the lead rope. Cedric rides ahead without looking back.",
       "ending": "The wagons reach the settlement. Tessa shares the first loaf with the watch. Elin orders a search for the missing patrol at Hollow Reach.",
       "guardian": "Timberline Packleader",
       "hazard": "CONVOY"
@@ -201,7 +201,7 @@
       "captain": "Captain Elin Ward",
       "mission": "A foothold in the ash",
       "opening": "Elin: ‘An army marches on what reaches its camp. Secure the approach before anyone climbs.’ Cedric takes a place among the wagon guards, his house’s crest covered.",
-      "ending": "A defended supply camp replaces the abandoned roadblock. Messages from Hearthglen arrive with fresh provisions. Your next duty is to hold the Scarred Path against the creatures descending from the summit.",
+      "ending": "A defended supply camp replaces the abandoned roadblock. Messages from Emberwick arrive with fresh provisions. Your next duty is to hold the Scarred Path against the creatures descending from the summit.",
       "guardian": "Ashen Wyvern",
       "hazard": "THIN_AIR"
     },
@@ -227,7 +227,7 @@
       "captain": "Captain Elin Ward",
       "mission": "The duty that remains",
       "opening": "Ashwing waits above the broken pact sanctuary. ‘Your kingdom stole the peace.’ Elin answers: ‘Then its court will answer for it. Its children will not.’ Your company advances together.",
-      "ending": "Ashwing falls. In Cindergard’s court, the requisitions are read aloud and the responsible nobles stripped of command. Cedric testifies. Elin names your final rank and the title Dragonbane. Back in Hearthglen, Mara sets two more places at the table. The roads remain open; the kingdom’s future is work you can share.",
+      "ending": "Ashwing falls. In Cindergard’s court, the requisitions are read aloud and the responsible nobles stripped of command. Cedric testifies. Elin names your final rank and the title Dragonbane. Back in Emberwick, Mara sets two more places at the table. The roads remain open; the kingdom’s future is work you can share.",
       "guardian": "Ashwing, the Red Wyrm",
       "hazard": "COMPANY"
     }
@@ -274,11 +274,11 @@
     {
       "id": "lost_patrol",
       "area": "WHISPERING_WOODS",
-      "village": "Hearthglen",
+      "village": "Emberwick",
       "giver": "Old Dunmore",
       "title": "The lost patrol",
       "request": "‘Three of my old watch went up to Hollow Reach and never came down. Bring me their badges, so I know which way they went.’",
-      "ending": "Dunmore turns the badges over. ‘Edda's is scratched with an arrow. She left us a trail.’ Two days later, Edda Vane and the last watchmen walk into Hearthglen alive.",
+      "ending": "Dunmore turns the badges over. ‘Edda's is scratched with an arrow. She left us a trail.’ Two days later, Edda Vane and the last watchmen walk into Emberwick alive.",
       "epilogue": "Edda Vane and the lost watchmen came home. The Hollow Reach signal fires burn again, and the watch keeps the Woods waystations stocked.",
       "kind": "TOKEN",
       "route": 1,
@@ -296,12 +296,12 @@
     {
       "id": "wolves_fold",
       "area": "WHISPERING_WOODS",
-      "village": "Hearthglen",
+      "village": "Emberwick",
       "giver": "Wren the Shepherd",
       "title": "Wolves at the fold",
       "request": "‘The pack takes a lamb every night. Thin out the wolves and boars on the Woods roads, and my flock can graze again.’",
       "ending": "Wren counts her flock twice and laughs. ‘All here.’ She presses a wool-wrapped bundle of potions into your hands.",
-      "epilogue": "Wren's flock grazes the high meadow again, and Hearthglen has wool to trade for the first time this year.",
+      "epilogue": "Wren's flock grazes the high meadow again, and Emberwick has wool to trade for the first time this year.",
       "kind": "HUNT",
       "route": -1,
       "targets": [
@@ -323,7 +323,7 @@
     {
       "id": "glowing_feather",
       "area": "WHISPERING_WOODS",
-      "village": "Hearthglen",
+      "village": "Emberwick",
       "giver": "Little Pip",
       "title": "The glowing feather",
       "request": "‘My feather glows near the old stones! There are more in the Blighted Grove, I know it. Bring me two? Please? Do not tell the elder.’",
@@ -491,7 +491,7 @@
       "giver": "Refugee Tam",
       "title": "Names on the wishing stones",
       "request": "‘Everyone who left Ashwatch scratched their name on a stone and piled it by the road. The wyverns scattered them across the Ashen Approach. Bring three back, so we know who is still out there.’",
-      "ending": "Tam reads the names under his breath and stops at the third. ‘My sister. She made it to Hearthglen.’ He laughs, then cannot stop crying. The camp stocks every cache on the Spire road in thanks.",
+      "ending": "Tam reads the names under his breath and stops at the third. ‘My sister. She made it to Emberwick.’ He laughs, then cannot stop crying. The camp stocks every cache on the Spire road in thanks.",
       "epilogue": "Refugee Tam found his sister's name, and Ashwatch found its people. The refugee camp keeps every cache on the Spire road full.",
       "kind": "TOKEN",
       "route": 9,
@@ -628,7 +628,7 @@
       "id": "old_tusk",
       "name": "Old Tusk",
       "area": "WHISPERING_WOODS",
-      "text": "A boar the size of a cart. Hearthglen's fences are matchwood to him."
+      "text": "A boar the size of a cart. Emberwick's fences are matchwood to him."
     },
     {
       "id": "pale_queen",

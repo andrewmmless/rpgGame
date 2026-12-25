@@ -12,7 +12,7 @@ function go(scene){
   else location.href='/?classic=1';
 }
 async function run(scene,action,value){
-  const returningToHearthglen=action==='town' && game.mode==='COMPLETE' &&
+  const returningToEmberwick=action==='town' && game.mode==='COMPLETE' &&
     game.route?.name==='Old Timberline';
 
   const wasCombat=game.mode==='COMBAT'&&game.enemy;
@@ -26,7 +26,7 @@ async function run(scene,action,value){
   }
   try{
     game=await api('/api/command',{version:game.version,action,value:value??''});
-    if(returningToHearthglen && game.mode==='TOWN'){
+    if(returningToEmberwick && game.mode==='TOWN'){
       scene.registry.set('village','hearthglen');
       scene.scene.start('village');
       return;
@@ -53,10 +53,44 @@ async function run(scene,action,value){
   }
 }
 
+// How each region's road is dressed: ground painting, small plants, trees or rocks behind, and the colour of the worn path.
+const STAGE={WHISPERING_WOODS:['woods','woods','kings-forest',0x7a5a38],STONEFANG_CAVES:['highland-rock','highland-rock','stonefang',0x4a4048],
+  FORGOTTEN_RUINS:['heath','heath','lanternfall',0x5c5648],DRAGONS_SPIRE:['barrens','barrens','ashwatch',0x5a4440],CLOUDFOOT_VALLEY:['cloudfoot','cloudfoot','cloudfoot',0x9a8a6a],
+  JADE_RIVER_GORGES:['jade-gorge','jade-gorge','jade-gorge',0x8a806a],SECT_PEAKS:['sect-stone','sect-stone','sect-peaks',0x8c8884],HEAVENS_RIDGE:['ridge','ridge','heavens-ridge',0x8e8c92]};
+const stageArt=area=>{const s=STAGE[area];return s?['ground-v3-'+s[0],'ground-v3-objects-'+s[1],'scenery-'+s[2]]:[];};
+/** The road as a place: one painted ground, a worn path with ragged soft edges, scenery standing behind it and plants in
+ *  front. False when the pictures are not in yet, so the old tiles are drawn. */
+function stageRoad(scene,area,top,bottom,WW,WH,seed,stops){
+  const [gn,on,sn]=stageArt(area);if(!gn||!artReady(scene,gn)||!artReady(scene,on)||!artReady(scene,sn))return false;
+  const rnd=new Phaser.Math.RandomDataGenerator(['stage'+seed]);
+  scene.add.tileSprite(0,top-4,WW,WH-top+4,artKey(gn)).setOrigin(0).setDepth(.5);
+  const key='stage-path-'+area,pw=512,ph=bottom-top+40;
+  if(!scene.textures.exists(key)){
+    const c=scene.textures.createCanvas(key,pw,ph),x=c.getContext(),col=Phaser.Display.Color.IntegerToColor(STAGE[area][3]),rgb=col.red+','+col.green+','+col.blue;
+    // whole waves across the width, so the strip repeats without a seam
+    const wave=(px,a,b,off)=>Math.sin(px/pw*Math.PI*2*a+off)*5+Math.sin(px/pw*Math.PI*2*b+off*2)*3;
+    for(let px=0;px<pw;px+=2){const t=18+wave(px,2,7,1),d=ph-18+wave(px,3,5,4),g=x.createLinearGradient(0,t-14,0,d+14),e=28/(d-t+28);
+      g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(e,'rgba('+rgb+',.68)');g.addColorStop(.5,'rgba('+rgb+',.8)');g.addColorStop(1-e,'rgba('+rgb+',.68)');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.fillRect(px,t-14,2,d-t+28);}
+    for(let i=0;i<420;i++){const px=rnd.between(4,pw-8),py=rnd.between(24,ph-26),v=rnd.frac();x.fillStyle=v<.5?'rgba(30,20,10,.22)':'rgba(255,240,215,.16)';x.beginPath();x.ellipse(px,py,rnd.between(1,4),rnd.between(1,2),0,0,7);x.fill();}
+    c.refresh();
+  }
+  scene.add.tileSprite(0,top-20,WW,ph,key).setOrigin(0).setDepth(.6);
+  const frames=(n,w,h,count)=>{const t=scene.textures.get(artKey(n));for(let i=0;i<count;i++)if(!t.has('s'+i))t.add('s'+i,0,i*w,0,w,h);return artKey(n);};
+  const back=frames(sn,64,72,6),small=frames(on,64,64,8);
+  // behind the road: two rows of scenery hide where the painting meets the ground; gaps are left at the stops' gates
+  for(const [y,lo,hi,step,tint] of [[top-22,1.4,2,110,0x9aa6a8],[top+4,1.7,2.7,190,0xffffff]])
+    for(let x=rnd.between(0,80);x<WW;x+=rnd.between(step*.6,step*1.4)){const sc=rnd.realInRange(lo,hi);if(y>top&&stops.some(s=>Math.abs(s-x)<150))continue;
+      scene.add.image(x,y+rnd.between(-6,8),back,'s'+rnd.between(0,5)).setOrigin(.5,1).setScale(sc).setFlipX(rnd.frac()<.5).setTint(tint).setDepth(2+(y>top?.5:0));}
+  for(let x=20;x<WW;x+=rnd.between(40,100)){const near=rnd.frac()<.45,y=near?rnd.between(WH-70,WH+10):rnd.between(bottom+14,bottom+64);
+    scene.add.image(x,y,small,'s'+rnd.between(0,7)).setOrigin(.5,1).setScale(near?rnd.realInRange(1.1,1.6):rnd.realInRange(.6,1)).setFlipX(rnd.frac()<.5).setDepth(near?11:2);}
+  for(let x=60;x<WW;x+=rnd.between(130,300))scene.add.image(x,rnd.between(top+2,top+16),small,'s'+rnd.between(0,7)).setOrigin(.5,1).setScale(rnd.realInRange(.6,.95)).setDepth(3);
+  return true;
+}
+
 // Expedition road: a walkable scrolling route. Encounters are visible on the road; walking into one starts the fight.
 class RouteScene extends Phaser.Scene{
   constructor(){super('route');}
-  preload(){kload(this);artLater(this,[...fxNames(),'fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup']);artNeed(this,[backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.nextEnemy?enemyArtAll(game.nextEnemy,enemyKind(game.nextEnemy)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['ui-telegraph-ring','ui-damage-digits','ui-flow-pips']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artLater(this,[...fxNames(),'fx-dust-step','fx-dodge-trail','fx-perfect-dodge','fx-counter','fx-enemy-windup']);artNeed(this,[...stageArt(game.area||(inPeaks()?'CLOUDFOOT_VALLEY':'WHISPERING_WOODS')),backdropName(),...(game.enemy&&game.mode==='COMBAT'?enemyArtAll(game.enemy.name,enemyKind(game.enemy.name)):[]),...(game.nextEnemy?enemyArtAll(game.nextEnemy,enemyKind(game.nextEnemy)):[]),...(game.route?.guardian?enemyArtAll(game.route.guardian,enemyKind(game.route.guardian)):[]),...(game.enemy?.elite?['enemy-elite-glow']:[]),...(game.action?['ui-telegraph-ring','ui-damage-digits','ui-flow-pips']:[]),...routeTileNames()]);if(!this.textures.exists('cloud'))this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   // the painted region behind the road: mirrored copies side by side, scrolling slower than the road
   paintSky(bottom,WW){
     const n=backdropName();if(!artReady(this,n))return false;
@@ -77,7 +111,7 @@ class RouteScene extends Phaser.Scene{
   }
   create(){
     const route=game.route||{},room=Math.min(game.room||0,4),live=game.mode==='COMBAT'&&!!game.action,area=live&&!game.route?.name&&inPeaks()?'CLOUDFOOT_VALLEY':game.area||(inPeaks()?'CLOUDFOOT_VALLEY':'WHISPERING_WOODS'),shrine=['SHRINE','OBJECTIVE','COMPLETE','DEFEAT'].includes(game.mode),mo=game.missionObjective;
-    const S=48,COLS=80,WW=COLS*S,WH=H,xs=[420,1180,1940,2700,3480],ROAD0=8,ROAD1=10;
+    const S=48,COLS=90,WW=COLS*S,WH=H,xs=[820,1580,2340,3100,3880],ROAD0=8,ROAD1=10;
     this.WW=WW;this.xs=xs;this.room=room;this.shrine=shrine;this.trig=false;this.puff=0;
     this.walk = new WalkSpace(60, ROAD0*S+30, xs[room]-70, (ROAD1+1)*S+50);
     this.foe = null;
@@ -95,8 +129,8 @@ class RouteScene extends Phaser.Scene{
       else if(area==='STONEFANG_CAVES'){if(y<2)tile(x,y,40,0,'kd',0x8a8698);else{const r=rnd.frac();this.add.rectangle(x*S+S/2,y*S+S/2,S,S,r<.3?0x2c2934:r<.6?0x322e3a:0x38343f).setDepth(0);if(r<.35)this.add.rectangle(x*S+rnd.between(6,40),y*S+rnd.between(6,40),rnd.between(3,7),3,0x4a4654).setDepth(0);}} // dark slate cave floor, rock wall above
       else{const r=rnd.frac();tile(x,y,r<.07?1:r<.12?2:0,0);}
     }
-    const painted=this.paintSky(ROAD0*S+2,WW),ground=this.paintGround(ROAD0*S,(ROAD1+1)*S,WW,WH);
-    for(let i=0;i<260;i++){
+    const painted=this.paintSky(ROAD0*S+2,WW),staged=painted&&stageRoad(this,area,ROAD0*S,(ROAD1+1)*S,WW,WH,route.name||area,xs),ground=staged||this.paintGround(ROAD0*S,(ROAD1+1)*S,WW,WH);
+    for(let i=0;i<(staged?0:260);i++){
       const x=rnd.between(0,COLS-1),y=rnd.between(0,rows-2);
       if(y>=ROAD0-1&&y<=ROAD1)continue;
       if(painted&&y<ROAD0||ground&&y>ROAD1)continue;
@@ -109,7 +143,7 @@ class RouteScene extends Phaser.Scene{
       else{tile(x,y,43,2);if(k<2)tile(x+1,y,k?27:28,2,'kt',0x9a6a6a);}
     }
     this.add.rectangle(WW/2,WH/2,WW,WH,BIOME.ov,BIOME.oa).setDepth(30);
-    if(area==='CLOUDFOOT_VALLEY')for(let i=0;i<6;i++)this.add.rectangle(WW/2,80+i*110,WW,26,0xffffff,.07+.03*(i%2)).setDepth(31); // mountain mist
+    if(area==='CLOUDFOOT_VALLEY')for(let i=0;i<(staged?3:6);i++)this.add.rectangle(WW/2,80+i*110,WW,26,0xffffff,.07+.03*(i%2)).setDepth(31); // mountain mist
     // start sign: walk here and press Enter to return to town
     const duel=live&&!route.name; // trials, the Vigil, rivals and lessons are not a walk: no road signs
     this.signX=150;if(!duel)this.add.text(this.signX,ROAD0*S+10,'◀',{fontSize:'30px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(5);
@@ -170,7 +204,7 @@ class RouteScene extends Phaser.Scene{
       const p=$('panel'),m=game.mode;
       p.innerHTML=m==='SHRINE'?'<h2>The waystation</h2><p>'+(route.waystation?esc(route.waystation)+'\n\n':'')+'A spring and a supply cache. Pick one.</p><button id="c-spring">Spring (+'+(area==='WHISPERING_WOODS'&&(game.claimed||[]).includes('side:done:lost_patrol')?60:45)+'% health)</button><button id="c-cache">Take supplies'+(area==='STONEFANG_CAVES'&&(game.claimed||[]).includes('side:done:night_shift')?' (+2 potions)':'')+'</button><button id="c-town">Return to camp</button>'
         :m==='OBJECTIVE'?`<h2>${esc(mo?.title||'The task')}</h2><p>${esc(mo?.help||'')}</p><p>The fight is won. Press the button below once to secure the site and the road opens.${mo?.escort?' (Supply integrity '+esc(mo.integrity)+'/100)':''}</p><button id="c-obj">${esc(mo?.action||'Finish the task')}</button><button id="c-town">Return to camp</button>`
-        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}${String(game.story?.action).startsWith('report')&&(game.routes||[]).some(r=>r.name===route.name&&r.index%3===2)?' Report to Captain Elin in Cindergard to finish the chapter.':''}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Hearthglen':'Return to town'}</button>`
+        :m==='COMPLETE'?`<h2>${esc(route.name||'Expedition')} complete</h2><p>${esc(shortLine(route.ending||'A trail reclaimed.'))}${String(game.story?.action).startsWith('report')&&(game.routes||[]).some(r=>r.name===route.name&&r.index%3===2)?' Report to Captain Elin in Cindergard to finish the chapter.':''}</p><button id="c-town">${route.name==='Old Timberline'?'Return to Emberwick':'Return to town'}</button>`
         :`<h2>${game.player.health>0?'The convoy is lost':'Defeated'}</h2><p>${game.player.health>0?'Raiders broke the wagons. Next time, press E to escort when integrity runs low.':'You fell. Tip: enemies wind up before big hits. Dodge (Shift) as the ring closes, and use techniques.'}</p><button id="c-recover">Recover in town</button>`;
       const on=(id,a,v='')=>{const el=$(id);if(el)el.onclick=()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);run(this,a,v);};};
       on('c-spring','spring');on('c-cache','cache');on('c-obj','objective');on('c-town','town');on('c-recover','recover');
@@ -194,7 +228,7 @@ class RouteScene extends Phaser.Scene{
     const k=this.keys,sp=275*dt/1000;let dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
     const stopX=this.walk.bounds.right;
     if(dx || dy || this.target){
-      this.walk.advance(this, dx, dy, sp);
+      this.walk.advance(this, dx, dy, sp, true);
       this.puff+=dt;if(this.puff>170){this.puff=0;const d=this.add.circle(this.hero.x,this.hero.y+22,4,0xd9c79a,.6).setDepth(9);this.tweens.add({targets:d,scale:2.6,alpha:0,duration:480,onComplete:()=>d.destroy()});}
     }
     this.hshadow.setPosition(this.hero.x,this.hero.y+26);
