@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 101
+- commits: 102
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
@@ -18,7 +18,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: Towns in full colour. Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.
 - ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
 - ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
@@ -107,6 +106,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-23**: Clearer fights and menus. The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.
 - **2026-12-24**: Cindergard and Cloud Gate are real towns. Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.
 - **2026-12-24**: Stats for every hero. A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.
+- **2026-12-25**: Towns in full colour. Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.
 - **2026-12-25**: A green look for a wider world. Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.
 - **2026-12-25**: Cleaner towns and co-op that shows both kingdoms. Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.
 - **2026-12-25**: Quicker fights and shops. The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.
@@ -123,6 +123,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `c32f012` 2026-12-25 Towns start clear of fog; softer night and edges
 - `87b2715` 2026-12-25 History: name the commit
 - `9d1a836` 2026-12-25 Green theme
 - `92efa67` 2026-12-25 History: name the commit
