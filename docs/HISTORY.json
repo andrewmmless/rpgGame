@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 109,
+    "commits": 110,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -354,14 +354,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "Arts for every Nine Peaks class",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -881,6 +873,15 @@
         "combat"
       ],
       "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Arts for every Nine Peaks class",
+      "commit": "d073d81",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.",
       "date": "2026-12-25"
     }
   ],
@@ -1438,6 +1439,11 @@
       "hash": "d621268",
       "date": "2026-12-25",
       "subject": "History: name the commit"
+    },
+    {
+      "hash": "d073d81",
+      "date": "2026-12-25",
+      "subject": "Nine Peaks: class arts for the Monk, Taoist and Assassin"
     }
   ]
 }
