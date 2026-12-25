@@ -977,6 +977,14 @@
         "world"
       ],
       "text": "Nine Peaks heroes can now gather and craft as they progress through the Peaks; before, both stayed locked behind Cindergard roads."
+    },
+    {
+      "title": "Disciples gather near Cloud Gate",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "For Nine Peaks heroes the foraging, mining and fishing spots now sit east of the March, near Cloud Gate, instead of in the far south of Cindergard."
     }
   ],
   "next": [

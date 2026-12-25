@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Disciples gather near Cloud Gate
+- **By:** Claude Code
+- Disciples see the three gathering spots near the Peaks; Cindergard heroes see them where they were.
+- **Checked:** browser, new disciple: spots placed and walkable from Cloud Gate. The site names and pictures are the shared ones. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Gathering and crafting open for disciples
 - **By:** Claude Code
 - Fix: gathering sites, tool upgrades and forge recipes (not boss trophies) also open along the matching Nine Peaks road for disciples. They were closed to a hero who stayed in the Peaks.

@@ -105,7 +105,7 @@ function storyQuest(){
 
 // Node layout matches the classic atlas percentages.
 const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
-const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],gatherNames=['Foraging woods','Mining grounds','Fishing island'];
+const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],peakGather=[[528,182],[640,205],[532,246]] /* disciples' own grounds, in map columns and rows */,gatherNames=['Foraging woods','Mining grounds','Fishing island'];
 // One continent: Cindergard fills the first 360 columns, then the neutral Wayfarers' March, then the Nine Peaks regions (valley, gorges, sect peaks, cloud ridge).
 const WORLD_SCALE=19,WORLD_BASE_COLS=360,WORLD_COLS=760,WORLD_ROWS=285;
 const WORLD_TILE_PIXELS=8, FOG_SCALE=8, FOG_RADIUS=56;

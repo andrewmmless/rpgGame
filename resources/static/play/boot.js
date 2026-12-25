@@ -12,7 +12,7 @@ game.regions.filter(r=>!r.kingdom||r.kingdom==='cindergard').forEach((r,i)=>node
   VV.forEach(id=>{const r=game.regions.find(x=>x.id===RG[id]);const n={id:'V_'+id,vid:id,kind:'village',art:'village',label:NM[id],...px(POS[id]),open:id==='hearthglen'||!!(r&&r.unlocked)};nodes.push(n);VILLAGE_NODES.push(n);});})();
 // Cloud Gate stands on the same continent, east across the neutral March (column ~490, same row band as the capital).
 [['cloudgate','Cloud Gate',490,150],['reedwater','Reedwater',585,120],['bellrest','Bellrest',665,175],['skyrest','Skyrest',735,110],['gullharbour','Gull Harbour',505,228]].forEach(([vid,label,col,row])=>{const n={id:'V_'+vid,vid,kind:'village',art:'village',label,x:col*48/WORLD_SCALE,y:row*48/WORLD_SCALE,open:true};nodes.push(n);VILLAGE_NODES.push(n);});
-(game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...px(gatherPos[i]),open:g.open}));
+(game.gathering||[]).forEach((g,i)=>nodes.push({id:g.id,kind:'gather',art:gatherArt[i],label:gatherNames[i],g,...(game.origin==='ninepeaks'?{x:peakGather[i][0]*48/WORLD_SCALE,y:peakGather[i][1]*48/WORLD_SCALE}:px(gatherPos[i])),open:g.open}));
 if(!bootScene && (game.coopActive||game.mode==='TOWN')){
   try{await loadParty();}catch(e){}
 }
