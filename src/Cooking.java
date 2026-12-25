@@ -8,7 +8,9 @@ import java.util.*;
 public enum Cooking {
     HEARTY("Hearth stew","Ginseng broth","After each fight you win, recover 12% of your health.",new int[][]{{1,0,2},{0,0,2}},18),
     KEEN("Ember-grilled trout","Pepper-roasted carp","Your strikes hit 8% harder.",new int[][]{{1,1,2},{0,1,1}},30),
-    CALM("Wildleaf tea","Cloud-mist tea","Your dodge window is a little wider.",new int[][]{{0,0,3}},12);
+    CALM("Wildleaf tea","Cloud-mist tea","Your dodge window is a little wider.",new int[][]{{0,0,3}},12),
+    PILGRIM("Traveller's pie","Sect dumplings","Each fight you win pays a few extra coins.",new int[][]{{0,1,2},{0,0,1}},24),
+    DEEP("Silverfin soup","Moonfin soup","After each fight you win, recover 15% of your resource.",new int[][]{{1,1,2},{0,1,1}},40);
 
     static final int MAX_DISHES=9;
     static final double HEARTY_HEAL=.12,KEEN_SCALE=1.08;static final long CALM_MS=60;
@@ -25,9 +27,17 @@ public enum Cooking {
     static Optional<Cooking> active(Set<String> flags){return Arrays.stream(values()).filter(c->flags.contains("fed:"+c.name())).findFirst();}
     static Optional<Cooking> waiting(Set<String> flags){return Arrays.stream(values()).filter(c->flags.contains("meal:"+c.name())).findFirst();}
 
+    /** The first three are common knowledge; the others come to you once you have held everything that goes in them. */
+    boolean known(Set<String> flags){return this==HEARTY||this==KEEN||this==CALM||flags.contains("knows:"+name());}
+    /** After gathering: a new dish may occur to you. Returns the line, or null. */
+    static String discover(Set<String> flags){
+        for(Cooking c:values())if(!c.known(flags)&&c.haveIngredients(flags)){flags.add("knows:"+c.name());return "With all this in your pack, a new dish occurs to you: "+c.name(flags)+".";}
+        return null;
+    }
     /** Cook one dish: gathered ingredients if you have them all, otherwise buy them from the cook. */
     static String cook(String id,Player p,Set<String> flags){
         Cooking c=parse(id);
+        CoopDungeon.require(c.known(flags),"You have not thought of that dish yet.");
         CoopDungeon.require(dishes(flags,c)<MAX_DISHES,"Your pack holds "+MAX_DISHES+" of that dish. Eat or share some first.");
         String how;
         if(c.haveIngredients(flags)){for(int[] g:c.ingredients)prof(g[0]).consume(flags,g[1],g[2]);how="from your own ingredients";}
@@ -54,6 +64,8 @@ public enum Cooking {
     static double strikeScale(Set<String> flags){return flags.contains("fed:KEEN")?KEEN_SCALE:1;}
     static long dodgeBonus(Set<String> flags){return flags.contains("fed:CALM")?CALM_MS:0;}
     static Optional<String> afterVictory(Player p,Set<String> flags){
+        if(flags.contains("fed:PILGRIM")){int coins=2+p.getLevel()/4;p.addCoins(coins);return Optional.of("Your meal keeps your wits about you: +"+coins+" coins.");}
+        if(flags.contains("fed:DEEP")&&p.getResource()<p.getMaxResource()&&!p.isDead()){p.restoreResource(Math.max(1,(int)Math.round(p.getMaxResource()*.15)));return Optional.of("The soup clears your head.");}
         if(!flags.contains("fed:HEARTY")||p.getHealth()>=p.getMaxHealth()||p.isDead())return Optional.empty();
         int heal=Math.max(1,(int)Math.round(p.getMaxHealth()*HEARTY_HEAL)),before=p.getHealth();
         p.setHealth(Math.min(p.getMaxHealth(),before+heal));
@@ -64,6 +76,7 @@ public enum Cooking {
     static Map<String,Object> view(Player p,Set<String> flags){
         List<Map<String,Object>> list=new ArrayList<>();
         for(Cooking c:values()){
+            if(!c.known(flags))continue;
             List<Map<String,Object>> ing=new ArrayList<>();
             for(int[] g:c.ingredients)ing.add(Map.of("name",prof(g[0]).materials[g[1]],"amount",g[2],"owned",prof(g[0]).owned(flags,g[1])));
             list.add(Map.of("id",c.name(),"name",c.name(flags),"effect",c.effect,"coins",c.free(flags)?0:Bonds.ingredientPrice(flags,c.coins),"free",c.free(flags),"have",c.haveIngredients(flags),"dishes",dishes(flags,c),"ingredients",ing));

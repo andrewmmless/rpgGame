@@ -211,7 +211,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -224,6 +224,7 @@ function hub(scene,section='main'){
     (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
+  on('h-deeds',()=>showScreen(scene,'deeds'));
   on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
   on('h-path',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
   on('h-wmap',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openAtlas(ui);});
@@ -334,6 +335,12 @@ const SCREENS={
     (pg.bounties||[]).forEach((b,i)=>{h+=BTN('pb'+i,(b.done?'✓ ':'')+b.name+' · '+b.region,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 80 coins.':' First win: 300 coins and gear.')});binds.push(['pb'+i,()=>sact(scene,'bounty',b.id,'The hunt begins.')]);});
     (pg.rematches||[]).forEach((b,i)=>{h+=BTN('pr'+i,(b.done?'✓ ':'')+'Rematch: '+b.name,{dis:!pg.left,desc:b.text+(b.done?' Repeat for 150 coins, gear and a trophy.':' First win: 600 coins, gear and a trophy.')});binds.push(['pr'+i,()=>sact(scene,'rematch',b.id,'An old foe returns.')]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  deeds(){
+    const list=game.deeds||[],MARK=['·','Bronze','Silver','Gold'],done=list.reduce((n,d)=>n+d.mark,0);
+    let h='<h2>Deeds book</h2><p>'+done+' of '+list.length*3+' marks. A record of what you have done: nothing here needs doing.</p>';
+    list.forEach((d,i)=>{h+=BTN('dd'+i,(d.mark?MARK[d.mark]+' · ':'')+d.name,{desc:d.group+': '+d.have+(d.next?' of '+d.next:'')+' '+d.unit+'.'});});
+    h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
   },
   bestiary(scene){
     const b=beastLoad(),seen=BEAST_ALL.filter(n=>b[n]),extra=Object.keys(b).filter(n=>!BEAST_ALL.includes(n)&&b[n].seen);

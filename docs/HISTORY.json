@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 91,
+    "commits": 93,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13156,
-    "testLines": 3012,
+    "linesOfCode": 13247,
+    "testLines": 3059,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Crafting, a Deeds book and new dishes",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1377,6 +1385,16 @@
       "hash": "eba38eb",
       "date": "2026-12-25",
       "subject": "Cindergard class abilities"
+    },
+    {
+      "hash": "6c8fafa",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "6b626f7",
+      "date": "2026-12-25",
+      "subject": "Crafting with timing and maker ranks (tests still running)"
     }
   ]
 }

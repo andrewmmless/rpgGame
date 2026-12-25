@@ -881,6 +881,14 @@
         "combat"
       ],
       "text": "Holy Knights swear an oath, Flamebinders shatter embers, Priests store light, Inquisitors stack marks and burn them. No new buttons."
+    },
+    {
+      "title": "Crafting, a Deeds book and new dishes",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather."
     }
   ],
   "next": [
