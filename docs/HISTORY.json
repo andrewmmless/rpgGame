@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 149,
+    "commits": 150,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13692,
-    "testLines": 3342,
+    "linesOfCode": 13702,
+    "testLines": 3343,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -1108,7 +1108,7 @@
         "coop",
         "combat"
       ],
-      "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own.",
+      "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.",
       "date": "2026-12-25"
     }
   ],
@@ -1866,6 +1866,11 @@
       "hash": "afe540d",
       "date": "2026-12-25",
       "subject": "Cindergard class abilities work in two-player dungeons"
+    },
+    {
+      "hash": "3e013ba",
+      "date": "2026-12-25",
+      "subject": "History: hash [skip render]"
     }
   ]
 }

@@ -97,7 +97,7 @@ class CoopLive{
     const e=party.enemy,se=party.supportEnemy;
     const bar=(fo,en)=>{if(!fo||!en)return;fo.fill.width=92*Math.max(0,en.health)/Math.max(1,en.maxHealth);if(en.health<=0&&fo.f.alpha>.2){fo.f.setAlpha(.15);fo.name.setAlpha(.4);if(this.target==='support'&&fo===this.foes.support){this.target='primary';this.paintTarget();}}};
     bar(this.foes.primary,e);bar(this.foes.support,se);
-    party.members.forEach((m,i)=>{const h=this.heroes[i];if(!h)return;h.tag.setText(m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth);h.bar.width=72*Math.max(0,m.health)/Math.max(1,m.maxHealth);
+    party.members.forEach((m,i)=>{const h=this.heroes[i];if(!h)return;h.tag.setText(m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.art?'  · '+m.art:''));h.bar.width=72*Math.max(0,m.health)/Math.max(1,m.maxHealth);
       h.bar.setFillStyle(m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a);
       if(m.health<=0&&h.img.angle===0){h.img.setAlpha(.4).setAngle(80);}
       const st=(party.live?.stances||[])[i];h.mark.setText(st==='DEFEND'?'🛡 Guarding':st==='PROTECT'?'🛡 Covering partner':st==='OBJECTIVE'?'⚒ Working':'');

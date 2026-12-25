@@ -74,9 +74,9 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 10. **Replayable fights and more to own:** Second Circuit, Tower twists, named treasures, secret realms, pets, sect,
     festivals, board game, seasons.
 11. **Bigger steps:** deeper kingdoms (tasks 11 to 18), the Academy, data-driven kingdoms, the Wilds, the Gate Lands.
-- Gaps in the new work: co-op shows no ember, light or mark counters; rebuilt villages look no different (needs art).
+- Gaps in the new work: rebuilt villages look no different (needs art).
 - Still open from earlier tasks, fitted in where they belong: class art and named
-  moves in co-op; a balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in
+  moves in co-op; a balance sim for high art tiers; ultimate charge-up and marked zone (bosses already have a second phase); the Heaven's Ladder panel unseen in
   a browser.
 
 ### Done in the old chat (all live)

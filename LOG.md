@@ -5,7 +5,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 ## 2026-12-25 · Cindergard class abilities in co-op
 - **By:** Claude Code
 - Oath (strike bonus, and a heal when kept; Faith stays solo only), embers, sanctity and marks work in two-player dungeons,
-  per player (`Member.art` in `CoopDungeon`). Perfect-dodge light is solo only. The co-op screen shows them in the log only.
+  per player (`Member.art` in `CoopDungeon`). Perfect-dodge light is solo only. Counters show by the name tag and in the phone status card.
 - **Checked:** co-op tests here, full run in the test chat. Not played by hand.
 
 ## 2026-12-25 · Faster load: animals arrive after the world

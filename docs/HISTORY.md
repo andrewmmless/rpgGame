@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 149
+- commits: 150
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 13692
-- testLines: 3342
+- linesOfCode: 13702
+- testLines: 3343
 - regions: 4
 - routes: 12
 - classes: 4
@@ -140,7 +140,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Phone sign-in fixed. On a phone, opening the keyboard no longer redraws the sign-in form and shuts it or loses what you typed.
 - **2026-12-25**: Phone screens rebuilt. On phones, health and goals are now in readable panels with real buttons, upright or sideways. The opening scene and the world map are made for small screens.
 - **2026-12-25**: Quicker first load. Animals and passers-by now load just after you arrive, so the world appears sooner.
-- **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own.
+- **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 
 ## Up next
 
@@ -154,6 +154,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `3e013ba` 2026-12-25 History: hash [skip render]
 - `afe540d` 2026-12-25 Cindergard class abilities work in two-player dungeons
 - `ee9f7fa` 2026-12-25 Queue: what waits for the next deploy [skip render]
 - `b30cb6b` 2026-12-25 History: hash [skip render]

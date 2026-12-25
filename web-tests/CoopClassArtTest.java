@@ -12,6 +12,7 @@ class CoopClassArtTest {
     @Test void anInquisitorsStrikesLeaveMarks(){
         CoopDungeon p=party(PlayerClass.ROGUE);p.act("p0","swing",1000,new Random(2));
         assertEquals(1,CinderArts.count(p.members.get(0).art,"Marks"));assertEquals(0,CinderArts.count(p.members.get(1).art,"Marks"),"each player keeps their own");
+        assertEquals("marks 1/"+CinderArts.MARKS_MAX,p.artCount(p.members.get(0)));assertEquals("",p.artCount(p.members.get(1)));
     }
     @Test void aKnightSwornToTheFirstBlowOpensHarder(){
         CoopDungeon p=party(PlayerClass.WARRIOR);Set<String> before=new HashSet<>(p.members.get(0).original.claimed());

@@ -313,6 +313,16 @@ public class CoopDungeon {
     /** The member's own flags plus this fight's memory, the shape CinderArts reads. */
     private static Set<String> artFlags(Member m){Set<String> f=new HashSet<>(m.original.claimed());f.removeIf(x->x.startsWith("rt:cin"));f.addAll(m.art);return f;}
     private static void keepArt(Member m,Set<String> f){m.art=new HashSet<>();for(String x:f)if(x.startsWith("rt:cin"))m.art.add(x);}
+    /** What this member's class mechanic has built up, in words for the party view; empty for most classes. */
+    public String artCount(Member m){
+        Set<String> f=artFlags(m);if(!CinderArts.on(f))return "";
+        return switch(m.original.player().type()){
+            case MAGE->CinderArts.count(f,"Embers")>0?"embers "+CinderArts.count(f,"Embers")+"/"+CinderArts.EMBERS_MAX:"";
+            case CLERIC->CinderArts.count(f,"Light")>0?"light "+CinderArts.count(f,"Light")+"/"+CinderArts.LIGHT_MAX:"";
+            case ROGUE->CinderArts.count(f,"Marks")>0?"marks "+CinderArts.count(f,"Marks")+"/"+CinderArts.MARKS_MAX:"";
+            default->"";
+        };
+    }
     /** A technique or mend setting off a class mechanic against this foe. */
     private void burst(Set<String> f,Player p,Enemy target,Moves.Info move,int dealt){
         CinderArts.technique(f,p.getPlayerClass(),move,dealt).ifPresent(b->{if(target!=null&&!target.isDead())say(p.getName()+": "+b.line()+target.receiveDamage(b.damage(),DamageType.TRUE)+".");});
