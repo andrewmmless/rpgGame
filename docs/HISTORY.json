@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 105,
+    "commits": 106,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -354,14 +354,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "The Taoist seals",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -863,6 +855,15 @@
         "phone"
       ],
       "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "The Taoist seals",
+      "commit": "d44807f",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.",
       "date": "2026-12-25"
     }
   ],
@@ -1400,6 +1401,11 @@
       "hash": "99c411a",
       "date": "2026-12-25",
       "subject": "Handheld: sign-in, hero creation and full screens"
+    },
+    {
+      "hash": "d44807f",
+      "date": "2026-12-25",
+      "subject": "Taoist Seals: talismans that burst on the foe's blow, on time or with a strike"
     }
   ]
 }

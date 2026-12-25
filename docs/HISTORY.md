@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 105
+- commits: 106
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
@@ -58,7 +58,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
 - ****: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
 - ****: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
-- ****: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -112,6 +111,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Cleaner towns and co-op that shows both kingdoms. Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.
 - **2026-12-25**: Quicker fights and shops. The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.
 - **2026-12-25**: Play it like a handheld. Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.
+- **2026-12-25**: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
 
 ## Up next
 
@@ -125,6 +125,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `d44807f` 2026-12-25 Taoist Seals: talismans that burst on the foe's blow, on time or with a strike
 - `99c411a` 2026-12-25 Handheld: sign-in, hero creation and full screens
 - `c6b976e` 2026-12-25 History: name the commit
 - `65e4449` 2026-12-25 Handheld mode on upright phones; faster map start
