@@ -3,12 +3,9 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"Start doing everything in the order you think"** (Andrew, 2026-12-25; Claude, `claude/sleepy-gauss-2fx6jh`). Done and
-  live: the queued snags, green theme, town brightness. Next: faster loading (see its item: profile first; a return visit is
-  mostly painting the ground canvas in `world.js` and uploading pictures), then handheld mode, then stage 2 of the road to
-  the third kingdom (start with the Taoist's Seals).
+- Nothing. Chat closed 2026-12-25.
 
-## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, order not yet approved)
+## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
 2. Finish the Nine Peaks: items 2, 3 and the Taoist part of 12.
 3. A believable world: the map item below, then items 1 and 10.
@@ -20,14 +17,19 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 9. The Wilds, the other three regions.
 
 ## Next (in this order)
+Andrew's instruction (2026-12-25): "Start doing everything in the order you think". Done and live: queued snags, green theme,
+town brightness. Order for the rest: faster loading, handheld mode, then stages 2 onward of the road above (stage 2 starts
+with the Taoist's Seals). The live site was not checked after the last pushes.
+- **Faster load into the game** (Andrew, 2026-12-25: "my biggest annoyance when trying to play"). First step done: far-off
+  landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
+  Left: a first visit is still mostly pictures loaded before the world (animal strips, village buildings; old-style villages in
+  `world-art.js` need their life art at create). A return visit is mostly painting the ground canvas in `world.js` and
+  uploading pictures, not downloading. Also check the live server's wake-up time. Failed: running the boot API calls in
+  parallel caused 401 errors on the signed-out title screen (reverted).
 - **Handheld mode, like a DS or GBA** (Andrew, 2026-12-25): the game on top and controls below, sized for a small phone so
   nothing is tiny. Note: this is a controls layout, not a smaller picture.
 - **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
   world. Plan written at the top of `docs/KINGDOM_MAP.md`; waiting for Andrew's OK before building.
-- **Faster load into the game** (Andrew, 2026-12-25: "my biggest annoyance when trying to play"). First step done: far-off
-  landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
-  Left: most of a first visit is still pictures loaded before the world (animal strips, village buildings); a return visit is
-  drawing the ground and uploading pictures, not downloading. Also check the live server's wake-up time.
 - **Nine Peaks looks bad** (Andrew, 2026-12-25). Main cause fixed (towns sat under exploration fog). Waiting on Andrew to say
   whether it looks right on a phone, and what still doesn't.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
@@ -39,6 +41,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
+- **Look at the live site on your phone** (sent 2026-12-25): green theme, brighter towns, and the co-op return to town.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
 - **Old files on Andrew's PC:** two git stashes from the old work branch (local edits, and copies of `ground-v3` art). `main` already has
   files with those art names. Don't `stash pop`; look inside before dropping them.
