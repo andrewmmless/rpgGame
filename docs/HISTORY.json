@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 129,
+    "commits": 130,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Second Circuit",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1035,6 +1027,15 @@
         "world"
       ],
       "text": "For Nine Peaks heroes the foraging, mining and fishing spots now sit east of the March, near Cloud Gate, instead of in the far south of Cindergard.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Second Circuit",
+      "commit": "d7870c2",
+      "tags": [
+        "world"
+      ],
+      "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools.",
       "date": "2026-12-25"
     }
   ],
@@ -1692,6 +1693,11 @@
       "hash": "3b7faa0",
       "date": "2026-12-25",
       "subject": "Queue: phone check of menus and co-op lobby [skip render]"
+    },
+    {
+      "hash": "d7870c2",
+      "date": "2026-12-25",
+      "subject": "Second Circuit"
     }
   ]
 }
