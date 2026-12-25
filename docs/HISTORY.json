@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 102,
+    "commits": 103,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -354,14 +354,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "Play it like a handheld",
-      "commit": "HEAD",
-      "tags": [
-        "phone"
-      ],
-      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -854,6 +846,15 @@
         "fixes"
       ],
       "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Play it like a handheld",
+      "commit": "65e4449",
+      "tags": [
+        "phone"
+      ],
+      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.",
       "date": "2026-12-25"
     }
   ],
@@ -1376,6 +1377,11 @@
       "hash": "ebfc17e",
       "date": "2026-12-25",
       "subject": "Plan: the long build, 50 tasks in order"
+    },
+    {
+      "hash": "65e4449",
+      "date": "2026-12-25",
+      "subject": "Handheld mode on upright phones; faster map start"
     }
   ]
 }
