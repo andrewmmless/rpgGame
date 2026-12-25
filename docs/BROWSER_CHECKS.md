@@ -60,6 +60,8 @@ exports.town = async (p, id = 'capital', zoom = 0) => {
 ```
 
 ## Useful to know
+- **First sign-in after a server start can fail (401):** the script signs in while the page is still starting. Wait 3 seconds after `goto`.
+- **Maven download blocked in a cloud session:** `export MVNW_REPOURL=https://repo1.maven.org/maven2`.
 - `window.__wf` is the Phaser game. `game` is the last view from the server, and `party` is the co-op state.
 - **Real data check:** `game.player` holds a placeholder before sign-in finishes, so a failed sign-in looks like a level 1 Warrior
   with no `game.origin`. Too many sign-ins cause this; restarting the local server clears the limit.

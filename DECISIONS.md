@@ -2,6 +2,9 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-25: The repo is now `wayfarer`** (it was `rpgGame`). Andrew renamed it; GitHub forwards the old address.
+- **2026-12-24: Hero stats live in the save as `stat:` flags,** not a new table, so there was no database change. The playtime
+  heartbeat doesn't raise the save version, or open tabs would go stale. Claude's choice.
 - **2026-12-24: Walk-in towns are street plans written as data** (`town-plans.js`). Buildings stand in rows with the door on the
   street below, so no door is hidden. Heroes walk behind buildings, which fade. Claude's choice; Andrew has not reviewed the look yet.
 - **2026-12-23: Port feats, music and weather; drop Fury and daily bounties.** They come from an unmerged branch. Andrew's
