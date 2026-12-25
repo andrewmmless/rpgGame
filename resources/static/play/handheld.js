@@ -19,24 +19,34 @@ const Handheld={
   ui(){const g=window.__wf,u=g&&g.scene&&g.scene.getScene('ui');return u&&u.sys.isActive()&&u.hud?u:null;},
   world(){const u=this.ui();return u&&u.scene.manager.getScenes(true).find(s=>this.SCENES.includes(s.sys.settings.key));},
   signup(){const u=this.ui();return !!(u&&u.entries.length&&u.scene.manager.getScenes(true).some(s=>this.SIGNUP.includes(s.sys.settings.key)));},
-  on(){return this.portrait()&&(this.signup()||!!this.world()&&!!(game&&game.player&&game.player.name));},
+  /** The opening or the ending, if one is playing: it hands its lines to the deck in readable type. */
+  story(){const u=this.ui();return u&&u.scene.manager.getScenes(true).find(s=>s.deckStory&&s.say);},
+  /** A phone held sideways, walking or fighting: the same buttons and status card float over a full-screen picture. */
+  overlay(){return this.sideways()&&!!this.world()&&!this.world().open&&!this.story()&&!!(game&&game.player&&game.player.name);},
+  /** True while the deck stands in for the writing drawn on the canvas. */
+  covering(){return !!this.deck&&!this.deck.hidden&&(this.portrait()||document.documentElement.classList.contains('deck-wide'));},
+  on(){return this.portrait()&&(this.signup()||!!this.story()||!!this.world()&&!!(game&&game.player&&game.player.name));},
 
   /** A zoomed camera would also blow up what is pinned to the screen (quest line, minimap, dusk tint) and push it off
    *  the edges. Those are shrunk back just for drawing, so the scene's own positions never change. */
   hook(game){
-    this.hooked=true;const moved=[];
+    this.hooked=true;const moved=[],unseen=[];
     game.events.on('prerender',()=>{
+      // on an upright phone the writing pinned to the top of the canvas is a few pixels tall: the status card says it instead
+      if(this.covering())for(const s of game.scene.getScenes(true)){if(!this.SCENES.includes(s.sys.settings.key))continue;
+        for(const o of s.children.list)if(o.visible&&o.scrollFactorX===0&&(o.type==='Text'||o.type==='Rectangle')&&o.depth>=50&&o.depth<200&&(o.y<230||o.y>H-130)){o.visible=false;unseen.push(o);}}
       const map=game.scene.getScene('map');if(!map||!map.sys.isVisible())return;
       const c=map.cameras.main,z=c.zoom;if(z===1)return;const cx=c.width/2,cy=c.height/2;
       for(const o of map.children.list)if(o.scrollFactorX===0&&o.visible&&o.setScale){
         moved.push([o,o.x,o.y,o.scaleX,o.scaleY]);o.x=cx+(o.x-cx)/z;o.y=cy+(o.y-cy)/z;o.scaleX/=z;o.scaleY/=z;}
     });
-    game.events.on('postrender',()=>{for(const [o,x,y,sx,sy] of moved){o.x=x;o.y=y;o.scaleX=sx;o.scaleY=sy;}moved.length=0;});
+    game.events.on('postrender',()=>{for(const o of unseen)o.visible=true;unseen.length=0;for(const [o,x,y,sx,sy] of moved){o.x=x;o.y=y;o.scaleX=sx;o.scaleY=sy;}moved.length=0;});
   },
   build(){
     const d=this.deck=document.createElement('div');d.id='deck';d.hidden=true;
     d.innerHTML='<div id="deck-menu"><h2></h2><p></p><div class="list"></div></div>'
-      +'<div id="deck-play"><div class="hint"></div><div class="techs"></div>'
+      +'<div id="deck-play"><div class="stat"><div class="who"><b></b><span></span></div>'
+      +['hp','rs','xp','foe'].map(k=>'<div class="bar '+k+'"><i></i><em></em></div>').join('')+'<div class="goal"></div></div><div class="hint"></div><div class="techs"></div>'
       +'<div class="pad"><div class="cross">'+[['UP','▲'],['LEFT','◀'],['RIGHT','▶'],['DOWN','▼']].map(([k,t])=>'<button data-dir="'+k+'" aria-label="'+k.toLowerCase()+'">'+t+'</button>').join('')+'</div>'
       +'<div class="keys"><button data-act="uiInteract" class="a">A</button><button data-act="touchStrike" class="strike">⚔</button><button data-act="touchDodge" class="dodge">Dodge</button><button data-act="touchCharge" class="charge">Charge</button></div></div>'
       +'<div class="foot"><button data-act="uiMenu">☰ Menu</button><button data-act="map" class="map">Map</button><button data-act="uiJournal">Journal</button><button data-act="help">?</button></div></div>';
@@ -61,18 +71,42 @@ const Handheld={
         f.game=el;f.addEventListener('input',()=>{f.game.value=f.value;});box.appendChild(f);continue;}
       const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);box.appendChild(b);}
   },
+  /** The hero, the foe and what to do next, in thumb-phone type. Writes only what changed. */
+  status(box){
+    const p=game.player,a=game.ascension,set=(q,t)=>{const e=box.querySelector(q);if(e.textContent!==t)e.textContent=t;};
+    const bar=(k,now,max,label)=>{const e=box.querySelector('.bar.'+k);e.hidden=!(max>0);if(e.hidden)return;const w=Math.max(0,Math.min(100,100*now/max))+'%';
+      if(e.firstChild.style.width!==w)e.firstChild.style.width=w;if(e.lastChild.textContent!==label)e.lastChild.textContent=label;};
+    set('.who b',p.name+' · Lv '+p.level);set('.who span',p.coins+' coins · '+p.potions+' potion'+(p.potions===1?'':'s'));
+    bar('hp',p.health,p.maxHealth,'Health '+p.health+' / '+p.maxHealth);bar('rs',p.resource,p.maxResource,p.resource+' / '+p.maxResource);
+    box.classList.toggle('fighting',game.mode==='COMBAT');
+    if(a&&a.atWall)bar('xp',a.insight,a.need,'Insight '+a.insight+' / '+a.need);else bar('xp',p.xp,p.nextXp,'XP '+p.xp+' / '+p.nextXp);
+    const e=game.mode==='COMBAT'&&game.enemy;bar('foe',e?e.health:0,e?e.maxHealth:0,e?e.name+' · Lv '+e.level+' · '+e.health+' / '+e.maxHealth:'');
+    let goal='';
+    if(e){const hz=game.hazard,log=game.log||[];goal=hz&&hz.active&&hz.status?hz.status:log[log.length-1]||'';}
+    else try{const q=nextQuest();goal=q&&q.label?'◆ '+q.label:'';}catch(x){}
+    set('.goal',String(goal));
+  },
   tick(){
     if(!this.hooked&&window.__wf)this.hook(window.__wf);
     const on=this.on(),d=this.deck,root=document.documentElement,was=root.classList.contains('handheld');
     // any full-screen overlay drawn by the game (help) needs the whole canvas
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
-    const sheet=!covered&&this.sideways()&&!!u&&!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open);
-    d.hidden=(!on||covered)&&!sheet;root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet);root.classList.toggle('deck-sheet',sheet);
+    const sheet=!covered&&this.sideways()&&!!u&&(!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
+    const wide=!covered&&!sheet&&!!u&&this.overlay();
+    d.hidden=(!on||covered)&&!sheet&&!wide;root.classList.toggle('deck-wide',wide);root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet&&!wide);root.classList.toggle('deck-sheet',sheet);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');
     if(map&&map.hero){const z=this.portrait()?this.ZOOM:1,c=map.cameras.main;if(c.zoom!==z)c.setZoom(z);}
     if(on!==this.was||was!==this.portrait()){this.was=on;if(u){u.sig='';u.rebuild(true);}}
-    if(!on&&!sheet)return;
-    const fight=!!u.hud.techOn,menu=!fight&&u.entries.length>0;
+    if(wide){const c=window.__wf.canvas.getBoundingClientRect(),view=window.__wf.scale.gameSize.height; // hide the desktop dock under a plain strip
+      d.style.setProperty('--dock',Math.max(0,innerHeight-c.bottom+c.height*(view-H)/view)+'px');}
+    if(!on&&!sheet&&!wide)return;
+    const tale=this.story();
+    if(tale){const t=tale.deckStory(),m=d.querySelector('#deck-menu');m.hidden=false;d.querySelector('#deck-play').hidden=true;
+      const h=m.querySelector('h2'),p=m.querySelector('p');if(h.textContent!==t.who)h.textContent=t.who;if(p.textContent!==t.line)p.textContent=t.line;
+      m.classList.add('tale');this.fill(m.querySelector('.list'),t.buttons.map(([label,go])=>({label,off:false,go})));return;}
+    d.querySelector('#deck-menu').classList.remove('tale');
+    // a menu opened mid-fight is a menu, not a row of techniques
+    const fight=!!u.hud.techOn&&!this.world()?.open,menu=!wide&&!fight&&u.entries.length>0;
     const m=d.querySelector('#deck-menu'),play=d.querySelector('#deck-play');
     m.hidden=!menu;play.hidden=menu;
     if(menu){
@@ -83,6 +117,7 @@ const Handheld={
       this.fill(list,u.entries.map((e,i)=>e.type==='field'?{label:e.label,off:false,input:e.el}:{label:e.label,off:!!e.disabled,go:()=>u.choose(i)}));
       return;
     }
+    this.status(play.querySelector('.stat'));
     this.fill(play.querySelector('.techs'),fight?u.hud.techs().map(t=>({label:t.base+(t.cd?' '+Math.ceil(t.cd)+'s':''),off:!!t.e.disabled,go:()=>u.choose(t.i)})):[]);
     const hint=fight?'':u.registry.get('hint')||'',line=play.querySelector('.hint'),text=hint?'▶ '+hint:(!fight&&u.body)||'';
     if(line.textContent!==text)line.textContent=text;

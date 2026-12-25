@@ -55,6 +55,11 @@ class OpeningScene extends Phaser.Scene{
     this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
     this.time.delayedCall(900,()=>{if(this.i<0)this.next();});
   }
+  /** On an upright phone the lines and buttons sit under the picture, so the tiny canvas copy is hidden. */
+  deckStory(){for(const o of this.children.list)if(o.depth>=20&&o.depth<40&&o.visible)o.setVisible(false);
+    const line=this.lines[Math.max(0,this.i)]||'',m=/^(\w+): (.*)$/.exec(this.say.text===line||this.i<0?line:this.say.text);
+    const who=m?(inPeaks()?'Elder Haneul':'Captain Elin'):(inPeaks()?'The Nine Peaks':'Cindergard');
+    return {who,line:m?m[2]:this.say.text||line,buttons:[['Continue',()=>this.next()],['Skip',()=>this.finish(false)]]};}
   next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){const line=this.lines[this.i],m=/^(\w+): (.*)$/.exec(line);
       if(this.por){const p=inPeaks()?'portrait-elder-haneul':'portrait-captain-elin',loud=m&&/Good\.|!/.test(m[2]);this.por.setVisible(!!m);if(m)this.por.setTexture(artKey(loud&&artReady(this,p+'-2')?p+'-2':p)).setDisplaySize(92,92);
         this.who.setText(m?(inPeaks()?'Elder Haneul':'Captain Elin'):(inPeaks()?'The Nine Peaks':'Cindergard'));this.say.setText(m?m[2]:line).setX(W/2+(m?50:0));}
@@ -111,6 +116,10 @@ class EndingScene extends Phaser.Scene{
     const next=()=>this.next();this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
     this.time.delayedCall(1200,()=>{if(this.at<0&&!this.done)this.next();});
   }
+  deckStory(){
+    if(this.done)return {who:'The end',line:game.player.name+', level '+game.player.level+'. Thank you for playing. The roads are open.',buttons:[['Return',()=>this.leave()]]};
+    this.box.setVisible(false);this.say.setVisible(false);const m=/^(.*?): (.*)$/s.exec(this.say.text);
+    return {who:m?m[1]:'The Court of Cindergard',line:m?m[2]:'…',buttons:[['Continue',()=>this.next()],['Skip',()=>this.credits()]]};}
   leave(){if(this.time.now-(this.creditsAt||0)>1500)this.scene.start('map');}
   next(){
     if(this.done){this.leave();return;}

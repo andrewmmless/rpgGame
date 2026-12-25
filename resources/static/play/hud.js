@@ -86,6 +86,7 @@ class Hud{
     const want=!!(sc&&pl&&pl.maxHealth>1&&game.mode!==undefined&&!(this.s.registry.get('hideHud')));
     if(want!==this.on){this.on=want;this.c.setVisible(want);this.s.sig='';if(this.s.rebuild)this.s.rebuild(true);}
     if(!want)return;
+    this.c.setVisible(!(typeof Handheld!=='undefined'&&Handheld.covering())); // the deck's status card replaces it
     if(!this.ready||!this.built){this.load();if(this.built===false&&this.ready)this.build();if(!this.built)return;}
     const k=0.35;this.shown.hp+=((pl.health/Math.max(1,pl.maxHealth))-this.shown.hp)*k;this.shown.rs+=((pl.maxResource?pl.resource/pl.maxResource:0)-this.shown.rs)*k;
     this.setFill(this.hpBar,this.shown.hp);this.setFill(this.rsBar,this.shown.rs);

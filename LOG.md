@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Phone screens rebuilt
+- **By:** Claude Code
+- Canvas writing was a few pixels tall on phones. Status (health, resource, XP, foe, goal) is now an HTML card in
+  `handheld.js`; the canvas HUD, pinned text and canvas pad are hidden behind it. Sideways phones get the same buttons over
+  the picture. The opening, ending and world map have phone layouts. A menu opened mid-fight no longer lands in the technique row.
+- **Checked:** emulated iPhone 13 (upright and sideways) and SE, both homelands. Not on a real phone.
+
 ## 2026-12-25 · Phone sign-in: the keyboard stays
 - **By:** Claude Code
 - Cause: the keyboard shrinks the window, which rebuilt the sign-in form and could switch the phone layout. While a text box is

@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 139,
+    "commits": 140,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13573,
+    "linesOfCode": 13664,
     "testLines": 3319,
     "regions": 4,
     "routes": 12,
@@ -518,6 +518,14 @@
         "world"
       ],
       "text": "On a phone, opening the keyboard no longer redraws the sign-in form and shuts it or loses what you typed."
+    },
+    {
+      "title": "Phone screens rebuilt",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On phones, health and goals are now in readable panels with real buttons, upright or sideways. The opening scene and the world map are made for small screens."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1786,6 +1794,11 @@
       "hash": "f752d12",
       "date": "2026-12-25",
       "subject": "Co-op rewards dodging, and fittings count there"
+    },
+    {
+      "hash": "fdf6bf6",
+      "date": "2026-12-25",
+      "subject": "Phone sign-in: opening the keyboard no longer redraws the form"
     }
   ]
 }

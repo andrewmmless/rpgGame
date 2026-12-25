@@ -1035,6 +1035,14 @@
         "world"
       ],
       "text": "On a phone, opening the keyboard no longer redraws the sign-in form and shuts it or loses what you typed."
+    },
+    {
+      "title": "Phone screens rebuilt",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On phones, health and goals are now in readable panels with real buttons, upright or sideways. The opening scene and the world map are made for small screens."
     }
   ],
   "next": [

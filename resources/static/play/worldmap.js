@@ -66,6 +66,7 @@ function openAtlas(ui){
   if(ui.atlas){closeAtlas(ui);return;}
   // prefer the painted continent: load it once, then open; the generated map is the fallback if it cannot load
   if(!WM.tried&&typeof artOk==='function'&&artOk(WM.IMG.key)){WM.tried=true;artLoad(ui,[WM.IMG.key,'map-continent-fog','ui-landmark-icons'],()=>{WM.useImg=artReady(ui,WM.IMG.key);openAtlas(ui);});return;}
+  if(WM.useImg&&typeof Handheld!=='undefined'&&(Handheld.portrait()||Handheld.sideways()))return phoneAtlas(ui);
   const base=WM.useImg?{W:WM.IMG.W,H:WM.IMG.H}:{W:WM.W,H:WM.H},baseKey=WM.useImg?artKey(WM.IMG.key):'worldmap-art';
   if(!WM.useImg&&!ui.textures.exists('worldmap-art'))ui.textures.addCanvas('worldmap-art',wmBuild());
   ui.registry.set('hideHud',true);const L=ui.atlas=ui.add.container(OFFX,0).setDepth(1500),ws=ui.scene.manager.getScenes(true).find(x=>x.hero&&x.WW);
@@ -100,6 +101,28 @@ function openAtlas(ui){
   g.fillStyle(0xffd98a,1).fillCircle(hx,hy,6);g.lineStyle(2,0x000000,1).strokeCircle(hx,hy,6);T(hx,hy-17,'You',13,'#fff');
   const close=T(W/2,H+DOCK-30,'Close  (Esc)',16,'#ffd98a');close.setInteractive({useHandCursor:true}).on('pointerdown',()=>closeAtlas(ui));
   ui._atlasKey=e=>{if(e.key==='Escape'||e.key==='w'&&false)closeAtlas(ui);};window.addEventListener('keydown',ui._atlasKey);
+}
+/** An upright phone gets the painted map at full height, dragged sideways, with names you can read. */
+function phoneAtlas(ui){
+  const ws=ui.scene.manager.getScenes(true).find(x=>x.hero&&x.WW),vis=ws&&ws.visited;
+  const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE}));
+  const pin=(wx,wy,text,cls)=>{const p=WM.at(wx,wy);return '<span class="'+cls+'" style="left:'+(100*p.x/WM.IMG.W)+'%;top:'+(100*p.y/WM.IMG.H)+'%">'+esc(text)+'</span>';};
+  let marks=list.filter(n=>n.label&&n.x!=null).map(n=>pin(n.x,n.y,n.label,!vis||vis.has(n.id)||n.kind==='capital'?'':'far')).join('');
+  if(ws&&game.kingdom!==undefined)marks+=pin(ws.hero.x,ws.hero.y,'You','you');
+  const el=document.createElement('div');el.id='phone-atlas';
+  el.innerHTML='<h2>The World</h2><p>Drag to look around. Faded names are places you have not reached.</p><div class="scroll"><div class="sheet"><img alt="Map of the world" src="'+ART_FILES[WM.IMG.key].src+'">'+marks+'</div></div><button>Close</button>';
+  document.body.appendChild(el);ui.registry.set('hideHud',true);
+  ui.atlas={destroy:()=>el.remove()};el.querySelector('button').onclick=()=>closeAtlas(ui);
+  const you=el.querySelector('.you'),sc=el.querySelector('.scroll'),img=el.querySelector('img'),centre=()=>{ // keep every name inside the picture and off its neighbours
+    const sheet=el.querySelector('.sheet').getBoundingClientRect(),done=[];
+    for(const m of [...el.querySelectorAll('.sheet span')].sort((a,b)=>a.offsetTop-b.offsetTop)){
+      let r=m.getBoundingClientRect(),dx=Math.max(0,sheet.left+4-r.left)-Math.max(0,r.right-sheet.right+4),dy=Math.max(0,sheet.top+4-r.top);
+      const hits=()=>done.find(o=>r.left+dx<o.right+2&&r.right+dx>o.left-2&&r.top+dy<o.bottom+2&&r.bottom+dy>o.top-2);
+      for(let h=hits(),n=0;h&&n<20;h=hits(),n++)dy=h.bottom+3-r.top;
+      m.style.marginLeft=dx+'px';m.style.marginTop=dy+'px';done.push({left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy});}
+    if(you)sc.scrollLeft=you.offsetLeft-sc.clientWidth/2;};
+  img.onload=()=>{for(const m of el.querySelectorAll('.sheet span'))m.style.margin='';centre();};if(img.complete&&img.naturalWidth)img.onload();
+  ui._atlasKey=e=>{if(e.key==='Escape')closeAtlas(ui);};window.addEventListener('keydown',ui._atlasKey);
 }
 /** Column fraction of the player's home when no area scene is open. */
 function Kingdoms_home(){return (game&&(game.origin==='ninepeaks'||game.kingdom==='ninepeaks'))?.68:.2;}
