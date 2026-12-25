@@ -103,8 +103,17 @@ Before calling an area or feature done, it needs all of these:
 - **Git and deploys:**
   - Work on branch `claude/amazing-cannon-q0p743` and push it after each piece of work.
   - Render deploys from the **`rework`** branch, not main.
-  - After a major part, push `HEAD` to both `main` and `rework` once the full suite passes, without asking. Ask first only if it
-    could seriously break things (lost saves, database changes, broken login or game). Only fast-forward, never force-push.
+  - Push `HEAD` to `main` once tested, without asking; push to `rework` only as below. Ask first only if it could seriously
+    break things (lost saves, database changes, broken login or game). Only fast-forward, never force-push.
+  - **Render build minutes** (free plan, 500 a month; Andrew never wants to get close). This replaces any instruction to push
+    to `rework` more often:
+    - Only pushes to `rework` build. Push there only when a finished, fully tested batch is ready for players, never after
+      each small change.
+    - At most 3 deploying pushes to `rework` a day, counting all chats. Check with `git log origin/rework` and Render's deploy
+      list first. A real broken-game fix can go over; tell Andrew when it does.
+    - Do follow-up commits (history hash, log, queue) before that push, in the same push.
+    - If a push to `rework` changes nothing players see (docs, notes, tests), put `[skip render]` in the last commit's message.
+    - If Render is connected, check this month's builds now and then, and warn Andrew if it looks past 300 minutes.
   - Before pushing, run `git fetch origin <branch> && git merge --ff-only FETCH_HEAD`.
 - **Commit messages:** never put model names in commits or code.
 - **History entries** for player-facing changes:
