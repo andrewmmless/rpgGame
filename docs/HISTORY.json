@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 115,
+    "commits": 116,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Path and help readable on a phone",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "On a phone the path screen and help now use large text and buttons, with touch instructions instead of keyboard keys."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -999,6 +991,15 @@
         "world"
       ],
       "text": "Gathering and forging on a sideways phone now show the cue instead of hiding it behind the menu.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Path and help readable on a phone",
+      "commit": "3305e2f",
+      "tags": [
+        "world"
+      ],
+      "text": "On a phone the path screen and help now use large text and buttons, with touch instructions instead of keyboard keys.",
       "date": "2026-12-25"
     }
   ],
@@ -1586,6 +1587,11 @@
       "hash": "106d6be",
       "date": "2026-12-25",
       "subject": "Docs: difficulty measured [skip render]"
+    },
+    {
+      "hash": "3305e2f",
+      "date": "2026-12-25",
+      "subject": "Path and help readable on a phone"
     }
   ]
 }
