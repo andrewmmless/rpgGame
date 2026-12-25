@@ -291,6 +291,11 @@ class MapScene extends Phaser.Scene{
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:2,to:2.65},alpha:.6,yoyo:true,repeat:-1,duration:900+i*60});
       if(found.has(o.id))this.markFound(o);
       return o;});
+    // where each marked place lies, for treasure maps (the Journal reads this)
+    {const cap=this.wn.find(n=>n.id==='CAPITAL');window.wfPlaces={};this.pois.forEach(o=>{const dx=o.x-cap.x,dy=o.y-cap.y,far=Math.hypot(dx,dy)>2600?'far ':'';
+      window.wfPlaces[o.id]=o.title+', '+far+(Math.abs(dy)>Math.abs(dx)*.5?(dy<0?'north':'south'):'')+(Math.abs(dx)>Math.abs(dy)*.5?(Math.abs(dy)>Math.abs(dx)*.5?'-':'')+(dx>0?'east':'west'):'')+' of Cindergard';});
+      const mark=this.pois.find(o=>o.id===game.treasureMap);
+      if(mark){mark.label='Dig here';this.digMark=this.add.graphics().setDepth(6).lineStyle(6,0xd8402c,1).lineBetween(mark.x-16,mark.y+16,mark.x+16,mark.y+46).lineBetween(mark.x+16,mark.y+16,mark.x-16,mark.y+46);}}
     this.__sites=sites;
     for(const site of sites){
       drawSurveySite(this,site);
@@ -700,6 +705,7 @@ class MapScene extends Phaser.Scene{
   }
   showPanel(n){
     const scene=this,p=$('panel');
+    if(n.kind==='poi'&&n.id===game.treasureMap){api('/api/command',{version:game.version,action:'dig',value:n.id}).then(g=>{game=g;flash((game.log||[]).slice(-1)[0]||'You dig.');FX.sfx('level');this.digMark?.destroy();n.label=this.found.has(n.id)?'Re-read: '+n.title:'Something glints…';this.refreshHud&&this.refreshHud();}).catch(e=>{flash(e.message);FX.sfx('deny');});this.open=false;return;}
     if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='player'){
       this.registry.set('closable',true);const cs=(game.dungeonContracts||[]);
       p.innerHTML=`<h2>Invite ${esc(n.gname)}</h2><p>Choose a two-player dungeon. They will get an invitation and join your party when they accept.</p>`+cs.map((c,i)=>`<button id="iv${i}" ${c.unlocked?'':'disabled'}>${esc(c.name)} (Lv ${c.minLevel}–${c.maxLevel})${c.unlocked?'':' · locked'}</button>`).join('');

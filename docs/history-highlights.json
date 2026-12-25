@@ -897,6 +897,14 @@
         "world"
       ],
       "text": "Gathering, cooking something new and crafting now give a little XP."
+    },
+    {
+      "title": "Treasure maps",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Now and then a beaten foe carries a torn map. Find the place it names, out in the world, and dig."
     }
   ],
   "next": [

@@ -74,6 +74,7 @@ function horizons(){
   else if(cave)add('finish','A secret',cave.name+' · level '+cave.level,'A hidden cave off '+cave.route+'.',gate);
   else if(side&&vid(side.village))add('finish','A story nearby',side.title,side.giver+' in '+side.village+'.','velder',vid(side.village),'V_'+vid(side.village));
   else add('finish','Wander',peaks?'Look for what the valley hides':'Look for what the roads hide','Glints and landmarks off the paths hold finds and stories.','gate');
+  if(game.treasureMap)out.push({id:'dig',kind:'Treasure map',label:'Something is buried',detail:(window.wfPlaces||{})[game.treasureMap]||'Open the world map and look about.',clue:true,town:home,place:'gate',node});
   return out;
 }
 const pinKey=()=>'wf-pin-'+(game.player?.name||'');

@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Treasure maps
+- **By:** Claude Code
+- A map every 19th win (none held): 20 possible spots among the world-map sights; dig for coins and materials. New deed.
+- **Checked:** full suite; world map loads with no errors. The digging itself not tried in a browser. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Trades teach too
 - **By:** Claude Code
 - Hero XP for gathering (4 to 16), the first cooking of each dish (20) and crafted gear (8+).
