@@ -932,7 +932,7 @@
     },
     {
       "title": "Foe family on the health bar",
-      "commit": "HEAD",
+      "commit": "74307d0",
       "tags": [
         "combat"
       ],

@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 106,
+    "commits": 107,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Foe family on the health bar",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "The foe's family now shows in its health bar title."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -972,6 +964,15 @@
         "combat"
       ],
       "text": "Foes are swift, armoured or casters. Fit your weapon keen, heavy or needle-sharp to bite one of them harder, with no penalty on the rest.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Foe family on the health bar",
+      "commit": "74307d0",
+      "tags": [
+        "combat"
+      ],
+      "text": "The foe's family now shows in its health bar title.",
       "date": "2026-12-25"
     }
   ],
@@ -1514,6 +1515,11 @@
       "hash": "0466cb9",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "74307d0",
+      "date": "2026-12-25",
+      "subject": "Foe family on the health bar"
     }
   ]
 }
