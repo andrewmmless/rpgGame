@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 148,
+    "commits": 149,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,15 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Class abilities in co-op",
-      "commit": "HEAD",
-      "tags": [
-        "coop",
-        "combat"
-      ],
-      "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1108,6 +1099,16 @@
         "world"
       ],
       "text": "Animals and passers-by now load just after you arrive, so the world appears sooner.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Class abilities in co-op",
+      "commit": "afe540d",
+      "tags": [
+        "coop",
+        "combat"
+      ],
+      "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own.",
       "date": "2026-12-25"
     }
   ],
@@ -1860,6 +1861,11 @@
       "hash": "ee9f7fa",
       "date": "2026-12-25",
       "subject": "Queue: what waits for the next deploy [skip render]"
+    },
+    {
+      "hash": "afe540d",
+      "date": "2026-12-25",
+      "subject": "Cindergard class abilities work in two-player dungeons"
     }
   ]
 }

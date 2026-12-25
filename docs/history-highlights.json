@@ -1054,7 +1054,7 @@
     },
     {
       "title": "Class abilities in co-op",
-      "commit": "HEAD",
+      "commit": "afe540d",
       "tags": [
         "coop",
         "combat"
