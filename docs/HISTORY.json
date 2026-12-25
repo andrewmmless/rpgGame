@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 102,
+    "commits": 103,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Outgrown foes teach less",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Foes well below your level now pay less XP, so moving on beats farming. A three-level cushion keeps normal play unchanged."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -954,6 +946,15 @@
         "world"
       ],
       "text": "Held sideways, menus now open as a full sheet with big buttons.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Outgrown foes teach less",
+      "commit": "9f270b5",
+      "tags": [
+        "combat"
+      ],
+      "text": "Foes well below your level now pay less XP, so moving on beats farming. A three-level cushion keeps normal play unchanged.",
       "date": "2026-12-25"
     }
   ],
@@ -1476,6 +1477,11 @@
       "hash": "7f5b8d9",
       "date": "2026-12-25",
       "subject": "Queue: while-you-were-away summary [skip render]"
+    },
+    {
+      "hash": "9f270b5",
+      "date": "2026-12-25",
+      "subject": "Outgrown foes teach less"
     }
   ]
 }
