@@ -6,10 +6,13 @@ const MOVE_COL={slash:0xffe6a0,bash:0xffc060,fire:0xff7a3a,ice:0x9ad8ff,sky:0xff
 /** Brief freeze-frame on a heavy hit: slows the whole scene for a moment. */
 function hitStop(s,ms){if(!s.time||s.__stop)return;s.__stop=true;const ts=s.time.timeScale;s.time.timeScale=.05;s.tweens.timeScale=.05;
   setTimeout(()=>{s.time.timeScale=1;s.tweens.timeScale=1;s.__stop=false;},ms);}
+// The painted ultimates are filed under Cindergard's names; the Nine Peaks names for the same moves share them.
+const PEAKS_ULTS={'heaven-splitting-sword':'mountain-falls','heavenly-tribulation':'heavens-ruin','hundred-fist-storm':'dawn-verdict','hundred-shadows':'unseen-hundred'};
+function ultSlug(name){const s=(name||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');return PEAKS_ULTS[s]||s;}
 function moveFx(s,hero,foe,kind,role,name){
   if(!s||!hero||!foe)return;
   const col=MOVE_COL[kind]||0xffe6a0,ult=role==='ultimate',fin=role==='finisher'||ult,K=ult?2:fin?1.4:1;
-  const slug=(name||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+  const slug=ultSlug(name);
   const art=ult&&ART_FILES['fx-ult-'+slug]?'fx-ult-'+slug:fin&&kind==='slash'&&ART_FILES['fx-move-slash-heavy']?'fx-move-slash-heavy':'fx-move-'+kind;
   const selfKind=kind==='heal'||kind==='guard'||kind==='focus'||kind==='stealth';
   const gfx=()=>s.add.graphics().setDepth(45);
@@ -63,6 +66,6 @@ function fxNames(){
   for(const a of (game.abilities||[])){const k=a.kind||'slash';out.push('fx-move-'+k);
     if(a.role==='finisher'||a.role==='ultimate'){if(k==='slash')out.push('fx-move-slash-heavy');}
     if(a.role==='opener'&&(k==='fire'||k==='ice'))out.push('fx-move-'+k+'-projectile');
-    if(a.role==='ultimate'){const slug=(a.name||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');out.push('fx-ult-'+slug);}}
+    if(a.role==='ultimate')out.push('fx-ult-'+ultSlug(a.name));}
   return out;
 }

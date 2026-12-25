@@ -481,7 +481,8 @@ public final class GameSession {
             boolean art=ArtTiers.isArt(claimed,player.getPlayerClass(),id);int struckFor=before-enemy.getHealth();
             if(Kingdoms.from(claimed,"ninepeaks")){follow(true,struckFor);if(!art&&!enemy.isDead()){int m=ArtTiers.mark(player.getPlayerClass(),ArtTiers.tier(claimed,player.getPlayerClass()),RealTime.seals(claimed),struckFor);if(m>0)say("The mark draws it in for "+enemy.receiveDamage(m,DamageType.TRUE)+".");}}
             if(art)classArt(struckFor,artBefore,now);
-            if(enemy.getHealth()<before){claimed.add("rt:abhit");if(enemy.getHealth()>0)RealTime.placeSeal(claimed,player.getPlayerClass(),before-enemy.getHealth(),now);}
+            if(enemy.getHealth()<before){claimed.add("rt:abhit");if(enemy.getHealth()>0&&!PeaksMoves.setsOffSeals(claimed,id))RealTime.placeSeal(claimed,player.getPlayerClass(),before-enemy.getHealth(),now);}
+            namedMove(id,struckFor);
             String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
         }else if(value.equals("potion")){
             require(!claimed.contains("asc:duel"),"No potions against your "+(Ascension.of(claimed)==null?"trial":Ascension.of(claimed).trial())+". This is your own strength.");
@@ -529,6 +530,12 @@ public final class GameSession {
         if(ArtTiers.smoke(c,tier))player.applyStatus(new StatusEffect("art_smoke",StatusEffect.Kind.GUARD,0,2));
         if(ArtTiers.delay(c,tier)>0)RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+ArtTiers.delay(c,tier));
     }
+    /** A Nine Peaks named move's own effect (PeaksMoves). */
+    private void namedMove(String id,int dealt){
+        if(PeaksMoves.setsOffSeals(claimed,id))strikeSeals();
+        PeaksMoves.ward(claimed,id);PeaksMoves.plant(claimed,id,dealt);
+        if(dealt>0&&!enemy.isDead()&&PeaksMoves.bleeds(claimed,id)){enemy.applyStatus(new StatusEffect(id,StatusEffect.Kind.DAMAGE_OVER_TIME,Math.max(2,player.getLevel()+1),2));say("The cut bleeds.");}
+    }
     /** The Assassin's shadow double repeats the blow. */
     private void follow(boolean technique,int dealt){
         if(enemy.isDead()||player.getPlayerClass()!=PlayerClass.ROGUE)return;
@@ -572,9 +579,10 @@ public final class GameSession {
             Enemy.Move planned=enemy.move(combat.getRound());
             if(CombatEngine.damaging(planned)&&burstSeals())return true; // talismans go off as the foe attacks
             if(CombatEngine.damaging(planned)&&spiritStrike(ArtTiers.swordStrike(claimed),player.getPlayerClass()==PlayerClass.MAGE?"The array flashes for ":"The floating sword strikes for "))return true;
+            if(CombatEngine.damaging(planned)&&spiritStrike(PeaksMoves.bloom(claimed),"The venom blossom bursts for "))return true;
             int blade=!evaded&&CombatEngine.damaging(planned)&&!enemy.hasStatus(StatusEffect.Kind.STUN)?ArtTiers.block(claimed):-1;
             boolean blocked=blade>=0;
-            if(blocked){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
+            if(blocked){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":player.getPlayerClass()==PlayerClass.MAGE?"The Spirit Ward takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
                 int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}

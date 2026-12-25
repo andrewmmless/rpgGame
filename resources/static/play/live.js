@@ -172,6 +172,7 @@ class LiveFight{
     // close-range techniques step in first, like a strike
     if(TECH_MELEE.test(a.kind||'')&&!this.near()){this.stepIn(()=>this.tech(i));return;}
     moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);
+    if(/River Cut$/.test(a.name))for(const ms of [130,260])this.s.time.delayedCall(ms,()=>{if(!this.over)moveFx(this.s,this.hero,this.foe,'slash','opener','');});
     this.swingAt=now+700;this.send('ability:'+a.id);
   }
   // Class arts from Adept up: crossing arcs, a shockwave ring, chained lightning or a puff of smoke and needles.
@@ -229,7 +230,7 @@ class LiveFight{
     // Class-art helpers: the Monk's bell or the Swordsman's ring around the hero; a floating sword at their shoulder,
     // or the Taoist's array of talismans under the foe.
     {const n=game.action?.blades||0,c=game.player?.type,g=this.sealG;
-      if(c==='CLERIC'){if(n)g.lineStyle(4,0xf0c464,.9).strokeEllipse(this.hero.x,this.hero.y-18,84+Math.sin(now/200)*4,108).fillStyle(0xf0c464,.14).fillEllipse(this.hero.x,this.hero.y-18,84,108);}
+      if(c==='CLERIC'||c==='MAGE'){const col=c==='MAGE'?0x9fd0ff:0xf0c464;if(n)g.lineStyle(4,col,.9).strokeEllipse(this.hero.x,this.hero.y-18,84+Math.sin(now/200)*4,108).fillStyle(col,.14).fillEllipse(this.hero.x,this.hero.y-18,84,108);}
       else for(let i=0;i<n;i++){const t=now/600+i*Math.PI*2/n;this.blade(g,this.hero.x+Math.cos(t)*48,this.hero.y-24+Math.sin(t)*20,Math.cos(t)*.5);}
       const h=game.action?.sword||0;
       if(c==='MAGE')for(let i=0;i<h;i++){const t=now/900+i*Math.PI*2/5,x=this.foe.x+Math.cos(t)*70,y=this.foe.y+22+Math.sin(t)*20;g.fillStyle(0x9fd0ff,.9).fillCircle(x,y,6).lineStyle(1,0xffffff,.8).strokeCircle(x,y,9);}

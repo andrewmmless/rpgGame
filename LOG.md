@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Nine Peaks named moves and ultimates
+- **By:** Claude Code
+- Existing techniques carry the designed Nine Peaks names (ids and saves unchanged), including the four ultimates, which
+  keep their painted art. New effects: Heavenly Tribulation sets off every talisman, Spirit Ward stops one blow, Severing
+  Cut bleeds, Venom Blossom bursts after three blows, Flowing River Cut shows three slashes. Left out: the ultimate's
+  charge-up and marked zone.
+- **Checked:** full suite with `PeaksMovesTest`; the ultimates drawn in a browser fight without errors.
+
 ## 2026-12-25 · Class arts for the Monk, Taoist and Assassin
 - **By:** Claude Code
 - Nine Peaks: each class's first strike technique (Iron Palm, Thunder Talisman, Shadow Step) now changes at 2, 4, 6, 8 and 10

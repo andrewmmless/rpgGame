@@ -843,6 +843,14 @@
         "combat"
       ],
       "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more."
+    },
+    {
+      "title": "Nine Peaks move names",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts."
     }
   ],
   "next": [
