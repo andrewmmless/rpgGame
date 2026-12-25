@@ -207,6 +207,7 @@ public final class GameSession {
             case "act" -> act(value);
             case "dig" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(Treasure.dig(value,player,claimed));}
             case "fit" -> {inTown();say(Families.refit(value,claimed));}
+            case "works" -> {inTown();say(VillageWorks.build(value,player,claimed));tradeXp(VillageWorks.xp(claimed,value));}
             case "oath" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(CinderArts.swear(value,player.getPlayerClass(),claimed));}
             case "fight_style" -> {
                 require("plain".equals(value)||"full".equals(value),"Choose plain or full fights.");require(mode!=Mode.COMBAT,"Not in the middle of a fight.");
@@ -800,7 +801,7 @@ public final class GameSession {
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
         view.put("kills",kills);view.put("deaths",deaths);view.put("stats",stats());view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
-        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("fit",Families.fit(claimed,player.getPlayerClass()));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
+        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("works",VillageWorks.view(player,claimed));view.put("fit",Families.fit(claimed,player.getPlayerClass()));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));

@@ -50,7 +50,7 @@ public enum Gathering {
         CoopDungeon.require(tier>=0&&tier<3&&open(tier,flags,cleared),"Open the story route and reach the required profession level first.");
         CoopDungeon.require(p.getResource()>=(survey?12:8),"Recover at the inn before gathering again.");
         CoopDungeon.require(number(flags,"item"+tier)<999,"Sell some of this material before gathering more.");
-        p.spendResource(survey?12:8);int amount=(survey?1:1+random.nextInt(3))+tool(flags);amount=Math.min(amount,999-number(flags,"item"+tier));put(flags,"item"+tier,number(flags,"item"+tier)+amount);
+        p.spendResource(survey?12:8);int amount=(survey?1:1+random.nextInt(3))+tool(flags);amount=Math.min(amount+VillageWorks.bonus(flags),999-number(flags,"item"+tier));put(flags,"item"+tier,number(flags,"item"+tier)+amount);
         int before=level(flags);put(flags,"xp",Math.min(900,number(flags,"xp")+(survey?35:25)));
         String discovery="";if(survey&&!flags.contains(key("find")+tier)){int progress=Math.min(3,number(flags,"survey"+tier)+1);put(flags,"survey"+tier,progress);if(progress==3){flags.add(key("find")+tier);p.addCoins(15+15*tier);discovery=" Discovered "+findName(tier)+"! Collection reward: "+(15+15*tier)+" coins.";if(java.util.stream.IntStream.range(0,3).allMatch(t->flags.contains(key("find")+t))){put(flags,"tool",Math.min(3,tool(flags)+1));discovery+=" Collection complete: a free tool rank (up to rank 3).";}}else discovery=" Discovery progress: "+progress+"/3 at this site.";}
 

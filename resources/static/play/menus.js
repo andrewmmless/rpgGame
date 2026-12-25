@@ -211,7 +211,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -225,6 +225,7 @@ function hub(scene,section='main'){
     (section==='main'?'\nPlay together, follow a quest, or visit your guild.':'')+'</p>'+options[section]();
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
+  on('h-works',()=>showScreen(scene,'works'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
   on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
   on('h-path',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
@@ -344,6 +345,13 @@ const SCREENS={
     let h='<h2>Deeds book</h2><p>'+done+' of '+list.length*3+' marks. A record of what you have done: nothing here needs doing.</p>';
     list.forEach((d,i)=>{h+=BTN('dd'+i,(d.mark?MARK[d.mark]+' · ':'')+d.name,{desc:d.group+': '+d.have+(d.next?' of '+d.next:'')+' '+d.unit+'.'});});
     h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
+  },
+  works(scene){
+    const list=game.works||[],town=game.mode==='TOWN',binds=[];
+    let h='<h2>Village works</h2><p>Rebuild the villages with what you gather. Each village made whole adds one material to every gathering trip, up to two.</p>';
+    list.forEach((v,i)=>{h+=BTN('vw'+i,(v.next?(v.ready?'★ ':'')+v.name+' · '+v.next:'✓ '+v.name+' stands whole'),{dis:!v.next||!v.ready||!town,desc:v.next?v.stage+' of 3 done. Needs: '+v.need+'.':'Rebuilt.'});
+      if(v.next)binds.push(['vw'+i,()=>sact(scene,'works',v.id,()=>(game.log||[]).slice(-2)[0]||'Done.')]);});
+    h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   bestiary(scene){
     const b=beastLoad(),seen=BEAST_ALL.filter(n=>b[n]),extra=Object.keys(b).filter(n=>!BEAST_ALL.includes(n)&&b[n].seen);

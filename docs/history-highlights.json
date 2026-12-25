@@ -937,6 +937,14 @@
         "combat"
       ],
       "text": "The foe's family now shows in its health bar title."
+    },
+    {
+      "title": "Village works",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Rebuild the villages of your kingdom with what you gather. Each village made whole adds a material to every gathering trip."
     }
   ],
   "next": [

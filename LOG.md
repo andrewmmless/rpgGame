@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Village works
+- **By:** Claude Code
+- Three works per village, funded with timber, ore, fish and coins (Adventure tools > Village works). XP on each; +1 gathered material per rebuilt village, up to two. New deed.
+- **Checked:** full suite. The screen not looked at in a browser; villages do not change in looks. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Foe family on the health bar
 - **By:** Claude Code
 - Family tag in the fight HUD title. On `main`, not yet on `rework`.

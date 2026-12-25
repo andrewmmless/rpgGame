@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 107,
+    "commits": 109,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13331,
-    "testLines": 3106,
+    "linesOfCode": 13396,
+    "testLines": 3159,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Village works",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Rebuild the villages of your kingdom with what you gather. Each village made whole adds a material to every gathering trip."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1520,6 +1528,16 @@
       "hash": "74307d0",
       "date": "2026-12-25",
       "subject": "Foe family on the health bar"
+    },
+    {
+      "hash": "13d94b0",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "ae7cc33",
+      "date": "2026-12-25",
+      "subject": "Test the new town commands end to end [skip render]"
     }
   ]
 }
