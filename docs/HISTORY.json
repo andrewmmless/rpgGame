@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 104,
+    "commits": 105,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Foe families and weapon fittings",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Foes are swift, armoured or casters. Fit your weapon keen, heavy or needle-sharp to bite one of them harder, with no penalty on the rest."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -963,6 +955,15 @@
         "combat"
       ],
       "text": "Foes well below your level now pay less XP, so moving on beats farming. A three-level cushion keeps normal play unchanged.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Foe families and weapon fittings",
+      "commit": "ea23683",
+      "tags": [
+        "combat"
+      ],
+      "text": "Foes are swift, armoured or casters. Fit your weapon keen, heavy or needle-sharp to bite one of them harder, with no penalty on the rest.",
       "date": "2026-12-25"
     }
   ],
@@ -1495,6 +1496,11 @@
       "hash": "c4d5618",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "ea23683",
+      "date": "2026-12-25",
+      "subject": "Foe families and weapon fittings"
     }
   ]
 }
