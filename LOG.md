@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Side stories and caves can all be finished
+- **By:** Claude Code
+- New `SideContentTest`: all 21 side stories are played on their roads and handed in, and all four hidden caves are won at
+  their own level with no gear, by every class. Nothing was broken; no game code changed.
+
 ## 2026-12-25 · Bot play-test of all twelve Nine Peaks routes
 - **By:** Claude Code
 - New `NinePeaksRoadsTest`: a bot that dodges 80% of blows clears every route first try with all four classes, no deaths.

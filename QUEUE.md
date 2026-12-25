@@ -5,7 +5,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 - **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
   scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
-  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; 5 (Taoist Seals) done; 6 (class art tiers) done for solo fights (balance sim and co-op effects still open); 7 (named moves and ultimates) done; 8 (bot play-test) done; next 9 (side stories and hidden caves end to end). Task 1 (loading) has more to do.
+  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; 5 (Taoist Seals) done; 6 (class art tiers) done for solo fights (balance sim and co-op effects still open); 7 (named moves and ultimates) done; 8 (bot play-test), 9 (side stories and caves) done; next 10 (endgame ladder). Task 1 (loading) has more to do.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -41,6 +41,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
+- **Wilds art:** run Part 12 section D in ChatGPT (Andrew: can from about 6 pm on 2026-12-26). Needed from task 44 only.
 - **Handheld mode:** play it upright on your phone and say what feels too small or in the way (sent live 2026-12-25).
 - **Look at the live site on your phone** (sent 2026-12-25): green theme, brighter towns, and the co-op return to town.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
