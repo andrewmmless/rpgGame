@@ -50,6 +50,13 @@ Skip this section if the `brain` repo is open in the chat.
   data or saves, database changes, broken login or app, anything hard to undo). Still ask before deleting anything.
 <!-- standard-files:end -->
 
+## What Andrew wants from the game
+- **Non-stop work only when he says so in that chat** ("keep going", "don't stop"). It never carries over to a new chat.
+- **Fun for tens of hours,** with more to do than fighting. Combat must feel great and not be a headache to grind, with
+  clean, responsive controls.
+- **Simple, nice graphics:** not a cheap mobile-game look, not blocky pixel-3D, not Pokemon style.
+- **Borrow what works** from successful games without copying any one of them.
+
 ## Design rule
 
 Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.
