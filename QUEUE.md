@@ -22,8 +22,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 4. **Three kingdoms** (Claude recommended stopping at three), then Academy and Gate Lands.
 
 ### Order of work
-1. **Combat stage 1.** A first server draft (`src/BreakSystem.java`, parry, break bar, finisher, interrupt) is the last
-   commit on `origin/claude/sharp-clarke-r5debz`, not on `main`. Left: confirm the tests, client (tell colours and shapes,
+1. **Combat stage 1.** A first server draft (`src/BreakSystem.java`, parry, break bar, finisher, interrupt) is commit
+   `fe4ce2f` on `origin/claude/sharp-clarke-r5debz`, not on `main`. It makes mashing too strong: the Heart Demon test
+   fails (a strike-only bot wins 6 of 12, limit 3). Fix that first. Left: that fix, client (tell colours and shapes,
    break bar, finisher look, instant feedback, a setting to switch back: flag `fight:plain` has no command yet), balance,
    then co-op, foe families and boss phases.
 2. Long build tasks 11 onward in `docs/NEW_AREAS.md`; 51 to 54 and 65 to 76 as noted there. 41 to 48 bring the Wilds.
