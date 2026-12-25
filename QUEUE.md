@@ -73,7 +73,10 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **ChatGPT art run** (from about 6 pm on 2026-12-26): Part 12 F, I, A, D, in the current style.
+- **Art style test first** (ChatGPT, from about 6 pm on 2026-12-26). Claude recommends switching to clean hand-painted 2D
+  with thin ink outlines if the test holds up: one hero with walk and attack frames, one enemy, one backdrop. Switch if the
+  hero stays the same across frames and Andrew likes it more; then rewrite `docs/art-packs/STYLE.md` and redo the art.
+  Otherwise keep pixel art and run Part 12 F, I, A, D. No Wilds art before this is decided. Not Pokemon style.
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
