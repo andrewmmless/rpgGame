@@ -73,7 +73,7 @@ const FX={
     if(!same)scene.cameras.main.fadeIn(450,10,6,12);
     {const cw=typeof CW!=='undefined'?CW:W,fixed=['map','route','town','village'].includes(scene.sys.settings.key),ox=fixed?0:-(cw-W)/2,key='vig'+cw+'x'+H;
       // drawn once into a canvas texture: a Graphics object with gradients is re-tessellated every frame, which made weaker browsers (Safari) lag
-      if(!scene.textures.exists(key)){const c=scene.textures.createCanvas(key,cw,H),x=c.getContext(),a=.55,sw=Math.min(220,cw*.12),sh=130,edge=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(10,5,15,'+a+')');g.addColorStop(1,'rgba(10,5,15,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh);};
+      if(!scene.textures.exists(key)){const c=scene.textures.createCanvas(key,cw,H),x=c.getContext(),a=.34,sw=Math.min(220,cw*.12),sh=130,edge=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(10,5,15,'+a+')');g.addColorStop(1,'rgba(10,5,15,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh);};
         edge(0,0,sw,0,0,0,sw,H);edge(cw,0,cw-sw,0,cw-sw,0,sw,H);edge(0,0,0,sh,0,0,cw,sh);edge(0,H,0,H-sh,0,H-sh,cw,sh);c.refresh();}
       scene.add.image(ox,0,key).setOrigin(0).setDepth(900).setScrollFactor(fixed?0:1);}
     /* full-screen colour-matrix post effect removed: it forced an extra render pass every frame and made weaker GPUs lag */

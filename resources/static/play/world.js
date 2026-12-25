@@ -213,14 +213,19 @@ class MapScene extends Phaser.Scene{
     }
     this.fog=this.add.renderTexture(0,0,WW/FOG_SCALE,WH/FOG_SCALE)
       .setOrigin(0).setScale(FOG_SCALE).setDepth(30);
-    this.fog.fill(0x0a0912,.54);
+    this.fog.fill(0x0a0912,.4);
+    // towns start clear: under fog a new hero saw their own home town at half brightness
+    {const clear=this.make.graphics({add:false});clear.fillStyle(0xffffff,1);
+      for(const n of this.wn.filter(n=>n.kind==='capital'||n.kind==='village')){const plan=townPlan(n),base=Math.floor(n.y/S)*S,hw=plan?plan.hw:(n.kind==='capital'?680:367)*VILLAGE_SCALE,dep=plan?plan.dep-plan.oy:(n.kind==='capital'?980:475)*VILLAGE_SCALE,foot=plan?plan.oy:75;
+        clear.fillRect((n.x-hw-240)/FOG_SCALE,(base-dep-360)/FOG_SCALE,(hw*2+480)/FOG_SCALE,(dep+foot+600)/FOG_SCALE);}
+      this.fog.erase(clear);clear.destroy();}
     this.seen=new Set(ls('fog-v3',[]));this.cell=null;
     this.eraseFog=(x,y)=>this.fog.erase(brush,x/FOG_SCALE-FOG_RADIUS,y/FOG_SCALE-FOG_RADIUS);
     const capital=this.wn[0];
     for(const [dx,dy] of [[0,0],[-125,15],[125,15],[0,125],[0,240]])this.eraseFog(capital.x+dx,capital.y+dy);
     this.seen.forEach(k=>{const [x,y]=k.split(',').map(Number);this.eraseFog(x*64+32,y*64+32);});
     // day and night
-    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.2).setOrigin(0).setScrollFactor(0).setDepth(35);
+    this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.1).setOrigin(0).setScrollFactor(0).setDepth(35);
     // discoveries
     const LORE=[['A rusted guild banner','Half buried in the roots, a banner of the old Cindergard Watch. Someone sewed a name into the hem: Edda Vane, who never came home.'],['A sealed supply cache','Oilcloth, hard bread and a note: "Held the road as long as we could. Take what you need."'],['The traveller’s cairn','Every passing pilgrim adds a stone. You add one too, and the wind seems to approve.'],['A cracked ward-stone','Faint amber light still pulses inside. The ward guarded this road before Ashwing woke.'],['An abandoned campfire','Still warm. Whoever lit it left in a hurry, boots pressed deep into the mud.'],['Moonwell','Clear water that glows a little when you lean over it. The villagers say it remembers wishes.'],['A fallen knight’s helm','Dented, empty, and facing north. You leave it that way.'],['Wolf tracks, very large','Too big for any wolf of the Whispering Woods. Something older walks these paths.'],['A hidden shrine','A tiny stone altar, swept clean by someone who visits often. Fresh flowers lie before it.'],['The lookout stump','From here you can see the Spire. A smudge of red smoke curls above it.'],['A lost merchant’s crate','Cheese, mostly, and a ledger of debts owed to the crown. You leave the cheese.'],['Old battlefield markers','Rows of small iron flags, rusted red. The grass grows greener here than anywhere else.']];
     LORE.push(
@@ -501,7 +506,7 @@ class MapScene extends Phaser.Scene{
     if(this.paintedGround)this.paintedGround.update();
     if(this.propCells)this.cullProps();
     updateTownLife(this,time,dt);
-    if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.28-.04+(warm*.06)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
+    if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.17-.03+(warm*.05)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}
 
     if(this.open)return;
     const k=this.keys,mounted=k.ride.isDown && game.claimed?.includes('mount:horse');

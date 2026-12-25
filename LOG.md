@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Towns were showing at half brightness
+- **By:** Claude Code
+- The exploration fog covered towns until you walked them. Towns now start clear, and the fog elsewhere is a little lighter.
+  Night and the screen-edge shading are softer, and Nine Peaks paving is warmer.
+- **Checked:** full suite; Cloud Gate with a new hero in a browser. Not checked on a real phone.
+
 ## 2026-12-25 · Green theme
 - **By:** Claude Code
 - Menus, dialogs, header, title and tab icon moved from Cindergard orange to muted pine on a dark base with soft white

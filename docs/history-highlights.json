@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "Towns in full colour",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer."
+    },
+    {
       "title": "A green look for a wider world",
       "commit": "9d1a836",
       "tags": [

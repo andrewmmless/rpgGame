@@ -26,29 +26,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
   Left: most of a first visit is still pictures loaded before the world (animal strips, village buildings); a return visit is
   drawing the ground and uploading pictures, not downloading. Also check the live server's wake-up time.
-- **Nine Peaks looks bad** (Andrew, 2026-12-25: "nine peaks was kinda looking ass"). Cloud Gate first. Ties into item 10.
-1. **Towns that feel real, the other nine villages:** the capital and Cloud Gate are rebuilt (2026-12-24). Give each village its own
-   street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first.
-   Claude asked Andrew on 2026-12-24; recommended yes once the new Cindergard runs smoothly on a phone. They still share one
-   old layout in `world-art.js`, with flat ground at the edges. Town ideas: `docs/KINGDOM_MAP.md`.
-2. **Play-test the new regions end to end:** routes 15-23, side stories, caves and the ladder. Both kingdoms, phone included.
-3. **Nine Peaks endgame:** the conclave ladder and Heaven's Ladder; region-specific pills and manuals.
-4. **Cindergard Faith path, second half:** more rites. Mending, Blessing and Valour are built.
-5. **Trading between players:** server rules and abuse protection first.
-6. **Choices:** one physique and a few elements.
-7. **Combat:** a cleaner technique set. Waiting on the hotbar answer below.
-8. **Town life:** gathering sites for the Nine Peaks, more dishes from mining finds, bond scenes in the walk-in towns,
-   and the active meal shown in the fight HUD.
-9. **Bring over what fits from `claude/project-thread-mwprz5`** (commit `1726997`, 2026-12-20, never merged): feats with
-   titles, mood music and weather. That branch is far behind, so port by hand and don't merge it. Leave out Fury (overlaps
-   Flow) and daily bounties (breaks "no daily timers"), plus the feats that depend on them. Keep the branch until this is done.
-10. **Make the world look good everywhere,** towns a little nicer. A full map redo is allowed.
-11. **Speed and bug pass, the rest** (Andrew asked 2026-12-25; the first part is in `LOG.md`): the map keeps about 7,000 pictures
-    in its list with about 900 showing, so check it on a real phone; look for more bugs in fights, shops and co-op.
-12. **Class mechanics:** the Taoist's Seals (`docs/NINE_PEAKS_CLASSES.md`), then the four Cindergard ones. After that, the
-    Academy and the Wilds (`docs/NEW_AREAS.md`).
-
-## Left from the 2026-12-25 fixes
+- **Nine Peaks looks bad** (Andrew, 2026-12-25). Main cause fixed (towns sat under exploration fog). Waiting on Andrew to say
+  whether it looks right on a phone, and what still doesn't.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
   river yet. They go in with the rivers in `docs/KINGDOM_MAP.md`.
 

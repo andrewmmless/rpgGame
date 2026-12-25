@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 100
+- commits: 101
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 12446
+- linesOfCode: 12452
 - testLines: 2653
 - regions: 4
 - routes: 12
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: Towns in full colour. Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.
 - ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
 - ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
@@ -122,6 +123,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `87b2715` 2026-12-25 History: name the commit
 - `9d1a836` 2026-12-25 Green theme
 - `92efa67` 2026-12-25 History: name the commit
 - `60d7b72` 2026-12-25 Fix queued snags, first load-time step, and plans for the map and third kingdom

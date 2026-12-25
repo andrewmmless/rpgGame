@@ -10,17 +10,25 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 100,
+    "commits": 101,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12446,
+    "linesOfCode": 12452,
     "testLines": 2653,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Towns in full colour",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer."
+    },
     {
       "title": "Big towns and calmer ground on the map",
       "commit": "dd42249",
@@ -1349,6 +1357,11 @@
       "hash": "9d1a836",
       "date": "2026-12-25",
       "subject": "Green theme"
+    },
+    {
+      "hash": "87b2715",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
     }
   ]
 }
