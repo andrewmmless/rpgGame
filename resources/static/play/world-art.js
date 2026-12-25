@@ -581,7 +581,8 @@ function drawKingdomEntrance(scene,node,base){
       const PK={'prop-cind-fountain':'prop-peaks-statue','prop-cind-lamppost':'prop-peaks-lantern','prop-cind-bench':'prop-peaks-bench','prop-cind-signpost':'prop-peaks-noticeboard','prop-cind-cart':'prop-peaks-cart','life-cind-children':'life-peaks-disciples','life-cind-sweeper':'life-peaks-tea','life-pigeons':'life-crane-bird'};
       const pk=PEAKS_VIDS.includes(node.vid),nm=n=>pk&&PK[n]||n;
       const prop=(n,x,y,h,sw)=>{n=nm(n);if(!artReady(scene,n)||onRoof(x,y))return;const im=artStand(scene,node.x+x,base+y,n,h);if(im)im.setDepth(3.3);if(sw)solid(x-sw/2,y-8,sw,8);};
-      const life=(n,x,y,h,flip)=>{n=nm(n);if(onRoof(x,y))return;const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);};
+      // animals and passers-by arrive just after the world does: nobody should wait at the loading screen for a cat
+      const life=(n,x,y,h,flip)=>{n=nm(n);if(onRoof(x,y))return;artLoad(scene,n,()=>{const sp=lifeStrip(scene,node.x+x,base+y,n,h,260,flip);if(sp)sp.setDepth(3.3);});};
       prop('prop-cind-fountain',0,-228,96,50);
       prop('prop-cind-lamppost',-62,-70,84);prop('prop-cind-lamppost',62,-70,84);prop('prop-cind-lamppost',-62,-300,84);prop('prop-cind-lamppost',62,-300,84);
       prop('prop-cind-bench',-150,-226,46);prop('prop-cind-bench',150,-226,46,40);

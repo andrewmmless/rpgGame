@@ -1043,6 +1043,14 @@
         "world"
       ],
       "text": "On phones, health and goals are now in readable panels with real buttons, upright or sideways. The opening scene and the world map are made for small screens."
+    },
+    {
+      "title": "Quicker first load",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Animals and passers-by now load just after you arrive, so the world appears sooner."
     }
   ],
   "next": [

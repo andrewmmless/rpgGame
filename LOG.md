@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Faster load: animals arrive after the world
+- **By:** Claude Code
+- Villager and animal strips are no longer loaded before the map is shown. Throttled returning-player test: 4.4 MB to 3.1 MB
+  before the world, about 5.1 s to 4.5 s. All of them still appear.
+- **Checked:** both homelands in an emulated phone. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Phone screens in two-player dungeons
 - **By:** Claude Code
 - The status card showed the solo hero's health and quest in co-op; it now shows the party fight. Six co-op buttons now swipe
