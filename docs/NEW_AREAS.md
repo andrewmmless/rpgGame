@@ -88,20 +88,77 @@ Also to finish the Nine Peaks:
 ## 5. The Gate Lands (later, shared endgame)
 The dangerous frontier at the edge of the world, where the strongest heroes of every kingdom end up: Heaven's Ladder (Nine Peaks), Saint (Cindergard) and Old Growth (Wilds) all lead here. Secret realms, legendary foes and the Gates. Designed after the Wilds; no art yet.
 
-## Build order: the road to the third kingdom (2026-12-25; waiting for Andrew's OK)
-Done so far: Part 11 art, and the names plus Swordsman, Assassin and Monk mechanics. Each stage ships on its own.
+## Build order: the long build (2026-12-25)
 
-| Stage | What | Done when |
-|---|---|---|
-| 1. Feel good now | Faster load, the theme change, Nine Peaks looks, co-op and town fixes | Andrew is happy opening and walking the game on a phone |
-| 2. Finish the Nine Peaks | Taoist's Seals, full class arts, region play-test (routes 12 to 23), endgame ladder, pills and manuals | A Nine Peaks hero plays start to end with nothing missing |
-| 3. A believable world | Sea and mountain edges, rivers and bridges, natural borders, other nine villages (`docs/KINGDOM_MAP.md`) | Every place reachable, with room to the north for the Wilds |
-| 4. Cindergard classes | Oath, Kindling, Sanctity, Mark of the Pyre; Faith path second half | Both kingdoms are equally deep |
-| 5. The Academy | Party Board and Teachers' Court (trading can wait until after the Wilds) | Heroes of different kingdoms meet and team up |
-| 6. Make room in the code | Kingdoms described by data, not by "Cindergard or Nine Peaks" checks (about 60 places in 20 files) | A test kingdom can be added without editing screens |
-| 7. Wilds art | Part 12 section D from ChatGPT (can be made any time before stage 8) | Hero, foe, lodge and ground art is in the repo |
-| 8. The Wilds, first slice | Homeland choice, four classes, companion, Elderlodge, Mossfall Wood, first Great Hunt | A new Wilds hero plays to the first wall |
-| 9. The Wilds, the rest | Windsea Plains, Whitepine Taiga, Heartwood, Seasons to Old Growth | The third kingdom is complete |
-| 10. The Gate Lands | Shared endgame | Later |
+Andrew asked for a plan big enough to keep an AI busy for more than a day, and to build without asking first. Work top to
+bottom. Every numbered task ships on its own with a server test where there is a rule, a browser check, and every item of
+"Checks and balances" in `AGENTS.md`. Size: S, M or L. A change that could lose saves or break login waits for Andrew.
 
-Each step meets the checks in `AGENTS.md` (server rule and test, bots for all classes, difficulty band, rewards in line, mild failure, both kingdoms, phone, client check, simple is never worse, docs).
+Done so far: Part 11 art, the names, and the Swordsman, Assassin and Monk mechanics.
+
+### 1. Feel good now
+1. (M) Loading: less code painting at map start, fewer pictures before the first frame, measure the live server's wake-up.
+2. (M) Handheld mode: on a portrait phone, the game on top and large controls below.
+3. (S) Phone pass over every panel in handheld mode, both kingdoms: nothing clipped, every button thumb-sized.
+4. (S) Show only the four chosen techniques in a fight (check the hotbar first).
+
+### 2. Finish the Nine Peaks
+5. (L) Taoist Seals: talismans on the foe or ground that go off on its strike or after 3 s, up to three, extra when
+   several go off together; a plain strike fires them early. Server rule, effects, test, sim.
+6. (L) Class art mastery tiers for all four classes: each of Adept, Expert, Master, Grandmaster and Supreme changes the
+   move. Do one class at a time (Swordsman, Monk, Taoist, Assassin), server and effects together.
+7. (M) The other named moves and the four ultimates in `NINE_PEAKS_CLASSES.md` that are not built yet.
+8. (M) Play-test bots for routes 12 to 23 with all four classes; fix difficulty and reward outliers.
+9. (M) Side stories and hidden caves end to end, with a test that each can be finished.
+10. (M) Endgame ladder: conclave and Heaven's Ladder matches with rising foes and a record on the Stats screen.
+11. (M) Sect library ranks handing out manuals; martial masters teaching one move each; cave inheritances.
+12. (S) Pills: a few made from gathered herbs, used outside fights, no new currency.
+
+### 3. A believable world (`KINGDOM_MAP.md`, "one believable continent")
+13. (L) Edges: sea to the west and south, mountains to the north and east. No town or road moves. A test walks to every
+    door, person, find and road for both kingdoms.
+14. (M) Two rivers with the two bridge pictures at road crossings.
+15. (L) Natural borders: foothills and passes instead of stripes.
+16. (M) Atlas drawn from the same data as the walkable world.
+17. (L) The other nine villages rebuilt as street plans like the capital and Cloud Gate (`town-plans.js`), a few at a time.
+18. (M) Town life: residents who keep a day and night routine, using the art already in the repo.
+
+### 4. Cindergard is as deep as the Peaks
+19. (M) Holy Knight Oath. 20. (M) Flamebinder Kindling. 21. (M) Priest Sanctity. 22. (M) Inquisitor Mark of the Pyre.
+23. (L) Mastery tiers for the four Cindergard class arts.
+24. (M) Second half of the Faith path, checked against `POWER_SYSTEM.md`.
+
+### 5. Variety and reasons to come back (no timers, no new currency)
+25. (M) Enemy types that favour a kind of move (armoured, shielded, swift), using `Weakness.java` and `BossCounters.java`.
+26. (M) A "run complete" summary after a dungeon.
+27. (L) A second multi-room co-op dungeon, in the Nine Peaks.
+28. (M) Harder versions of cleared regions, rewards inside the current bands.
+29. (M) Named rare items with one special mechanic and visible progress to a guaranteed drop.
+30. (M) Codex and bestiary: foes met, their tells and what beats them.
+
+### 6. The Academy
+31. (M) The city: walk-in street plan and the ferry or road to it.
+32. (M) Party Board for co-op partners from any kingdom.
+33. (M) Teachers' Court: one technique from another homeland, a sidegrade.
+34. (S) Training Yard with dummies and damage numbers.
+
+### 7. Comfort and safety
+35. (S) Rebindable keys. 36. (S) Text size. 37. (S) Colour-blind cues. 38. (S) Patch notes at login.
+39. (M) Sound: theme loops and effects made in code or from CC0 packs only.
+40. (M) Tests on every push (GitHub Actions) and a tested database backup and restore script.
+
+### 8. Make room for a third kingdom
+41. (L) Kingdoms described by data, not "Cindergard or Nine Peaks" checks (about 140 places name one today).
+42. (S) A test kingdom that can be added without editing screens.
+
+### 9. The Wilds (needs Part 12 section D art from ChatGPT before 44)
+43. (M) Homeland choice, four classes and their server rules, with placeholder names only where the design has none.
+44. (L) Companion: wolf, hawk or bear, grows each Season.
+45. (L) Elderlodge and Mossfall Wood: foes, tracking, the first Great Hunt (Old Mossback).
+46. (L) Windsea Plains and The Thunder Elk.
+47. (L) Whitepine Taiga and The White Lynx.
+48. (L) The Heartwood and The Rootwyrm; Seasons up to Old Growth.
+
+### 10. The Gate Lands
+49. (M) Design doc first, from the three finished ladders.
+50. (L) The first Gate region and its trial.

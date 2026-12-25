@@ -3,7 +3,9 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- Nothing. Chat closed 2026-12-25.
+- **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
+  scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
+  build" in `docs/NEW_AREAS.md`; now on task 1 (loading).
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -29,7 +31,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - **Handheld mode, like a DS or GBA** (Andrew, 2026-12-25): the game on top and controls below, sized for a small phone so
   nothing is tiny. Note: this is a controls layout, not a smaller picture.
 - **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
-  world. Plan written at the top of `docs/KINGDOM_MAP.md`; waiting for Andrew's OK before building.
+  world. Plan at the top of `docs/KINGDOM_MAP.md`; approved by "never ask" (2026-12-25), tasks 13 to 16 of the long build.
 - **Nine Peaks looks bad** (Andrew, 2026-12-25). Main cause fixed (towns sat under exploration fog). Waiting on Andrew to say
   whether it looks right on a phone, and what still doesn't.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a

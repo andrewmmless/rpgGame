@@ -2,6 +2,8 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-25: Build without asking.** Andrew: keep working, never ask to push. Plans waiting only for an OK are approved.
+  Anything that could lose saves, change the database, break login or delete data still waits for him.
 - **2026-12-25: The repo is now `wayfarer`** (it was `rpgGame`). Andrew renamed it; GitHub forwards the old address.
 - **2026-12-24: Hero stats live in the save as `stat:` flags,** not a new table, so there was no database change. The playtime
   heartbeat doesn't raise the save version, or open tabs would go stale. Claude's choice.
