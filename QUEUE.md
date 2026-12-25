@@ -5,7 +5,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 - **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
   scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
-  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; next 5 (Taoist Seals). Task 1 (loading) has more to do.
+  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; 5 (Taoist Seals) done; next 6 (class art mastery tiers). Task 1 (loading) has more to do.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.

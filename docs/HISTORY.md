@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 103
+- commits: 105
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 12555
-- testLines: 2653
+- linesOfCode: 12609
+- testLines: 2688
 - regions: 4
 - routes: 12
 - classes: 4
@@ -58,6 +58,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
 - ****: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
 - ****: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
+- ****: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -124,6 +125,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `99c411a` 2026-12-25 Handheld: sign-in, hero creation and full screens
+- `c6b976e` 2026-12-25 History: name the commit
 - `65e4449` 2026-12-25 Handheld mode on upright phones; faster map start
 - `ebfc17e` 2026-12-25 Plan: the long build, 50 tasks in order
 - `bb8a072` 2026-12-25 Close chat: queue handoff

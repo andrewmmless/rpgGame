@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 103,
+    "commits": 105,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12555,
-    "testLines": 2653,
+    "linesOfCode": 12609,
+    "testLines": 2688,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -354,6 +354,14 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
+    },
+    {
+      "title": "The Taoist seals",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1382,6 +1390,16 @@
       "hash": "65e4449",
       "date": "2026-12-25",
       "subject": "Handheld mode on upright phones; faster map start"
+    },
+    {
+      "hash": "c6b976e",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
+    },
+    {
+      "hash": "99c411a",
+      "date": "2026-12-25",
+      "subject": "Handheld: sign-in, hero creation and full screens"
     }
   ]
 }

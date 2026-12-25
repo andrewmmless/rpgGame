@@ -434,6 +434,7 @@ public final class GameSession {
         if(value.equals("dodge")){long d=RealTime.get(claimed,"dodge");require(d==0||now>=d+RealTime.DODGE_COOLDOWN,"Still recovering from the last dodge.");RealTime.set(claimed,"dodge",now);}
         if(enemy.isBoss()&&RealTime.get(claimed,"shieldInit")==0){RealTime.set(claimed,"shieldInit",1);RealTime.set(claimed,"shield",Math.max(1,enemy.getMaxHealth()*RealTime.SHIELD_PERCENT/100));}
         if(beats(now))return;
+        if(RealTime.sealsDue(claimed,now)&&burstSeals())return;
         CombatResult r=null;int before=enemy.getHealth();
         if(value.equals("swing")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
@@ -447,6 +448,7 @@ public final class GameSession {
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
             if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
+            if(enemy.getHealth()<before)strikeSeals();
         }else if(value.equals("charge")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
@@ -458,6 +460,7 @@ public final class GameSession {
             if(counter)HeroStats.add(claimed,"counters",1);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
             say("Charged strike!");
+            if(enemy.getHealth()<before)strikeSeals();
             if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
@@ -473,7 +476,7 @@ public final class GameSession {
             RealTime.addFlow(claimed,-fc);if(ult)RealTime.set(claimed,"ult",now);
             RealTime.set(claimed,"cd:"+id,now+Math.max(RealTime.MIN_COOLDOWN,(long)(a.cooldown()*Moves.cooldownScale(claimed,id)*RealTime.beat(enemy))));Moves.practise(claimed,id);{String ev=MasteryArts.onUse(id,claimed);if(ev!=null)say(ev);}
             RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
-            if(enemy.getHealth()<before)claimed.add("rt:abhit");
+            if(enemy.getHealth()<before){claimed.add("rt:abhit");if(enemy.getHealth()>0)RealTime.placeSeal(claimed,player.getPlayerClass(),before-enemy.getHealth(),now);}
             String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
         }else if(value.equals("potion")){
             require(!claimed.contains("asc:duel"),"No potions against your "+(Ascension.of(claimed)==null?"trial":Ascension.of(claimed).trial())+". This is your own strength.");
@@ -494,16 +497,37 @@ public final class GameSession {
         }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
         else require(value.equals("tick")||value.equals("dodge"),"Unknown action.");
         if(r==null)return;
-        {int sh=RealTime.shield(claimed),dealt=before-enemy.getHealth();
-            if(sh>0&&dealt>0&&enemy.isBoss()&&enemy.getHealth()>0){
-                boolean heavy=value.equals("charge")||(value.startsWith("ability:")&&!Moves.of(value.substring(8)).role().equals("opener"));
-                int absorbed=Math.min(sh,heavy?dealt*2:dealt),give=Math.min(dealt,heavy?(absorbed+1)/2:absorbed);
-                RealTime.set(claimed,"shield",sh-absorbed);enemy.heal(give);
-                if(sh-absorbed==0){say("Spirit shield broken! "+enemy.getName()+" staggers.");RealTime.addFlow(claimed,1);RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+700);}
-            }}
+        soak(before,value.equals("charge")||(value.startsWith("ability:")&&!Moves.of(value.substring(8)).role().equals("opener")));
         if(enemy.getHealth()<before){RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());struck(before-enemy.getHealth());}
         r.events().forEach(this::say);
         if(r.outcome()!=CombatResult.Outcome.ACTIVE)afterResult(r,CombatAction.ATTACK,hazard(),false,true,null);
+        else if(enemy.isDead())settleSeals();
+    }
+    /** A boss spirit shield takes damage first; heavy blows wear it down twice as fast. before is the foe's health before the blow. */
+    private void soak(int before,boolean heavy){
+        int sh=RealTime.shield(claimed),dealt=before-enemy.getHealth();
+        if(sh<=0||dealt<=0||!enemy.isBoss()||enemy.getHealth()<=0)return;
+        int absorbed=Math.min(sh,heavy?dealt*2:dealt),give=Math.min(dealt,heavy?(absorbed+1)/2:absorbed);
+        RealTime.set(claimed,"shield",sh-absorbed);enemy.heal(give);
+        if(sh-absorbed==0){say("Spirit shield broken! "+enemy.getName()+" staggers.");RealTime.addFlow(claimed,1);RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+700);}
+    }
+    /** Talismans set off by a plain strike: part of that blow. */
+    private void strikeSeals(){
+        int n=RealTime.seals(claimed),damage=RealTime.burstSeals(claimed);
+        if(damage>0&&!enemy.isDead())say((n>1?n+" seals burst for ":"The seal bursts for ")+enemy.receiveDamage(damage,DamageType.TRUE)+".");
+    }
+    /** Talismans going off on their own (the foe attacks, or their time runs out). True when that ended the fight. */
+    private boolean burstSeals(){
+        int before=enemy.getHealth();strikeSeals();soak(before,false);
+        if(enemy.getHealth()<before){RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());struck(before-enemy.getHealth());}
+        if(!enemy.isDead())return false;
+        settleSeals();return true;
+    }
+    private void settleSeals(){
+        List<String> events=new ArrayList<>();CombatResult.Outcome o=combat.settle(false,events);
+        CombatResult won=new CombatResult(true,o,events,player.getHealth(),enemy.getHealth());
+        events.forEach(this::say);
+        if(o!=CombatResult.Outcome.ACTIVE)afterResult(won,CombatAction.ATTACK,hazard(),false,true,null);
     }
     /** Resolve every enemy strike that has landed (plus grace). A dodge just before a strike avoids it. */
     /** Returns true when a strike (or the route hazard after it) ended the fight; afterResult has then run. */
@@ -514,6 +538,7 @@ public final class GameSession {
             long d=RealTime.get(claimed,"dodge");
             boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()-("swift".equals(Ranks.origin(claimed))?80:0)-Cooking.dodgeBonus(claimed)&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
+            if(CombatEngine.damaging(planned)&&burstSeals())return true; // talismans go off as the foe attacks
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
                 int hp=player.getHealth();last=combat.enemyFirstSwing(evaded);hurt(hp);if(evaded)HeroStats.add(claimed,"dodges",1);last.events().forEach(this::say);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}

@@ -819,6 +819,14 @@
         "phone"
       ],
       "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster."
+    },
+    {
+      "title": "The Taoist seals",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike."
     }
   ],
   "next": [

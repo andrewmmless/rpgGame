@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Taoist Seals
+- **By:** Claude Code
+- Nine Peaks Taoist: a technique that hurts the foe leaves a talisman (up to three). They go off when the foe attacks, after
+  3 s, or early with your next strike, for a quarter of the technique's damage, more when several go together. Talismans
+  show above the foe. Plain strike-and-dodge play is unchanged.
+- **Checked:** full suite with the new `SealTest`; a Taoist fight in a browser. No separate balance sim.
+
 ## 2026-12-25 · Handheld mode: sign-in, hero creation and full screens
 - **By:** Claude Code
 - Upright phone: sign-in and the three hero-creation steps use the large buttons, with real text boxes. Fixed: the Path

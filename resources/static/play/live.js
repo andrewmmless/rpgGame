@@ -26,6 +26,7 @@ class LiveFight{
     this.ring=s.add.circle(0,0,90).setStrokeStyle(4,0xff5a3a).setDepth(39).setVisible(false);
     this.heavy=s.add.text(0,0,'',txt(18,'#ff6b4a')).setOrigin(.5).setDepth(43);
     this.ready=s.add.text(0,0,'',txt(14,'#ffd24a')).setOrigin(.5).setDepth(43);
+    this.sealG=s.add.graphics().setDepth(44);
     this.flowTxt=s.add.text(0,0,'',txt(16,'#ffd24a')).setOrigin(.5).setDepth(43);
     this.shTxt=s.add.text(0,0,'',txt(13,'#9ad8ff')).setOrigin(.5).setDepth(43);
     this.feed=s.add.text(14,H-110,'',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,lineSpacing:2}).setScrollFactor(0).setDepth(60);
@@ -202,6 +203,10 @@ class LiveFight{
     // A lunge or dodge owns x until it finishes. Vertical steering stays available.
     if((dx&&!this.htw)||dy)s.walk.advance(s,this.htw?0:dx,dy,260*dt/1000);
     s.hshadow.setPosition(this.hero.x,this.hero.y+26);
+    // Taoist: waiting talismans hang above the foe, paper slips with a red mark.
+    {const n=game.action?.seals||0,g=this.sealG.clear(),top=this.foe.y-this.foe.displayHeight*.55-30;
+      for(let i=0;i<n;i++){const x=this.foe.x+(i-(n-1)/2)*20,y=top+Math.sin(now/220+i*2)*3;
+        g.fillStyle(0xf4e3a1,1).fillRect(x-7,y-13,14,26).lineStyle(2,0x6b4a1c,1).strokeRect(x-7,y-13,14,26).fillStyle(0xc0392b,1).fillRect(x-2,y-8,4,16).fillRect(x-5,y-2,10,3);}}
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
     if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;
@@ -245,7 +250,7 @@ class LiveFight{
   }
   static key(){const e=game.enemy||{};return e.name+'|'+e.maxHealth+'|'+(game.action?.wave||0);}
   end(){
-    this.over=true;this.vig&&this.vig.setVisible(false);(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
+    this.over=true;this.vig&&this.vig.setVisible(false);this.sealG&&this.sealG.clear();(this.pips||[]).forEach(p=>p.setVisible(false));const s=this.s;this.hz.setVisible(false);this.ring.setVisible(false);this.ringArt&&this.ringArt.setVisible(false);this.foe.pose&&this.foe.pose(0);this.heavy.setText('');this.tell.setText('');this.ready.setText('');
     $('panel').innerHTML='';s.registry.set('coHotbar',false);
     if(game.mode==='DEFEAT'||game.player.health<=0&&game.mode!=='TOWN'){FX.sfx('defeat');if(this.hero.play&&artReady(s,heroAnim(game.player.type).hurt))this.hero.play('death');else s.tweens.add({targets:this.hero,angle:90,alpha:.4,duration:600});s.time.delayedCall(900,()=>go(s));return;}
     FX.sfx('victory');FX.burst(s,this.foe.x,this.foe.y,0xffd24a,40,380);this.foe.pose&&this.foe.pose(3);this.hero.stance='front';

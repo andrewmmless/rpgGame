@@ -120,6 +120,23 @@ final class RealTime {
         return Optional.empty();
     }
 
+    /** Taoist, Seals: a technique that hurts the foe leaves a talisman on it. Talismans go off when the foe attacks, after
+     *  SEAL_MS, or early with your next strike. Up to SEAL_MAX wait at once, and several going off together hit harder. */
+    static final int SEAL_MAX=3;static final long SEAL_MS=3000;static final double SEAL_SHARE=.25, SEAL_TOGETHER=.2;
+    static int seals(Set<String> flags){return (int)get(flags,"seals");}
+    static void placeSeal(Set<String> flags,PlayerClass type,int dealt,long now){
+        if(!peaks(flags)||type!=PlayerClass.MAGE||dealt<=0||seals(flags)>=SEAL_MAX)return;
+        set(flags,"seals",seals(flags)+1);set(flags,"sealPow",get(flags,"sealPow")+Math.max(1,Math.round(dealt*SEAL_SHARE)));set(flags,"sealAt",now+SEAL_MS);
+    }
+    static boolean sealsDue(Set<String> flags,long now){return seals(flags)>0&&now>=get(flags,"sealAt");}
+    /** Set off every waiting talisman and return the damage (0 when there are none). */
+    static int burstSeals(Set<String> flags){
+        int n=seals(flags);if(n==0)return 0;
+        int damage=(int)Math.round(get(flags,"sealPow")*(1+SEAL_TOGETHER*(n-1)));
+        for(String k:List.of("seals","sealPow","sealAt"))flags.removeIf(f->f.startsWith("rt:"+k+":"));
+        return damage;
+    }
+
     /** What the client needs to draw the fight: how long until each timer is ready. */
     static Map<String,Object> view(Set<String> flags,Enemy enemy,int round,List<Ability> abilities,long now,Area area){
         Map<String,Object> v=new LinkedHashMap<>();
@@ -140,7 +157,7 @@ final class RealTime {
         v.put("window",rule(area).window());v.put("rule",rule(area).text());
         v.put("working",flags.contains("rt:work"));
         v.put("wave",RouteHazard.value(flags,"wave",0));
-        v.put("combo",get(flags,"combo"));v.put("intent",get(flags,"intent"));v.put("hidden",flags.contains("rt:hidden"));
+        v.put("combo",get(flags,"combo"));v.put("intent",get(flags,"intent"));v.put("seals",seals(flags));v.put("hidden",flags.contains("rt:hidden"));
         return v;
     }
 }
