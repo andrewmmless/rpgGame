@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 136,
+    "commits": 137,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Tower floors that change",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "In the Endless Tower, every floor after the first now has its own stated twist: elite foes, tougher foes or harder hits, with better pay."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1062,6 +1054,15 @@
         "world"
       ],
       "text": "The Journal now suggests a treasure you have nearly earned, or a cleared road to walk again. Long button text on phones no longer spills out.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Tower floors that change",
+      "commit": "9573192",
+      "tags": [
+        "world"
+      ],
+      "text": "In the Endless Tower, every floor after the first now has its own stated twist: elite foes, tougher foes or harder hits, with better pay.",
       "date": "2026-12-25"
     }
   ],
@@ -1754,6 +1755,11 @@
       "hash": "096eb61",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "9573192",
+      "date": "2026-12-25",
+      "subject": "Tower floors that change"
     }
   ]
 }
