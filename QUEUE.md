@@ -3,9 +3,40 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
-  scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
-  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; 5 (Taoist Seals) done; 6 (class art tiers) done for solo fights (balance sim and co-op effects still open); 7 (named moves and ultimates) done; 8 (bot play-test), 9 (side stories and caves), 10 (Heaven's Ladder) done; next 11 (sect library, masters, inheritances). Task 1 (loading) has more to do.
+- **Keep building, don't stop** (Andrew, 2026-12-25: "save everything I want and like the keep building steps don't stop
+  etc"; new chat because the old one got long). On "start": carry on without waiting for an OK, never ask to push, keep
+  working while tests run (use a separate `git worktree`). Anything that could lose saves, change the database, break login
+  or delete data goes under "Waiting on Andrew"; then do other work. Never force-push.
+  - **First:** set up an hourly scheduled task into the new chat so work restarts by itself (the old one,
+    `trig_01G38ay7dDVJcyt57BScicrG`, is disabled).
+  - Answer Andrew in short plain words. Keep a short "while you were away" summary in the chat, not the repo.
+  - Start from `main`; push finished, tested parts to `main` and `rework`.
+
+### What Andrew wants (said 2026-12-25)
+1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
+   `docs/COMBAT.md`, approved ("I like that plan"). Borrow from successful games without copying one. Andrew said yes to
+   Opus working on it (a new chat on Opus can build it).
+2. **Tens of hours without boredom**: `docs/NEW_AREAS.md` section 11 (long play) and 12 (things besides fighting).
+3. **Nice but simple graphics**: not a cheap mobile-game look, not a blocky "pixel 3D" look. Fights need bigger fighters, a
+   calmer background and clearer technique buttons; effects need painted art (Part 12 A2 and I).
+4. **Three kingdoms** (Claude recommended stopping at three), then Academy and Gate Lands.
+
+### Order of work
+1. **Combat stage 1.** A first server draft (`src/BreakSystem.java`, parry, break bar, finisher, interrupt) is the last
+   commit on `origin/claude/sharp-clarke-r5debz`, not on `main`. Left: confirm the tests, client (tell colours and shapes,
+   break bar, finisher look, instant feedback, a setting to switch back: flag `fight:plain` has no command yet), balance,
+   then co-op, foe families and boss phases.
+2. Long build tasks 11 onward in `docs/NEW_AREAS.md`; 51 to 54 and 65 to 76 as noted there. 41 to 48 bring the Wilds.
+3. Open from earlier tasks: 1 loading; 3 village and dungeon screens on a phone; class art and named moves in co-op; a
+   balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in a browser.
+
+### Done in the old chat (all live)
+Handheld mode, faster map start, Taoist Seals, class art tiers, named moves and ultimates, Nine Peaks bot play-test, side
+story and cave tests, Heaven's Ladder.
+
+### Notes for a cloud session
+- `./mvnw` cannot download here. Use `mvn`, with `~/.m2/settings.xml` mirroring central to `https://repo1.maven.org/maven2`.
+- The full suite takes about 5 minutes. `docs/BROWSER_CHECKS.md` has the browser helper; software rendering needs long waits.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -41,6 +72,8 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
+- **Art style, before the ChatGPT run:** the game's art is painted pixel art. You said "not like pixel 3d game". Keep the
+  current style (Claude recommends), or move away from pixels (would mean redoing all art)? Run order: Part 12 F, I, A, D.
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
