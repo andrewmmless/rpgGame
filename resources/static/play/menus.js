@@ -337,7 +337,7 @@ const SCREENS={
     h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>hub(scene)]]};
   },
   journal(scene){
-    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of Cindergard\'s people.</p>';
+    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of '+(inPeaks()?'the valley':'Cindergard')+'\'s people.</p>';
     if(scene.city||scene.wn){
       const list=horizons(),pin=pinned()||'story';
       if(list.length)h='<h2>Journal · What’s worth doing</h2><p>Pick one to be guided there, or ignore them and wander.</p>';
@@ -429,7 +429,7 @@ const SCREENS={
   },
   forge(scene){
     const binds=[],rs=(game.recipes||[]).filter(r=>r.unlocked||r.ready).sort((a,b)=>Number(b.ready)-Number(a.ready)||a.level-b.level);
-    const mk=game.maker;let h='<h2>The Forge · Iven</h2><p>Craft gear and potions from the materials you gather. Strike on the glow for a finer piece.</p>';
+    const mk=game.maker;let h='<h2>'+(inPeaks()?'The Sect Forge':'The Forge · Iven')+'</h2><p>Craft gear and potions from the materials you gather. Strike on the glow for a finer piece.</p>';
     if(mk)h+='<p>'+esc(mk.rank)+' · '+mk.made+' made'+(mk.next?' · '+esc(mk.next)+' at '+mk.nextAt:'')+'</p>';
     if(!rs.length)h+='<p>No recipes unlocked yet. Gather materials and clear regions to unlock more.</p>';
     rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=30;

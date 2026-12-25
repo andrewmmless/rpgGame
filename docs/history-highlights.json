@@ -961,6 +961,14 @@
         "world"
       ],
       "text": "On a phone the path screen and help now use large text and buttons, with touch instructions instead of keyboard keys."
+    },
+    {
+      "title": "Nine Peaks words for Nine Peaks heroes",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The forge and journal no longer speak of Cindergard to a disciple."
     }
   ],
   "next": [

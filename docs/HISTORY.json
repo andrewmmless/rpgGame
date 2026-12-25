@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 116,
+    "commits": 118,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Nine Peaks words for Nine Peaks heroes",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The forge and journal no longer speak of Cindergard to a disciple."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1592,6 +1600,16 @@
       "hash": "3305e2f",
       "date": "2026-12-25",
       "subject": "Path and help readable on a phone"
+    },
+    {
+      "hash": "0243823",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "d8faba9",
+      "date": "2026-12-25",
+      "subject": "Log: phone path screen checked for both kingdoms [skip render]"
     }
   ]
 }

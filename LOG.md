@@ -2,6 +2,10 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Nine Peaks words for Nine Peaks heroes
+- **By:** Claude Code
+- Forge title and journal text follow the homeland. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Path and help readable on a phone
 - **By:** Claude Code
 - Phones (upright or sideways): the path/cultivation screen and help are plain menu screens; desktop keeps the drawn ones.
