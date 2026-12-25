@@ -8,6 +8,9 @@ public class Enemy extends Character {
     /** Elites are tougher and pay more. withStats=false restores the flag only, for fights loaded from a save. */
     public Enemy elite(boolean withStats){elite=true;rewardScale*=2.2;if(withStats){maxHealth=(int)(maxHealth*1.6);health=maxHealth;attackPower=(int)Math.round(attackPower*1.2);}return this;}
     public Enemy asBoss() { boss = true; return this; }
+    /** Second Circuit twists: tougher or fiercer, and better pay. A loaded fight keeps its saved stats and only needs the pay. */
+    public Enemy circuit(double health,double attack,double pay){maxHealth=(int)(maxHealth*health);this.health=maxHealth;attackPower=(int)Math.round(attackPower*attack);rewardScale*=pay;return this;}
+    public void circuitPay(double pay){rewardScale*=pay;}
     public boolean isBoss() { return boss; }
     public void restoreHealth(int value) { if(value < 0 || value > maxHealth) throw new IllegalArgumentException(); health=value; }
     public enum Move { ATTACK, CHARGE, HEAVY, GUARD, POISON, DRAIN, SAP, RECOVER, HOWL, FRENZY, TAKEOFF, DIVE }

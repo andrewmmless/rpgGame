@@ -171,10 +171,16 @@ public final class GameSession {
                 require(index>=0&&index<SubArea.ALL.size(),"Choose a route.");SubArea path=SubArea.get(index);
                 require(path.area()==target&&path.unlocked(claimed,cleared),"Complete the preceding story route first.");
                 require(!player.isDead(),"Rest before departing.");
-                claimed.removeIf(f->f.startsWith("route:active:"));claimed.add("route:active:"+index);Cooking.setOut(claimed);
+                claimed.removeIf(f->f.startsWith("route:active:"));claimed.add("route:active:"+index);claimed.remove(Circuit.ON);Cooking.setOut(claimed);
                 claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);claimed.removeIf(f->f.startsWith("foe:seed:"));claimed.add("foe:seed:"+random.nextInt(1_000_000));claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
+            }
+            case "circuit" -> {
+                inTown();int index=Integer.parseInt(value);require(index>=0&&index<SubArea.ALL.size(),"Choose a road.");SubArea path=SubArea.get(index);
+                require(path.complete(claimed,cleared),"Clear the road once before its Second Circuit.");
+                command("adventure",path.area().name()+":"+index);claimed.add(Circuit.ON);
+                say("Second Circuit: "+path.name()+". "+Circuit.twist(index).title+". "+Circuit.twist(index).text);
             }
             case "bounty","rematch" -> {
                 inTown();Enemy foe=PostGame.start(action,value,player,claimed,cleared);
@@ -196,8 +202,9 @@ public final class GameSession {
                 else {
                     enemy=route()==null?Campaign.encounter(area,player.getLevel(),room==4,random,towerFloor):route().encounter(room,player.getLevel(),foeRandom());
                     if(room==4&&towerFloor==0&&route()!=null&&Chapters.beat(route().index())!=null)say(Chapters.beat(route().index()).guardian());if(room==4&&!BossPattern.lesson(enemy.getName()).isEmpty())say(BossPattern.lesson(enemy.getName()));
-                    applyDifficulty(enemy);claimed.remove("elite:active");
+                    applyDifficulty(enemy);claimed.remove("elite:active");claimed.remove(Circuit.FOE);
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
+                    if(route()!=null&&towerFloor==0&&claimed.contains(Circuit.ON)&&!claimed.contains("elite:active"))Circuit.shape(enemy,route().index(),room,claimed);
                     RouteHazard hz=hazard();if(hz!=null){hz.startFight(claimed);if(hz==RouteHazard.SIEGE&&!enemy.isBoss()){enemy=siegeFoe(enemy);RouteHazard.set(claimed,"wave",1);}if(hz.active(enemy.isBoss()))say(hzText("title",hz.title)+": "+hzText("rule",hz.rule));}
                     combat=newFight();if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
                     say("Encountered "+(enemy.isElite()?"an ELITE ":"")+enemy.getName()+" (level "+enemy.getLevel()+").");
@@ -671,6 +678,7 @@ public final class GameSession {
                         if(claimed.remove("mission:rescue")){int payment=20+path.minLevel()*2;player.addCoins(payment);claimed.add("story:relief:"+path.index());say("The rescued workers reach the capital: +"+payment+" coins. Your relief service is recorded.");}
                         if(first){int xp=Balance.storyClearXp(player.getLevel(),player.getXp(),path.index());player.gainXp(xp);say(StoryConsequences.ending(path.index(),path.ending(),claimed));say("First route clear: +"+xp+" XP."+(nextRouteLine(path)));}
                         else say("Patrol complete. The road remains safe.");
+                        if(claimed.contains(Circuit.ON))say(Circuit.finish(path,claimed,player));
                         if(path.index()%3==2){say("Boss trophy: +1 "+BossMaterials.award(claimed,path.index())+". Use it at the Forge.");boolean promoted=cleared.add(area.name());int ranks=WorldNames.promotions(cleared);if(promoted&&ranks>0&&ranks<=WorldNames.POWERS.size())say("Promotion: "+WorldNames.rank(player.getPlayerClass(),cleared)+". New power: "+WorldNames.POWERS.get(ranks-1));say(Campaign.region(area).quest()+" complete. Claim the region reward in your journal.");}
                     }
                     else {cleared.add(area.name());say("Region complete. Your existing expedition progress has been preserved.");}
@@ -774,7 +782,7 @@ public final class GameSession {
         if(game.mode==Mode.COMBAT) {
             GameSave.BattleData b=Objects.requireNonNull(save.battle());int xp=Balance.enemyXp(b.level())*(b.boss()?2:1);
             game.enemy=new Enemy(b.name(),b.level(),b.maxHealth(),b.attack(),b.defence(),game.rivalActive()?0:4+b.level(),game.rivalActive()?0:8+b.level()*2,game.rivalActive()?0:xp,game.rivalActive()?0:xp);
-            if(b.boss())game.enemy.asBoss();if(b.boss()&&(game.room==4&&game.route()!=null&&game.towerFloor==0||String.valueOf(PostGame.active(game.claimed)).startsWith("rematch")))game.enemy.signatureFight();game.enemy.restoreHealth(b.health());Weakness.apply(game.enemy);if(!game.rivalActive())game.applyDifficulty(game.enemy);if(game.claimed.contains("elite:active"))game.enemy.elite(false);game.combat=new CombatEngine(p,game.enemy,random);
+            if(b.boss())game.enemy.asBoss();if(b.boss()&&(game.room==4&&game.route()!=null&&game.towerFloor==0||String.valueOf(PostGame.active(game.claimed)).startsWith("rematch")))game.enemy.signatureFight();game.enemy.restoreHealth(b.health());Weakness.apply(game.enemy);if(!game.rivalActive())game.applyDifficulty(game.enemy);if(game.claimed.contains("elite:active"))game.enemy.elite(false);if(game.claimed.contains(Circuit.FOE))game.enemy.circuitPay(Circuit.PAY);game.combat=new CombatEngine(p,game.enemy,random);
             game.combat.restoreProgress(b.round(),b.cooldowns());p.restoreStatuses(b.playerStatuses());game.enemy.restoreStatuses(b.enemyStatuses());
         }
         return game;
@@ -796,7 +804,7 @@ public final class GameSession {
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
-        view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
+        view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);

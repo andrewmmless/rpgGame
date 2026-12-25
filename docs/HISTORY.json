@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 127,
+    "commits": 129,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13437,
-    "testLines": 3184,
+    "linesOfCode": 13492,
+    "testLines": 3232,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Second Circuit",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1674,6 +1682,16 @@
       "hash": "f3dc731",
       "date": "2026-12-25",
       "subject": "Disciples gather near Cloud Gate"
+    },
+    {
+      "hash": "f35a4d4",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "3b7faa0",
+      "date": "2026-12-25",
+      "subject": "Queue: phone check of menus and co-op lobby [skip render]"
     }
   ]
 }

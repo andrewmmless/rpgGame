@@ -985,6 +985,14 @@
         "world"
       ],
       "text": "For Nine Peaks heroes the foraging, mining and fishing spots now sit east of the March, near Cloud Gate, instead of in the far south of Cindergard."
+    },
+    {
+      "title": "Second Circuit",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools."
     }
   ],
   "next": [

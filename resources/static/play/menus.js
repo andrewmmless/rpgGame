@@ -211,7 +211,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -226,6 +226,7 @@ function hub(scene,section='main'){
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn;};
   on('h-coop',()=>openCoopMenu(scene));
   on('h-works',()=>showScreen(scene,'works'));
+  on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
   on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
   on('h-path',()=>{if(onPhone()){showScreen(scene,'path');return;}const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
@@ -283,6 +284,14 @@ function guideTo(scene,quest){
 /** On a phone the drawn path and help screens shrink to a few pixels, so these plain versions are shown instead. */
 function onPhone(){return typeof Handheld!=='undefined'&&(Handheld.portrait()||Handheld.sideways());}
 const SCREENS={
+  /** Cleared roads again, each with its one twist. */
+  circuit(scene){
+    const binds=[],town=game.mode==='TOWN',list=(game.circuit||[]).filter(r=>(r.kingdom==='ninepeaks')===inPeaks());
+    let h='<h2>Second Circuit</h2><p>'+(list.length?'A road you have cleared, walked again with one twist. Tougher, and it pays better. A first finish adds coins.':'Clear a road once and it opens here.')+'</p>';
+    list.forEach(r=>{const id='cir-'+r.index;h+=BTN(id,(r.done?'✓ ':'')+r.name+' · '+r.twist,{dis:!town,desc:r.text+(r.done?' Walked before.':' First finish: +'+r.bonus+' coins.')});
+      binds.push([id,()=>sact(scene,'circuit',String(r.index),'You set out on the Second Circuit.')]);});
+    return {html:h+BTN('s-back','‹ Back'),binds};
+  },
   help(){
     const rows=[['Move','Hold the arrows. Walk on and you break into a jog.'],['A','Talk, enter, dig or look closer when a name shows.'],
       ['Fights','⚔ strikes. Dodge as the ring closes. Hold back for the big red blow. Strike just before a quick one to parry.'],
