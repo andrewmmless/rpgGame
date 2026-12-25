@@ -929,6 +929,14 @@
         "combat"
       ],
       "text": "Foes are swift, armoured or casters. Fit your weapon keen, heavy or needle-sharp to bite one of them harder, with no penalty on the rest."
+    },
+    {
+      "title": "Foe family on the health bar",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "The foe's family now shows in its health bar title."
     }
   ],
   "next": [

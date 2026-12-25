@@ -109,7 +109,7 @@ class Hud{
       const sl=v.slot,r=Math.max(0,Math.min(1,this.shown.en));
       this.eg.clear();if(r>0.002){const x=(sl[0]-ch[0])*ek,y=(sl[1]-ch[1])*ek,fw=sl[2]*ek*r,fh=sl[3]*ek;
         this.eg.fillGradientStyle(e.boss?0xff5a3a:0xe23a3a,e.boss?0xff5a3a:0xe23a3a,0x7a1010,0x7a1010,1).fillRect(x,y,fw,fh);this.eg.fillStyle(0xffffff,.22).fillRect(x,y+1,fw,Math.max(1,fh*.22));}
-      this.eName.setText((e.boss?'☠ ':e.elite?'★ ':'')+e.name+'  ·  Lv '+e.level);this.eNum.setText(Math.max(0,e.health)+' / '+e.maxHealth);
+      this.eName.setText((e.boss?'☠ ':e.elite?'★ ':'')+e.name+'  ·  Lv '+e.level+(typeof familyTag==='function'?familyTag(e.family):''));this.eNum.setText(Math.max(0,e.health)+' / '+e.maxHealth);
     }else this.shown.en=1;
   }
 }

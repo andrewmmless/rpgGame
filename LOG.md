@@ -2,6 +2,10 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Foe family on the health bar
+- **By:** Claude Code
+- Family tag in the fight HUD title. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Foe families and weapon fittings
 - **By:** Claude Code
 - Families by foe name (src/Families.java); matching fitting gives +12% strikes and faster guard break. The foe's tag shows its family, starred when you suit it. Fitting picked in Settings.
