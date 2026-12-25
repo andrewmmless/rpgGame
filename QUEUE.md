@@ -3,14 +3,13 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **Keep building, don't stop** (Andrew, 2026-12-25: "save everything I want and like the keep building steps don't stop
-  etc"; new chat because the old one got long). On "start": carry on without waiting for an OK, never ask to push, keep
-  working while tests run (use a separate `git worktree`). Anything that could lose saves, change the database, break login
-  or delete data goes under "Waiting on Andrew"; then do other work. Never force-push.
-  - **First:** set up an hourly scheduled task into the new chat so work restarts by itself (the old one,
-    `trig_01G38ay7dDVJcyt57BScicrG`, is disabled).
-  - Answer Andrew in short plain words. Keep a short "while you were away" summary in the chat, not the repo.
-  - Start from `main`; push finished, tested parts to `main` and `rework`.
+- **The long build is paused until Andrew asks.** The last chat was closed 2026-12-25. On "start", follow the normal rule in
+  `AGENTS.md`: recommend one next step (combat stage 1) and wait.
+  - **Only if Andrew says "keep going" / "don't stop" in that chat:** work down the order below without waiting for OKs, never
+    ask to push, keep working during test runs (use a separate `git worktree`), set up an hourly scheduled task into that chat
+    (the old one, `trig_01G38ay7dDVJcyt57BScicrG`, is disabled), and keep a short "while you were away" summary in the chat.
+    Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
+  - Answer Andrew in short plain words.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of

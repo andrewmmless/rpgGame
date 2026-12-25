@@ -90,7 +90,8 @@ The dangerous frontier at the edge of the world, where the strongest heroes of e
 
 ## Build order: the long build (2026-12-25)
 
-Andrew asked for a plan big enough to keep an AI busy for more than a day, and to build without asking first. Work top to
+Andrew asked for a plan big enough to keep an AI busy for more than a day. It is built without stopping only when he
+says "keep going" in that chat. Work top to
 bottom. Every numbered task ships on its own with a server test where there is a rule, a browser check, and every item of
 "Checks and balances" in `AGENTS.md`. Size: S, M or L. A change that could lose saves or break login waits for Andrew.
 
