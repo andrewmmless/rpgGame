@@ -993,6 +993,14 @@
         "world"
       ],
       "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools."
+    },
+    {
+      "title": "Named treasures",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time."
     }
   ],
   "next": [

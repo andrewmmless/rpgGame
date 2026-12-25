@@ -211,7 +211,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -227,6 +227,7 @@ function hub(scene,section='main'){
   on('h-coop',()=>openCoopMenu(scene));
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
+  on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
   on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
   on('h-path',()=>{if(onPhone()){showScreen(scene,'path');return;}const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
@@ -284,6 +285,13 @@ function guideTo(scene,quest){
 /** On a phone the drawn path and help screens shrink to a few pixels, so these plain versions are shown instead. */
 function onPhone(){return typeof Handheld!=='undefined'&&(Handheld.portrait()||Handheld.sideways());}
 const SCREENS={
+  /** Named treasures: how far off each one is, and which you carry. */
+  relics(scene){
+    const binds=[],lines=[];let h='';
+    (game.relics||[]).forEach(r=>{lines.push((r.worn?'★ ':'')+r.name+(r.owned?'':' '+r.have+'/'+r.need)+': '+r.short);
+      if(r.owned){const id='rel-'+r.id;h+=BTN(id,(r.worn?'★ Carrying: ':'Carry: ')+r.name,{dis:r.worn,desc:r.effect});binds.push([id,()=>sact(scene,'wear',r.id,'You carry the '+r.name+'.')]);}});
+    return {html:'<h2>Named treasures</h2><p>One at a time.\n'+esc(lines.join('\n'))+'</p>'+h+BTN('s-back','‹ Back'),binds};
+  },
   /** Cleared roads again, each with its one twist. */
   circuit(scene){
     const binds=[],town=game.mode==='TOWN',list=(game.circuit||[]).filter(r=>(r.kingdom==='ninepeaks')===inPeaks());

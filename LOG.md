@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Named treasures
+- **By:** Claude Code
+- **Named treasures** (`docs/NEW_AREAS.md` 53): command `wear`, screen under Adventure tools, progress counted from foe families and Second Circuit roads.
+- **Checked:** full suite, new `RelicsTest`, screen on an emulated phone. Wearing one in real play not tried. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Second Circuit
 - **By:** Claude Code
 - **Second Circuit** (`docs/NEW_AREAS.md` 51): command `circuit`, screen under Adventure tools, one fixed twist per road.

@@ -176,6 +176,7 @@ public final class GameSession {
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
             }
+            case "wear" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(Relics.wear(value,claimed));}
             case "circuit" -> {
                 inTown();int index=Integer.parseInt(value);require(index>=0&&index<SubArea.ALL.size(),"Choose a road.");SubArea path=SubArea.get(index);
                 require(path.complete(claimed,cleared),"Clear the road once before its Second Circuit.");
@@ -249,7 +250,7 @@ public final class GameSession {
                 require(mode==Mode.TOWN||mode==Mode.TRAIL||mode==Mode.SHRINE,"You can only drink between fights here; in a fight use the Potion button.");
                 require(player.getPotions()>0,"You have no potions.");
                 require(player.getHealth()<player.getMaxHealth(),"You are already at full health.");
-                player.usePotion();say("You drink a potion and feel steadier.");
+                player.usePotion();Relics.potion(claimed,player);say("You drink a potion and feel steadier.");
             }
             case "buy_mount" -> {
                 inTown();
@@ -268,7 +269,7 @@ public final class GameSession {
                 player.setHealth(player.getMaxHealth());player.setResource(player.getMaxResource());mode=Mode.TOWN;towerFloor=0;
                 say("The wardens bring you home. Your equipment and progress are safe.");
             }
-            case "potion" -> { inTown();require(player.usePotion(),"No potion needed or available.");say("Used a potion."); }
+            case "potion" -> { inTown();require(player.usePotion(),"No potion needed or available.");Relics.potion(claimed,player);say("Used a potion."); }
             case "buy_gear" -> {
                 inTown();Equipment.Slot slot=Equipment.Slot.valueOf(value);
                 require(inventory.size()<30,"Make room in your bag first.");
@@ -376,6 +377,7 @@ public final class GameSession {
     private void afterResult(CombatResult result,CombatAction action,RouteHazard hz,boolean work,boolean able,Enemy.Move planned){
         String oath=result.outcome()==CombatResult.Outcome.VICTORY&&!claimed.contains("asc:duel")?CinderArts.victory(claimed,player):null; // read before the fight's memory is cleared
         if(oath!=null)say(oath);
+        if(action==CombatAction.POTION)Relics.potion(claimed,player);
         if(result.outcome()!=CombatResult.Outcome.ACTIVE)RealTime.clear(claimed);
         if(claimed.contains("asc:duel")&&result.outcome()!=CombatResult.Outcome.ACTIVE){
             mode=Mode.TOWN;enemy=null;combat=null;player.clearStatuses();
@@ -415,6 +417,7 @@ public final class GameSession {
         switch(outcome) {
             case VICTORY -> {
                 afterVictory(enemy.isBoss());
+                Relics.victory(claimed,player,enemy).forEach(this::say);
                 if(PostGame.active(claimed)!=null){kills++;PostGame.win(player,inventory,claimed,random).forEach(this::say);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
                     int wave=RouteHazard.value(claimed,"wave",1)+1;RouteHazard.set(claimed,"wave",wave);kills++;
@@ -441,7 +444,7 @@ public final class GameSession {
     /** A practice fight (cave, rival duel, Vigil) remembers health, resource and potions so they are restored afterward, win or lose. */
     private void practiceFight(int id){claimed.add("rival:active:"+id);claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());}
     /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
-    private CombatEngine newFight(){RealTime.clear(claimed);return new CombatEngine(player,enemy,random);}
+    private CombatEngine newFight(){RealTime.clear(claimed);if(Relics.wearing(claimed,Relics.Relic.NAIL))BreakSystem.add(claimed,enemy,Relics.NAIL);return new CombatEngine(player,enemy,random);}
     /** Fights that start in town (the first lesson, the ladder, trials) take place in the homeland's first region: its backdrop and its dodge rule. */
     private Area homeArea(){return Kingdoms.from(claimed,"ninepeaks")?Area.CLOUDFOOT_VALLEY:Area.WHISPERING_WOODS;}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
@@ -804,7 +807,7 @@ public final class GameSession {
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
-        view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
+        view.put("relics",Relics.view(claimed));view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);

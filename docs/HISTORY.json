@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 130,
+    "commits": 132,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13492,
-    "testLines": 3232,
+    "linesOfCode": 13553,
+    "testLines": 3273,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Named treasures",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1698,6 +1706,16 @@
       "hash": "d7870c2",
       "date": "2026-12-25",
       "subject": "Second Circuit"
+    },
+    {
+      "hash": "20483ea",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "64d30b3",
+      "date": "2026-12-25",
+      "subject": "Test: Second Circuit on the Nine Peaks roads [skip render]"
     }
   ]
 }
