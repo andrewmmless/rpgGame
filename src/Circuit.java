@@ -6,11 +6,11 @@ final class Circuit {
     static final String ON="circuit:on",FOE="circuit:foe",DONE="circuit:done:";
     static final double PAY=1.4;
     enum Twist {
-        PICKED("Picked foes","The second and third fights are elites."),
-        HARDENED("Hardened foes","Every foe has more health."),
-        FIERCE("Fierce foes","Every foe hits harder.");
-        final String title,text;
-        Twist(String title,String text){this.title=title;this.text=text;}
+        PICKED("Picked foes","The second and third fights are elites.","The second and third fights are elites."),
+        HARDENED("Hardened foes","Every foe has more health.","Every foe here has more health."),
+        FIERCE("Fierce foes","Every foe hits harder.","Every foe here hits harder.");
+        final String title,text,floor;
+        Twist(String title,String text,String floor){this.title=title;this.text=text;this.floor=floor;}
     }
     static Twist twist(int route){return Twist.values()[route%3];}
     static int bonus(SubArea path){return 40+path.minLevel()*6;}

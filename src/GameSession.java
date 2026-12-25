@@ -195,7 +195,7 @@ public final class GameSession {
             case "tower" -> {
                 inTown(); require(cleared.size()==4,"Defeat Ashwing to unlock the Endless Tower.");
                 towerFloor=towerBest+1;area=Area.DRAGONS_SPIRE;room=0;mode=Mode.TRAIL;
-                say("You enter floor "+towerFloor+" of the Endless Tower.");
+                say("You enter floor "+towerFloor+" of the Endless Tower."+(towerFloor>1?" "+Circuit.twist(towerFloor).title+": "+Circuit.twist(towerFloor).floor:""));
             }
             case "continue" -> {
                 require(mode==Mode.TRAIL,"You cannot advance right now.");
@@ -206,6 +206,7 @@ public final class GameSession {
                     applyDifficulty(enemy);claimed.remove("elite:active");claimed.remove(Circuit.FOE);
                     if(route()!=null&&room!=4&&towerFloor==0&&!enemy.isBoss()&&random.nextInt(100)<14){enemy.elite(true);claimed.add("elite:active");}
                     if(route()!=null&&towerFloor==0&&claimed.contains(Circuit.ON)&&!claimed.contains("elite:active"))Circuit.shape(enemy,route().index(),room,claimed);
+                    if(towerFloor>1)Circuit.shape(enemy,towerFloor,room,claimed);
                     RouteHazard hz=hazard();if(hz!=null){hz.startFight(claimed);if(hz==RouteHazard.SIEGE&&!enemy.isBoss()){enemy=siegeFoe(enemy);RouteHazard.set(claimed,"wave",1);}if(hz.active(enemy.isBoss()))say(hzText("title",hz.title)+": "+hzText("rule",hz.rule));}
                     combat=newFight();if(claimed.contains("mission:scout"))player.applyStatus(new StatusEffect("scouted",StatusEffect.Kind.GUARD,0,2));mode=Mode.COMBAT;if(missionActive())setMissionValue("work",0);
                     say("Encountered "+(enemy.isElite()?"an ELITE ":"")+enemy.getName()+" (level "+enemy.getLevel()+").");

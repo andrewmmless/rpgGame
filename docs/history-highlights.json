@@ -1009,6 +1009,14 @@
         "world"
       ],
       "text": "The Journal now suggests a treasure you have nearly earned, or a cleared road to walk again. Long button text on phones no longer spills out."
+    },
+    {
+      "title": "Tower floors that change",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "In the Endless Tower, every floor after the first now has its own stated twist: elite foes, tougher foes or harder hits, with better pay."
     }
   ],
   "next": [
