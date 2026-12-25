@@ -1022,7 +1022,7 @@
     },
     {
       "title": "Co-op rewards dodging",
-      "commit": "HEAD",
+      "commit": "f752d12",
       "tags": [
         "world"
       ],
@@ -1030,7 +1030,7 @@
     },
     {
       "title": "Phone sign-in fixed",
-      "commit": "HEAD",
+      "commit": "fdf6bf6",
       "tags": [
         "world"
       ],
@@ -1038,7 +1038,7 @@
     },
     {
       "title": "Phone screens rebuilt",
-      "commit": "HEAD",
+      "commit": "11e96df",
       "tags": [
         "world"
       ],
