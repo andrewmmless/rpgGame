@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Nine Peaks arts in co-op
+- **By:** Claude Code
+- Co-op buttons show the art and move names; a class art adds its tier's follow-up hits. Tier helpers (floating sword,
+  bell, array), delay and smoke are still solo only.
+- **Checked:** co-op tests here, full run in the test chat.
+
 ## 2026-12-25 · No keyboard hints on phones; Heaven's Ladder panel seen
 - **By:** Claude Code
 - Town screens on touch no longer say "J to hide tracker" or "Shift Run". The Heaven's Ladder panel reads well on an

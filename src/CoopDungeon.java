@@ -313,6 +313,12 @@ public class CoopDungeon {
     /** The member's own flags plus this fight's memory, the shape CinderArts reads. */
     private static Set<String> artFlags(Member m){Set<String> f=new HashSet<>(m.original.claimed());f.removeIf(x->x.startsWith("rt:cin"));f.addAll(m.art);return f;}
     private static void keepArt(Member m,Set<String> f){m.art=new HashSet<>();for(String x:f)if(x.startsWith("rt:cin"))m.art.add(x);}
+    /** A Nine Peaks class art's follow-up hits, at the tier this hero brought in (mastery is only earned solo). */
+    private void artHits(Member m,Player p,Enemy target,String id,int dealt){
+        Set<String> f=m.original.claimed();if(!ArtTiers.isArt(f,p.getPlayerClass(),id))return;
+        for(ArtTiers.Hit hit:ArtTiers.followUps(p.getPlayerClass(),ArtTiers.tier(f,p.getPlayerClass()),dealt)){
+            if(target.isDead())break;say(p.getName()+": "+hit.line()+target.receiveDamage(hit.damage(),hit.type())+".");}
+    }
     /** What this member's class mechanic has built up, in words for the party view; empty for most classes. */
     public String artCount(Member m){
         Set<String> f=artFlags(m);if(!CinderArts.on(f))return "";
@@ -376,7 +382,7 @@ public class CoopDungeon {
             case "MEND" -> {kind=CombatAction.ABILITY;p.spendResource(12);Player partner=players[1-i];int hp=partner.getHealth();partner.heal(Math.max(10,partner.getMaxHealth()/5));say(p.getName()+" mends "+partner.getName()+" for "+(partner.getHealth()-hp)+" health.");CinderArts.light(art,p.getPlayerClass());}
             case "RALLY" -> {kind=CombatAction.DEFEND;duoUsed=true;for(Player partner:players){partner.heal(Math.max(1,partner.getMaxHealth()/10));partner.restoreResource(6);}say("Together: Rally restores 10% health and 6 resource to both partners.");}
             case "POTION" -> {kind=CombatAction.POTION;p.usePotion();say(p.getName()+" drinks a potion.");CinderArts.drank(art);}
-            default -> {kind=CombatAction.ABILITY;Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals(action.substring(8))).findFirst().orElseThrow();p.spendResource(a.cost());if(target!=null&&!target.isDead()){int had=target.getHealth();a.effect().apply(p,target,random,effects);int did=had-target.getHealth();if(did>0)CinderArts.struck(art);burst(art,p,target,Moves.of(a.id()),did);}else effects.add(a.name()+" finds no target.");}
+            default -> {kind=CombatAction.ABILITY;Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals(action.substring(8))).findFirst().orElseThrow();p.spendResource(a.cost());if(target!=null&&!target.isDead()){int had=target.getHealth();a.effect().apply(p,target,random,effects);int did=had-target.getHealth();if(did>0)CinderArts.struck(art);burst(art,p,target,Moves.of(a.id()),did);artHits(m,p,target,a.id(),did);}else effects.add(a.name()+" finds no target.");}
         }
         keepArt(m,art);
         int dealt=target==null?0:before-target.getHealth();

@@ -1060,6 +1060,15 @@
         "combat"
       ],
       "text": "Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name."
+    },
+    {
+      "title": "Class arts in co-op",
+      "commit": "HEAD",
+      "tags": [
+        "coop",
+        "combat"
+      ],
+      "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons."
     }
   ],
   "next": [

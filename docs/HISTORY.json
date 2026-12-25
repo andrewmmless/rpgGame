@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 150,
+    "commits": 153,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13702,
-    "testLines": 3343,
+    "linesOfCode": 13708,
+    "testLines": 3362,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,15 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Class arts in co-op",
+      "commit": "HEAD",
+      "tags": [
+        "coop",
+        "combat"
+      ],
+      "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1871,6 +1880,21 @@
       "hash": "3e013ba",
       "date": "2026-12-25",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "045cd64",
+      "date": "2026-12-25",
+      "subject": "Co-op shows your embers, light and marks"
+    },
+    {
+      "hash": "42cfe61",
+      "date": "2026-12-25",
+      "subject": "Queue and log: high art tiers checked [skip render]"
+    },
+    {
+      "hash": "9d0585f",
+      "date": "2026-12-25",
+      "subject": "No keyboard hints on phone town screens"
     }
   ]
 }
