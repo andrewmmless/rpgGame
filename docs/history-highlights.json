@@ -827,6 +827,14 @@
         "combat"
       ],
       "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike."
+    },
+    {
+      "title": "The Cloud-Cutting Sword",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades."
     }
   ],
   "next": [

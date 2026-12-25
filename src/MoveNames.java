@@ -18,7 +18,7 @@ public final class MoveNames {
         Map.entry("evo_fangs","Twin Fangs"),Map.entry("evo_powder","Blinding Powder"),Map.entry("evo_blackvenom","Black Venom"),Map.entry("evo_reaper","Reaper's Mark"),
         Map.entry("trained_smoke","Smoke Step"),Map.entry("realm_deathblossom","Deathblossom"));
     /** The name this hero sees. */
-    public static String of(String id,String name,Set<String> flags){return Kingdoms.from(flags,"ninepeaks")?PEAKS.getOrDefault(id,name):name;}
+    public static String of(String id,String name,Set<String> flags){if(!Kingdoms.from(flags,"ninepeaks"))return name;String art=ArtTiers.name(id,flags);return art!=null?art:PEAKS.getOrDefault(id,name);}
     /** The same technique under the hero's own name, its fight messages included. */
     public static Ability rename(Ability a,Set<String> flags){String n=of(a.id(),a.name(),flags);if(n.equals(a.name()))return a;String old=a.name();
         return new Ability(a.id(),n,a.cost(),a.cooldown(),a.unlockLevel(),(u,t,r,e)->{int from=e.size();a.effect().apply(u,t,r,e);for(int i=from;i<e.size();i++)e.set(i,e.get(i).replace(old,n));});}

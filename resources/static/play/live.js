@@ -171,8 +171,21 @@ class LiveFight{
     if(now<ready){if(ready-now<=380&&!this.buffered){this.buffered=true;this.s.time.delayedCall(ready-now+5,()=>{this.buffered=false;if(!this.over)this.tech(i);});}else FX.sfx('deny');return;}
     // close-range techniques step in first, like a strike
     if(TECH_MELEE.test(a.kind||'')&&!this.near()){this.stepIn(()=>this.tech(i));return;}
-    moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');
+    moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);
     this.swingAt=now+700;this.send('ability:'+a.id);
+  }
+  // The Swordsman's class art: a second crossing arc from Adept, a line that flies on through from Expert.
+  artFx(a){
+    const tier=game.artTier||0;if(tier<1||(a.id!=='ko_slash'&&a.id!=='evo_rending'))return;
+    const g=this.s.add.graphics().setDepth(46),x=this.foe.x,y=this.foe.y-20,side=this.hero.x<x?1:-1;
+    g.lineStyle(5,0xbfe3ff,.95).lineBetween(x-34,y+26,x+34,y-26).lineBetween(x-34,y-26,x+34,y+26);
+    if(tier>=2)g.lineStyle(3,0xffffff,.9).lineBetween(this.hero.x,y,x+side*170,y);
+    g.setAlpha(0);this.s.tweens.add({targets:g,alpha:1,duration:90,delay:140,yoyo:true,hold:120,onComplete:()=>g.destroy()});
+  }
+  // One spirit blade, pointing along angle (0 is straight up).
+  blade(g,x,y,angle){
+    const c=Math.cos(angle),n=Math.sin(angle),p=(dx,dy)=>({x:x+dx*c-dy*n,y:y+dx*n+dy*c});
+    g.fillStyle(0xcfeaff,.95).fillPoints([p(0,-22),p(5,-12),p(4,9),p(-4,9),p(-5,-12)],true).fillStyle(0x3f6f9f,1).fillPoints([p(-9,9),p(9,9),p(9,12),p(-9,12)],true).fillPoints([p(-2,12),p(2,12),p(2,20),p(-2,20)],true);
   }
   panel(){
     this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
@@ -207,6 +220,9 @@ class LiveFight{
     {const n=game.action?.seals||0,g=this.sealG.clear(),top=this.foe.y-this.foe.displayHeight*.55-30;
       for(let i=0;i<n;i++){const x=this.foe.x+(i-(n-1)/2)*20,y=top+Math.sin(now/220+i*2)*3;
         g.fillStyle(0xf4e3a1,1).fillRect(x-7,y-13,14,26).lineStyle(2,0x6b4a1c,1).strokeRect(x-7,y-13,14,26).fillStyle(0xc0392b,1).fillRect(x-2,y-8,4,16).fillRect(x-5,y-2,10,3);}}
+    // Swordsman: the sword ring circles the hero, the floating sword hovers at their shoulder.
+    {const n=game.action?.blades||0;for(let i=0;i<n;i++){const t=now/600+i*Math.PI*2/n;this.blade(this.sealG,this.hero.x+Math.cos(t)*48,this.hero.y-24+Math.sin(t)*20,Math.cos(t)*.5);}
+      if(game.action?.sword)this.blade(this.sealG,this.hero.x-(this.hero.x<this.foe.x?34:-34),this.hero.y-this.hero.displayHeight*.5+Math.sin(now/300)*5,this.hero.x<this.foe.x?.6:-.6);}
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
     if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;

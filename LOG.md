@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Swordsman's class art: Cloud-Cutting Sword
+- **By:** Claude Code
+- A Nine Peaks Warrior's first technique now grows with use: Rising Crescent, a second arc (2 stars), a piercing line (4),
+  a floating sword that strikes with the foe's next three blows (6), a ring of three blades blocking once a fight (8),
+  blades that fly back at the foe (10). The name on the button follows the tier. Saves keep their stars; the evolved form
+  still arrives at 5 stars and counts as the same art. Co-op fights do not have the tier effects yet.
+- **Checked:** full suite with the new `ArtTiersTest`; blades drawn in a browser fight. No balance sim for the top tiers.
+
 ## 2026-12-25 · Taoist Seals
 - **By:** Claude Code
 - Nine Peaks Taoist: a technique that hurts the foe leaves a talisman (up to three). They go off when the foe attacks, after

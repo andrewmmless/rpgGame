@@ -14,7 +14,7 @@ class MoveNamesTest {
         assertEquals("Ash Veil",name(hero(PlayerClass.ROGUE,"cindergard"),"pocket_sand"));
     }
     @Test void ninePeaksHeroesKeepTheirNames(){
-        assertEquals("KO Slash",name(hero(PlayerClass.WARRIOR,"ninepeaks"),"ko_slash"));
+        assertEquals("Rising Crescent",name(hero(PlayerClass.WARRIOR,"ninepeaks"),"ko_slash"));
         assertEquals("Fireball",name(hero(PlayerClass.MAGE,"ninepeaks"),"fireball"));
         assertEquals("Pocket Sand",name(hero(PlayerClass.ROGUE,"ninepeaks"),"pocket_sand"));
     }
@@ -26,7 +26,7 @@ class MoveNamesTest {
     @Test void fightMessagesUseTheHerosOwnName(){
         Player p=hero(PlayerClass.WARRIOR,"ninepeaks");Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals("ko_slash")).findFirst().orElseThrow();
         Enemy foe=new Enemy("Dummy",5,500,5,5,0,0,0,0);List<String> ev=new ArrayList<>();a.effect().apply(p,foe,new Random(1),ev);
-        assertTrue(ev.stream().anyMatch(e->e.startsWith("KO Slash dealt")),ev.toString());
+        assertTrue(ev.stream().anyMatch(e->e.startsWith("Rising Crescent dealt")),ev.toString());
         assertTrue(ev.stream().noneMatch(e->e.contains("Flame Edge")),ev.toString());
     }
 }
