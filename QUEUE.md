@@ -8,7 +8,10 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   (`trig_01Pe38ZBN27LgW9H25C9JXFN`, `trig_01WVbNoNroikhz8SdTz2DTWB`); turn both off when Andrew stops the build.
   Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
   Answer Andrew in short plain words.
-- **Combat stage 1** (order item 1).
+- **While you were away (2026-12-25):** on `main`, not yet on `rework`: Cindergard class abilities (Knight's oath in
+  Settings), forge timing and maker ranks, Deeds book, two discoverable dishes, a little XP for trades, treasure maps,
+  full-size menus on a sideways phone. Untried by hand: the forge strike and digging up a treasure. Live already: parry and
+  break combat, fight scenes, jog, Journal directions. Next batch to `rework`: once, from 2026-12-26, after a full test run.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
