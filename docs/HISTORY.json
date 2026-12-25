@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 134,
+    "commits": 135,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Journal points to the new things",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "The Journal now suggests a treasure you have nearly earned, or a cleared road to walk again. Long button text on phones no longer spills out."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1053,6 +1045,15 @@
         "world"
       ],
       "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Journal points to the new things",
+      "commit": "a22fd09",
+      "tags": [
+        "world"
+      ],
+      "text": "The Journal now suggests a treasure you have nearly earned, or a cleared road to walk again. Long button text on phones no longer spills out.",
       "date": "2026-12-25"
     }
   ],
@@ -1735,6 +1736,11 @@
       "hash": "5c5503c",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "a22fd09",
+      "date": "2026-12-25",
+      "subject": "Journal points to the new things"
     }
   ]
 }
