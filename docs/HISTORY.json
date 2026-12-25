@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 85,
+    "commits": 86,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "What's worth doing",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -900,6 +892,15 @@
         "combat"
       ],
       "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "What's worth doing",
+      "commit": "ceb4d34",
+      "tags": [
+        "world"
+      ],
+      "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander.",
       "date": "2026-12-25"
     }
   ],
@@ -1337,6 +1338,11 @@
       "hash": "64e5ca7",
       "date": "2026-12-25",
       "subject": "Decision: push tested work and report errors"
+    },
+    {
+      "hash": "ceb4d34",
+      "date": "2026-12-25",
+      "subject": "What's worth doing"
     }
   ]
 }
