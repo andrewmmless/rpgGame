@@ -10,7 +10,11 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   back to the old fights.
 - Mashing no longer wins the Heart Demon trial too often (3 of 12, was 6 in the draft). Co-op fights are unchanged.
 - Planned from Andrew's notes: `docs/NEW_AREAS.md` section 13, end of `docs/COMBAT.md`, `docs/art-packs/PART-13.md`.
-- **Checked:** full suite. Not yet looked at in a browser.
+- Fight and road scenes are places now: a soft-edged path, trees or rocks behind, plants in front, the fight centred.
+- Prompts teach parry, dodge, interrupt and finisher at the moment they matter, then stop.
+- Walking breaks into a jog. Hearthglen is now Emberwick, the Whispering Woods area The King's Forest (ids unchanged).
+- **Checked:** full suite; fight screen in a browser for both kingdoms. Phone and real-speed feel not checked.
+- **Not live:** on `claude/funny-heisenberg-1rb16p` only.
 
 ## 2026-12-25 · Heaven's Ladder; plans for combat, long play and things to do
 - **By:** Claude Code
