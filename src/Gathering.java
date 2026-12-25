@@ -14,14 +14,20 @@ public enum Gathering {
     public void consume(Set<String> flags,int tier,int amount){CoopDungeon.require(amount>=0&&owned(flags,tier)>=amount,"Not enough materials.");put(flags,"item"+tier,owned(flags,tier)-amount);}
     public int tool(Set<String> flags){return number(flags,"tool");}
     public String toolName(){return switch(this){case FISHING->"Fishing rod";case MINING->"Pickaxe";case FORAGING->"Forester's axe";};}
-    public String upgrade(Player p,Set<String> flags,Set<String> cleared){int rank=tool(flags);CoopDungeon.require(rank<3,"Your tool is fully upgraded.");CoopDungeon.require(SubArea.get(route).unlocked(flags,cleared)&&level(flags)>=2+rank*3,"Reach the next profession milestone first.");int coins=20+rank*30,amount=8+rank*4;CoopDungeon.require(p.getCoins()>=coins&&owned(flags,0)>=amount,"You need more coins or basic materials.");p.spendCoins(coins);consume(flags,0,amount);put(flags,"tool",rank+1);return toolName()+" upgraded to rank "+(rank+1)+". Every trip gains one extra material per rank.";}
+    public String upgrade(Player p,Set<String> flags,Set<String> cleared){int rank=tool(flags);CoopDungeon.require(rank<3,"Your tool is fully upgraded.");CoopDungeon.require(roadOpen(route,flags,cleared)&&level(flags)>=2+rank*3,"Reach the next profession milestone first.");int coins=20+rank*30,amount=8+rank*4;CoopDungeon.require(p.getCoins()>=coins&&owned(flags,0)>=amount,"You need more coins or basic materials.");p.spendCoins(coins);consume(flags,0,amount);put(flags,"tool",rank+1);return toolName()+" upgraded to rank "+(rank+1)+". Every trip gains one extra material per rank.";}
     public String findName(int tier){return switch(this){case FISHING->new String[]{"Amber trout","Moonfin carp","Crown pearl"}[tier];case MINING->new String[]{"Copper geode","Star iron","Ember crystal"}[tier];case FORAGING->new String[]{"Silverleaf","Singing acorn","Cinder orchid"}[tier];};}
     public Map<String,Object> progression(Set<String> flags){int rank=tool(flags);return Map.of("toolName",toolName(),"toolRank",rank,"toolLevel",2+rank*3,"toolCoins",20+rank*30,"toolMaterials",8+rank*4,"basicOwned",owned(flags,0),"collection",java.util.stream.IntStream.range(0,3).mapToObj(t->Map.of("name",findName(t),"found",flags.contains(key("find")+t),"progress",number(flags,"survey"+t),"site",sites[t])).toList(),"collectionComplete",java.util.stream.IntStream.range(0,3).allMatch(t->flags.contains(key("find")+t)));}
     public int level(Set<String> flags){return 1+number(flags,"xp")/100;}
-    private boolean open(int tier,Set<String> flags,Set<String> cleared){return SubArea.get(route+tier).unlocked(flags,cleared)&&level(flags)>=1+tier*3;}
+    /** Sites and recipes follow the story roads. A disciple opens them by the matching Nine Peaks road as well. */
+    static boolean roadOpen(int road,Set<String> flags,Set<String> cleared){
+        if(SubArea.get(road).unlocked(flags,cleared))return true;
+        int peak=road+PEAKS_ROADS;return flags.contains(Kingdoms.ORIGIN+"ninepeaks")&&SubArea.get(peak).unlocked(flags,cleared);
+    }
+    private static final int PEAKS_ROADS=12;
+    private boolean open(int tier,Set<String> flags,Set<String> cleared){return roadOpen(route+tier,flags,cleared)&&level(flags)>=1+tier*3;}
     public Map<String,Object> view(Set<String> flags,Set<String> cleared){
         List<Map<String,Object>> choices=new ArrayList<>();for(int i=0;i<3;i++)choices.add(Map.of("tier",i,"name",sites[i],"material",materials[i],"owned",number(flags,"item"+i),"unlocked",open(i,flags,cleared),"requiredLevel",1+i*3,"route",SubArea.get(route+i).name()));
-        Map<String,Object> view=new LinkedHashMap<>(Map.of("id",name(),"name",name,"label",label,"level",level(flags),"xp",number(flags,"xp")%100,"mastered",level(flags)==10,"open",SubArea.get(route).unlocked(flags,cleared),"sites",choices));view.put("progression",progression(flags));return view;
+        Map<String,Object> view=new LinkedHashMap<>(Map.of("id",name(),"name",name,"label",label,"level",level(flags),"xp",number(flags,"xp")%100,"mastered",level(flags)==10,"open",roadOpen(route,flags,cleared),"sites",choices));view.put("progression",progression(flags));return view;
     }
     /** Hands-on gathering: cast (or wind up a swing) and the bite comes after a short wait; acting inside the window earns one extra material. A miss still gathers normally. */
     public static final int BITE_MIN=900,BITE_SPREAD=1300,WINDOW=650,SLACK=200; // the window covers network delay both ways plus a human reaction

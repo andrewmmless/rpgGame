@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 119,
+    "commits": 123,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13431,
-    "testLines": 3159,
+    "linesOfCode": 13437,
+    "testLines": 3184,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Gathering and crafting open for disciples",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Nine Peaks heroes can now gather and craft as they progress through the Peaks; before, both stayed locked behind Cindergard roads."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1616,6 +1624,26 @@
       "hash": "f142de1",
       "date": "2026-12-25",
       "subject": "Nine Peaks words for Nine Peaks heroes"
+    },
+    {
+      "hash": "520c663",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "02599ef",
+      "date": "2026-12-25",
+      "subject": "Queue: gaps in the new work [skip render]"
+    },
+    {
+      "hash": "48f85fa",
+      "date": "2026-12-25",
+      "subject": "Queue: co-op is too forgiving for new damage bonuses [skip render]"
+    },
+    {
+      "hash": "d149f0d",
+      "date": "2026-12-25",
+      "subject": "Queue: co-op damage is not the lever [skip render]"
     }
   ]
 }

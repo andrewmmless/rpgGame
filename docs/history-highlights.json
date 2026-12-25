@@ -969,6 +969,14 @@
         "world"
       ],
       "text": "The forge and journal no longer speak of Cindergard to a disciple."
+    },
+    {
+      "title": "Gathering and crafting open for disciples",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Nine Peaks heroes can now gather and craft as they progress through the Peaks; before, both stayed locked behind Cindergard roads."
     }
   ],
   "next": [
