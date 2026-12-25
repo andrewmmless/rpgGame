@@ -58,6 +58,8 @@ class UIScene extends Phaser.Scene{
   }
   draw(){
     this.layer.removeAll(true);
+    if(Handheld.on()){(this.corner||[]).forEach(c=>c.setVisible(false));this.wasDeck=true;return;} // the deck under the canvas shows menus and hints
+    if(this.wasDeck){this.wasDeck=false;this.corner.forEach((c,i)=>c.setVisible(i?true:!!this.registry.get('menuOK')));}
     const y0=H+6,h=DOCK-12,L=this.layer,add=o=>{L.add(o);return o;};
     // keep the corner buttons above an open menu instead of on top of its buttons
     {const open=this.entries.length>0&&!this.hud?.techOn,cmp=this.scene.isActive('combat')||this.registry.get('noNav'),cy=open?H-(cmp?43:103)-40:H-42;(this.corner||[]).forEach((c,i)=>{c.y=cy;if(i)c.setVisible(!this.hud?.techOn);});} // hidden in fights: they sat on the last technique slots

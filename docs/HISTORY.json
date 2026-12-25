@@ -14,7 +14,7 @@
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12452,
+    "linesOfCode": 12555,
     "testLines": 2653,
     "regions": 4,
     "routes": 12,
@@ -354,6 +354,14 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
+    },
+    {
+      "title": "Play it like a handheld",
+      "commit": "HEAD",
+      "tags": [
+        "phone"
+      ],
+      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -860,6 +868,11 @@
   ],
   "commits": [
     {
+      "hash": "a65102d",
+      "date": "2026-12-21",
+      "subject": "Charm and natal effects, charm icons, natal blade beside hero, horse placement"
+    },
+    {
       "hash": "bba5722",
       "date": "2026-12-21",
       "subject": "Bridge landmark: moves to nearest open cell and stays walkable"
@@ -1028,31 +1041,6 @@
       "hash": "f4827a7",
       "date": "2026-12-21",
       "subject": "Handoff for the next Opus pass: all open problems"
-    },
-    {
-      "hash": "c252cae",
-      "date": "2026-12-22",
-      "subject": "History: real hash"
-    },
-    {
-      "hash": "deae201",
-      "date": "2026-12-21",
-      "subject": "Restyle Wayfarer Part 11 art and terrain"
-    },
-    {
-      "hash": "2d82133",
-      "date": "2026-12-22",
-      "subject": "Combat feel: no dropped strikes"
-    },
-    {
-      "hash": "58200cf",
-      "date": "2026-12-22",
-      "subject": "Merge remote-tracking branch 'origin/claude/amazing-cannon-q0p743' into claude/amazing-cannon-q0p743"
-    },
-    {
-      "hash": "6db1f70",
-      "date": "2026-12-22",
-      "subject": "Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects"
     },
     {
       "hash": "d2a1739",
@@ -1368,6 +1356,26 @@
       "hash": "c32f012",
       "date": "2026-12-25",
       "subject": "Towns start clear of fog; softer night and edges"
+    },
+    {
+      "hash": "724b963",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
+    },
+    {
+      "hash": "c81f381",
+      "date": "2026-12-25",
+      "subject": "Queue: where the run through the list stands"
+    },
+    {
+      "hash": "bb8a072",
+      "date": "2026-12-25",
+      "subject": "Close chat: queue handoff"
+    },
+    {
+      "hash": "ebfc17e",
+      "date": "2026-12-25",
+      "subject": "Plan: the long build, 50 tasks in order"
     }
   ]
 }

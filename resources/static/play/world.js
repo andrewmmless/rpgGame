@@ -89,7 +89,13 @@ class MapScene extends Phaser.Scene{
         this.walk.add(x*S,y*S,S,S);
       }
     }
+    // PaintedGround draws over almost every tile, so those only get a flat colour here (it shows while their sheets load);
+    // the detailed code ground is painted where it stays visible: town grounds, and the faded edges of the March.
+    const unpainted=(x,y)=>inEstate(x,y)&&!estates.some(n=>townPlan(n)&&inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S,200));
+    const faded=x=>x>=PG.X0&&x<PG.X1&&Math.min(x-PG.X0+1,PG.X1-x)<PG.FADE;
+    const flat=(x,y,colour)=>{ctx.fillStyle=colour;ctx.fillRect(x*16,y*16,16,16);};
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=rnd.frac();
+      const covered=y>=1&&!faded(x)&&!unpainted(x,y);
       if(Math.abs(cx-x)<=6 && y>=cy-2 && y<=cy+8){
         ctx.fillStyle='#78767c';ctx.fillRect(x*16,y*16,16,16);
         for(let row=0;row<4;row++){
@@ -98,6 +104,7 @@ class MapScene extends Phaser.Scene{
           ctx.fillRect(x*16+8,y*16+row*4,7,3);
         }
       }else if(water.has(x+','+y)){
+        if(covered){flat(x,y,'#306971');continue;}
         const u=x*16,v=y*16;
         ctx.fillStyle='#306971';ctx.fillRect(u,v,16,16);
         ctx.fillStyle='#58a099';ctx.fillRect(u+2,v+4,8,1);ctx.fillRect(u+8,v+11,6,1);
@@ -107,11 +114,14 @@ class MapScene extends Phaser.Scene{
         if(!water.has((x-1)+','+y))ctx.fillRect(u,v,2,16);
         if(!water.has((x+1)+','+y))ctx.fillRect(u+14,v,2,16);
       }else if(road.has(x+','+y)){
-        paint(x,y,rnd.frac()<.2?39+rnd.between(0,3):25);
+        const tile=rnd.frac()<.2?39+rnd.between(0,3):25; // drawn either way, so the scenery seeded after this does not move
+        if(covered){flat(x,y,'#a98a5e');continue;}
+        paint(x,y,tile);
         if(mainRoadSet.has(x+','+y)&&kingdomBiome(x,y,COLS,ROWS)===KINGDOM_BIOMES[2])
           paintCrownRoad(ctx,x,y);
       }else {
         const biome=kingdomBiome(x,y,COLS,ROWS);
+        if(covered){flat(x,y,biome.ground[1]);continue;}
         paintKingdomGround(ctx,x,y,r,biome);
         const roadside=[-1,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d)));
         if(roadside && (x*11+y*7)%63===0 && !wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<155)){
@@ -124,7 +134,7 @@ class MapScene extends Phaser.Scene{
     ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
     this.events.once('shutdown',()=>this.textures.remove('world-ground'));
-    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y)&&!walled(x,y),(x,y)=>inEstate(x,y)&&!estates.some(n=>townPlan(n)&&inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S,200)),S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
+    this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y)&&!walled(x,y),unpainted,S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
     this.propCells=new Map();this.propShown=new Set();this.propAt='';
     for(let y=1;y<ROWS-1;y+=2)for(let x=1;x<COLS-1;x+=2){

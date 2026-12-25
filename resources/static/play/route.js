@@ -159,11 +159,11 @@ class RouteScene extends Phaser.Scene{
     this.target=null;
     this.input.on('pointerdown',p=>{if(this.open||this.shrine||this.trig||this.live||p.y>H)return;this.target={x:Phaser.Math.Clamp(p.worldX,60,this.walk.bounds.right),y:Phaser.Math.Clamp(p.worldY,ROAD0*S+30,(ROAD1+1)*S+50)};});
     // HUD
-    const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,4,hudW,game.routeHazard&&!inPeaks()?60:56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
+    const hudW=Math.max(320,Math.min(460,(CW-560)/2+40)),hudBg=this.add.rectangle(6,120,hudW,56,0x0c0806,.62).setOrigin(0,0).setStrokeStyle(1,0xc8a050,.35).setScrollFactor(0).setDepth(59);
     const hud=this.add.text(14,128,live&&!route.name?(game.ascension?.inTrial?'Your '+(game.ascension.trial||'trial')+' · inner duel':game.tutorial?'Training at the gate':game.enemy.name):(route.name||'Expedition')+'  ·  Stop '+(room+1)+' of 5: '+names[room],{fontFamily:UFONT,fontSize:'18px',color:'#ffe08a',stroke:'#000',strokeThickness:5}).setScrollFactor(0).setDepth(60);
     this.add.text(14,152,live?(TouchPad.supported()?'⚔ strike · DODGE as the ring closes · pad to move':'Space strike · Shift dodge as the ring closes · WASD move · number keys for techniques'):room===4?(route.guardianScene||'The guardian waits beyond the gate. Watch for heavy strikes.'):room===2?'Reach the waystation to rest and choose supplies.':'Walk east to meet what is ahead. Esc for the menu.',{fontFamily:UFONT,fontSize:'14px',color:'#f3e6d3',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
-    if(game.routeHazard&&!inPeaks())this.add.text(14,58,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
-    {const kids=this.children.list.filter(o=>o.depth===60&&o.scrollFactorX===0&&o.type==='Text');const bottom=Math.max(...kids.map(o=>o.y+o.height),40);const right=Math.max(...kids.map(o=>o.x+o.width),hudW);hudBg.setSize(Math.min(right+12,CW-20),bottom+8-4);}
+    if(game.routeHazard&&!inPeaks())this.add.text(14,174,'⚑ '+game.routeHazard.title+': '+game.routeHazard.rule,{fontFamily:UFONT,fontSize:'14px',color:'#ffd24a',stroke:'#000',strokeThickness:4,wordWrap:{width:hudW-20}}).setScrollFactor(0).setDepth(60);
+    {const kids=this.children.list.filter(o=>o.depth===60&&o.scrollFactorX===0&&o.type==='Text');const bottom=Math.max(...kids.map(o=>o.y+o.height),40);const right=Math.max(...kids.map(o=>o.x+o.width),hudW);hudBg.setSize(Math.min(right+12,CW-20),bottom+8-120);}
     if(prev!==room&&!(live&&!route.name))FX.banner('Stop '+(room+1)+': '+names[room],room===0?shortLine(route.opening||'',100):room===4?shortLine(route.guardian||'',120):shortLine(route.mission||'',120));
     if(shrine){
       this.events.once('shutdown',()=>{$('panel').innerHTML='';this.registry.set('closable',false);});

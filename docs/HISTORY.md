@@ -10,7 +10,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 12452
+- linesOfCode: 12555
 - testLines: 2653
 - regions: 4
 - routes: 12
@@ -58,6 +58,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
 - ****: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
 - ****: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
+- ****: Play it like a handheld. Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -123,6 +124,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `ebfc17e` 2026-12-25 Plan: the long build, 50 tasks in order
+- `bb8a072` 2026-12-25 Close chat: queue handoff
+- `c81f381` 2026-12-25 Queue: where the run through the list stands
+- `724b963` 2026-12-25 History: name the commit
 - `c32f012` 2026-12-25 Towns start clear of fog; softer night and edges
 - `87b2715` 2026-12-25 History: name the commit
 - `9d1a836` 2026-12-25 Green theme
@@ -186,11 +191,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `d7a4d13` 2026-12-22 History: set the commit hash for the loading entry
 - `06eb754` 2026-12-22 Faster first screen: effects and big hero strips load after the scene shows
 - `d2a1739` 2026-12-22 Faster return visits: game scripts cached for a year under a content hash
-- `6db1f70` 2026-12-22 Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects
-- `58200cf` 2026-12-22 Merge remote-tracking branch 'origin/claude/amazing-cannon-q0p743' into claude/amazing-cannon-q0p743
-- `2d82133` 2026-12-22 Combat feel: no dropped strikes
-- `deae201` 2026-12-21 Restyle Wayfarer Part 11 art and terrain
-- `c252cae` 2026-12-22 History: real hash
 - `f4827a7` 2026-12-21 Handoff for the next Opus pass: all open problems
 - `d29159a` 2026-12-21 Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion
 - `4409547` 2026-12-21 Part 10: painted ground, decals and scenery wired in; A-E registered; handoff
@@ -225,3 +225,4 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `7107b45` 2026-12-21 March borders: blend sheet underlay fades into the neighbouring ground
 - `8d757ec` 2026-12-21 World atlas: landmark icons and fog of war; handoff
 - `bba5722` 2026-12-21 Bridge landmark: moves to nearest open cell and stays walkable
+- `a65102d` 2026-12-21 Charm and natal effects, charm icons, natal blade beside hero, horse placement

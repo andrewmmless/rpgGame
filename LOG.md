@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Handheld mode on upright phones, faster map start
+- **By:** Claude Code
+- Upright phone: game on top, real buttons below (`play/handheld.js`): move pad, A, strike, dodge, charge, techniques, menus
+  and dialog, plus Menu, Map and Journal. The walking map is drawn 1.6 times closer. Sideways and computers are unchanged.
+- Map start: the code-drawn ground that painted tiles cover is now a flat colour. Building the map went from about 1.3 s
+  to 0.6 s in the software browser; the picture is the same.
+- Fixed: a road's hazard rule was hidden under the health frame.
+- **Checked:** full suite; in an emulated iPhone, map, welcome, menu, road, defeat and a fight, and a fight held sideways.
+  **Not checked:** a real phone, village and dungeon screens in handheld.
+
 ## 2026-12-25 · Towns were showing at half brightness
 - **By:** Claude Code
 - The exploration fog covered towns until you walked them. Towns now start clear, and the fog elsewhere is a little lighter.

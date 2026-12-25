@@ -811,6 +811,14 @@
         "fixes"
       ],
       "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons."
+    },
+    {
+      "title": "Play it like a handheld",
+      "commit": "HEAD",
+      "tags": [
+        "phone"
+      ],
+      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster."
     }
   ],
   "next": [

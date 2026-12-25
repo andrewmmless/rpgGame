@@ -5,7 +5,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 - **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
   scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
-  build" in `docs/NEW_AREAS.md`; now on task 1 (loading).
+  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; next task 3 (every panel on a phone), then 5 (Taoist Seals). Task 1 (loading) has more to do.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -28,8 +28,6 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
   `world-art.js` need their life art at create). A return visit is mostly painting the ground canvas in `world.js` and
   uploading pictures, not downloading. Also check the live server's wake-up time. Failed: running the boot API calls in
   parallel caused 401 errors on the signed-out title screen (reverted).
-- **Handheld mode, like a DS or GBA** (Andrew, 2026-12-25): the game on top and controls below, sized for a small phone so
-  nothing is tiny. Note: this is a controls layout, not a smaller picture.
 - **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
   world. Plan at the top of `docs/KINGDOM_MAP.md`; approved by "never ask" (2026-12-25), tasks 13 to 16 of the long build.
 - **Nine Peaks looks bad** (Andrew, 2026-12-25). Main cause fixed (towns sat under exploration fog). Waiting on Andrew to say
@@ -43,6 +41,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
+- **Handheld mode:** play it upright on your phone and say what feels too small or in the way (sent live 2026-12-25).
 - **Look at the live site on your phone** (sent 2026-12-25): green theme, brighter towns, and the co-op return to town.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
 - **Old files on Andrew's PC:** two git stashes from the old work branch (local edits, and copies of `ground-v3` art). `main` already has
@@ -70,6 +69,8 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
   never lose progress). The current rule stands until Andrew decides.
 
 ## Ideas, not started
+- **A 3DS version (CIA file)** (Andrew asked how long, 2026-12-25). A rebuild, not a conversion: offline, C++ with devkitPro,
+  shrunk art, needs a modded 3DS and Andrew to test. Guess: hours for a one-town demo, days or more for the whole game.
 - **Desktop program with no online server** (Andrew asked 2026-12-21; only an answer, nothing built). Bundle the Java server
   with a runtime (`jpackage`) and show the game in an app window (Electron, Tauri or an embedded browser). Swap the hosted
   database for a local file database. Co-op would need a relay or peer-to-peer. Phones are harder.
