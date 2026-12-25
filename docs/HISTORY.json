@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 112,
+    "commits": 113,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Sideways phone: the strike cue shows",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Gathering and forging on a sideways phone now show the cue instead of hiding it behind the menu."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -990,6 +982,15 @@
         "world"
       ],
       "text": "Rebuild the villages of your kingdom with what you gather. Each village made whole adds a material to every gathering trip.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Sideways phone: the strike cue shows",
+      "commit": "60ed1e1",
+      "tags": [
+        "world"
+      ],
+      "text": "Gathering and forging on a sideways phone now show the cue instead of hiding it behind the menu.",
       "date": "2026-12-25"
     }
   ],
@@ -1562,6 +1563,11 @@
       "hash": "66d82b6",
       "date": "2026-12-25",
       "subject": "Queue: summary [skip render]"
+    },
+    {
+      "hash": "60ed1e1",
+      "date": "2026-12-25",
+      "subject": "Sideways phone: the strike cue shows"
     }
   ]
 }
