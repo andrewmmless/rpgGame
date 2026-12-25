@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Combined the planning-chat notes
+- **By:** Claude Code
+- Merged `claude/wayfarer-planning-chat-save`: two lasting choices, its log entry, two open decisions and the leftover ideas.
+- Already built, so left out: class-specific weapon names (`Equipment.weaponName`), co-op combos between classes
+  (`DuoCombos`) and a pair bond (the milestones that unlock Rally).
+- **Checked:** those three in the code; notes only, so no tests ran.
+
 ## 2026-12-25 · Faster server replies, and two bugs from the list
 - **By:** Claude Code
 - A solo command now makes 3 database queries instead of 9 (4 when the leaderboard changes). The database is remote, so this cuts
@@ -31,6 +38,17 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   both kingdoms; entered and left the keep; opened the mountain roads at phone size; no console errors. Full suite passed (214).
 - **Not checked:** speed on a real phone or computer. Some undiscovered map finds may have moved, because town sizes changed.
 - **Pushed:** the work branch, `main` and `rework`.
+
+## 2026-12-23 · Saved an earlier planning chat before deletion
+- **By:** Claude Code
+- The chat was a long planning session: a build-order roadmap, the Cindergard naming and rank lines, the grind-and-story rule,
+  and hosting questions. Nearly all of it is already built or noted. Checked against the code: bulk selling with rare select and
+  scroll kept, level-ups that heal only the gain, no item level cap below 100, sub-areas, four character slots, 6-character
+  party codes, rival fights, NPC quests, the Endless Tower, and the three gathering areas under the chat's names.
+- Added only what the notes lacked: two open decisions and a "may be done" item to `QUEUE.md`, and two lasting choices to
+  `DECISIONS.md`. Left out the chat's sub-area and rank names, which the game already replaced with its own.
+- **Checked:** notes only; no game files changed and no tests ran.
+- **Pushed:** `claude/wayfarer-planning-chat-save` only.
 
 ## 2026-12-23 · Browser-check fixes sent live
 - **By:** Claude Code
