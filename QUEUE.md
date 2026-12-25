@@ -8,11 +8,11 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   (`trig_01Pe38ZBN27LgW9H25C9JXFN`, `trig_01WVbNoNroikhz8SdTz2DTWB`); turn both off when Andrew stops the build.
   Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
   Answer Andrew in short plain words.
-- **While you were away (2026-12-25):** on `main`, not yet on `rework`: Cindergard class abilities (Knight's oath in
+- **While you were away (2026-12-25):** all on `rework` as of 0fda4c0: Cindergard class abilities (Knight's oath in
   Settings), forge timing and maker ranks, Deeds book, two discoverable dishes, a little XP for trades, treasure maps,
   full-size menus on a sideways phone, foe families and weapon fittings, less XP from outgrown foes, village works, readable path and help screens on a phone, Second Circuit, named treasures, Tower floor twists. Forging, digging,
   oath and fitting are tested through the server, not played by hand. Live already: parry and
-  break combat, fight scenes, jog, Journal directions. Next batch to `rework`: once, from 2026-12-26, after a full test run.
+  break combat, fight scenes, jog, Journal directions. Phone screens and sign-in were rebuilt the same day; check them on a real phone.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
