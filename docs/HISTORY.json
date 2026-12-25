@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 93,
+    "commits": 94,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Crafting, a Deeds book and new dishes",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -918,6 +910,15 @@
         "combat"
       ],
       "text": "Holy Knights swear an oath, Flamebinders shatter embers, Priests store light, Inquisitors stack marks and burn them. No new buttons.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Crafting, a Deeds book and new dishes",
+      "commit": "1b97f2e",
+      "tags": [
+        "world"
+      ],
+      "text": "Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather.",
       "date": "2026-12-25"
     }
   ],
@@ -1395,6 +1396,11 @@
       "hash": "6b626f7",
       "date": "2026-12-25",
       "subject": "Crafting with timing and maker ranks (tests still running)"
+    },
+    {
+      "hash": "1b97f2e",
+      "date": "2026-12-25",
+      "subject": "Crafting, a Deeds book and new dishes"
     }
   ]
 }
