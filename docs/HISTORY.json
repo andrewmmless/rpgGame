@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 132,
+    "commits": 133,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Named treasures",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1044,6 +1036,15 @@
         "world"
       ],
       "text": "Walk a cleared road again with one twist (elite foes, hardened or fierce), for better rewards and a one-time coin bonus per road. Under Adventure tools.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Named treasures",
+      "commit": "240d9bf",
+      "tags": [
+        "world"
+      ],
+      "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time.",
       "date": "2026-12-25"
     }
   ],
@@ -1716,6 +1717,11 @@
       "hash": "64d30b3",
       "date": "2026-12-25",
       "subject": "Test: Second Circuit on the Nine Peaks roads [skip render]"
+    },
+    {
+      "hash": "240d9bf",
+      "date": "2026-12-25",
+      "subject": "Named treasures"
     }
   ]
 }
