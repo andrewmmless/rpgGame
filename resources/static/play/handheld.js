@@ -3,11 +3,13 @@
 // HTML so they stay thumb sized. Part of the 2D client: plain scripts, shared globals.
 const Handheld={
   SCENES:['map','town','village','route','combat','dungeon','interior'],
+  SIGNUP:['title','create'], // before there is a hero: only the menu shows
   ZOOM:1.6, // the walking map is drawn closer, or people are a few pixels tall
   portrait(){return TouchPad.supported()&&innerWidth<=700&&innerHeight>innerWidth;},
   ui(){const g=window.__wf,u=g&&g.scene&&g.scene.getScene('ui');return u&&u.sys.isActive()&&u.hud?u:null;},
   world(){const u=this.ui();return u&&u.scene.manager.getScenes(true).find(s=>this.SCENES.includes(s.sys.settings.key));},
-  on(){return this.portrait()&&!!this.world()&&!!(game&&game.player&&game.player.name);},
+  signup(){const u=this.ui();return !!(u&&u.entries.length&&u.scene.manager.getScenes(true).some(s=>this.SIGNUP.includes(s.sys.settings.key)));},
+  on(){return this.portrait()&&(this.signup()||!!this.world()&&!!(game&&game.player&&game.player.name));},
 
   /** A zoomed camera would also blow up what is pinned to the screen (quest line, minimap, dusk tint) and push it off
    *  the edges. Those are shrunk back just for drawing, so the scene's own positions never change. */
@@ -38,14 +40,19 @@ const Handheld={
   },
   /** Rebuild one list of buttons only when its content changes, so a press is never lost to a redraw. */
   fill(box,items){
-    const sig=items.map(i=>i.label+'|'+i.off).join('~');if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.textContent='';
-    for(const i of items){const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);box.appendChild(b);}
+    const sig=items.map(i=>i.label+'|'+i.off+(i.input?'|field':'')).join('~');if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.textContent='';
+    for(const i of items){
+      if(i.input){ // a real text box, so the phone keyboard and password managers work; it writes into the game's own field
+        const f=document.createElement('input'),el=i.input;f.type=el.type;f.value=el.value;f.placeholder=i.label;f.setAttribute('aria-label',i.label);
+        if(el.maxLength>0)f.maxLength=el.maxLength;f.autocapitalize='off';f.autocomplete=el.type==='password'?'current-password':el.id==='a-user'?'username':'off';
+        f.addEventListener('input',()=>{el.value=f.value;});box.appendChild(f);continue;}
+      const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);box.appendChild(b);}
   },
   tick(){
     if(!this.hooked&&window.__wf)this.hook(window.__wf);
     const on=this.on(),d=this.deck,root=document.documentElement,was=root.classList.contains('handheld');
     // any full-screen overlay drawn by the game (help) needs the whole canvas
-    const u=this.ui(),covered=!!(u&&u.helpLayer);
+    const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
     d.hidden=!on||covered;root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');
     if(map&&map.hero){const z=this.portrait()?this.ZOOM:1,c=map.cameras.main;if(c.zoom!==z)c.setZoom(z);}
@@ -59,8 +66,7 @@ const Handheld={
       if(h.textContent!==(u.title||''))h.textContent=u.title||'';
       if(p.textContent!==(u.body||''))p.textContent=u.body||'';
       const list=m.querySelector('.list');
-      this.fill(list,u.entries.map((e,i)=>({label:e.label+(e.type==='field'&&e.el.value?' · '+(e.el.type==='password'?'••••':e.el.value):''),off:!!e.disabled,
-        go:()=>{if(e.type==='field'){const v=window.prompt(e.label,e.el.value);if(v!==null)e.el.value=v.slice(0,+e.el.maxLength>0?+e.el.maxLength:40);}else u.choose(i);}})));
+      this.fill(list,u.entries.map((e,i)=>e.type==='field'?{label:e.label,off:false,input:e.el}:{label:e.label,off:!!e.disabled,go:()=>u.choose(i)}));
       return;
     }
     this.fill(play.querySelector('.techs'),fight?u.hud.techs().map(t=>({label:t.base+(t.cd?' '+Math.ceil(t.cd)+'s':''),off:!!t.e.disabled,go:()=>u.choose(t.i)})):[]);

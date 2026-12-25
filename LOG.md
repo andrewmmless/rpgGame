@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Handheld mode: sign-in, hero creation and full screens
+- **By:** Claude Code
+- Upright phone: sign-in and the three hero-creation steps use the large buttons, with real text boxes. Fixed: the Path
+  screen and help were cut off by the controls.
+- **Checked:** full suite; in an emulated iPhone, a new account through to the opening scene, and the Path screen.
+
 ## 2026-12-25 · Handheld mode on upright phones, faster map start
 - **By:** Claude Code
 - Upright phone: game on top, real buttons below (`play/handheld.js`): move pad, A, strike, dodge, charge, techniques, menus

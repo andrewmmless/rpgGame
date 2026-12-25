@@ -5,7 +5,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 - **Keep working around the clock without asking** (Andrew, 2026-12-25). Claude Code, `claude/sharp-clarke-r5debz`. An hourly
   scheduled task ("Wayfarer keep working") restarts the work; disable it when Andrew says stop. Working through "the long
-  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; next task 3 (every panel on a phone), then 5 (Taoist Seals). Task 1 (loading) has more to do.
+  build" in `docs/NEW_AREAS.md`; task 2 (handheld) is live; task 3 (panels on a phone) done for sign-up, menus and full screens; next 5 (Taoist Seals). Task 1 (loading) has more to do.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -69,6 +69,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
   never lose progress). The current rule stands until Andrew decides.
 
 ## Ideas, not started
+- **Larger text on the Path screen and help on upright phones** (they are drawn in the game picture; found 2026-12-25).
 - **A 3DS version (CIA file)** (Andrew asked how long, 2026-12-25). A rebuild, not a conversion: offline, C++ with devkitPro,
   shrunk art, needs a modded 3DS and Andrew to test. Guess: hours for a one-town demo, days or more for the whole game.
 - **Desktop program with no online server** (Andrew asked 2026-12-21; only an answer, nothing built). Bundle the Java server
