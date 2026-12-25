@@ -385,7 +385,7 @@ class MapScene extends Phaser.Scene{
     }
     this.openNow();
     const peaks=inPeaks(); // Nine Peaks disciples start at Cloud Gate, not in Cindergard
-    $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. Click your quest tracker for the Journal. Press J to hide or show it.</p>'+
+    $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. '+(TouchPad.supported()?'Tap your quest tracker for the Journal.':'Click your quest tracker for the Journal. Press J to hide or show it.')+'</p>'+
       BTN('start-story',peaks?'Start training':'Start the story',{desc:peaks?'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.':'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
       BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});

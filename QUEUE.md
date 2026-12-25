@@ -76,8 +76,7 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 11. **Bigger steps:** deeper kingdoms (tasks 11 to 18), the Academy, data-driven kingdoms, the Wilds, the Gate Lands.
 - Gaps in the new work: rebuilt villages look no different (needs art).
 - Still open from earlier tasks, fitted in where they belong: class art and named
-  moves in co-op; a ultimate charge-up and marked zone (bosses already have a second phase); the Heaven's Ladder panel unseen in
-  a browser.
+  moves in co-op; a ultimate charge-up and marked zone (bosses already have a second phase).
 
 ### Done in the old chat (all live)
 Handheld mode, faster map start, Taoist Seals, class art tiers, named moves and ultimates, Nine Peaks bot play-test, side

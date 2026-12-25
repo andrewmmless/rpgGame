@@ -98,7 +98,7 @@ class TownScene extends Phaser.Scene{
       else this.add.circle(x,y,2.5,0xffdc78).setScrollFactor(0).setDepth(962);
     }
     this.pin=this.add.circle(0,0,4,0xffffff).setStrokeStyle(2,0x12313f).setScrollFactor(0).setDepth(963);
-    this.add.text(mapX,136,'M  Directions    Shift  Run',{...style,fontSize:'14px'}).setOrigin(.5,0).setScrollFactor(0).setDepth(964);
+    this.add.text(mapX,136,TouchPad.supported()?'':'M  Directions    Shift  Run',{...style,fontSize:'14px'}).setOrigin(.5,0).setScrollFactor(0).setDepth(964);
     const directions=()=>{if(!this.open)this.directory();};
     this.game.events.on('uiMap',directions);
     this.events.once('shutdown',()=>this.game.events.off('uiMap',directions));
@@ -295,7 +295,7 @@ class TownScene extends Phaser.Scene{
     const quest=nextQuest(),stop=this.questStop(quest);
     this.questHud.setVisible(questsVisible);
     this.questMarker.setVisible(questsVisible&&!!stop);
-    let captionQuest='Journal · J to hide tracker';
+    let captionQuest=TouchPad.supported()?'Journal · tap to open':'Journal · J to hide tracker';
     if(stop){
       const distance=Math.hypot(this.hero.x-stop.x,this.hero.y-stop.y-70);
       captionQuest+='   ◆ '+quest.label+'\n'+stop.label+' · '+(distance<95?'nearby':Math.round(distance/10)+' paces');

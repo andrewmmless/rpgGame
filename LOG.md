@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · No keyboard hints on phones; Heaven's Ladder panel seen
+- **By:** Claude Code
+- Town screens on touch no longer say "J to hide tracker" or "Shift Run". The Heaven's Ladder panel reads well on an
+  emulated iPhone, open and closed.
+
 ## 2026-12-25 · Balance check: high art tiers
 - **By:** Claude Code
 - Real-time bot, all four classes, Nine Peaks routes 12-23, with a normal and a maxed class art: 12-13 runs each, 0-1 deaths.
