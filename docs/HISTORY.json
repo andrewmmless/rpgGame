@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 99,
+    "commits": 100,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -21,14 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "A green look for a wider world",
-      "commit": "HEAD",
-      "tags": [
-        "interface"
-      ],
-      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read."
-    },
     {
       "title": "Big towns and calmer ground on the map",
       "commit": "dd42249",
@@ -819,6 +811,15 @@
       "date": "2026-12-24"
     },
     {
+      "title": "A green look for a wider world",
+      "commit": "9d1a836",
+      "tags": [
+        "interface"
+      ],
+      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.",
+      "date": "2026-12-25"
+    },
+    {
       "title": "Cleaner towns and co-op that shows both kingdoms",
       "commit": "60d7b72",
       "tags": [
@@ -1343,6 +1344,11 @@
       "hash": "92efa67",
       "date": "2026-12-25",
       "subject": "History: name the commit"
+    },
+    {
+      "hash": "9d1a836",
+      "date": "2026-12-25",
+      "subject": "Green theme"
     }
   ]
 }
