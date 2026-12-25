@@ -3,8 +3,10 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"Start doing everything in the order you think"** (Andrew, 2026-12-25; Claude, `claude/sleepy-gauss-2fx6jh`). Order: green
-  theme, Nine Peaks looks, faster loading, handheld mode, then the road to the third kingdom.
+- **"Start doing everything in the order you think"** (Andrew, 2026-12-25; Claude, `claude/sleepy-gauss-2fx6jh`). Done and
+  live: the queued snags, green theme, town brightness. Next: faster loading (see its item: profile first; a return visit is
+  mostly painting the ground canvas in `world.js` and uploading pictures), then handheld mode, then stage 2 of the road to
+  the third kingdom (start with the Taoist's Seals).
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, order not yet approved)
 1. Feel good now: the load time, theme and Nine Peaks items below.
