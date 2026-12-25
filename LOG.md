@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Class arts for the Monk, Taoist and Assassin
+- **By:** Claude Code
+- Nine Peaks: each class's first strike technique (Iron Palm, Thunder Talisman, Shadow Step) now changes at 2, 4, 6, 8 and 10
+  stars, with its own names and effects (`src/ArtTiers.java`). The design's bell stance and held storm are automatic instead,
+  to keep the controls unchanged. Co-op fights do not have these effects yet.
+- **Checked:** full suite with `ArtTiersTest`; Monk and Taoist fights in a browser. No balance sim for the higher tiers:
+  the numbers are a first guess.
+
 ## 2026-12-25 · Swordsman's class art: Cloud-Cutting Sword
 - **By:** Claude Code
 - A Nine Peaks Warrior's first technique now grows with use: Rising Crescent, a second arc (2 stars), a piercing line (4),

@@ -15,7 +15,7 @@ class MoveNamesTest {
     }
     @Test void ninePeaksHeroesKeepTheirNames(){
         assertEquals("Rising Crescent",name(hero(PlayerClass.WARRIOR,"ninepeaks"),"ko_slash"));
-        assertEquals("Fireball",name(hero(PlayerClass.MAGE,"ninepeaks"),"fireball"));
+        assertEquals("Thunder Talisman",name(hero(PlayerClass.MAGE,"ninepeaks"),"fireball"));
         assertEquals("Pocket Sand",name(hero(PlayerClass.ROGUE,"ninepeaks"),"pocket_sand"));
     }
     @Test void noTwoTechniquesShareAName(){

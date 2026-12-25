@@ -174,12 +174,18 @@ class LiveFight{
     moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);
     this.swingAt=now+700;this.send('ability:'+a.id);
   }
-  // The Swordsman's class art: a second crossing arc from Adept, a line that flies on through from Expert.
+  // Class arts from Adept up: crossing arcs, a shockwave ring, chained lightning or a puff of smoke and needles.
   artFx(a){
-    const tier=game.artTier||0;if(tier<1||(a.id!=='ko_slash'&&a.id!=='evo_rending'))return;
+    const tier=game.artTier||0,art={ko_slash:'sword',evo_rending:'sword',smite:'palm',evo_lance:'palm',fireball:'thunder',evo_cinderstorm:'thunder',backstab:'shadow',evo_fangs:'shadow'}[a.id];
+    if(tier<1||!art)return;
     const g=this.s.add.graphics().setDepth(46),x=this.foe.x,y=this.foe.y-20,side=this.hero.x<x?1:-1;
-    g.lineStyle(5,0xbfe3ff,.95).lineBetween(x-34,y+26,x+34,y-26).lineBetween(x-34,y-26,x+34,y+26);
-    if(tier>=2)g.lineStyle(3,0xffffff,.9).lineBetween(this.hero.x,y,x+side*170,y);
+    if(art==='sword'){g.lineStyle(5,0xbfe3ff,.95).lineBetween(x-34,y+26,x+34,y-26).lineBetween(x-34,y-26,x+34,y+26);
+      if(tier>=2)g.lineStyle(3,0xffffff,.9).lineBetween(this.hero.x,y,x+side*170,y);}
+    else if(art==='palm'){g.lineStyle(5,0xf0c464,.95).strokeCircle(x,y,30);if(tier>=2)g.lineStyle(3,0xffe9b0,.85).strokeEllipse(this.hero.x,this.hero.y+14,170,56);}
+    else if(art==='thunder'){const bolt=bx=>{g.lineStyle(4,0x9fd0ff,1).strokePoints([{x:bx,y:y-110},{x:bx-12,y:y-60},{x:bx+10,y:y-50},{x:bx-4,y:y+10}]);};bolt(x);if(tier>=5){bolt(x-44);bolt(x+44);}
+      if(tier>=2)g.lineStyle(3,0xf4e3a1,.9).strokeEllipse(x,this.foe.y+24,130,40);}
+    else{g.fillStyle(0x6b6f7a,.55).fillCircle(x-16,y+6,22).fillCircle(x+14,y-4,26).fillCircle(x+2,y+20,18);
+      if(tier>=2)for(let i=-2;i<=2;i++)g.lineStyle(2,0xa8e6a0,1).lineBetween(this.hero.x+side*20,y,x,y+i*16);}
     g.setAlpha(0);this.s.tweens.add({targets:g,alpha:1,duration:90,delay:140,yoyo:true,hold:120,onComplete:()=>g.destroy()});
   }
   // One spirit blade, pointing along angle (0 is straight up).
@@ -220,9 +226,14 @@ class LiveFight{
     {const n=game.action?.seals||0,g=this.sealG.clear(),top=this.foe.y-this.foe.displayHeight*.55-30;
       for(let i=0;i<n;i++){const x=this.foe.x+(i-(n-1)/2)*20,y=top+Math.sin(now/220+i*2)*3;
         g.fillStyle(0xf4e3a1,1).fillRect(x-7,y-13,14,26).lineStyle(2,0x6b4a1c,1).strokeRect(x-7,y-13,14,26).fillStyle(0xc0392b,1).fillRect(x-2,y-8,4,16).fillRect(x-5,y-2,10,3);}}
-    // Swordsman: the sword ring circles the hero, the floating sword hovers at their shoulder.
-    {const n=game.action?.blades||0;for(let i=0;i<n;i++){const t=now/600+i*Math.PI*2/n;this.blade(this.sealG,this.hero.x+Math.cos(t)*48,this.hero.y-24+Math.sin(t)*20,Math.cos(t)*.5);}
-      if(game.action?.sword)this.blade(this.sealG,this.hero.x-(this.hero.x<this.foe.x?34:-34),this.hero.y-this.hero.displayHeight*.5+Math.sin(now/300)*5,this.hero.x<this.foe.x?.6:-.6);}
+    // Class-art helpers: the Monk's bell or the Swordsman's ring around the hero; a floating sword at their shoulder,
+    // or the Taoist's array of talismans under the foe.
+    {const n=game.action?.blades||0,c=game.player?.type,g=this.sealG;
+      if(c==='CLERIC'){if(n)g.lineStyle(4,0xf0c464,.9).strokeEllipse(this.hero.x,this.hero.y-18,84+Math.sin(now/200)*4,108).fillStyle(0xf0c464,.14).fillEllipse(this.hero.x,this.hero.y-18,84,108);}
+      else for(let i=0;i<n;i++){const t=now/600+i*Math.PI*2/n;this.blade(g,this.hero.x+Math.cos(t)*48,this.hero.y-24+Math.sin(t)*20,Math.cos(t)*.5);}
+      const h=game.action?.sword||0;
+      if(c==='MAGE')for(let i=0;i<h;i++){const t=now/900+i*Math.PI*2/5,x=this.foe.x+Math.cos(t)*70,y=this.foe.y+22+Math.sin(t)*20;g.fillStyle(0x9fd0ff,.9).fillCircle(x,y,6).lineStyle(1,0xffffff,.8).strokeCircle(x,y,9);}
+      else if(h)this.blade(g,this.hero.x-(this.hero.x<this.foe.x?34:-34),this.hero.y-this.hero.displayHeight*.5+Math.sin(now/300)*5,this.hero.x<this.foe.x?.6:-.6);}
     const until=this.strikeAt-now,side=this.hero.x<this.foe.x?1:-1;
     // The enemy closes in between strikes and holds still while it winds up.
     if(until>650&&now>this.lunged+500){const tx=this.hero.x+side*(this.isRanged?Math.max(this.gap(),330):this.gap()),ty=this.hero.y-4;

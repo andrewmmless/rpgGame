@@ -835,6 +835,14 @@
         "combat"
       ],
       "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades."
+    },
+    {
+      "title": "Arts for every Nine Peaks class",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more."
     }
   ],
   "next": [

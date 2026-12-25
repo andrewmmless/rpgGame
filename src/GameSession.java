@@ -448,6 +448,7 @@ public final class GameSession {
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
             if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
+            follow(false,before-enemy.getHealth());
             if(enemy.getHealth()<before)strikeSeals();
         }else if(value.equals("charge")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
@@ -460,6 +461,7 @@ public final class GameSession {
             if(counter)HeroStats.add(claimed,"counters",1);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);
             say("Charged strike!");
+            follow(false,before-enemy.getHealth());
             if(enemy.getHealth()<before)strikeSeals();
             if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
         }else if(value.startsWith("ability:")){
@@ -476,7 +478,9 @@ public final class GameSession {
             RealTime.addFlow(claimed,-fc);if(ult)RealTime.set(claimed,"ult",now);
             RealTime.set(claimed,"cd:"+id,now+Math.max(RealTime.MIN_COOLDOWN,(long)(a.cooldown()*Moves.cooldownScale(claimed,id)*RealTime.beat(enemy))));Moves.practise(claimed,id);{String ev=MasteryArts.onUse(id,claimed);if(ev!=null)say(ev);}
             RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
-            if(ArtTiers.isArt(claimed,player.getPlayerClass(),id)){classArt(before-enemy.getHealth(),artBefore);}
+            boolean art=ArtTiers.isArt(claimed,player.getPlayerClass(),id);int struckFor=before-enemy.getHealth();
+            if(Kingdoms.from(claimed,"ninepeaks")){follow(true,struckFor);if(!art&&!enemy.isDead()){int m=ArtTiers.mark(player.getPlayerClass(),ArtTiers.tier(claimed,player.getPlayerClass()),RealTime.seals(claimed),struckFor);if(m>0)say("The mark draws it in for "+enemy.receiveDamage(m,DamageType.TRUE)+".");}}
+            if(art)classArt(struckFor,artBefore,now);
             if(enemy.getHealth()<before){claimed.add("rt:abhit");if(enemy.getHealth()>0)RealTime.placeSeal(claimed,player.getPlayerClass(),before-enemy.getHealth(),now);}
             String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
         }else if(value.equals("potion")){
@@ -513,15 +517,23 @@ public final class GameSession {
         if(sh-absorbed==0){say("Spirit shield broken! "+enemy.getName()+" staggers.");RealTime.addFlow(claimed,1);RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+700);}
     }
     /** The class art's tier effects, on top of the move itself (ArtTiers). */
-    private void classArt(int dealt,int tierBefore){
-        int tier=ArtTiers.tier(claimed,player.getPlayerClass());
-        String grew=ArtTiers.grew(tierBefore,tier);if(grew!=null)say(grew);
-        for(int[] hit:ArtTiers.followUps(tier,dealt)){
+    private void classArt(int dealt,int tierBefore,long now){
+        PlayerClass c=player.getPlayerClass();int tier=ArtTiers.tier(claimed,c);
+        String grew=ArtTiers.grew(c,tierBefore,tier);if(grew!=null)say(grew);
+        for(ArtTiers.Hit hit:ArtTiers.followUps(c,tier,dealt)){
             if(enemy.isDead())break;
-            boolean pierce=hit[1]==1;
-            say((pierce?"The crescent flies on through for ":"A second arc crosses for ")+enemy.receiveDamage(hit[0],pierce?DamageType.TRUE:DamageType.PHYSICAL)+".");
+            say(hit.line()+enemy.receiveDamage(hit.damage(),hit.type())+".");
         }
-        ArtTiers.arm(claimed,tier,dealt);
+        if(dealt<=0)return;
+        ArtTiers.arm(claimed,c,tier,dealt,now);
+        if(ArtTiers.smoke(c,tier))player.applyStatus(new StatusEffect("art_smoke",StatusEffect.Kind.GUARD,0,2));
+        if(ArtTiers.delay(c,tier)>0)RealTime.set(claimed,"strike",RealTime.get(claimed,"strike")+ArtTiers.delay(c,tier));
+    }
+    /** The Assassin's shadow double repeats the blow. */
+    private void follow(boolean technique,int dealt){
+        if(enemy.isDead()||player.getPlayerClass()!=PlayerClass.ROGUE)return;
+        int e=ArtTiers.echo(claimed,ArtTiers.tier(claimed,PlayerClass.ROGUE),technique,dealt);
+        if(e>0)say("Your shadow repeats it for "+enemy.receiveDamage(e,DamageType.TRUE)+".");
     }
     /** Talismans set off by a plain strike: part of that blow. */
     private void strikeSeals(){
@@ -559,10 +571,10 @@ public final class GameSession {
             boolean evaded=d>0&&d>=strike-RealTime.rule(area).window()-("swift".equals(Ranks.origin(claimed))?80:0)-Cooking.dodgeBonus(claimed)&&d<=strike+RealTime.GRACE;
             Enemy.Move planned=enemy.move(combat.getRound());
             if(CombatEngine.damaging(planned)&&burstSeals())return true; // talismans go off as the foe attacks
-            if(CombatEngine.damaging(planned)&&spiritStrike(ArtTiers.swordStrike(claimed),"The floating sword strikes for "))return true;
+            if(CombatEngine.damaging(planned)&&spiritStrike(ArtTiers.swordStrike(claimed),player.getPlayerClass()==PlayerClass.MAGE?"The array flashes for ":"The floating sword strikes for "))return true;
             int blade=!evaded&&CombatEngine.damaging(planned)&&!enemy.hasStatus(StatusEffect.Kind.STUN)?ArtTiers.block(claimed):-1;
             boolean blocked=blade>=0;
-            if(blocked){say("A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,"The blade flies home for "))return true;}
+            if(blocked){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
                 int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
