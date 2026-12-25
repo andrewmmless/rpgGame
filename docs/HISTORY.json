@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 107,
+    "commits": 108,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -354,14 +354,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "The Cloud-Cutting Sword",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -872,6 +864,15 @@
         "combat"
       ],
       "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "The Cloud-Cutting Sword",
+      "commit": "e61b700",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.",
       "date": "2026-12-25"
     }
   ],
@@ -1419,6 +1420,11 @@
       "hash": "b02d2d8",
       "date": "2026-12-25",
       "subject": "History: name the commit"
+    },
+    {
+      "hash": "e61b700",
+      "date": "2026-12-25",
+      "subject": "Nine Peaks: the Swordsman's class art changes with each mastery tier"
     }
   ]
 }
