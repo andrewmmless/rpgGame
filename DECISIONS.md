@@ -4,6 +4,8 @@ Lasting choices and why, newest first.
 
 - **2026-12-25: Medium difficulty, overlevelling allowed.** Not too easy, not Elden Ring hard. Spending time to outlevel a
   wall makes it easier but is slower than moving on, and must not be boring.
+- **2026-12-25: Claude may push tested work live when it sees fit** (Andrew, during the long build), and reports errors.
+  Anything that could lose saves, change the database, break login or delete data still waits for him.
 - **2026-12-25: Art can change gradually.** If the style changes, mixed old and new art is fine; no full redraw first. New
   pieces go live as they arrive, most-seen first, one screen or area at a time.
 - **2026-12-25: A sandbox life sim, not a quest list.** Andrew hates quests and likes sandboxes, but needs enough direction
