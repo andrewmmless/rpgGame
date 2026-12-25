@@ -10,10 +10,10 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 103,
-    "activeDays": 4,
+    "commits": 104,
+    "activeDays": 5,
     "firstCommit": "2026-12-21",
-    "lastCommit": "2026-12-24",
+    "lastCommit": "2026-12-25",
     "linesOfCode": 12434,
     "testLines": 2650,
     "regions": 4,
@@ -345,15 +345,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "Quicker fights and shops",
-      "commit": "HEAD",
-      "tags": [
-        "performance",
-        "fixes"
-      ],
-      "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -819,6 +810,16 @@
       ],
       "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.",
       "date": "2026-12-24"
+    },
+    {
+      "title": "Quicker fights and shops",
+      "commit": "b96045c",
+      "tags": [
+        "performance",
+        "fixes"
+      ],
+      "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.",
+      "date": "2026-12-25"
     }
   ],
   "next": [
@@ -1345,6 +1346,11 @@
       "hash": "904a8e0",
       "date": "2026-12-24",
       "subject": "Notes: history entry for the stats screen"
+    },
+    {
+      "hash": "b96045c",
+      "date": "2026-12-25",
+      "subject": "Fewer database trips per command; no road signs in duels; touch wording in co-op help"
     }
   ]
 }

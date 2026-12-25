@@ -780,7 +780,7 @@
     },
     {
       "title": "Quicker fights and shops",
-      "commit": "HEAD",
+      "commit": "b96045c",
       "tags": [
         "performance",
         "fixes"
