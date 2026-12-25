@@ -159,7 +159,8 @@ public final class GameSession {
             case "cook" -> {inTown();say(Cooking.cook(value,player,claimed));}
             case "eat" -> {inTown();say(Cooking.eat(value,claimed));}
             case "gift" -> {inTown();say(Bonds.gift(value,player,claimed));}
-            case "craft" -> {inTown();Equipment item=Crafting.craft(value,player,claimed,cleared,inventory.size());if(item!=null){inventory.add(item);if(item.rarity()==Equipment.Rarity.LEGENDARY)claimed.add("keep:"+item.id());}say("Crafted "+Crafting.recipe(value).name()+".");}
+            case "temper" -> {inTown();Crafting.temper(value,player,claimed,cleared,inventory.size(),random,clock.getAsLong());}
+            case "craft" -> {inTown();boolean clean=Crafting.struck(value,claimed,clock.getAsLong());Equipment item=Crafting.craft(value,player,claimed,cleared,inventory.size(),clean);if(item!=null){inventory.add(item);if(item.rarity()==Equipment.Rarity.LEGENDARY)claimed.add("keep:"+item.id());}say("Crafted "+(item==null?Crafting.recipe(value).name():item.name()+(clean?", struck true":""))+".");}
             case "objective" -> workObjective();
             case "story_catchup" -> {inTown();int xp=StoryConsequences.catchupXp(player,claimed,cleared);require(xp>0,"Your campaign training is already current.");player.gainXp(xp);say("Campaign training catches up your completed story: +"+xp+" XP.");}
             case "story_choice" -> {inTown();StoryConsequences.choose(value,claimed,cleared);say("The company records your decision: "+value+" the sealed order.");}
@@ -779,9 +780,9 @@ public final class GameSession {
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("rivalActive",rivalActive());
         view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
-        view.put("recipes",Crafting.view(player,claimed,cleared));
+        view.put("recipes",Crafting.view(player,claimed,cleared));view.put("maker",Crafting.makerView(claimed));
         view.put("cooking",Cooking.view(player,claimed));
-        claimed.stream().filter(f->f.startsWith("gx:")).findFirst().ifPresent(f->view.put("castBite",Math.max(0,Long.parseLong(f.substring(f.lastIndexOf(':')+1))-clock.getAsLong()))); // a cast in progress: ms until the bite
+        claimed.stream().filter(f->f.startsWith("gx:")||f.startsWith("wk:")).findFirst().ifPresent(f->view.put("castBite",Math.max(0,Long.parseLong(f.substring(f.lastIndexOf(':')+1))-clock.getAsLong()))); // a cast in progress: ms until the bite
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()){RouteHazard hz=hazard();view.put("routeHazard",Map.of("title",hzText("title",hz.title),"rule",hzText("rule",hz.rule),"action",hzText("action",hz.action)));
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));

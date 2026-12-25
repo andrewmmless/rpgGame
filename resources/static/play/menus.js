@@ -119,12 +119,18 @@ class CreateScene extends Phaser.Scene{
 const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
 /** Hands-on gathering: cast (or wind up), wait for the cue, then press (Space, Enter, click or tap). The server times it:
     acting on the cue earns one extra material; a miss, or no press at all, still gathers normally. */
-async function gatherPlay(scene,id,tier){
-  if(scene._gp)return;const value=id+':'+tier,verb=id==='FISHING'?'Cast':id==='MINING'?'Swing':'Swing';
-  try{game=await api('/api/command',{version:game.version,action:'cast',value});}catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
+function gatherPlay(scene,id,tier){
+  const fish=id==='FISHING',mine=id==='MINING';
+  return workPlay(scene,{start:'cast',done:'reel',value:id+':'+tier,say:'You gather materials.',
+    cue:fish?'A bite! Reel in!':mine?'The seam glints. Strike!':'The grain splits. Cut!',
+    wait:fish?'The line drifts…':mine?'You study the rock…':'You line up the swing…'});
+}
+/** At the anvil: the same timing as gathering. A strike on the cue makes a finer piece; a miss still makes the piece. */
+function temperPlay(scene,id){return workPlay(scene,{start:'temper',done:'craft',value:id,say:'The piece is finished.',cue:'The metal glows. Strike!',wait:'You work the heat…'});}
+async function workPlay(scene,{start,done:finishAction,value,say,cue,wait}){
+  if(scene._gp)return;
+  try{game=await api('/api/command',{version:game.version,action:start,value});}catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
   const bite=game.castBite||1200,cam=scene.cameras.main,cx=cam.width/2,cy=cam.height*.42,D=900;
-  const cue=id==='FISHING'?'A bite! Reel in!':id==='MINING'?'The seam glints. Strike!':'The grain splits. Cut!';
-  const wait=id==='FISHING'?'The line drifts…':id==='MINING'?'You study the rock…':'You line up the swing…';
   const box=scene.add.rectangle(cx,cy,340,118,0x1a1410,.86).setStrokeStyle(2,0xd9b46a,.9).setScrollFactor(0).setDepth(D);
   const t=scene.add.text(cx,cy-30,wait,{fontFamily:'Georgia,serif',fontSize:'20px',color:'#f3e6c8'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
   const hint=scene.add.text(cx,cy+34,'Space · Enter · tap when the cue shows',{fontFamily:'Georgia,serif',fontSize:'13px',color:'#bda77e'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
@@ -135,7 +141,7 @@ async function gatherPlay(scene,id,tier){
     scene.tweens.add({targets:bob,scale:1.5,duration:90,yoyo:true,repeat:2});cam.shake(90,.003);FX.sfx('hit');},bite); // wall clock, like the server: Phaser timers stretch when frames drop
   const finish=async()=>{if(done)return;done=true;cleanup();
     if(!cued){t.setText('');}
-    await sact(scene,'reel',value,()=>(game.log||[]).slice(-1)[0]||'You gather materials.');};
+    await sact(scene,finishAction,value,()=>(game.log||[]).slice(-1)[0]||say);};
   const late=setTimeout(finish,bite+1400);
   const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();finish();}};
   const tap=()=>{if(performance.now()-t0>150)finish();};
@@ -371,12 +377,13 @@ const SCREENS={
   },
   forge(scene){
     const binds=[],rs=(game.recipes||[]).filter(r=>r.unlocked||r.ready).sort((a,b)=>Number(b.ready)-Number(a.ready)||a.level-b.level);
-    let h='<h2>The Forge · Iven</h2><p>Craft gear and potions from the materials you gather.</p>';
+    const mk=game.maker;let h='<h2>The Forge · Iven</h2><p>Craft gear and potions from the materials you gather. Strike on the glow for a finer piece.</p>';
+    if(mk)h+='<p>'+esc(mk.rank)+' · '+mk.made+' made'+(mk.next?' · '+esc(mk.next)+' at '+mk.nextAt:'')+'</p>';
     if(!rs.length)h+='<p>No recipes unlocked yet. Gather materials and clear regions to unlock more.</p>';
     rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=30;
       const mats=r.ingredients.map(x=>(x.owned>=x.amount?'✓ ':'')+x.name+' '+x.owned+'/'+x.amount).join(', ');
       h+=BTN('r'+i,(r.ready&&!full?'★ ':'')+r.name+' · '+r.coins+'c',{dis:!r.ready||full||game.mode!=='TOWN',desc:r.result+' Needs: '+mats+'.'+(full?' (Bag full.)':'')+(r.ready?'':' Not ready yet.')});
-      binds.push(['r'+i,()=>sact(scene,'craft',r.id,'Crafted '+r.name+'.')]);});
+      binds.push(['r'+i,()=>r.slot==='SUPPLIES'?sact(scene,'craft',r.id,'Crafted '+r.name+'.'):temperPlay(scene,r.id)]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   /** The inn kitchen: cook a dish (your own catch and forage, or a few coins at the market), eat one for the next outing. */
