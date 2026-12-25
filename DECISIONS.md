@@ -2,8 +2,8 @@
 
 Lasting choices and why, newest first.
 
-- **2026-12-25: Keep the painted pixel art style.** Andrew left it to Claude; redoing all the art is not worth it. Fix how
-  fights are laid out instead.
+- **2026-12-25: Art style is under test** (not decided). Claude recommends clean hand-painted 2D if a one-hero test holds
+  up; pixel art stays until then. See `QUEUE.md`.
 - **2026-12-25: Build without asking.** Andrew: keep working, never ask to push. Plans waiting only for an OK are approved.
   Anything that could lose saves, change the database, break login or delete data still waits for him.
 - **2026-12-25: The repo is now `wayfarer`** (it was `rpgGame`). Andrew renamed it; GitHub forwards the old address.
