@@ -45,8 +45,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Speed pass live?** (2026-12-25) If `main` and `rework` lack the commit "Fewer database trips per command", fast-forward both to
-  `claude/charming-brahmagupta-ftthbp`. The full suite passed on it.
+- **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
 - **Old files on Andrew's PC:** two git stashes from the old work branch (local edits, and copies of `ground-v3` art). `main` already has
   files with those art names. Don't `stash pop`; look inside before dropping them.
 - **Hotbar:** show only the 4 chosen techniques in each fight? (Asked 2026-12-22. Claude recommends yes: it fits "few controls",
