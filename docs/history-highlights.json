@@ -921,6 +921,14 @@
         "combat"
       ],
       "text": "Foes well below your level now pay less XP, so moving on beats farming. A three-level cushion keeps normal play unchanged."
+    },
+    {
+      "title": "Foe families and weapon fittings",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Foes are swift, armoured or casters. Fit your weapon keen, heavy or needle-sharp to bite one of them harder, with no penalty on the rest."
     }
   ],
   "next": [

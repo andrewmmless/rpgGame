@@ -5,6 +5,8 @@ const RT_GRACE=250;
 const MOVE_TELL={CHARGE:'Gathering strength…',GUARD:'Guarding',RECOVER:'Healing! Hit it with a technique',HOWL:'Calling the pack',TAKEOFF:'Taking flight'};
 
 // Learned by doing: each prompt shows at the moment it matters until the move has worked LEARNED times, then never again.
+/** "· armoured", with a star when your fitting suits it: the choice is taught on the foe itself. */
+function familyTag(f){return f?' · '+f+({keen:'swift',heavy:'armoured',needle:'caster'}[game.fit]===f?' ✦':''):'';}
 const LEARNED=3;
 const learn={count(k){try{return +(JSON.parse(localStorage.getItem('wf-learn')||'{}')[k])||0;}catch(e){return 0;}},
   did(k){try{const o=JSON.parse(localStorage.getItem('wf-learn')||'{}');o[k]=(o[k]||0)+1;localStorage.setItem('wf-learn',JSON.stringify(o));}catch(e){}},
@@ -24,7 +26,7 @@ class LiveFight{
     this.shadow=s.add.ellipse(this.foe.x,this.foe.y+40,Math.max(game.enemy.boss?110:64,this.foe.displayWidth*.6),14,0x000000,.35).setDepth(7);
     const txt=(size,color)=>({fontFamily:UFONT,fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:5});
     // a quiet name and a slim bar over the foe (house style: no gold text, no bright framed bar)
-    this.name=s.add.text(0,0,game.enemy.name,{fontFamily:UFONT,fontSize:(game.enemy.boss?14:12)+'px',color:game.enemy.boss?'#e9d3b0':'#efe6d8',stroke:'#1a1410',strokeThickness:3}).setOrigin(.5).setDepth(42).setAlpha(.92);
+    this.name=s.add.text(0,0,game.enemy.name+familyTag(game.enemy.family),{fontFamily:UFONT,fontSize:(game.enemy.boss?14:12)+'px',color:game.enemy.boss?'#e9d3b0':'#efe6d8',stroke:'#1a1410',strokeThickness:3}).setOrigin(.5).setDepth(42).setAlpha(.92);
     this.barBg=s.add.rectangle(0,0,FOE_BAR+4,6,0x1a1410,.6).setDepth(41);
     this.bar=s.add.rectangle(0,0,FOE_BAR,3,0xc4675a).setOrigin(0,.5).setDepth(42);
     this.tell=s.add.text(0,0,'',txt(14,'#ffd0a0')).setOrigin(.5).setDepth(42);

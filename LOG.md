@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Foe families and weapon fittings
+- **By:** Claude Code
+- Families by foe name (src/Families.java); matching fitting gives +12% strikes and faster guard break. The foe's tag shows its family, starred when you suit it. Fitting picked in Settings.
+- **Checked:** full suite. The tag not looked at in a browser. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Outgrown foes teach less
 - **By:** Claude Code
 - XP from a foe drops 15% per level past a three-level gap (floor 25%). Coins unchanged. Punching up pays as before.

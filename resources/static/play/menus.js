@@ -217,6 +217,7 @@ function hub(scene,section='main'){
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
       (game.player.type==='WARRIOR'&&!inPeaks()?BTN('h-oath','Oath · '+OATHS[oathNow()][0],{dis:!town,desc:OATHS[oathNow()][1]}):'')+
+      BTN('h-fit','Weapon fit · '+(FITS[game.fit]||FITS.keen)[0],{dis:!town,desc:(FITS[game.fit]||FITS.keen)[1]})+
       BTN('h-fights','Fights · '+((game.claimed||[]).includes('fight:plain')?'plain':'parry & break'),{dis:!town})+
       BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-back','‹ Main menu')
   };
@@ -243,6 +244,7 @@ function hub(scene,section='main'){
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));
   on('h-forge',()=>showScreen(scene,'forge'));on('h-rival',()=>showScreen(scene,'rival'));on('h-board',()=>showScreen(scene,'board'));
   on('h-oath',async()=>{const k=Object.keys(OATHS),n=k[(k.indexOf(oathNow())+1)%k.length];try{game=await api('/api/command',{version:game.version,action:'oath',value:n});flash(OATHS[n][1]);}catch(e){flash(e.message);}hub(scene,'settings');});
+  on('h-fit',async()=>{const k=Object.keys(FITS),n=k[(k.indexOf(game.fit)+1)%k.length];try{game=await api('/api/command',{version:game.version,action:'fit',value:n});flash(FITS[n][1]);}catch(e){flash(e.message);}hub(scene,'settings');});
   on('h-fights',async()=>{const n=(game.claimed||[]).includes('fight:plain')?'full':'plain';try{game=await api('/api/command',{version:game.version,action:'fight_style',value:n});flash(n==='plain'?'Plain fights: just strike and dodge.':'Parry, break and finish.');}catch(e){flash(e.message);}hub(scene,'settings');});
   on('h-guild',()=>{scene._social=null;scene.guildTab='main';showScreen(scene,'guild');});on('h-snd',()=>{FX.toggleMute&&FX.toggleMute();hub(scene,'settings');});
 }
@@ -265,6 +267,7 @@ function journalQuests(){
   return [{id:'first_steps',name:'Your first steps',desc:'Defeat three enemies.',complete:game.kills>=3,progress:Math.min(3,game.kills)+' / 3',reward:'20 XP + 20 coins'},
     ...game.regions.filter(r=>r.unlocked).map((r,i)=>({id:r.id,name:r.quest,desc:'Defeat '+r.boss+' in '+r.name+'.',complete:game.cleared.includes(r.id),progress:game.cleared.includes(r.id)?'Complete':'In progress',reward:(50+20*(r.minLevel-1)+Math.floor((r.minLevel-1)**2/2))+' XP + '+(40+i*40)+' coins'}))];
 }
+const FITS={keen:['Keen','Bites swift foes harder. Others as usual.'],heavy:['Heavy','Bites armoured foes harder. Others as usual.'],needle:['Needle','Bites casters harder. Others as usual.']};
 // A Holy Knight's oaths: name, and what keeps it.
 const OATHS={first:['First Blow','Strike before you are struck. Your opening strike hits harder.'],stand:['Stand','Never fall below half health.'],sober:['Plain Road','Win without drinking a potion.']};
 const oathNow=()=>((game.claimed||[]).find(f=>f.startsWith('oath:'))||'oath:first').slice(5);

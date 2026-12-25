@@ -206,6 +206,7 @@ public final class GameSession {
             case "combat" -> fight(value);
             case "act" -> act(value);
             case "dig" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(Treasure.dig(value,player,claimed));}
+            case "fit" -> {inTown();say(Families.refit(value,claimed));}
             case "oath" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(CinderArts.swear(value,player.getPlayerClass(),claimed));}
             case "fight_style" -> {
                 require("plain".equals(value)||"full".equals(value),"Choose plain or full fights.");require(mode!=Mode.COMBAT,"Not in the middle of a fight.");
@@ -452,12 +453,12 @@ public final class GameSession {
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
             int place=RealTime.chain(claimed,now);BreakSystem.swung(claimed,now);
             double finisher=BreakSystem.finish(claimed);
-            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher:RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass()));
+            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher:RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass())*Families.scale(claimed,player.getPlayerClass(),enemy.getName()));
             require(r.accepted(),String.join(" ",r.events()));
             if(finisher>0)say("Finisher!");
             if(enemy.getHealth()<before){CinderArts.struck(claimed);if(finisher>0)cinder(CinderArts.burnMarks(claimed,player.getPlayerClass(),before-enemy.getHealth()));else CinderArts.mark(claimed,player.getPlayerClass());}
             if(counter){say("Counter!");HeroStats.add(claimed,"counters",1);}
-            if(finisher==0&&enemy.getHealth()<before)fillBreak(counter?BreakSystem.COUNTER:BreakSystem.fromSwing(enemy));
+            if(finisher==0&&enemy.getHealth()<before)fillBreak(fitted(counter?BreakSystem.COUNTER:BreakSystem.fromSwing(enemy)));
             if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             RealTime.set(claimed,"swing",now+RealTime.SWING);
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
@@ -470,14 +471,14 @@ public final class GameSession {
             boolean counter=claimed.remove("rt:open");
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
             double finisher=BreakSystem.finish(claimed);
-            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher+RealTime.CHARGE_SCALE:RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass()));
+            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher+RealTime.CHARGE_SCALE:RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass())*Families.scale(claimed,player.getPlayerClass(),enemy.getName()));
             require(r.accepted(),String.join(" ",r.events()));
             if(enemy.getHealth()<before){CinderArts.struck(claimed);if(finisher>0)cinder(CinderArts.burnMarks(claimed,player.getPlayerClass(),before-enemy.getHealth()));else CinderArts.mark(claimed,player.getPlayerClass());}
             RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             if(counter)HeroStats.add(claimed,"counters",1);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);BreakSystem.acted(claimed,now);
             say(finisher>0?"Finisher!":"Charged strike!");
-            if(finisher==0&&enemy.getHealth()<before){interrupt();fillBreak(BreakSystem.CHARGED);}
+            if(finisher==0&&enemy.getHealth()<before){interrupt();fillBreak(fitted(BreakSystem.CHARGED));}
             follow(false,before-enemy.getHealth());
             if(enemy.getHealth()<before)strikeSeals();
             if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
@@ -573,6 +574,8 @@ public final class GameSession {
     }
     /** Life outside fights moves the hero on too, at well under half the pace of fighting. */
     private void tradeXp(int amount){player.gainXp(amount);say("+"+amount+" XP.");}
+    /** A fitting that suits the foe breaks its guard a little faster. */
+    private int fitted(int fill){return Families.bites(claimed,player.getPlayerClass(),enemy.getName())?(int)Math.round(fill*Families.BREAK):fill;}
     /** A Cindergard mechanic going off: shattered embers, sanctity or burning marks. */
     private void cinder(Optional<CinderArts.Burst> burst){
         burst.ifPresent(b->{if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");});
@@ -797,7 +800,7 @@ public final class GameSession {
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);
         view.put("kills",kills);view.put("deaths",deaths);view.put("stats",stats());view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
-        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
+        view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("fit",Families.fit(claimed,player.getPlayerClass()));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
@@ -806,7 +809,7 @@ public final class GameSession {
         view.put("artTier",Kingdoms.from(claimed,"ninepeaks")?ArtTiers.tier(claimed,player.getPlayerClass()):0);
         if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area));
         view.put("nextEnemy",nextFoe());
-        if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
+        if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("family",Families.of(enemy.getName())),Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
         return view;
     }
 }
