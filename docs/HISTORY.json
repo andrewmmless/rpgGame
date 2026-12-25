@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 126,
+    "commits": 127,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Disciples gather near Cloud Gate",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "For Nine Peaks heroes the foraging, mining and fishing spots now sit east of the March, near Cloud Gate, instead of in the far south of Cindergard."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1026,6 +1018,15 @@
         "world"
       ],
       "text": "Nine Peaks heroes can now gather and craft as they progress through the Peaks; before, both stayed locked behind Cindergard roads.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Disciples gather near Cloud Gate",
+      "commit": "f3dc731",
+      "tags": [
+        "world"
+      ],
+      "text": "For Nine Peaks heroes the foraging, mining and fishing spots now sit east of the March, near Cloud Gate, instead of in the far south of Cindergard.",
       "date": "2026-12-25"
     }
   ],
@@ -1668,6 +1669,11 @@
       "hash": "b108930",
       "date": "2026-12-25",
       "subject": "Log: disciple gathering checked in the browser [skip render]"
+    },
+    {
+      "hash": "f3dc731",
+      "date": "2026-12-25",
+      "subject": "Disciples gather near Cloud Gate"
     }
   ]
 }
