@@ -10,7 +10,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Answer Andrew in short plain words.
 - **While you were away (2026-12-25):** on `main`, not yet on `rework`: Cindergard class abilities (Knight's oath in
   Settings), forge timing and maker ranks, Deeds book, two discoverable dishes, a little XP for trades, treasure maps,
-  full-size menus on a sideways phone. Untried by hand: the forge strike and digging up a treasure. Live already: parry and
+  full-size menus on a sideways phone, foe families and weapon fittings, less XP from outgrown foes. Forging, digging,
+  oath and fitting are tested through the server, not played by hand. Live already: parry and
   break combat, fight scenes, jog, Journal directions. Next batch to `rework`: once, from 2026-12-26, after a full test run.
 
 ### What Andrew wants (said 2026-12-25)
