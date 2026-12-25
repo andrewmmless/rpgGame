@@ -257,6 +257,11 @@ know what to do. This section sets the order; the task numbers above stay as the
 - Activities outside fights pay enough XP to matter for someone who prefers them, about half the rate of fighting.
 - Bots check boss win rates at three levels under, on level and three over, and the XP rate of each activity.
 
+**Measured 2026-12-25** (bots on the Cindergard roads, after "outgrown foes teach less"): a player who dodges 8 in 10 heavy
+blows never dies on any of the 12 roads with any class. A player who only mashes hits walls from about the fifth road;
+going back a road to level up gets them past every wall except the final boss. That is the medium, overlevel-if-you-like
+curve asked for. The first four roads cannot be lost, which suits a new player.
+
 **Order**
 0. **Look first:** screenshot every region, town and screen for all homelands, list what looks or plays weak, fix the worst
    along the way.
