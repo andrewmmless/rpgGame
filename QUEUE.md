@@ -73,8 +73,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Art style, before the ChatGPT run:** the game's art is painted pixel art. You said "not like pixel 3d game". Keep the
-  current style (Claude recommends), or move away from pixels (would mean redoing all art)? Run order: Part 12 F, I, A, D.
+- **ChatGPT art run** (from about 6 pm on 2026-12-26): Part 12 F, I, A, D, in the current style.
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
