@@ -76,6 +76,13 @@ const Handheld={
     const p=game.player,a=game.ascension,set=(q,t)=>{const e=box.querySelector(q);if(e.textContent!==t)e.textContent=t;};
     const bar=(k,now,max,label)=>{const e=box.querySelector('.bar.'+k);e.hidden=!(max>0);if(e.hidden)return;const w=Math.max(0,Math.min(100,100*now/max))+'%';
       if(e.firstChild.style.width!==w)e.firstChild.style.width=w;if(e.lastChild.textContent!==label)e.lastChild.textContent=label;};
+    // in a two-player dungeon the numbers are the party's, not the hero who stayed at home
+    const team=typeof party!=='undefined'&&party.joined&&this.world()?.sys.settings.key==='dungeon'?party.members||[]:[],me=team.find(m=>m.you);
+    if(me){const mate=team.find(m=>!m.you),foe=party.enemy;
+      set('.who b',me.name+' · Lv '+me.level);set('.who span',me.potions+' potion'+(me.potions===1?'':'s'));box.classList.add('fighting');
+      bar('hp',me.health,me.maxHealth,'Health '+me.health+' / '+me.maxHealth);bar('rs',me.resource,me.maxResource,me.resource+' / '+me.maxResource);bar('xp',0,0,'');
+      bar('foe',foe&&foe.health>0?foe.health:0,foe&&foe.health>0?foe.maxHealth:0,foe?foe.name+' · '+foe.health+' / '+foe.maxHealth:'');
+      set('.goal',mate?mate.name+' · health '+mate.health+' / '+mate.maxHealth:'Waiting for your partner');return;}
     set('.who b',p.name+' · Lv '+p.level);set('.who span',p.coins+' coins · '+p.potions+' potion'+(p.potions===1?'':'s'));
     bar('hp',p.health,p.maxHealth,'Health '+p.health+' / '+p.maxHealth);bar('rs',p.resource,p.maxResource,p.resource+' / '+p.maxResource);
     box.classList.toggle('fighting',game.mode==='COMBAT');

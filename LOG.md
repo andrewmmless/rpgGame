@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Phone screens in two-player dungeons
+- **By:** Claude Code
+- The status card showed the solo hero's health and quest in co-op; it now shows the party fight. Six co-op buttons now swipe
+  in one row instead of covering the move pad.
+- **Checked:** two emulated iPhones in one dungeon. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Phone screens rebuilt
 - **By:** Claude Code
 - Canvas writing was a few pixels tall on phones. Status (health, resource, XP, foe, goal) is now an HTML card in
