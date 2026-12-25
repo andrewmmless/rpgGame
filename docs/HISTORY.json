@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 113,
+    "commits": 115,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13396,
+    "linesOfCode": 13431,
     "testLines": 3159,
     "regions": 4,
     "routes": 12,
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Path and help readable on a phone",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On a phone the path screen and help now use large text and buttons, with touch instructions instead of keyboard keys."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1568,6 +1576,16 @@
       "hash": "60ed1e1",
       "date": "2026-12-25",
       "subject": "Sideways phone: the strike cue shows"
+    },
+    {
+      "hash": "0077548",
+      "date": "2026-12-25",
+      "subject": "History: hash"
+    },
+    {
+      "hash": "106d6be",
+      "date": "2026-12-25",
+      "subject": "Docs: difficulty measured [skip render]"
     }
   ]
 }

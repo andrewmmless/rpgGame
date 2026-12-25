@@ -953,6 +953,14 @@
         "world"
       ],
       "text": "Gathering and forging on a sideways phone now show the cue instead of hiding it behind the menu."
+    },
+    {
+      "title": "Path and help readable on a phone",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On a phone the path screen and help now use large text and buttons, with touch instructions instead of keyboard keys."
     }
   ],
   "next": [
