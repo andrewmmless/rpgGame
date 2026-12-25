@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Balance check: high art tiers
+- **By:** Claude Code
+- Real-time bot, all four classes, Nine Peaks routes 12-23, with a normal and a maxed class art: 12-13 runs each, 0-1 deaths.
+  No class stands out. No code changed.
+- The bot reaches the top tier (Supreme, 60 uses) within one walk of the roads.
+
 ## 2026-12-25 · Cindergard class abilities in co-op
 - **By:** Claude Code
 - Oath (strike bonus, and a heal when kept; Faith stays solo only), embers, sanctity and marks work in two-player dungeons,
