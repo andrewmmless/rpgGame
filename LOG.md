@@ -5,7 +5,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 ## 2026-12-25 · Gathering and crafting open for disciples
 - **By:** Claude Code
 - Fix: gathering sites, tool upgrades and forge recipes (not boss trophies) also open along the matching Nine Peaks road for disciples. They were closed to a hero who stayed in the Peaks.
-- **Checked:** full suite, new `PeaksProfessionsTest`. Not played by hand. On `main`, not yet on `rework`.
+- **Checked:** full suite, new `PeaksProfessionsTest`, and a browser check: a new disciple gathered timber. The walk to the sites was not tried. On `main`, not yet on `rework`.
 
 ## 2026-12-25 · Nine Peaks words for Nine Peaks heroes
 - **By:** Claude Code
