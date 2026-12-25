@@ -557,13 +557,13 @@ function installPresence(scene,key){
   const tick=async()=>{
     if(busy||stopped||document.hidden||!scene.scene.isActive()||!scene.hero)return;busy=true;
     try{
-      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),flip:!!scene.hero.flipX,name:game.player.name});
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),home:game.origin,flip:!!scene.hero.flipX,name:game.player.name});
       if(stopped||!scene.scene.isActive()){busy=false;return;}
       const now=new Set();
       r.others.filter(o=>o.scene===key).forEach(o=>{
         now.add(o.id);let g=ghosts.get(o.id);
         if(!g){
-          const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls).setDepth(world?32:11),
+          const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls,o.home).setDepth(world?32:11),
             lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);
           g={sp,lb,tx:o.x,ty:o.y,name:o.name,friend:o.friend};ghosts.set(o.id,g);if(o.friend){flash(o.name+' joined you on the road.');FX.sfx('coin');}
         }

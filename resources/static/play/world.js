@@ -12,7 +12,7 @@ const AURA_COLOURS=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0],NO_FA
 const PROP_CELL=640; // backdrop props are culled in cells this many world pixels wide
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
-  preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate','scenery-crown-estates',...Object.values(SITE_ART),...EAST_LANDMARKS.map(l=>l[3]),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
+  preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','life-horse-grazing','ui-mount-badge','prop-horse-trough','bldg-gate','scenery-crown-estates',...Object.values(SITE_ART),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-market-hall','bldg-cind-forge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','life-peaks-disciples','life-peaks-tea','life-crane-bird','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','bldg-keep','bldg-cathedral','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart','life-chickens','life-cat','life-dog','life-cind-children','life-cind-sweeper','life-pigeons']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
     const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
@@ -286,6 +286,7 @@ class MapScene extends Phaser.Scene{
       this.pois.push(site);
     }
     // continent landmarks: borders, waystation, camps, shrines and the sights of each Nine Peaks region (painted art where it exists)
+    const late=[]; // landmark pictures are far off: they load after the world is up, so entering the game is quicker
     for(const [lid,col0,row0,art,h,title,text] of EAST_LANDMARKS){
       let col=col0,row=row0;
       if(this.walk.blocked(col*S,row*S)){ // a landmark on a blocked cell moves to the nearest open one instead of vanishing
@@ -294,13 +295,15 @@ class MapScene extends Phaser.Scene{
         if(!hit)continue;[col,row]=hit;}
       const lx=col*S,ly=row*S,walkable=/^bridge-/.test(art||'');
       if(inEstate(col,row))continue;
-      if(art&&artReady(this,art)){const im=artStand(this,lx,ly+10,art,h);if(im){im.setDepth(3.2);this.add.ellipse(lx,ly+8,Math.min(120,im.displayWidth*.8),14,0x000000,.22).setDepth(3.1);if(!walkable)this.walk.add(lx-im.displayWidth*.3,ly-14,im.displayWidth*.6,22);}}
+      if(art&&artOk(art))late.push([art,()=>{const im=artStand(this,lx,ly+10,art,h);if(im){im.setDepth(3.2);this.add.ellipse(lx,ly+8,Math.min(120,im.displayWidth*.8),14,0x000000,.22).setDepth(3.1);}}]);
+      if(art&&artOk(art)&&!walkable){const w=h*ART_FILES[art].w/ART_FILES[art].h;this.walk.add(lx-w*.3,ly-14,w*.6,22);} // solid from the start, picture or not
       const o={id:'east-'+lid,kind:'poi',x:lx,y:ly-30,title,text,label:found.has('east-'+lid)?'Re-read: '+title:'Look closer: '+title};
       o.g=this.add.circle(lx,ly+4,17,0xffe08a,.32).setDepth(4);o.s=this.add.image(lx,ly+4,'atlas-secret').setScale(1.8).setDepth(5);
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:1.8,to:2.4},alpha:.6,yoyo:true,repeat:-1,duration:1000});
       if(found.has(o.id))this.markFound(o);
       this.pois.push(o);
     }
+    artLoad(this,late.map(l=>l[0]),()=>late.forEach(l=>l[1]()));
     // hidden caves: they only show once the route above them is cleared
     const CAVE_SPOTS=[[470,128],[600,138],[660,158],[722,92]];
     (game.caves||[]).forEach(cv=>{

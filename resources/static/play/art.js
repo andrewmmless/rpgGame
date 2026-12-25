@@ -50,7 +50,8 @@ function heroArtName(type,walk,home){
   return 'hero-'+b+(walk?'-walk':'');
 }
 const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4',cast:'hero-'+b+'-cast4',heavy:'hero-'+b+'-heavy4',ult:'hero-'+b+'-ult6'};};
-const heroArtAll=type=>[heroArtName(type),heroArtName(type,true),...Object.values(heroAnim(type))];
+/* home: another player's homeland; without it the hero is drawn in yours. */
+const heroArtAll=(type,home)=>[heroArtName(type,false,home),heroArtName(type,true,home),...Object.values(heroAnim(type,home))];
 /* What a scene needs before it can show the hero: standing, walking, striking, dodging and getting hit. The big cast, heavy and ultimate strips load after the scene starts. */
 const heroArtCore=type=>{const A=heroAnim(type);return [heroArtName(type),heroArtName(type,true),A.walk,A.attack,A.dodge,A.hurt];};
 /* Call in preload: these load in the background once the scene is up (effects, big strips), so they never delay the first frame. Code that uses them already checks artReady. */
@@ -65,9 +66,9 @@ function artPose(img,n,frame,h,foot){
 // Painted hero. Standing: the front pose (or a side stance in fights). Moving: the 4-frame walk.
 // img.play('attack'|'dodge'|'hurt'|'death') runs a one-shot from the animation strips.
 const HERO_PLAY={cast:[[0,80],[1,90],[2,120],[3,100]],heavy:[[0,110],[1,100],[2,140],[3,120]],ult:[[0,110],[1,110],[2,120],[3,130],[4,150],[5,110]],attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
-function heroArt(scene,x,y,size,type,feet){
+function heroArt(scene,x,y,size,type,feet,home){
   /* feet: 0 puts the feet at y (default: y is half a size above the feet) */
-  const idle=heroArtName(type),walk=heroArtName(type,true),A=heroAnim(type),h=size*1.6,foot=feet===undefined?size/2:feet;
+  const idle=heroArtName(type,false,home),walk=heroArtName(type,true,home),A=heroAnim(type,home),h=size*1.6,foot=feet===undefined?size/2:feet;
   if(!artReady(scene,idle))return null;
   const img=scene.add.image(x,y,artKey(idle));artPose(img,idle,0,h,foot);
   const has=k=>artReady(scene,A[k]);

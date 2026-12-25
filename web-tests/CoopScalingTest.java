@@ -14,4 +14,7 @@ class CoopScalingTest {
   }party.choose("a",round,actions[0],n,new Random(n));party.choose("b",round,actions[1],n,new Random(n));}
   assertEquals("VICTORY",party.state,id+": "+party.log);
  }}
+ @Test void aScaledDownPartnerKeepsTheirHomelandsTechniqueNames(){CoopDungeon p=new CoopDungeon();GameSave high=save(PlayerClass.CLERIC,60,false);Set<String> flags=new HashSet<>(high.claimed());flags.add("origin:ninepeaks");
+  p.add("a",save(PlayerClass.WARRIOR,1,false));p.add("b",new GameSave(1,high.player(),"TOWN",high.area(),0,0,0,0,0,high.cleared(),flags,high.inventory(),high.equipped(),List.of(),null));p.start("a",0);
+  Player scaled=p.members.get(1).player();assertEquals(1,scaled.getLevel());assertTrue(Kingdoms.from(scaled.getBuildFlags(),"ninepeaks"));}
 }

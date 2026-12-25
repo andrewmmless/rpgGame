@@ -314,13 +314,14 @@ function paveTown(scene,n,base,g){
   const key='pave-'+src;
   if(!scene.textures.exists(key)){ // the top row of each sheet is four seamless fill tiles
     const img=scene.textures.get(artKey(src)).getSourceImage(),c=scene.textures.createCanvas(key,512,128);
-    c.getContext().drawImage(img,0,0,512,128,0,0,512,128);c.refresh();}
+    // each tile has a dark outline painted round it, which drew a grid over every street: cut it off
+    const x=c.getContext(),E=6;for(let i=0;i<4;i++)x.drawImage(img,i*128+E,E,128-2*E,128-2*E,i*128,0,128,128);c.refresh();}
   const K=VILLAGE_SCALE,plan=townPlan(n),hw=plan?plan.hw:390*K,depth=plan?plan.dep-plan.oy:500*K;
   const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(.75);
   t.setMask(g.createGeometryMask());
 }
 /* Painted stand-ins for the survey sites (the code-drawn versions stay as the fallback while art loads). */
-const SITE_ART={kiln:'bldg-cind-forge',weir:'bldg-boathouse',camp:'landmark-caravan-camp',ruin:'landmark-standing-stones',watch:'landmark-watchtower-ruin',shrine:'landmark-lone-shrine'};
+const SITE_ART={kiln:'bldg-cind-forge',weir:'dock-ferry',camp:'landmark-caravan-camp',ruin:'landmark-standing-stones',watch:'landmark-watchtower-ruin',shrine:'landmark-lone-shrine'};
 function paintedSite(scene,site){
   const {x,y,style}=site;
   if(style==='orchard'){

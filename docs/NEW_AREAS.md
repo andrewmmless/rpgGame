@@ -88,12 +88,20 @@ Also to finish the Nine Peaks:
 ## 5. The Gate Lands (later, shared endgame)
 The dangerous frontier at the edge of the world, where the strongest heroes of every kingdom end up: Heaven's Ladder (Nine Peaks), Saint (Cindergard) and Old Growth (Wilds) all lead here. Secret realms, legendary foes and the Gates. Designed after the Wilds; no art yet.
 
-## Build order
-1. **Part 11 art rework:** done.
-2. **Nine Peaks classes:** names and the Swordsman, Assassin and Monk mechanics are built. Still open: the Taoist's Seals, the full class arts, and the region play-test.
-3. **Cindergard class mechanics** (Oath, Kindling, Sanctity, Mark of the Pyre).
-4. **The Academy** (Party Board and Teachers' Court first; trading last).
-5. **The Wilds**, one region at a time, Mossfall Wood first.
-6. **The Gate Lands.**
+## Build order: the road to the third kingdom (2026-12-25; waiting for Andrew's OK)
+Done so far: Part 11 art, and the names plus Swordsman, Assassin and Monk mechanics. Each stage ships on its own.
+
+| Stage | What | Done when |
+|---|---|---|
+| 1. Feel good now | Faster load, the theme change, Nine Peaks looks, co-op and town fixes | Andrew is happy opening and walking the game on a phone |
+| 2. Finish the Nine Peaks | Taoist's Seals, full class arts, region play-test (routes 12 to 23), endgame ladder, pills and manuals | A Nine Peaks hero plays start to end with nothing missing |
+| 3. A believable world | Sea and mountain edges, rivers and bridges, natural borders, other nine villages (`docs/KINGDOM_MAP.md`) | Every place reachable, with room to the north for the Wilds |
+| 4. Cindergard classes | Oath, Kindling, Sanctity, Mark of the Pyre; Faith path second half | Both kingdoms are equally deep |
+| 5. The Academy | Party Board and Teachers' Court (trading can wait until after the Wilds) | Heroes of different kingdoms meet and team up |
+| 6. Make room in the code | Kingdoms described by data, not by "Cindergard or Nine Peaks" checks (about 60 places in 20 files) | A test kingdom can be added without editing screens |
+| 7. Wilds art | Part 12 section D from ChatGPT (can be made any time before stage 8) | Hero, foe, lodge and ground art is in the repo |
+| 8. The Wilds, first slice | Homeland choice, four classes, companion, Elderlodge, Mossfall Wood, first Great Hunt | A new Wilds hero plays to the first wall |
+| 9. The Wilds, the rest | Windsea Plains, Whitepine Taiga, Heartwood, Seasons to Old Growth | The third kingdom is complete |
+| 10. The Gate Lands | Shared endgame | Later |
 
 Each step meets the checks in `AGENTS.md` (server rule and test, bots for all classes, difficulty band, rewards in line, mild failure, both kingdoms, phone, client check, simple is never worse, docs).

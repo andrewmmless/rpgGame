@@ -10,17 +10,35 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 104,
+    "commits": 97,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 12434,
-    "testLines": 2650,
+    "linesOfCode": 12446,
+    "testLines": 2653,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Cleaner towns and co-op that shows both kingdoms",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "co-op"
+      ],
+      "text": "Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner."
+    },
+    {
+      "title": "Big towns and calmer ground on the map",
+      "commit": "dd42249",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish."
+    },
     {
       "title": "Cindergard techniques get Sacred Flame names",
       "commit": "8a9e219",
@@ -773,16 +791,6 @@
       "date": "2026-12-22"
     },
     {
-      "title": "Big towns and calmer ground on the map",
-      "commit": "dd42249",
-      "tags": [
-        "world",
-        "art"
-      ],
-      "text": "Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.",
-      "date": "2026-12-22"
-    },
-    {
       "title": "Clearer fights and menus",
       "commit": "ed4c396",
       "tags": [
@@ -832,36 +840,6 @@
     "After launch: more realms and sides (docs/GAME_PLAN.md section 11)"
   ],
   "commits": [
-    {
-      "hash": "8769d22",
-      "date": "2026-12-21",
-      "subject": "Charm slot: boss drops, equip, backpack slot, test"
-    },
-    {
-      "hash": "2e92277",
-      "date": "2026-12-21",
-      "subject": "Realm and rank aura under the hero on the area map; handoff"
-    },
-    {
-      "hash": "fa1a4c8",
-      "date": "2026-12-21",
-      "subject": "Natal weapon: bonds at level 10 and grows with the hero"
-    },
-    {
-      "hash": "ec9630d",
-      "date": "2026-12-21",
-      "subject": "Late class techniques at level 25; natal weapon excluded from loot test"
-    },
-    {
-      "hash": "2fd5ba7",
-      "date": "2026-12-21",
-      "subject": "Villagers react to realm and rank; three-slot equipment row"
-    },
-    {
-      "hash": "a65102d",
-      "date": "2026-12-21",
-      "subject": "Charm and natal effects, charm icons, natal blade beside hero, horse placement"
-    },
     {
       "hash": "bba5722",
       "date": "2026-12-21",
@@ -1031,36 +1009,6 @@
       "hash": "f4827a7",
       "date": "2026-12-21",
       "subject": "Handoff for the next Opus pass: all open problems"
-    },
-    {
-      "hash": "48d5532",
-      "date": "2026-12-21",
-      "subject": "Co-op: a partner who stays is never punished when the other leaves mid-fight"
-    },
-    {
-      "hash": "fe1cb88",
-      "date": "2026-12-21",
-      "subject": "Handoff 2: items 6, 11 and 14 closed; shore redo asked in Part 11"
-    },
-    {
-      "hash": "b3775c2",
-      "date": "2026-12-21",
-      "subject": "Each kingdom names its classes: Swordsman, Taoist, Monk, Assassin in the Nine Peaks"
-    },
-    {
-      "hash": "6897797",
-      "date": "2026-12-21",
-      "subject": "Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body"
-    },
-    {
-      "hash": "dd42249",
-      "date": "2026-12-22",
-      "subject": "Overworld towns at walk-in size again; calmer ground"
-    },
-    {
-      "hash": "6f11814",
-      "date": "2026-12-22",
-      "subject": "History: big towns, calmer ground, Nine Peaks classes"
     },
     {
       "hash": "c252cae",
@@ -1318,6 +1266,11 @@
       "subject": "Merge the push-without-asking rule"
     },
     {
+      "hash": "35776da",
+      "date": "2026-12-23",
+      "subject": "Notes: save the earlier planning chat (open decisions, may-be-done items, lasting choices)"
+    },
+    {
       "hash": "5c0227d",
       "date": "2026-12-24",
       "subject": "Rebuild the capital and Cloud Gate as real towns"
@@ -1351,6 +1304,26 @@
       "hash": "b96045c",
       "date": "2026-12-25",
       "subject": "Fewer database trips per command; no road signs in duels; touch wording in co-op help"
+    },
+    {
+      "hash": "a597370",
+      "date": "2026-12-25",
+      "subject": "Notes: history entry for the speed pass"
+    },
+    {
+      "hash": "8f4b5f1",
+      "date": "2026-12-25",
+      "subject": "Notes: close the stats and speed chat"
+    },
+    {
+      "hash": "2f42cb7",
+      "date": "2026-12-25",
+      "subject": "Queue: speed pass is live, checks left for Andrew"
+    },
+    {
+      "hash": "1cf31bd",
+      "date": "2026-12-25",
+      "subject": "Notes: combine the earlier planning chat's notes"
     }
   ]
 }

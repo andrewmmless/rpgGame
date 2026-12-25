@@ -7,8 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @RestController
 @RequestMapping("/api/presence")
 public class PresenceController {
-    public record Ping(String scene,double x,double y,String cls,Boolean flip,String name) {}
-    record Seen(String name,String scene,double x,double y,String cls,boolean flip,long at) {}
+    public record Ping(String scene,double x,double y,String cls,Boolean flip,String name,String home) {}
+    record Seen(String name,String scene,double x,double y,String cls,boolean flip,String home,long at) {}
     record Mates(Set<String> names,long until) {}
     public record InviteBody(String to,String code,String label) {}
     public record Decline(String code) {}
@@ -18,7 +18,7 @@ public class PresenceController {
     private final Map<String,List<Invite>> invites=new ConcurrentHashMap<>();
     static final long TTL=8000,MATE_CACHE=20000;
     static final int MAX_SHOWN=40;
-    static final Set<String> SCENES=Set.of("map","town","hearthglen","stonefang","lanternfall","ashwatch","saltreach"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE");
+    static final Set<String> SCENES=Set.of("map","town","hearthglen","stonefang","lanternfall","ashwatch","saltreach"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE"),HOMES=Set.of("cindergard","ninepeaks");
     private final SocialStore store;
     private final Map<String,Seen> seen=new ConcurrentHashMap<>();
     private final Map<String,Mates> mates=new ConcurrentHashMap<>();
@@ -45,7 +45,7 @@ public class PresenceController {
         String scene=p.scene();
         if(scene!=null&&SCENES.contains(scene)&&Double.isFinite(p.x())&&Double.isFinite(p.y()))
             seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min("map".equals(scene)?17280:6720,p.x())),Math.max(0,Math.min("map".equals(scene)?13680:4800,p.y())),
-                CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),now));
+                CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),p.home()!=null&&HOMES.contains(p.home())?p.home():"cindergard",now));
         else seen.remove(user);
         seen.values().removeIf(s->now-s.at()>30000);
         Seen me=seen.get(user);
@@ -63,7 +63,7 @@ public class PresenceController {
         for(Map.Entry<String,Seen> e:near){
             if(others.size()>=MAX_SHOWN)break;
             Seen s=e.getValue();
-            others.add(Map.of("id",id(e.getKey()),"name",s.name(),"scene",s.scene(),"x",s.x(),"y",s.y(),"cls",s.cls(),"flip",s.flip(),"friend",friends.contains(e.getKey())));
+            others.add(Map.of("id",id(e.getKey()),"name",s.name(),"scene",s.scene(),"x",s.x(),"y",s.y(),"cls",s.cls(),"home",s.home(),"flip",s.flip(),"friend",friends.contains(e.getKey())));
         }
         List<Map<String,Object>> mine=new ArrayList<>();
         List<Invite> pending=invites.get(user);

@@ -122,7 +122,7 @@ function kload(scene,noHero){
 function kfix(scene){for(const k of ['kt','kd'])if(scene.textures.exists(k))scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);}
 const _enter=FX.enter;FX.enter=(s,k,a)=>{kfix(s);return _enter(s,k,a);};
 const heroFrame=type=>HERO_FRAME[type]||96;
-function heroImg(scene,x,y,size,type){const a=heroArt(scene,x,y,size,type);if(a)return a;if(type&&artOk(heroArtName(type)))artLoad(scene,heroArtAll(type));return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
+function heroImg(scene,x,y,size,type,home){const a=heroArt(scene,x,y,size,type,undefined,home);if(a)return a;if(type&&artOk(heroArtName(type,false,home)))artLoad(scene,heroArtAll(type,home));return scene.add.image(x,y,'kd',heroFrame(type||game.player.type)).setDisplaySize(size,size);}
 function enemyImg(scene,x,y,kind,size,name){
   const an=kind==='warden'?null:enemyArtName(name,kind);
   if(an){const a=enemyArt(scene,x,y,an,size);if(a)return a;artLoad(scene,[an,an+'-anim4']);}

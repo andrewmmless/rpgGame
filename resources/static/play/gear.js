@@ -266,7 +266,7 @@ class PackScene extends Phaser.Scene{
       on('p-pr',()=>act('protect_item',i.id,sel.protected?'No longer protected.':'Protected from selling.'));
       on('p-sell',()=>{if(this.sellConfirm===i.id)act('sell',i.id,'Sold '+i.name+'.');else{this.sellConfirm=i.id;this.scene.restart();}});}
     on('p-chest',()=>act('open_chest','','Chest opened.'));
-    on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route','village'].includes(f)?f:'town');});
+    on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route','village'].includes(f)?f:'map');});
   }
 }
 

@@ -4,7 +4,30 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
 
+## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, order not yet approved)
+1. Feel good now: the load time, theme and Nine Peaks items below.
+2. Finish the Nine Peaks: items 2, 3 and the Taoist part of 12.
+3. A believable world: the map item below, then items 1 and 10.
+4. Cindergard classes: items 4 and 12.
+5. The Academy: Party Board and Teachers' Court.
+6. Make room in the code: describe kingdoms by data instead of two-kingdom checks.
+7. Wilds art: Part 12 section D (Andrew runs it in ChatGPT).
+8. The Wilds, first slice: homeland, classes, companion, Elderlodge, Mossfall Wood, first Great Hunt.
+9. The Wilds, the other three regions.
+
 ## Next (in this order)
+- **Handheld mode, like a DS or GBA** (Andrew, 2026-12-25): the game on top and controls below, sized for a small phone so
+  nothing is tiny. Note: this is a controls layout, not a smaller picture.
+- **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
+  world. Plan written at the top of `docs/KINGDOM_MAP.md`; waiting for Andrew's OK before building.
+- **Theme change** (Andrew, 2026-12-25): main screens are Cindergard orange, which feels off now there is a second kingdom.
+  Andrew asked about green and white or dark. Claude recommends dark charcoal, soft white text, jade buttons,
+  ember kept for Cindergard places; waiting for a yes. Andrew: "Wayfarer sounds green to me" (green is the main colour), "not a super bright green" (muted pine).
+- **Faster load into the game** (Andrew, 2026-12-25: "my biggest annoyance when trying to play"). First step done: far-off
+  landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
+  Left: most of a first visit is still pictures loaded before the world (animal strips, village buildings); a return visit is
+  drawing the ground and uploading pictures, not downloading. Also check the live server's wake-up time.
+- **Nine Peaks looks bad** (Andrew, 2026-12-25: "nine peaks was kinda looking ass"). Cloud Gate first. Ties into item 10.
 1. **Towns that feel real, the other nine villages:** the capital and Cloud Gate are rebuilt (2026-12-24). Give each village its own
    street plan in `resources/static/play/town-plans.js` (fields explained at the top). Hearthglen first.
    Claude asked Andrew on 2026-12-24; recommended yes once the new Cindergard runs smoothly on a phone. They still share one
@@ -26,16 +49,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 12. **Class mechanics:** the Taoist's Seals (`docs/NINE_PEAKS_CLASSES.md`), then the four Cindergard ones. After that, the
     Academy and the Wilds (`docs/NEW_AREAS.md`).
 
-## Found in the 2026-12-23 browser checks
-- **Co-op shows a partner from the other kingdom in your own kingdom's look** (a Taoist appears as a Flamebinder), and a Nine
-  Peaks hero sees Cindergard technique names in co-op. The server must send each member's homeland.
-- **Unwired art:** `bridge-wood-plank-v2` and `bridge-stone-long-v2` (3 cells wide, to lay across rivers).
-
-## Known problems (reported 2026-12-22, not yet rechecked)
-- Cloud Gate paving shows tile seams, and town paving has hard edges.
-- The weir in Cindergard uses Nine Peaks-style boathouse art.
-- The low-health pulse looked faint in screenshots. Check it at real speed.
-- One browser fight logged a single 400 (a press rejected as too early). It didn't happen again, and the client handles it.
+## Left from the 2026-12-25 fixes
+- **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
+  river yet. They go in with the rivers in `docs/KINGDOM_MAP.md`.
 
 ## Waiting on art (`docs/art-packs/PART-12.md`)
 - Section F redesigns first: roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter.

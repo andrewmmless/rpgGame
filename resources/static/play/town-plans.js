@@ -133,9 +133,15 @@ function drawTownPlan(scene,node,base){
 
   // streets with a kerb; paveTown lays the painted stone over whatever is drawn on _townG
   const under=scene.add.graphics({x:X,y:Y}).setDepth(2.9),g=scene.add.graphics({x:X,y:Y}).setDepth(3);scene._townG=g;
+  // a soft verge, so paving fades into the grass instead of stopping at a ruled line
+  for(const [out,a] of [[30,.12],[22,.18],[14,.28]]){under.fillStyle(st.kerb,a);for(const [x,y,w,h] of plan.streets)under.fillRoundedRect(x-out,y-out,w+out*2,h+out*2,out+8);}
   under.fillStyle(st.kerb);for(const [x,y,w,h] of plan.streets)under.fillRect(x-7,y-7,w+14,h+14);
   under.fillStyle(st.yard);for(const [x,y,w,h] of plan.yards)under.fillRoundedRect(x,y,w,h,40);
   g.fillStyle(st.ground);for(const r of plan.streets)g.fillRect(...r);
+  // ragged edges: uneven stones reaching into the verge (seeded, so a town looks the same every visit)
+  {const rag=new Phaser.Math.RandomDataGenerator(['kerb-'+node.id]);
+    const stone=(x,y)=>g.fillRect(x-rag.between(8,16),y-rag.between(6,12),rag.between(18,30),rag.between(12,22));
+    for(const [x,y,w,h] of plan.streets){for(let i=0;i<w;i+=rag.between(20,34)){stone(x+i,y);stone(x+i,y+h);}for(let i=0;i<h;i+=rag.between(20,34)){stone(x,y+i);stone(x+w,y+i);}}}
 
   // front walls are painted segments; side walls are the wall's top seen from above, broken up by towers
   const TH=300,TW=TH*ART_FILES[st.tower].w/ART_FILES[st.tower].h,wf=ART_FILES[st.wall];

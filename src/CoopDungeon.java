@@ -59,6 +59,7 @@ public class CoopDungeon {
             Set<String> flags=original.claimed();Set<String> clears=original.cleared();
             if(syncedLevel>0&&syncedLevel<original.player().level()){
                 flags=new HashSet<>();clears=Set.of();
+                for(String f:original.claimed())if(f.startsWith(Kingdoms.ORIGIN))flags.add(f); // the homeland stays: it names the techniques
                 for(CharacterBuild.Attribute a:CharacterBuild.Attribute.values())CharacterBuild.put(flags,a.name(),CharacterBuild.value(original.claimed(),a.name())*(syncedLevel-1)/Math.max(1,original.player().level()-1));
             }
             p.configureBuild(flags,clears);p.setHealth(health);p.setResource(resource);p.setPotions(potions);int weapon=0,armour=0;

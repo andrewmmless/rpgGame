@@ -9,7 +9,7 @@ class DungeonScene extends Phaser.Scene{
   preload(){
     kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
-    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow','ui-flow-pips']);
+    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type,m.home)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow','ui-flow-pips']);
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){
@@ -36,7 +36,7 @@ class DungeonScene extends Phaser.Scene{
     if(this.scene.isActive())this.refresh();
   }
   refresh(){
-    if(!party.joined){this.scene.start('town');return;}
+    if(!party.joined){homeScene(this);return;}
     this.registry.set('dsig','');this.scene.restart();
   }
   create(){
@@ -76,7 +76,7 @@ class DungeonScene extends Phaser.Scene{
     const GY=this.GY,sv=this.registry.get('side')||{x:150,y:GY,vy:0};
     const px=Math.abs(sv.x-280)<80?100:280;
     (party.members||[]).forEach((m,i)=>{
-      const x=m.you?sv.x:px,y=m.you?sv.y:GY,h=(heroArt(this,x,y,60,m.type,0)||this.add.image(x,y,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96)).setDepth(10);
+      const x=m.you?sv.x:px,y=m.you?sv.y:GY,h=(heroArt(this,x,y,60,m.type,0,m.home)||this.add.image(x,y,'kd',heroFrame(m.type)).setOrigin(.5,1).setDisplaySize(96,96)).setDepth(10);
       if(m.you){this.meSprite=h;this.sv=sv;this.meFoot=0;}else if(!h.artIdle)this.tweens.add({targets:h,scaleY:h.scaleY*1.04,yoyo:true,repeat:-1,duration:600+i*150}); // painted heroes animate themselves
       const tag=this.add.text(0,0,m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.ready?' ✓':''),{fontFamily:'Georgia',fontSize:'13px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(11);
       const bar=this.add.rectangle(0,0,74,7,0x000000,.7).setStrokeStyle(1,0xf3e6d3).setDepth(11),fill=this.add.rectangle(0,0,72,5,m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a).setOrigin(0,.5).setDepth(12);
@@ -339,7 +339,7 @@ class DungeonScene extends Phaser.Scene{
         }catch(e){
           flash(e.message+' Review the reward in your pack.');
           this.registry.set('packSel',rewardId);
-          this.registry.set('packFrom','town');
+          this.registry.set('packFrom','map');
           destination='pack';
         }
       }
@@ -412,7 +412,7 @@ class DungeonScene extends Phaser.Scene{
     this.add.text(W/2,210,'Party code',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85'}).setOrigin(.5);
     this.add.text(W/2,252,String(party.id).toUpperCase(),{fontFamily:'monospace',fontSize:'54px',color:'#ffd24a',stroke:'#000',strokeThickness:6}).setOrigin(.5);
     this.add.text(W/2,310,party.missionName||'',{fontFamily:'Georgia',fontSize:'22px',color:'#f3e6d3'}).setOrigin(.5);
-    (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
+    (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type,m.home);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
     const pan=$('panel'),ready=(party.members||[]).length===2;
     pan.innerHTML='<div><p>Fight together in real time. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#4a3320">Leave party</button></div>';
@@ -456,7 +456,7 @@ class DungeonScene extends Phaser.Scene{
         if(!p.joined){
           const saved=await api('/api/game');
           if(!current())return;
-          party=p;game=saved;this.scene.start('town');return;
+          party=p;game=saved;homeScene(this);return;
         }
         party=p;if(sig()!==start)this.scene.restart();
       }catch(e){/* Retry at the next poll. */}finally{pending=false;}

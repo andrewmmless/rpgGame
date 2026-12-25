@@ -239,7 +239,7 @@ class LiveFight{
     {const ph=game.enemy?.phase||'';if(this.phase!==undefined&&ph!==this.phase&&/Desperate/.test(ph)){FX.banner(game.enemy.name,'Desperate phase: it hits harder and faster. Watch the rings.');s.cameras.main.shake(260,.012);s.cameras.main.flash(260,255,90,60);}this.phase=ph;}
     {const low=game.player.health>0&&game.player.health<=game.player.maxHealth*.3;
       if(!this.vig){const c=s.cameras.main;const g=s.add.rectangle(c.width/2,c.height/2,c.width,c.height,0xb01810,1).setScrollFactor(0).setDepth(80);this.vig=g.setVisible(false);s.events.once('shutdown',()=>{this.vig=null;});}
-      this.vig.setVisible(low&&!this.over);if(low)this.vig.setAlpha(.14+.08*Math.sin(now/220));}
+      this.vig.setVisible(low&&!this.over);if(low)this.vig.setAlpha(.22+.12*Math.sin(now/220));}
     // Ask the server to resolve a strike just after it lands, and check in now and then.
     if(!this.busy&&(now>=this.tickAt||now-this.lastSend>1200)){this.tickAt=now+700;this.send('tick');}
   }

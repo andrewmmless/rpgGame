@@ -2,6 +2,18 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Fixed the queued snags, first load-time step, plans
+- **By:** Claude Code
+- Co-op and other players on the map are drawn as their own kingdom; a scaled-down partner keeps their technique names.
+- Leaving or finishing co-op returns to the walk-in map, not the old town screen.
+- Paving: no more grid lines, and uneven edges instead of ruled ones. The Eel Weir uses the timber dock, not a Nine Peaks
+  boathouse. The low-health pulse is stronger.
+- The rejected fight press is a swing sent a moment early; the game already handles it, so nothing changed.
+- Entering the game is about 1 s faster on a first visit in a throttled browser. Return visits are unchanged.
+- Plans written: the continent (`docs/KINGDOM_MAP.md`) and the road to the third kingdom (`docs/NEW_AREAS.md`).
+- **Checked:** full suite; in a browser, both towns, a solo fight in each kingdom and a two-player co-op with mixed kingdoms.
+  **Not checked:** a real phone, the live site, the weir and pulse on screen.
+
 ## 2026-12-25 · Combined the planning-chat notes
 - **By:** Claude Code
 - Merged `claude/wayfarer-planning-chat-save`: two lasting choices, its log entry, two open decisions and the leftover ideas.

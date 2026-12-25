@@ -6,18 +6,20 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 104
+- commits: 97
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
-- linesOfCode: 12434
-- testLines: 2650
+- linesOfCode: 12446
+- testLines: 2653
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Cleaner towns and co-op that shows both kingdoms. Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.
+- ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
 - ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
 - ****: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
@@ -102,7 +104,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-22**: Cooking at the inn. Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.
 - **2026-12-22**: Hits land at once, soft roads. A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.
 - **2026-12-22**: Part 11 art and faster loading. The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once.
-- **2026-12-22**: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - **2026-12-23**: Clearer fights and menus. The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.
 - **2026-12-24**: Cindergard and Cloud Gate are real towns. Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.
 - **2026-12-24**: Stats for every hero. A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.
@@ -120,6 +121,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `1cf31bd` 2026-12-25 Notes: combine the earlier planning chat's notes
+- `2f42cb7` 2026-12-25 Queue: speed pass is live, checks left for Andrew
+- `8f4b5f1` 2026-12-25 Notes: close the stats and speed chat
+- `a597370` 2026-12-25 Notes: history entry for the speed pass
 - `b96045c` 2026-12-25 Fewer database trips per command; no road signs in duels; touch wording in co-op help
 - `904a8e0` 2026-12-24 Notes: history entry for the stats screen
 - `ee514b4` 2026-12-24 Stats screen: time played and fight records per hero
@@ -127,6 +132,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `455eae6` 2026-12-24 Notes: close the town chat, save open questions
 - `8cd7a1c` 2026-12-24 Notes: history entry for the new towns
 - `5c0227d` 2026-12-24 Rebuild the capital and Cloud Gate as real towns
+- `35776da` 2026-12-23 Notes: save the earlier planning chat (open decisions, may-be-done items, lasting choices)
 - `3f80b24` 2026-12-24 Merge the push-without-asking rule
 - `468de3c` 2026-12-24 Notes: update the standard section from the brain's template
 - `76766c0` 2026-12-23 Notes: browser-check fixes sent live
@@ -178,12 +184,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `2d82133` 2026-12-22 Combat feel: no dropped strikes
 - `deae201` 2026-12-21 Restyle Wayfarer Part 11 art and terrain
 - `c252cae` 2026-12-22 History: real hash
-- `6f11814` 2026-12-22 History: big towns, calmer ground, Nine Peaks classes
-- `dd42249` 2026-12-22 Overworld towns at walk-in size again; calmer ground
-- `6897797` 2026-12-21 Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body
-- `b3775c2` 2026-12-21 Each kingdom names its classes: Swordsman, Taoist, Monk, Assassin in the Nine Peaks
-- `fe1cb88` 2026-12-21 Handoff 2: items 6, 11 and 14 closed; shore redo asked in Part 11
-- `48d5532` 2026-12-21 Co-op: a partner who stays is never punished when the other leaves mid-fight
 - `f4827a7` 2026-12-21 Handoff for the next Opus pass: all open problems
 - `d29159a` 2026-12-21 Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion
 - `4409547` 2026-12-21 Part 10: painted ground, decals and scenery wired in; A-E registered; handoff
@@ -218,9 +218,3 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `7107b45` 2026-12-21 March borders: blend sheet underlay fades into the neighbouring ground
 - `8d757ec` 2026-12-21 World atlas: landmark icons and fog of war; handoff
 - `bba5722` 2026-12-21 Bridge landmark: moves to nearest open cell and stays walkable
-- `a65102d` 2026-12-21 Charm and natal effects, charm icons, natal blade beside hero, horse placement
-- `2fd5ba7` 2026-12-21 Villagers react to realm and rank; three-slot equipment row
-- `ec9630d` 2026-12-21 Late class techniques at level 25; natal weapon excluded from loot test
-- `fa1a4c8` 2026-12-21 Natal weapon: bonds at level 10 and grows with the hero
-- `2e92277` 2026-12-21 Realm and rank aura under the hero on the area map; handoff
-- `8769d22` 2026-12-21 Charm slot: boss drops, equip, backpack slot, test

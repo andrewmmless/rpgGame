@@ -11,7 +11,7 @@ class CoopLive{
     const txt=(size,color)=>({fontFamily:UFONT,fontSize:size+'px',fontStyle:'bold',color,stroke:'#000',strokeThickness:5});
     // partners
     this.heroes=party.members.map((m,i)=>{
-      const x=m.you?sv.x:(sv.x<240?300:130),img=heroImg(s,x,(m.you?sv.y:GY)-COOP_HS/2,COOP_HS,m.type).setDepth(10);
+      const x=m.you?sv.x:(sv.x<240?300:130),img=heroImg(s,x,(m.you?sv.y:GY)-COOP_HS/2,COOP_HS,m.type,m.home).setDepth(10);
       img.stance='side';img.rest&&img.rest();img.noWalk=!m.you;
       const tag=s.add.text(0,0,'',txt(13,'#fff')).setOrigin(.5,1).setDepth(11),bg=s.add.rectangle(0,0,74,7,0x000000,.7).setStrokeStyle(1,0xf3e6d3).setDepth(11),
         bar=s.add.rectangle(0,0,72,5,0x4f8f4a).setOrigin(0,.5).setDepth(12),mark=s.add.text(0,0,'',txt(12,'#9ad8ff')).setOrigin(.5,1).setDepth(11);

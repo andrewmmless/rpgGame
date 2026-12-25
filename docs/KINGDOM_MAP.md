@@ -2,6 +2,43 @@
 
 Design document for the overworld. The big map and walk-in towns are built (2026-12-22); treat the rest as ideas, and check the code first. It keeps every place already in the game (Cindergard, Whispering Woods, Stonefang Caves, Forgotten Ruins, Dragon's Spire, Hearthglen, Stonefang Camp, Lanternfall, Ashwatch, Saltreach, plus the gathering grounds) and adds the towns, roads and geography a real kingdom would have. Coordinates are in **tiles** (48 px each at current scale) on a proposed **360 x 260 tile** map (about 17,000 x 12,500 px), roughly 25 times today's 38 x 30 map. North is up.
 
+## Plan: one believable continent (Andrew asked 2026-12-25; not built, waiting for approval)
+
+Andrew: a real continent, big mountains on the edges, water and so on, like a real world. This section covers the whole
+world and wins over the rest of this file where they disagree.
+
+**Today:** the walkable world is a 760 x 285 cell rectangle (`core.js`). It just stops at its edges. Water is scattered
+ponds, there are no rivers, and the Nine Peaks regions are north-to-south stripes. The atlas picture has a coast and a
+river that the walkable world does not.
+
+**Shape**
+- **North:** one unbroken mountain wall: the Stonefang Range, rising into the Sect Peaks and Heaven's Ridge.
+- **East:** the highest peaks, then a sea of cloud. The future Gate Lands lie beyond.
+- **West and south:** open sea, with cliffs, beaches and the two harbours (Saltreach, Gull Harbour).
+- **The middle:** the Wayfarers' March is a low saddle between two mountain spurs, which is why it is the border.
+- **The Wilds (kingdom 3):** beyond a northern pass, where forest turns to taiga. The map grows northward when it is built.
+
+**Rules that make it read as real**
+1. Water flows from mountains to the sea. The Cinder River runs from the north-east past the capital to the south-west;
+   the Jade River runs from the Sect Peaks south. No river starts or ends on open ground.
+2. Height sets the ground: coast, farmland, forest, foothills, bare rock, snow. North and high is cold.
+3. Region borders follow ridges and rivers, never straight lines.
+4. Roads follow valleys, cross rivers at bridges and get through mountains only at passes.
+5. Every town has a reason: a harbour, a crossing, a pass, a mine or farmland.
+
+**Build order** (each step ships on its own and can be undone)
+1. **Edges:** sea to the west and south, mountains to the north and east. No town or road moves.
+2. **Two rivers** with bridges at road crossings (`bridge-stone-long-v2`, `bridge-wood-plank-v2`).
+3. **Natural borders:** foothills and passes replace the stripes.
+4. **Atlas redrawn** from the same data as the walkable world, so the two match.
+5. **Room for the Wilds.**
+
+**Must hold after every step:** every door, person, find and road is still reachable for both kingdoms; a saved hero never
+wakes up inside water or rock; phone speed does not get worse.
+
+**Art needed:** large mountain pieces (several shapes, snowy and bare) and sea cliffs. Check `docs/art-packs/` first; most
+likely a new section for ChatGPT.
+
 ## Geography
 - **The Ember Basin** (centre): a broad river valley around the capital, rich farmland, the oldest roads. The **Cinder River** runs from the mountains in the north-east down through the capital to the sea in the south-west.
 - **The Stonefang Range** (north and east): mountain wall, mines, passes. The **Spire** is its tallest peak in the far north-east, the Ash comes from there.
