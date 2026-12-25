@@ -1001,6 +1001,14 @@
         "world"
       ],
       "text": "Four treasures to earn, each changing one thing about how you play: potions that restore resource, a head start on breaking, healing after wins, or more coins. Carry one at a time."
+    },
+    {
+      "title": "Journal points to the new things",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The Journal now suggests a treasure you have nearly earned, or a cleared road to walk again. Long button text on phones no longer spills out."
     }
   ],
   "next": [

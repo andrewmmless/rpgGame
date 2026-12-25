@@ -74,6 +74,11 @@ function horizons(){
   else if(cave)add('finish','A secret',cave.name+' · level '+cave.level,'A hidden cave off '+cave.route+'.',gate);
   else if(side&&vid(side.village))add('finish','A story nearby',side.title,side.giver+' in '+side.village+'.','velder',vid(side.village),'V_'+vid(side.village));
   else add('finish','Wander',peaks?'Look for what the valley hides':'Look for what the roads hide','Glints and landmarks off the paths hold finds and stories.','gate');
+  // old ground with new reasons: a treasure nearly earned, else a cleared road not yet walked twice. These open their own screen.
+  const near=(game.relics||[]).filter(x=>!x.owned&&x.have*2>=x.need).sort((a,b)=>b.have/b.need-a.have/a.need)[0];
+  const again=(game.circuit||[]).filter(x=>!x.done&&(x.kingdom==='ninepeaks')===peaks).sort((a,b)=>b.index-a.index)[0];
+  if(near)out.push({id:'relic',kind:'Nearly earned',label:near.name+' '+near.have+'/'+near.need,detail:near.source+'. '+near.effect,screen:'relics',town:home,place:'gate',node});
+  else if(again)out.push({id:'circuit',kind:'Walk it again',label:again.name+' · Second Circuit',detail:again.twist+'. '+again.text+' +'+again.bonus+' coins.',screen:'circuit',town:home,place:'gate',node});
   if(game.treasureMap)out.push({id:'dig',kind:'Treasure map',label:'Something is buried',detail:(window.wfPlaces||{})[game.treasureMap]||'Open the world map and look about.',clue:true,town:home,place:'gate',node});
   return out;
 }

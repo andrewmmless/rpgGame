@@ -359,7 +359,7 @@ const SCREENS={
       const list=horizons(),pin=pinned()||'story';
       if(list.length)h='<h2>Journal · What’s worth doing</h2><p>Pick one to be guided there, or ignore them and wander.</p>';
       list.forEach((quest,i)=>{h+=BTN('j-h'+i,(quest.id===pin?'◆ ':'')+quest.kind+': '+quest.label,{desc:shortLine(quest.detail||quest.label,140)});
-        binds.push(['j-h'+i,()=>{if(quest.clue){flash(quest.detail);return;}pinHorizon(quest.id);scene.game.events.emit('uiClose');guideTo(scene,quest);}]);});
+        binds.push(['j-h'+i,()=>{if(quest.screen){showScreen(scene,quest.screen);return;}if(quest.clue){flash(quest.detail);return;}pinHorizon(quest.id);scene.game.events.emit('uiClose');guideTo(scene,quest);}]);});
     }
     qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
       h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});

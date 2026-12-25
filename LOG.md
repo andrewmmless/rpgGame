@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Journal points to the new things
+- **By:** Claude Code
+- Journal horizons: a nearly earned named treasure, else a cleared road not yet walked twice; each opens its screen.
+- Fix: phone menu buttons grow to fit long labels.
+- **Checked:** emulated phone, Nine Peaks hero. On `main`, not yet on `rework`.
+
 ## 2026-12-25 · Named treasures
 - **By:** Claude Code
 - **Named treasures** (`docs/NEW_AREAS.md` 53): command `wear`, screen under Adventure tools, progress counted from foe families and Second Circuit roads.
