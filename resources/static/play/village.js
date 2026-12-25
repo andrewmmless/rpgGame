@@ -72,7 +72,7 @@ class VillageScene extends TownScene{
   showPanel(id){
     if(typeof id!=='string'||!['vinn','vshop','velder','vgate','vtasks','vtreasury','vyard'].includes(id))return super.showPanel(id);
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN',V=this.V;
-    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#2c3d31"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${esc(t)} <small style="font-weight:normal;opacity:.7">· ${esc(who)}</small></h2><p>${esc(line)}</p>`;
     let html='',binds=[];
     if(this.vid==='cloudgate'&&this.peaksPanel(id,b,head,town))return;

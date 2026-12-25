@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 98,
+    "commits": 99,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -21,6 +21,14 @@
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "A green look for a wider world",
+      "commit": "HEAD",
+      "tags": [
+        "interface"
+      ],
+      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read."
+    },
     {
       "title": "Big towns and calmer ground on the map",
       "commit": "dd42249",
@@ -1330,6 +1338,11 @@
       "hash": "60d7b72",
       "date": "2026-12-25",
       "subject": "Fix queued snags, first load-time step, and plans for the map and third kingdom"
+    },
+    {
+      "hash": "92efa67",
+      "date": "2026-12-25",
+      "subject": "History: name the commit"
     }
   ]
 }

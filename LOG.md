@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Green theme
+- **By:** Claude Code
+- Menus, dialogs, header, title and tab icon moved from Cindergard orange to muted pine on a dark base with soft white
+  text. Painted art, health bars and danger colours are unchanged. Story text on the parchment is now dark ink.
+- **Checked:** full suite; title, opening, town panel and settings in a browser. Not checked on a real phone.
+
 ## 2026-12-25 · Fixed the queued snags, first load-time step, plans
 - **By:** Claude Code
 - Co-op and other players on the map are drawn as their own kingdom; a scaled-down partner keeps their technique names.

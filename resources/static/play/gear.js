@@ -202,27 +202,27 @@ class PackScene extends Phaser.Scene{
   create(){
     FX.enter(this,'pack');
     this.add.rectangle(W/2,H/2,CW,H,0x1d1714);
-    this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#f3e6d3'});
+    this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#eef2ea'});
     const p=game.player;
-    this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/30 items`,{fontFamily:'Georgia',fontSize:'18px',color:'#e8a35a'}).setOrigin(1,0);
+    this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/30 items`,{fontFamily:'Georgia',fontSize:'18px',color:'#8fbf9f'}).setOrigin(1,0);
     const inv=[...game.inventory].sort((a,b)=>['LEGENDARY','EPIC','RARE','COMMON'].indexOf(a.item.rarity)-['LEGENDARY','EPIC','RARE','COMMON'].indexOf(b.item.rarity)||b.item.power-a.item.power);
     let sel=inv.find(r=>r.item.id===this.registry.get('packSel'))||inv.find(r=>r.equipped)||inv[0];
     this.sel=sel;
     // equipped slots
     ['WEAPON','ARMOUR','CHARM'].forEach((slot,i)=>{
       const row=game.inventory.find(r=>r.equipped&&r.item.slot===slot),x=12+i*146,y=62;
-      this.add.rectangle(x,y,138,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+      this.add.rectangle(x,y,138,92,0x2a211c).setOrigin(0).setStrokeStyle(2,0x4a6b57);
       this.add.text(x+8,y+4,prettyName(slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'});
-      if(row){this.add.rectangle(x+36,y+46,56,56,0x14100e).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+36,y+46,48,row.item);
+      if(row){this.add.rectangle(x+36,y+46,56,56,0x0d110f).setStrokeStyle(3,rarityNum(row.item.rarity));gearImg(this,x+36,y+46,48,row.item);
         this.add.text(x+68,y+22,row.item.name,{fontFamily:'Georgia',fontSize:'13px',color:RARITY_COL[row.item.rarity]||'#fff',wordWrap:{width:68}});
-        this.add.text(x+68,y+70,'+'+row.item.power+' '+(slot==='WEAPON'?'atk':slot==='CHARM'?'atk/def':'def'),{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3'});}
+        this.add.text(x+68,y+70,'+'+row.item.power+' '+(slot==='WEAPON'?'atk':slot==='CHARM'?'atk/def':'def'),{fontFamily:'Georgia',fontSize:'12px',color:'#eef2ea'});}
       else this.add.text(x+12,y+44,'Nothing',{fontFamily:'Georgia',fontSize:'14px',color:'#776a5a'});
     });
     // grid
     const cols=6,step=92,gx=24,gy=176;this.tiles=[];
     inv.forEach((r,i)=>{
       const x=gx+(i%cols)*step,y=gy+Math.floor(i/cols)*step,isSel=sel&&r.item.id===sel.item.id;
-      const box=this.add.rectangle(x,y,84,84,isSel?0x4a3320:0x2a211c).setOrigin(0).setStrokeStyle(isSel?4:3,isSel?0xffffff:rarityNum(r.item.rarity)).setInteractive({useHandCursor:true});
+      const box=this.add.rectangle(x,y,84,84,isSel?0x2c3d31:0x2a211c).setOrigin(0).setStrokeStyle(isSel?4:3,isSel?0xffffff:rarityNum(r.item.rarity)).setInteractive({useHandCursor:true});
       gearImg(this,x+42,y+40,60,r.item);
       this.add.text(x+4,y+68,'+'+r.item.power,{fontFamily:'Georgia',fontSize:'12px',color:'#fff',stroke:'#000',strokeThickness:3});
       if(r.equipped)this.add.text(x+80,y+4,'E',{fontFamily:'Georgia',fontSize:'13px',color:'#7bff9a',stroke:'#000',strokeThickness:3}).setOrigin(1,0);
@@ -231,19 +231,19 @@ class PackScene extends Phaser.Scene{
     });
     if(!inv.length)this.add.text(24,190,'Your pack is empty. Find gear on expeditions, buy at the forge, or open a milestone chest.',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',wordWrap:{width:560}});
     // detail column
-    const dx=610;this.add.rectangle(dx,62,266,H-86,0x2a211c).setOrigin(0).setStrokeStyle(2,0x6b4f3a);
+    const dx=610;this.add.rectangle(dx,62,266,H-86,0x2a211c).setOrigin(0).setStrokeStyle(2,0x4a6b57);
     if(sel){
       const i=sel.item,cur=game.inventory.find(r=>r.equipped&&r.item.slot===i.slot),stat=i.slot==='WEAPON'?'attack':i.slot==='CHARM'?'power':'armour',delta=i.power-(cur?.item.power||0);
-      this.add.rectangle(dx+133,130,120,120,0x14100e).setStrokeStyle(4,rarityNum(i.rarity));gearImg(this,dx+133,130,100,i);
+      this.add.rectangle(dx+133,130,120,120,0x0d110f).setStrokeStyle(4,rarityNum(i.rarity));gearImg(this,dx+133,130,100,i);
       this.add.text(dx+133,200,prettyName(i.rarity)+' · '+prettyName(i.slot),{fontFamily:'Georgia',fontSize:'13px',color:'#a99a85'}).setOrigin(.5,0);
       this.add.text(dx+133,222,i.name,{fontFamily:'Georgia',fontSize:'21px',color:RARITY_COL[i.rarity]||'#fff',align:'center',wordWrap:{width:240}}).setOrigin(.5,0);
-      this.add.text(dx+16,290,`+${i.power} ${stat}\nFound at level ${i.level} · Upgrade ${i.upgrades}/5`,{fontFamily:'Georgia',fontSize:'16px',color:'#f3e6d3'});
-      this.add.text(dx+16,340,sel.equipped?'Currently equipped':(delta>0?'+':'')+delta+' '+stat+(cur?' vs '+cur.item.name:' if equipped'),{fontFamily:'Georgia',fontSize:'15px',color:sel.equipped?'#a99a85':delta>0?'#7bff9a':delta<0?'#ff8a7a':'#f3e6d3',wordWrap:{width:236}});
+      this.add.text(dx+16,290,`+${i.power} ${stat}\nFound at level ${i.level} · Upgrade ${i.upgrades}/5`,{fontFamily:'Georgia',fontSize:'16px',color:'#eef2ea'});
+      this.add.text(dx+16,340,sel.equipped?'Currently equipped':(delta>0?'+':'')+delta+' '+stat+(cur?' vs '+cur.item.name:' if equipped'),{fontFamily:'Georgia',fontSize:'15px',color:sel.equipped?'#a99a85':delta>0?'#7bff9a':delta<0?'#ff8a7a':'#eef2ea',wordWrap:{width:236}});
       this.add.text(dx+16,392,(i.attribute&&i.attribute!=='NONE'?prettyName(i.attribute)+': ':'')+(sel.attributeDescription||'No special attribute.'),{fontFamily:'Georgia',fontSize:'14px',color:'#d9c9b0',wordWrap:{width:236}});
     }
     // buttons
     const pan=$('panel'),town=game.mode==='TOWN';
-    const b=(id,label,dis,prim=false)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const b=(id,label,dis,prim=false)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#2c3d31"'}>${label}</button> `;
     let html='';
     if(sel){
       const i=sel.item,stat=i.slot==='WEAPON'?'attack':i.slot==='CHARM'?'power':'armour',confirm=this.sellConfirm===i.id;

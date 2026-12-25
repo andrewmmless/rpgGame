@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 98
+- commits: 99
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
@@ -18,6 +18,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
+- ****: A green look for a wider world. Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.
 - ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
 - ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
 - ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
@@ -121,6 +122,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `92efa67` 2026-12-25 History: name the commit
 - `60d7b72` 2026-12-25 Fix queued snags, first load-time step, and plans for the map and third kingdom
 - `1cf31bd` 2026-12-25 Notes: combine the earlier planning chat's notes
 - `2f42cb7` 2026-12-25 Queue: speed pass is live, checks left for Andrew

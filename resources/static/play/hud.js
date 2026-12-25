@@ -70,10 +70,10 @@ class Hud{
         const parts=[fr];
         if(icon&&artReady(s,icon))parts.push(s.add.image(x+sw/2,y0+sh/2,artKey(icon),fi!==undefined?+fi:undefined).setDisplaySize(30,30));
         else{
-          parts.push(s.add.text(x+sw/2,y0+sh/2,t.base.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(),{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffd98a',stroke:'#000',strokeThickness:4}).setOrigin(.5)); // no icon yet: the initials, never an empty frame
+          parts.push(s.add.text(x+sw/2,y0+sh/2,t.base.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(),{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#d9e8cf',stroke:'#000',strokeThickness:4}).setOrigin(.5)); // no icon yet: the initials, never an empty frame
         }
-        const lab=s.add.text(x+sw/2,y0+sh+2,t.base+(()=>{const a=(game.abilities||[]).find(x=>x.name===t.base);return a&&a.flowCost?' '+'◆'.repeat(a.flowCost):'';})(),{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#f3e6d3',stroke:'#000',strokeThickness:3,align:'center',wordWrap:{width:sw+gap-2,useAdvancedWrap:true},maxLines:2}).setOrigin(.5,0).setLineSpacing(-3);
-        const badge=t.key?[s.add.circle(x+9,y0+9,8,0x1c120c).setStrokeStyle(1.5,0xd9a441),s.add.text(x+9,y0+9,t.key,{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#ffe9b0'}).setOrigin(.5)]:[];
+        const lab=s.add.text(x+sw/2,y0+sh+2,t.base+(()=>{const a=(game.abilities||[]).find(x=>x.name===t.base);return a&&a.flowCost?' '+'◆'.repeat(a.flowCost):'';})(),{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#eef2ea',stroke:'#000',strokeThickness:3,align:'center',wordWrap:{width:sw+gap-2,useAdvancedWrap:true},maxLines:2}).setOrigin(.5,0).setLineSpacing(-3);
+        const badge=t.key?[s.add.circle(x+9,y0+9,8,0x1c120c).setStrokeStyle(1.5,0x9fc7a8),s.add.text(x+9,y0+9,t.key,{fontFamily:UFONT,fontSize:'11px',fontStyle:'bold',color:'#ffe9b0'}).setOrigin(.5)]:[];
         const dim=s.add.rectangle(x+sw/2,y0+sh/2,sw-8,sh-8,0x000000,.55).setVisible(false),cdT=s.add.text(x+sw/2,y0+sh/2,'',{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
         const z=s.add.zone(x,y0,sw,sh+14).setOrigin(0).setInteractive({useHandCursor:true});z.on('pointerdown',()=>s.choose(t.i));
         this.tb.add(parts.concat([lab],badge,[dim,cdT,z]));this.cds.push({dim,cdT,t});});
@@ -92,7 +92,7 @@ class Hud{
     this.hpT.setText(pl.health+' / '+pl.maxHealth);this.rsT.setText(pl.maxResource?pl.resource+' / '+pl.maxResource:'');
     this.lvT.setText('Lv '+pl.level);this.potT.setText(String(pl.potions));this.potI.setAlpha(pl.potions?1:.35);this.coinT.setText(String(pl.coins));
     {const X=this.X,Y=this.Y,y=Y+Hud.F.h*this.k+6,w=140,r=pl.nextXp?Math.min(1,pl.xp/pl.nextXp):1,a=game.ascension;
-      this.xpG.clear().fillStyle(0x0b0710,1).fillRoundedRect(X+84,y,w,8,4).fillStyle(a&&a.atWall?0xb08cff:0xe0b04a,1).fillRoundedRect(X+85,y+1,Math.max(0,(w-2)*(a&&a.atWall?Math.min(1,a.insight/Math.max(1,a.need)):r)),6,3);
+      this.xpG.clear().fillStyle(0x080c0a,1).fillRoundedRect(X+84,y,w,8,4).fillStyle(a&&a.atWall?0xb08cff:0xe0b04a,1).fillRoundedRect(X+85,y+1,Math.max(0,(w-2)*(a&&a.atWall?Math.min(1,a.insight/Math.max(1,a.need)):r)),6,3);
       this.xpT.setText(a&&a.atWall?'Insight '+a.insight+'/'+a.need:'XP '+pl.xp+'/'+pl.nextXp).setPosition(X+84+w+6,y-3);}
     const hp=heroPortrait(),want2=this.por&&this.por.texture.key!==artKey(hp);
     if(want2&&artOk(hp)&&!this.porWait){this.porWait=true;artLoad(this.s,hp,()=>{this.porWait=false;if(this.por)this.por.setTexture(artKey(hp)).setDisplaySize(Hud.F.por[2]*2*this.k,Hud.F.por[2]*2*this.k);});}

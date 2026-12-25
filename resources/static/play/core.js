@@ -94,7 +94,7 @@ function tipOnce(scene,id,text,pos){
   try{localStorage.setItem(key,'1');}catch(e){}scene.tipBusy=true;
   const x=pos?pos.x:W/2,y=pos?pos.y:120,wrap=Math.min(520,text.length*9);
   const tx=scene.add.text(x,y,text,{fontFamily:UFONT,fontSize:'16px',color:'#ffe9b0',align:'center',wordWrap:{width:wrap}}).setOrigin(.5).setDepth(951),
-    box=scene.add.rectangle(x,y,tx.width+32,tx.height+22,0x1f1826,.94).setStrokeStyle(2,0xe8c060).setDepth(950);
+    box=scene.add.rectangle(x,y,tx.width+32,tx.height+22,0x151d19,.94).setStrokeStyle(2,0xe8c060).setDepth(950);
   if(pos&&pos.fixed){box.setScrollFactor(0);tx.setScrollFactor(0);}
   box.setAlpha(0);tx.setAlpha(0);
   scene.tweens.add({targets:[box,tx],alpha:1,duration:300});

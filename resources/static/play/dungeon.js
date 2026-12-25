@@ -151,7 +151,7 @@ class DungeonScene extends Phaser.Scene{
     this.add.rectangle(W/2,H-96,W-40,82,0x14100e,.85).setStrokeStyle(2,0x6b4f3a).setDepth(20);
     this.add.text(W/2,H-96,(e&&e.intent&&st!=='CHOICE'?'▶ '+e.intent+'\n':'')+lines.join('\n'),{fontFamily:'Georgia',fontSize:'13px',color:'#f3e6d3',wordWrap:{width:W-70},align:'center'}).setOrigin(.5).setDepth(21);
     // panel
-    const pan=$('panel'),waiting=me&&me.ready,B=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const pan=$('panel'),waiting=me&&me.ready,B=(id,label,dis,prim)=>`<button id="${id}" ${dis?'disabled':''} ${prim?'':'style="background:#2c3d31"'}>${label}</button> `;
     let html='';
     if(st==='BATTLE'||st==='HAZARD'){
       const hz=st==='HAZARD';
@@ -415,7 +415,7 @@ class DungeonScene extends Phaser.Scene{
     (party.members||[]).forEach((m,i)=>{heroImg(this,W/2-70+i*140,430,100,m.type,m.home);this.add.text(W/2-70+i*140,490,m.name+' · Lv '+m.level,{fontFamily:'Georgia',fontSize:'15px',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     if((party.members||[]).length<2)this.add.text(W/2+70,430,'Waiting for\nyour partner…',{fontFamily:'Georgia',fontSize:'18px',color:'#a99a85',align:'center'}).setOrigin(.5);
     const pan=$('panel'),ready=(party.members||[]).length===2;
-    pan.innerHTML='<div><p>Fight together in real time. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#4a3320">Leave party</button></div>';
+    pan.innerHTML='<div><p>Fight together in real time. Try having one of you attack while the other protects or heals.</p>'+(party.host?`<button id="d-start" ${ready?'':'disabled'}>Start the dungeon →</button> `:'<p>Waiting for the host to start.</p>')+'<button id="d-copy">Copy party code</button><button id="d-leave" style="background:#2c3d31">Leave party</button></div>';
     $('d-copy').onclick=async()=>{
       const code=String(party.id).toUpperCase();
       try{await navigator.clipboard.writeText(code);flash('Party code copied.');}

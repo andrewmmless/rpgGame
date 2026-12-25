@@ -143,7 +143,7 @@ class CoopLive{
     if(task)html+=b('c-obj',task+' (E)',6,o?.help||d?.taskHelp||'Work on the task through the next strike.');
     if(!hz&&party.duoUnlocked)html+=b('c-rally','Rally',null,'Heal both partners and restore resource. Once per run.');
     this.abil.forEach((a,i)=>{html+=b('c-ab-'+i,a.name,7+i<=9?7+i:null,a.cost?'Costs '+a.cost+' resource.':'');});
-    html+='<button id="c-leave" style="background:#4a3320">Leave party</button>';
+    html+='<button id="c-leave" style="background:#2c3d31">Leave party</button>';
     $('panel').innerHTML='<div>'+html+'</div>';
     const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
     on('c-def',()=>this.stance('defend'));on('c-pro',()=>this.stance('protect'));on('c-obj',()=>this.stance('objective'));

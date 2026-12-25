@@ -37,8 +37,8 @@ class OpeningScene extends Phaser.Scene{
       this.box=this.add.nineslice(W/2,H-78,artKey('ui-dialog-box'),undefined,820,140,60,60,62,40).setDepth(20);
       this.por=this.add.image(W/2-392,H-78,artKey(peaks?'portrait-elder-haneul':'portrait-captain-elin')).setDisplaySize(92,92).setOrigin(0,.5).setDepth(21).setVisible(false);
       this.who=this.add.text(W/2-372,H-146,'',{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:3}).setOrigin(0,.5).setDepth(22);
-    }else this.box=this.add.rectangle(W/2,H-70,780,92,0x14100e,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
-    this.say=this.add.text(W/2+(this.por?50:0),H-70,'',{fontFamily:UFONT,fontSize:'19px',color:'#f3e6d3',wordWrap:{width:this.por?640:740},align:'center'}).setOrigin(.5).setDepth(21);
+    }else this.box=this.add.rectangle(W/2,H-70,780,92,0x0d110f,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
+    this.say=this.add.text(W/2+(this.por?50:0),H-70,'',{fontFamily:UFONT,fontSize:'19px',color:artReady(this,'ui-dialog-box')?'#2b1d10':'#eef2ea',wordWrap:{width:this.por?640:740},align:'center'}).setOrigin(.5).setDepth(21); // dark ink on the painted parchment
     const touch=TouchPad.supported();
     this.add.text(W/2,12,touch?'Tap: continue':'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
     if(touch)this.add.text(W-16,10,'Skip ›',{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffe08a',backgroundColor:'#2b211bcc',padding:{x:12,y:6}}).setOrigin(1,0).setDepth(31).setInteractive({useHandCursor:true}).on('pointerdown',(p,x,y,ev)=>{ev.stopPropagation();this.finish(false);});
@@ -99,8 +99,8 @@ class EndingScene extends Phaser.Scene{
       const tag=this.add.text(x+(left?-30:30),y,pp[0],{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(left?1:0,.5).setAlpha(0);
       this.tweens.add({targets:[im,tag],alpha:1,delay:300+i*120,duration:500});return {y,name:pp[0],text:pp[2]};});
     this.hero=heroImg(this,W/2,H+30,54);
-    this.box=this.add.rectangle(W/2,H-40,760,64,0x14100e,.9).setStrokeStyle(2,0x8a6a3a).setDepth(20).setAlpha(0);
-    this.say=this.add.text(W/2,H-40,'',{fontFamily:UFONT,fontSize:'18px',color:'#f3e6d3',wordWrap:{width:720},align:'center'}).setOrigin(.5).setDepth(21);
+    this.box=this.add.rectangle(W/2,H-40,760,64,0x0d110f,.9).setStrokeStyle(2,0x8a6a3a).setDepth(20).setAlpha(0);
+    this.say=this.add.text(W/2,H-40,'',{fontFamily:UFONT,fontSize:'18px',color:'#eef2ea',wordWrap:{width:720},align:'center'}).setOrigin(.5).setDepth(21);
     // the walk: stop beside each pair of people, then at the throne
     const stops=[];for(let i=0;i<this.people.length;i++)stops.push({y:this.people[i].y,who:this.people[i]});
     const title=(game.player.title||'Dragonbane'),name=game.player.name||'Wayfarer';
@@ -128,7 +128,7 @@ class EndingScene extends Phaser.Scene{
     const lines=['WAYFARER','Chronicles of Cindergard','',p.name+', '+(p.rank||'')+(p.title?' · '+p.title:''),'Level '+p.level+' '+classLabel(p.type),
       helped+' side stories finished · '+(game.kills||0)+' foes defeated · '+(game.deaths||0)+' falls','','— The company —','Captain Elin Ward','Tessa Reed','Cedric Ashford','Keeper Rowan Flint','',
       '— Made with —','Java and Spring Boot','Phaser 3','Pixel art: Tiny Town and Tiny Dungeon by Kenney (CC0)','','Thank you for playing.','','The roads of Cindergard are open.','Past the sea, other kingdoms wait.'];
-    const t=this.add.text(W/2,H+20,lines.join('\n'),{fontFamily:UFONT,fontSize:'22px',color:'#f3e6d3',align:'center',lineSpacing:10}).setOrigin(.5,0);
+    const t=this.add.text(W/2,H+20,lines.join('\n'),{fontFamily:UFONT,fontSize:'22px',color:'#eef2ea',align:'center',lineSpacing:10}).setOrigin(.5,0);
     this.tweens.add({targets:t,y:H/2-t.height/2,duration:lines.length*900,ease:'Sine.easeOut'});
     this.add.text(W/2,44,'Enter or click: return to Cindergard',{fontFamily:UFONT,fontSize:'15px',color:'#c8b89a',stroke:'#000',strokeThickness:4}).setOrigin(.5,1);
     this.creditsAt=this.time.now;

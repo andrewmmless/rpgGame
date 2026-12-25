@@ -19,13 +19,13 @@ class TitleScene extends Phaser.Scene{
       [...roof,...wall].forEach((row,ry)=>row.forEach((f,rx)=>tile(x+rx,y+ry,f,2).setTint(0x8f9cc8)));});
     [[0,9],[5,9],[10,9],[14,9],[18,9]].forEach(([x,y],i)=>{tile(x,y,i%2?3:4,3).setTint(0x7a88b4);tile(x,y+1,i%2?15:16,3).setTint(0x7a88b4);});
     this.add.rectangle(W/2,H*.62,W,170,0x0a1020,.0);}
-    this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#2a1408'}).setOrigin(.5);
-    const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#ffd98a',stroke:'#7a3a12',strokeThickness:8}).setOrigin(.5);
+    this.add.text(W/2+3,133,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#0c2015'}).setOrigin(.5);
+    const ti=this.add.text(W/2,130,'WAYFARER',{fontFamily:UFONT,fontSize:'84px',fontStyle:'bold',color:'#d9e8cf',stroke:'#1f4a32',strokeThickness:8}).setOrigin(.5);
     this.tweens.add({targets:ti,y:136,yoyo:true,repeat:-1,duration:1800,ease:'Sine.easeInOut'});
-    this.add.text(W/2,200,'One world. Many kingdoms.',{fontFamily:UFONT,fontSize:'26px',color:'#f3e6d3',stroke:'#000',strokeThickness:5}).setOrigin(.5);
-    this.add.text(W/2,236,'Choose a homeland. Walk any road. Fight together.',{fontFamily:UFONT,fontSize:'16px',color:'#c9b99a',stroke:'#000',strokeThickness:4}).setOrigin(.5);
+    this.add.text(W/2,200,'One world. Many kingdoms.',{fontFamily:UFONT,fontSize:'26px',color:'#eef2ea',stroke:'#000',strokeThickness:5}).setOrigin(.5);
+    this.add.text(W/2,236,'Choose a homeland. Walk any road. Fight together.',{fontFamily:UFONT,fontSize:'16px',color:'#b4c4b8',stroke:'#000',strokeThickness:4}).setOrigin(.5);
     // The lands you can call home, side by side: no single kingdom owns the title.
-    [['Cindergard','The Holy Kingdom','#e8a35a'],['The Nine Peaks','Martial cultivation','#7fd6c4']].forEach(([n,d,c],i)=>{const x=W/2+(i?150:-150);
+    [['Cindergard','The Holy Kingdom','#8fbf9f'],['The Nine Peaks','Martial cultivation','#7fd6c4']].forEach(([n,d,c],i)=>{const x=W/2+(i?150:-150);
       this.add.text(x,282,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:c,stroke:'#000',strokeThickness:5}).setOrigin(.5);
       this.add.text(x,306,d,{fontFamily:UFONT,fontSize:'13px',color:'#e6dccb',stroke:'#000',strokeThickness:4}).setOrigin(.5);});
     this.hero=heroImg(this,W/2,H-170,96,'WARRIOR').setDepth(10).setVisible(!key);this.tweens.add({targets:this.hero,y:this.hero.y-8,yoyo:true,repeat:-1,duration:600});
@@ -57,11 +57,11 @@ class CreateScene extends Phaser.Scene{
     this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
     if(!artCover(this,'bg-two-lands',-OFFX,0,W+OFFX,H,{depth:0}))for(let x=-Math.ceil(OFFX/48)*48;x<W+OFFX;x+=48)for(let y=0;y<H;y+=48)this.add.image(x,y,'kt',0).setOrigin(0).setScale(3).setTint(0x6a5a7a);
     this.add.rectangle(W/2,H/2,CW,H,0x120a1a,.45);
-    this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#ffd98a',stroke:'#3a1a08',strokeThickness:7}).setOrigin(.5);
+    this.add.text(W/2,70,'Who will you become?',{fontFamily:UFONT,fontSize:'40px',fontStyle:'bold',color:'#d9e8cf',stroke:'#12301f',strokeThickness:7}).setOrigin(.5);
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
     this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];this.home='cindergard';
     // Homelands: where you start and which power system grows with you.
-    this.homes=[['cindergard','Cindergard','The Holy Kingdom','Knights, saints and a dragon. Story routes, bosses and gear.',0xe8a35a],
+    this.homes=[['cindergard','Cindergard','The Holy Kingdom','Knights, saints and a dragon. Story routes, bosses and gear.',0x8fbf9f],
                 ['ninepeaks','The Nine Peaks','Martial cultivation','Train through realms, break through walls, join a sect, master manuals.',0x7fd6c4]];
     this.paths={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'}};
     this.pathText={ninepeaks:{WARRIOR:'Sword qi and flying swords.',MAGE:'Talismans, seals and thunder.',CLERIC:'Iron body, palm and breath.',ROGUE:'Shadow steps, needles and poison.'}};
@@ -72,17 +72,17 @@ class CreateScene extends Phaser.Scene{
       return {id,card,t,sub,col};});
     this.classes.forEach(([k,n],i)=>{
       const x=150+i*200,y=420;this.add.ellipse(x,y+50,130,34,0x000000,.45);
-      const plate=this.add.rectangle(x,y+60,150,16,0x6b4f3a).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
+      const plate=this.add.rectangle(x,y+60,150,16,0x4a6b57).setStrokeStyle(3,0x2a1a10);this.plates.push(plate);
       const s=heroImg(this,x,y,110,k).setDepth(5).setInteractive({useHandCursor:true});s.noWalk=true;/* the bob is not walking: keep the chosen homeland picture */s.on('pointerdown',()=>{this.pick(k);});this.sprites.push(s);
       this.classNames=this.classNames||[];this.classNames[i]=this.add.text(x,y+86,n,{fontFamily:UFONT,fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5);
     });
-    this.glow=this.add.text(W/2,250,'',{fontFamily:UFONT,fontSize:'20px',color:'#f3e6d3',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
+    this.glow=this.add.text(W/2,250,'',{fontFamily:UFONT,fontSize:'20px',color:'#eef2ea',stroke:'#000',strokeThickness:5,align:'center'}).setOrigin(.5);
     this.pick('WARRIOR');this.pickHome('cindergard');
   }
   pick(k){
     const ne=$('c-name');if(ne)this.nameVal=ne.value;
     this.cls=k;this.sprites.forEach((s,i)=>{const on=this.classes[i][0]===k;this.tweens.killTweensOf(s);s.y=420;if(s.artIdle&&ART_FILES[s.artIdle])artFit(s,s.artIdle,s.artH*(on?1.2:1));else s.setScale(on?(110/16)*1.2:110/16);s.setAlpha(on?1:.55);
-      this.plates[i].setFillStyle(on?0xe8a35a:0x6b4f3a);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
+      this.plates[i].setFillStyle(on?0x8fbf9f:0x4a6b57);if(on)this.tweens.add({targets:s,y:410,yoyo:true,repeat:-1,duration:500});});
     this.describe();this.panelFor();FX.sfx('click');
   }
   pickHome(h){const ne=$('c-name');if(ne)this.nameVal=ne.value;this.home=h;
@@ -225,7 +225,7 @@ function hub(scene,section='main'){
   on('h-back',()=>hub(scene));
   on('h-chars',async()=>{
     try{const v=await api('/api/characters');const p=$('panel');
-      p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+(v.slots.some(s=>!s.empty)?'<button id="ch-del" style="background:#6a2a22">Delete a hero…</button> ':'')+'<button id="ch-x" style="background:#4a3320">Back</button>';
+      p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+(v.slots.some(s=>!s.empty)?'<button id="ch-del" style="background:#6a2a22">Delete a hero…</button> ':'')+'<button id="ch-x" style="background:#2c3d31">Back</button>';
       if($('ch-del'))$('ch-del').onclick=()=>deleteHeroes(scene,v);
       v.slots.forEach(s=>{const el=$('ch'+s.slot);if(el&&!s.active)el.onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);try{await rawPost('/api/characters/select',{slot:s.slot,generation:v.generation});location.reload();}catch(e){flash(e.message);hub(scene);}};});
       $('ch-x').onclick=()=>hub(scene);
@@ -239,11 +239,11 @@ function hub(scene,section='main'){
 function deleteHeroes(scene,v){
   const p=$('panel'),names=v.slots.filter(s=>!s.empty);
   p.innerHTML='<h2>Delete a hero</h2><p>Pick the hero to delete. You will be asked to confirm. Deleted heroes cannot be brought back.</p>'+
-    names.map(s=>`<button id="dl${s.slot}">${esc(s.name)} · ${esc(String(s.type).toLowerCase())} Lv ${s.level}${s.active?' (playing)':''}</button> `).join('')+'<button id="dl-x" style="background:#4a3320">Back</button>';
+    names.map(s=>`<button id="dl${s.slot}">${esc(s.name)} · ${esc(String(s.type).toLowerCase())} Lv ${s.level}${s.active?' (playing)':''}</button> `).join('')+'<button id="dl-x" style="background:#2c3d31">Back</button>';
   $('dl-x').onclick=()=>hub(scene,'settings');
   names.forEach(s=>{$('dl'+s.slot).onclick=()=>{
     p.innerHTML='<h2>Delete '+esc(s.name)+'?</h2><p>'+esc(s.name)+' (level '+s.level+') and everything they carry will be gone for good. This cannot be undone.</p>'+
-      '<button id="dl-yes" style="background:#6a2a22">Yes, delete '+esc(s.name)+' forever</button> <button id="dl-no" style="background:#4a3320">Keep them</button>';
+      '<button id="dl-yes" style="background:#6a2a22">Yes, delete '+esc(s.name)+' forever</button> <button id="dl-no" style="background:#2c3d31">Keep them</button>';
     $('dl-no').onclick=()=>deleteHeroes(scene,v);
     $('dl-yes').onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);
       try{await rawPost('/api/characters/delete',{slot:s.slot,generation:v.generation,confirmed:true});flash(s.name+' was deleted.');

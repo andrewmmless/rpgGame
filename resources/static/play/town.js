@@ -348,7 +348,7 @@ class TownScene extends Phaser.Scene{
     if(typeof id==='string'&&id.startsWith('folk')){this.talk(this.folk.find(f=>f.id===id));return;}
     if(typeof id==='string'&&id.startsWith('tp')){this.findSecret(this.tpois.find(o=>o.id===id));return;}
     const p=$('panel'),pl=game.player,town=game.mode==='TOWN';
-    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#4a3320"'}>${label}</button> `;
+    const b=(bid,label,dis,prim=true)=>`<button id="${bid}" ${dis?'disabled':''} ${prim?'':'style="background:#2c3d31"'}>${label}</button> `;
     const head=(t,who,line)=>`<h2>${t} <small style="font-weight:normal;opacity:.7">· ${who}</small></h2><p>${line}</p>`;
     let html='',binds=[];
     if(!id){

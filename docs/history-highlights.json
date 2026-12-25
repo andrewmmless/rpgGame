@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "A green look for a wider world",
+      "commit": "HEAD",
+      "tags": [
+        "interface"
+      ],
+      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read."
+    },
+    {
       "title": "Cleaner towns and co-op that shows both kingdoms",
       "commit": "60d7b72",
       "tags": [

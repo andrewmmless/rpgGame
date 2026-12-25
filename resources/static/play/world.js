@@ -613,7 +613,7 @@ class MapScene extends Phaser.Scene{
     const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks'&&r.area===gate.area);
     let html=`<h2>The roads <small style="font-weight:normal;opacity:.7">· ${esc(gate.title)}</small></h2><p>${esc(gate.blurb||'Mist on the stair, wind in the bamboo, drums in the pass.')}</p>`;
     if(!routes.length)html+='<p><small>The roads of this kingdom open to Nine Peaks heroes.</small></p>';
-    routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#4a3320"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
+    routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#2c3d31"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;
     routes.forEach(r=>{const el=$('mr'+r.index);if(el&&r.unlocked)el.onclick=()=>this.peaksRoadsAct('adventure',r.area+':'+r.index,'You set out for '+r.name+'.');});
   }
@@ -707,11 +707,11 @@ class MapScene extends Phaser.Scene{
     const inTown=game.mode==='TOWN';
     if(n.kind==='capital'){
       const away=!inTown?`<p><strong>Expedition in progress${game.route?': '+esc(game.route.name):''}</strong>${game.mode==='COMBAT'?' · in combat':''}</p>`:'';
-      p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: walk up to the inn, forge, market, keep or guild house and press Enter to go in.</p><button id="go-town" ${inTown?'style="background:#4a3320"':''}>${inTown?'Classic capital view':'Resume expedition →'}</button>`;
+      p.innerHTML=`<h2>Cindergard</h2>${away}<p>The capital: walk up to the inn, forge, market, keep or guild house and press Enter to go in.</p><button id="go-town" ${inTown?'style="background:#2c3d31"':''}>${inTown?'Classic capital view':'Resume expedition →'}</button>`;
       $('go-town').onclick=()=>{if(inTown)scene.enterCapital();else go(scene);};
     }else if(n.kind==='village'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Reach this region first.</p>`;}
-      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p>Walk up to any building and press Enter to go in.</p>${TOWNS[n.vid]?`<button id="go-vil" ${inTown?'':'disabled'} style="background:#4a3320">Classic village view</button>`:''}${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;if($('go-vil'))$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
+      else{p.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(VILLAGES[n.vid].sub)}</p><p>Walk up to any building and press Enter to go in.</p>${TOWNS[n.vid]?`<button id="go-vil" ${inTown?'':'disabled'} style="background:#2c3d31">Classic village view</button>`:''}${inTown?'':'<p><small>Finish your expedition first.</small></p>'}`;if($('go-vil'))$('go-vil').onclick=()=>{scene.game.registry.set('village',n.vid);scene.scene.start('village');};}
     }else if(n.kind==='gather'){
       if(!n.open){p.innerHTML=`<h2>${esc(n.label)}</h2><p>Story locked.</p>`;}else showScreen(scene,'gather',n.g.id);
     }else{

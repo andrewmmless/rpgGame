@@ -3,6 +3,8 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
+- **"Start doing everything in the order you think"** (Andrew, 2026-12-25; Claude, `claude/sleepy-gauss-2fx6jh`). Order: green
+  theme, Nine Peaks looks, faster loading, handheld mode, then the road to the third kingdom.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, order not yet approved)
 1. Feel good now: the load time, theme and Nine Peaks items below.
@@ -20,9 +22,6 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   nothing is tiny. Note: this is a controls layout, not a smaller picture.
 - **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
   world. Plan written at the top of `docs/KINGDOM_MAP.md`; waiting for Andrew's OK before building.
-- **Theme change** (Andrew, 2026-12-25): main screens are Cindergard orange, which feels off now there is a second kingdom.
-  Andrew asked about green and white or dark. Claude recommends dark charcoal, soft white text, jade buttons,
-  ember kept for Cindergard places; waiting for a yes. Andrew: "Wayfarer sounds green to me" (green is the main colour), "not a super bright green" (muted pine).
 - **Faster load into the game** (Andrew, 2026-12-25: "my biggest annoyance when trying to play"). First step done: far-off
   landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
   Left: most of a first visit is still pictures loaded before the world (animal strips, village buildings); a return visit is
