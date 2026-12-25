@@ -52,6 +52,9 @@ Lasting choices and why, newest first.
   ground cells (tips plants and waves sideways), and a third blending layer (washed out the colour). A sheet cut into 16
   cells also showed a visible lattice; Part 11's seamless ground-v3 replaced it.
 
+## 2026-12-25: Keep the painted pixel art style
+Andrew left it to Claude: stay with the current style; redoing all the art is not worth it. Fix how fights are laid out instead.
+
 ## 2026-12-21: what to take from outside ideas
 Verdicts on the notes in `docs/ideas/`. Unbuilt "yes" and "later" ideas are in `docs/MASTER_PLAN.md`.
 - **Adapt, small:** one physique and a few elements, as a bonus and not a second progression tree. Pills and weapon refinement only. Secret places: fewer, each with one unique reward.
