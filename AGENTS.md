@@ -114,6 +114,8 @@ Before calling an area or feature done, it needs all of these:
     - Do follow-up commits (history hash, log, queue) before that push, in the same push.
     - If a push to `rework` changes nothing players see (docs, notes, tests), put `[skip render]` in the last commit's message.
     - If Render is connected, check this month's builds now and then, and warn Andrew if it looks past 300 minutes.
+  - The Dockerfile builds with `-DskipTests`, so Render doesn't run the tests. Always run `./mvnw -q test` and confirm it
+    passes before pushing to `rework`.
   - Before pushing, run `git fetch origin <branch> && git merge --ff-only FETCH_HEAD`.
 - **Commit messages:** never put model names in commits or code.
 - **History entries** for player-facing changes:

@@ -5,7 +5,7 @@ RUN mvn -B dependency:go-offline
 COPY src ./src
 COPY resources ./resources
 COPY web-tests ./web-tests
-RUN mvn -B package
+RUN mvn -B package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --uid 10001 rpg && chown rpg /app
