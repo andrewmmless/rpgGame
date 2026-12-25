@@ -1027,6 +1027,14 @@
         "world"
       ],
       "text": "In the harder two-player dungeons bosses hit much harder, so dodging matters. Weapon fittings now count in co-op too."
+    },
+    {
+      "title": "Phone sign-in fixed",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On a phone, opening the keyboard no longer redraws the sign-in form and shuts it or loses what you typed."
     }
   ],
   "next": [

@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 138,
+    "commits": 139,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
-    "linesOfCode": 13561,
+    "linesOfCode": 13573,
     "testLines": 3319,
     "regions": 4,
     "routes": 12,
@@ -510,6 +510,14 @@
         "world"
       ],
       "text": "In the harder two-player dungeons bosses hit much harder, so dodging matters. Weapon fittings now count in co-op too."
+    },
+    {
+      "title": "Phone sign-in fixed",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "On a phone, opening the keyboard no longer redraws the sign-in form and shuts it or loses what you typed."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1773,6 +1781,11 @@
       "hash": "32fccd1",
       "date": "2026-12-25",
       "subject": "History: hash"
+    },
+    {
+      "hash": "f752d12",
+      "date": "2026-12-25",
+      "subject": "Co-op rewards dodging, and fittings count there"
     }
   ]
 }

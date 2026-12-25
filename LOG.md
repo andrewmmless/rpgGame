@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Phone sign-in: the keyboard stays
+- **By:** Claude Code
+- Cause: the keyboard shrinks the window, which rebuilt the sign-in form and could switch the phone layout. While a text box is
+  focused the layout is now held, and the visible box stays linked to the real field.
+- **Checked:** reproduced and fixed on emulated iPhone 13 and SE. Not on a real phone.
+
 ## 2026-12-25 · Co-op rewards dodging
 - **By:** Claude Code
 - Contracts for level 16+ strike 2.1x as hard (story roads and beginner contracts unchanged). Weapon fittings count in co-op at a

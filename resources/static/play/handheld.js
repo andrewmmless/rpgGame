@@ -5,9 +5,17 @@ const Handheld={
   SCENES:['map','town','village','route','combat','dungeon','interior'],
   SIGNUP:['title','create'], // before there is a hero: only the menu shows
   ZOOM:1.6, // the walking map is drawn closer, or people are a few pixels tall
-  portrait(){return TouchPad.supported()&&innerWidth<=700&&innerHeight>innerWidth;},
+  /** An open phone keyboard shrinks the window. That must not look like turning the phone, or the layout changes under
+   *  your thumbs and the keyboard shuts. While a text box is focused at the same width, the last answer is kept. */
+  typing(){const e=document.activeElement;return !!e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!['checkbox','radio','button'].includes(e.type));},
+  shape(){
+    if(!(this.typing()&&this.held&&this.held.w===innerWidth))this.held={w:innerWidth,
+      portrait:innerWidth<=700&&innerHeight>innerWidth,sideways:innerHeight<=500&&innerWidth>innerHeight};
+    return this.held;
+  },
+  portrait(){return TouchPad.supported()&&this.shape().portrait;},
   /** A phone held sideways keeps the full-screen game; only its menus come up as a thumb-sized sheet. */
-  sideways(){return TouchPad.supported()&&innerHeight<=500&&innerWidth>innerHeight;},
+  sideways(){return TouchPad.supported()&&this.shape().sideways;},
   ui(){const g=window.__wf,u=g&&g.scene&&g.scene.getScene('ui');return u&&u.sys.isActive()&&u.hud?u:null;},
   world(){const u=this.ui();return u&&u.scene.manager.getScenes(true).find(s=>this.SCENES.includes(s.sys.settings.key));},
   signup(){const u=this.ui();return !!(u&&u.entries.length&&u.scene.manager.getScenes(true).some(s=>this.SIGNUP.includes(s.sys.settings.key)));},
@@ -42,12 +50,15 @@ const Handheld={
   },
   /** Rebuild one list of buttons only when its content changes, so a press is never lost to a redraw. */
   fill(box,items){
-    const sig=items.map(i=>i.label+'|'+i.off+(i.input?'|field':'')).join('~');if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.textContent='';
+    const sig=items.map(i=>i.label+'|'+i.off+(i.input?'|field':'')).join('~');
+    if(box.dataset.sig===sig){ // same buttons: a redraw may still have replaced the game's own fields, so point at the new ones
+      const boxes=box.querySelectorAll('input');items.filter(i=>i.input).forEach((i,n)=>{const f=boxes[n];if(f&&f.game!==i.input){f.game=i.input;i.input.value=f.value;}});return;}
+    box.dataset.sig=sig;box.textContent='';
     for(const i of items){
       if(i.input){ // a real text box, so the phone keyboard and password managers work; it writes into the game's own field
         const f=document.createElement('input'),el=i.input;f.type=el.type;f.value=el.value;f.placeholder=i.label;f.setAttribute('aria-label',i.label);
         if(el.maxLength>0)f.maxLength=el.maxLength;f.autocapitalize='off';f.autocomplete=el.type==='password'?'current-password':el.id==='a-user'?'username':'off';
-        f.addEventListener('input',()=>{el.value=f.value;});box.appendChild(f);continue;}
+        f.game=el;f.addEventListener('input',()=>{f.game.value=f.value;});box.appendChild(f);continue;}
       const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);box.appendChild(b);}
   },
   tick(){
