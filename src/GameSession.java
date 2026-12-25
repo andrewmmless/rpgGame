@@ -204,6 +204,7 @@ public final class GameSession {
             }
             case "combat" -> fight(value);
             case "act" -> act(value);
+            case "oath" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(CinderArts.swear(value,player.getPlayerClass(),claimed));}
             case "fight_style" -> {
                 require("plain".equals(value)||"full".equals(value),"Choose plain or full fights.");require(mode!=Mode.COMBAT,"Not in the middle of a fight.");
                 if("plain".equals(value)){claimed.add(BreakSystem.PLAIN);say("Plain fights: no parries, breaks or finishers.");}
@@ -362,6 +363,8 @@ public final class GameSession {
     }
     /** Everything that follows a player action: trial and tutorial endings, duels, hazards, victory and defeat. */
     private void afterResult(CombatResult result,CombatAction action,RouteHazard hz,boolean work,boolean able,Enemy.Move planned){
+        String oath=result.outcome()==CombatResult.Outcome.VICTORY&&!claimed.contains("asc:duel")?CinderArts.victory(claimed,player):null; // read before the fight's memory is cleared
+        if(oath!=null)say(oath);
         if(result.outcome()!=CombatResult.Outcome.ACTIVE)RealTime.clear(claimed);
         if(claimed.contains("asc:duel")&&result.outcome()!=CombatResult.Outcome.ACTIVE){
             mode=Mode.TOWN;enemy=null;combat=null;player.clearStatuses();
@@ -447,9 +450,10 @@ public final class GameSession {
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
             int place=RealTime.chain(claimed,now);BreakSystem.swung(claimed,now);
             double finisher=BreakSystem.finish(claimed);
-            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher:RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed));
+            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher:RealTime.SWING_SCALE*(place==3?RealTime.FINISHER:1)*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass()));
             require(r.accepted(),String.join(" ",r.events()));
             if(finisher>0)say("Finisher!");
+            if(enemy.getHealth()<before){CinderArts.struck(claimed);if(finisher>0)cinder(CinderArts.burnMarks(claimed,player.getPlayerClass(),before-enemy.getHealth()));else CinderArts.mark(claimed,player.getPlayerClass());}
             if(counter){say("Counter!");HeroStats.add(claimed,"counters",1);}
             if(finisher==0&&enemy.getHealth()<before)fillBreak(counter?BreakSystem.COUNTER:BreakSystem.fromSwing(enemy));
             if(enemy.getHealth()<before)RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
@@ -464,8 +468,9 @@ public final class GameSession {
             boolean counter=claimed.remove("rt:open");
             double cls=RealTime.classStrike(claimed,player.getPlayerClass());
             double finisher=BreakSystem.finish(claimed);
-            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher+RealTime.CHARGE_SCALE:RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed));
+            r=combat.playerMove(CombatAction.ATTACK,null,(finisher>0?finisher+RealTime.CHARGE_SCALE:RealTime.CHARGE_SCALE*(counter?RealTime.rule(area).counter():1))*cls*Cooking.strikeScale(claimed)*CinderArts.strikeScale(claimed,player.getPlayerClass()));
             require(r.accepted(),String.join(" ",r.events()));
+            if(enemy.getHealth()<before){CinderArts.struck(claimed);if(finisher>0)cinder(CinderArts.burnMarks(claimed,player.getPlayerClass(),before-enemy.getHealth()));else CinderArts.mark(claimed,player.getPlayerClass());}
             RealTime.afterClassStrike(claimed,player.getPlayerClass(),cls).ifPresent(this::say);
             if(counter)HeroStats.add(claimed,"counters",1);
             RealTime.addFlow(claimed,-1);RealTime.set(claimed,"swing",now+RealTime.CHARGE_LOCK);BreakSystem.acted(claimed,now);
@@ -493,13 +498,15 @@ public final class GameSession {
             if(art)classArt(struckFor,artBefore,now);
             if(enemy.getHealth()<before){claimed.add("rt:abhit");if(enemy.getHealth()>0&&!PeaksMoves.setsOffSeals(claimed,id))RealTime.placeSeal(claimed,player.getPlayerClass(),before-enemy.getHealth(),now);}
             namedMove(id,struckFor);
+            if(struckFor>0)CinderArts.struck(claimed);
+            cinder(CinderArts.technique(claimed,player.getPlayerClass(),Moves.of(id),struckFor));
             if(struckFor>0){interrupt();fillBreak(BreakSystem.fromTechnique(enemy));}
             String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
         }else if(value.equals("potion")){
             require(!claimed.contains("asc:duel"),"No potions against your "+(Ascension.of(claimed)==null?"trial":Ascension.of(claimed).trial())+". This is your own strength.");
             require(now>=RealTime.get(claimed,"potion"),"Still drinking.");
             r=combat.playerMove(CombatAction.POTION,null,1);
-            require(r.accepted(),String.join(" ",r.events()));
+            require(r.accepted(),String.join(" ",r.events()));CinderArts.drank(claimed);
             RealTime.set(claimed,"potion",now+RealTime.POTION);
         }else if(value.equals("objective")){
             // The route's task (escort, light a fire, relight a lamp...) counts at the next enemy strike, as a round of work did.
@@ -562,6 +569,10 @@ public final class GameSession {
         int e=ArtTiers.echo(claimed,ArtTiers.tier(claimed,PlayerClass.ROGUE),technique,dealt);
         if(e>0)say("Your shadow repeats it for "+enemy.receiveDamage(e,DamageType.TRUE)+".");
     }
+    /** A Cindergard mechanic going off: shattered embers, sanctity or burning marks. */
+    private void cinder(Optional<CinderArts.Burst> burst){
+        burst.ifPresent(b->{if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");});
+    }
     /** Talismans set off by a plain strike: part of that blow. */
     private void strikeSeals(){
         int n=RealTime.seals(claimed),damage=RealTime.burstSeals(claimed);
@@ -606,7 +617,7 @@ public final class GameSession {
             if(parried){say("Parry!");claimed.add("rt:open");if(BreakSystem.add(claimed,enemy,BreakSystem.PARRIED)){say("Broken! "+enemy.getName()+" drops. Strike now!");strike+=BreakSystem.DOWN;}}
             if(blade>=0){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":player.getPlayerClass()==PlayerClass.MAGE?"The Spirit Ward takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
-                int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
+                int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
                 claimed.add("rt:follow");RealTime.set(claimed,"dodge",0);strike+=RealTime.FOLLOW;continue;
             }
@@ -614,7 +625,7 @@ public final class GameSession {
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
             int hp=player.getHealth();
             last=combat.enemyBeat(evaded||blocked,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
-            RealTime.set(claimed,"dmg",0);hurt(hp);
+            RealTime.set(claimed,"dmg",0);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);
             if(evaded&&CombatEngine.damaging(planned)){HeroStats.add(claimed,"dodges",1);if(d>=strike-RealTime.PERFECT)HeroStats.add(claimed,"perfect",1);}
             sayBlow(last,blocked);
             if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
@@ -623,7 +634,7 @@ public final class GameSession {
                 CombatEngine fight=combat;afterResult(last,evaded?CombatAction.DEFEND:CombatAction.ATTACK,hz,work,true,planned);
                 if(mode!=Mode.COMBAT||combat!=fight){RealTime.clear(claimed);return true;}
             }
-            if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");RealTime.addFlow(claimed,1);say("Perfect dodge! Your next strike is a counter.");}
+            if(evaded&&CombatEngine.damaging(planned)&&d>=strike-RealTime.PERFECT&&last.outcome()==CombatResult.Outcome.ACTIVE){claimed.add("rt:open");RealTime.addFlow(claimed,1);CinderArts.light(claimed,player.getPlayerClass());say("Perfect dodge! Your next strike is a counter.");}
             if(CombatEngine.damaging(planned)&&last.outcome()==CombatResult.Outcome.ACTIVE)RealTime.afterEnemyBlow(claimed,player.getPlayerClass(),evaded||blocked,evaded&&d>=strike-RealTime.PERFECT).ifPresent(this::say);
             RealTime.newExchange(claimed);
             strike+=RealTime.gapBefore(enemy,enemy.move(combat.getRound()));
