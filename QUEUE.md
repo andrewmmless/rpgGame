@@ -72,10 +72,7 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 10. **Replayable fights and more to own:** Second Circuit, Tower twists, named treasures, secret realms, pets, sect,
     festivals, board game, seasons.
 11. **Bigger steps:** deeper kingdoms (tasks 11 to 18), the Academy, data-driven kingdoms, the Wilds, the Gate Lands.
-- Co-op contracts are forgiving: button-mashing pairs already win 4 of 6, and even a 5% damage bonus makes it 6 of 6
-  (tried 2026-12-25 with weapon fittings). Make co-op reward dodging more first, then add fittings and class abilities.
-  Raising co-op strike damage up to 1.5x did not change that 4 of 6, so the fix is elsewhere (heals or potions, not damage).
-- Gaps in the new work: Cindergard class abilities and weapon fittings are solo only (not in co-op); rebuilt villages look no different (needs art).
+- Gaps in the new work: Cindergard class abilities are solo only (not in co-op); rebuilt villages look no different (needs art).
 - Still open from earlier tasks, fitted in where they belong: 3 village screens on a phone (all menu screens and the co-op lobby checked 2026-12-25, no errors); class art and named
   moves in co-op; a balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in
   a browser.

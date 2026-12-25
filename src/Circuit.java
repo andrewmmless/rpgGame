@@ -25,7 +25,7 @@ final class Circuit {
     static String finish(SubArea path,Set<String> flags,Player player){
         flags.remove(ON);
         if(!flags.add(DONE+path.index()))return "Second Circuit walked again: "+path.name()+".";
-        player.addCoins(bonus(path));return "Second Circuit complete: "+path.name()+". +"+bonus(path)+" coins, once for this road.";
+        player.addCoins(bonus(path));HeroStats.add(flags,"circuits",1);return "Second Circuit complete: "+path.name()+". +"+bonus(path)+" coins, once for this road.";
     }
     static List<Map<String,Object>> view(Set<String> flags,Set<String> cleared){
         return SubArea.ALL.stream().filter(r->r.complete(flags,cleared)).map(r->{Map<String,Object> m=new LinkedHashMap<>();

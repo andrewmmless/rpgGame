@@ -863,7 +863,9 @@
     {
       "title": "Read your foe",
       "commit": "54fcf45",
-      "tags": ["combat"],
+      "tags": [
+        "combat"
+      ],
       "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
     },
     {
@@ -1017,6 +1019,14 @@
         "world"
       ],
       "text": "In the Endless Tower, every floor after the first now has its own stated twist: elite foes, tougher foes or harder hits, with better pay."
+    },
+    {
+      "title": "Co-op rewards dodging",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "In the harder two-player dungeons bosses hit much harder, so dodging matters. Weapon fittings now count in co-op too."
     }
   ],
   "next": [

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-25 · Co-op rewards dodging
+- **By:** Claude Code
+- Contracts for level 16+ strike 2.1x as hard (story roads and beginner contracts unchanged). Weapon fittings count in co-op at a
+  lighter 1.05. A bot pair dodging half the time wins 16 of 16; mashers win 5 of 16 (10 of 16 or more before).
+- **Checked:** by the test-runner chat; not played by hand. Roads walked twice now also count in the Deeds book.
+
 ## 2026-12-25 · Tower floors that change
 - **By:** Claude Code
 - Endless Tower floors 2+ carry one of the three Second Circuit twists, named when you enter (`docs/NEW_AREAS.md` 52, first part; no boon choice yet).

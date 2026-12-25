@@ -7,7 +7,7 @@ import java.util.*;
  */
 final class Families {
     private Families(){}
-    static final double BITE=1.12,BREAK=1.25;
+    static final double BITE=1.12,BREAK=1.25,PAIR_BITE=1.05; // two blades together: a lighter bite keeps co-op honest
     /** fitting -> the family it bites. */
     static final Map<String,String> BITES=Map.of("keen","swift","heavy","armoured","needle","caster");
     private static final List<Map.Entry<String,List<String>>> WORDS=List.of(
@@ -25,6 +25,7 @@ final class Families {
     }
     static boolean bites(Set<String> flags,PlayerClass type,String foe){return BITES.get(fit(flags,type)).equals(of(foe));}
     static double scale(Set<String> flags,PlayerClass type,String foe){return bites(flags,type,foe)?BITE:1;}
+    static double pairScale(Set<String> flags,PlayerClass type,String foe){return bites(flags,type,foe)?PAIR_BITE:1;}
     static String refit(String value,Set<String> flags){
         CoopDungeon.require(BITES.containsKey(value),"Choose a fitting.");
         flags.removeIf(f->f.startsWith("fit:"));flags.add("fit:"+value);

@@ -21,6 +21,7 @@ final class Deeds {
         new Deed("expeditions","Road","Far walker","expeditions","expeditions",new int[]{10,75,300}),
         new Deed("treasure","Road","Treasure-seeker","treasure","treasures dug up",new int[]{1,5,20}),
         new Deed("works","Trade","Rebuilder","works","village works finished",new int[]{1,6,12}),
+        new Deed("circuits","Road","Twice-walked","circuits","roads walked a second time",new int[]{1,8,24}),
         new Deed("coop","Road","Shoulder to shoulder","coop","dungeons with a partner",new int[]{1,8,25}),
         new Deed("earned","Road","Full purse","earned","coins earned",new int[]{500,5000,25000}),
         new Deed("legendary","Road","Relic-finder","legendary","legendary finds",new int[]{1,4,12}));

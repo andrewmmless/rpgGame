@@ -79,7 +79,7 @@ class CoopRealTimeTest {
         }
         System.out.println("Co-op real-time contracts: skilled "+skilled+"/"+n+", mashing "+mashers+"/"+n);
         assertTrue(skilled>=n-1,"skilled pairs should clear: "+skilled);
-        assertTrue(mashers<skilled,"mashing should do worse: "+mashers);
+        assertTrue(mashers<=n/2,"mashing should lose as often as not in the harder contracts: "+mashers);
     }
     static CoopDungeon contract(String id,PlayerClass[] pair,int level){
         CoopDungeon p=new CoopDungeon();p.contractId=id;

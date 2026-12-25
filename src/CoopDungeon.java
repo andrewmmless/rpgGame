@@ -192,7 +192,7 @@ public class CoopDungeon {
         lastRoundEvents=new ArrayList<>();
         if(state.equals("HAZARD")){resolveHazard(now);return;}
         Player[] players=members.stream().map(Member::player).toArray(Player[]::new);
-        int bossAttack=(int)Math.max(1,Math.round((16+3*(level-1))*threat()));if(regionalBoss()&&objective()==MissionObjective.SEAL&&members.stream().anyMatch(m->"OBJECTIVE".equals(m.action)))bossAttack=(bossAttack+1)/2;
+        int bossAttack=(int)Math.max(1,Math.round((16+3*(level-1))*threat()*(storyRoute==null&&level>=16?2.1:1)));if(regionalBoss()&&objective()==MissionObjective.SEAL&&members.stream().anyMatch(m->"OBJECTIVE".equals(m.action)))bossAttack=(bossAttack+1)/2;
         int taskWorkers=dungeonRun()&&room==3?(int)members.stream().filter(m->"OBJECTIVE".equals(m.action)).count():0;if(taskWorkers>0)bossAttack=Math.max(1,bossAttack*(4-taskWorkers)/4);
         Enemy enemy=new Enemy(enemyName(),level,enemyMaxHealth,bossAttack,5+level,0,0,0,0);enemy.restoreHealth(enemyHealth);enemy.restoreStatuses(enemyStatuses);if(regionalBoss())enemy.asBoss();Enemy.Move planned=enemy.move(round);
         Enemy support=null;
@@ -214,7 +214,7 @@ public class CoopDungeon {
             int before=target.getHealth();m.cooldowns.replaceAll((id,n)->Math.max(0,n-1));List<String> effects=new ArrayList<>();CombatAction kind=CombatAction.ATTACK;
             switch(action){
                 case "OBJECTIVE" -> {kind=CombatAction.ABILITY;objectiveProgress=Math.min(3,objectiveProgress+1);if(dungeonRun())say(p.getName()+": "+contract().task()+" ("+objectiveProgress+"/3).");else{if(objective()==MissionObjective.ESCORT)integrity=Math.min(100,integrity+15);say(p.getName()+": "+objective().action+" ("+objectiveProgress+"/3).");}}
-                case "ATTACK" -> {if(!target.isDead()){int raw=p.rollDamage(random,-2,2);if(ledge(i))raw=Math.max(1,raw*7/10);say(p.getName()+(supportMaxHealth>0?" strikes "+target.getName()+" for ":" strikes for ")+target.receiveDamage(raw,DamageType.PHYSICAL)+"."+(ledge(i)?" (from the ledge)":""));}}
+                case "ATTACK" -> {if(!target.isDead()){int raw=(int)Math.round(p.rollDamage(random,-2,2)*Families.pairScale(members.get(i).original.claimed(),p.getPlayerClass(),target.getName()));if(ledge(i))raw=Math.max(1,raw*7/10);say(p.getName()+(supportMaxHealth>0?" strikes "+target.getName()+" for ":" strikes for ")+target.receiveDamage(raw,DamageType.PHYSICAL)+"."+(ledge(i)?" (from the ledge)":""));}}
                 case "DEFEND","PROTECT" -> {
                     kind=CombatAction.DEFEND;
                     say(p.getName()+(action.equals("PROTECT")?" protects their partner.":" defends."));
@@ -345,7 +345,7 @@ public class CoopDungeon {
         Enemy target=enemy==null?null:support!=null&&!support.isDead()&&(atSupport||enemy.isDead())?support:enemy;
         int before=target==null?0:target.getHealth();List<String> effects=new ArrayList<>();CombatAction kind;
         switch(action){
-            case "ATTACK" -> {kind=CombatAction.ATTACK;if(target!=null&&!target.isDead()){int raw=Math.max(1,(int)Math.round(p.rollDamage(random,-2,2)*SWING_SCALE));if(ledge(i))raw=Math.max(1,raw*7/10);target.receiveDamage(raw,DamageType.PHYSICAL);}}
+            case "ATTACK" -> {kind=CombatAction.ATTACK;if(target!=null&&!target.isDead()){int raw=Math.max(1,(int)Math.round(p.rollDamage(random,-2,2)*SWING_SCALE*Families.pairScale(m.original.claimed(),p.getPlayerClass(),target.getName())));if(ledge(i))raw=Math.max(1,raw*7/10);target.receiveDamage(raw,DamageType.PHYSICAL);}}
             case "MEND" -> {kind=CombatAction.ABILITY;p.spendResource(12);Player partner=players[1-i];int hp=partner.getHealth();partner.heal(Math.max(10,partner.getMaxHealth()/5));say(p.getName()+" mends "+partner.getName()+" for "+(partner.getHealth()-hp)+" health.");}
             case "RALLY" -> {kind=CombatAction.DEFEND;duoUsed=true;for(Player partner:players){partner.heal(Math.max(1,partner.getMaxHealth()/10));partner.restoreResource(6);}say("Together: Rally restores 10% health and 6 resource to both partners.");}
             case "POTION" -> {kind=CombatAction.POTION;p.usePotion();say(p.getName()+" drinks a potion.");}
