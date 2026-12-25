@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 82,
+    "commits": 83,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -504,14 +504,6 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
-      "title": "Read your foe",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -891,6 +883,15 @@
         "combat"
       ],
       "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Read your foe",
+      "commit": "54fcf45",
+      "tags": [
+        "combat"
+      ],
+      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.",
       "date": "2026-12-25"
     }
   ],
@@ -1313,6 +1314,11 @@
       "hash": "9303b3b",
       "date": "2026-12-25",
       "subject": "Queue: gameplay before graphics"
+    },
+    {
+      "hash": "54fcf45",
+      "date": "2026-12-25",
+      "subject": "Read your foe: history entry"
     }
   ]
 }

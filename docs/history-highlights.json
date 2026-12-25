@@ -862,7 +862,7 @@
     },
     {
       "title": "Read your foe",
-      "commit": "HEAD",
+      "commit": "54fcf45",
       "tags": ["combat"],
       "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
     }
