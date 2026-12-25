@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 111
+- commits: 112
 - activeDays: 5
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-25
@@ -58,7 +58,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
 - ****: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
 - ****: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
-- ****: Nine Peaks move names. Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -115,6 +114,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
 - **2026-12-25**: The Cloud-Cutting Sword. The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.
 - **2026-12-25**: Arts for every Nine Peaks class. The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.
+- **2026-12-25**: Nine Peaks move names. Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.
 
 ## Up next
 
@@ -128,6 +128,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `2041f6e` 2026-12-25 Nine Peaks: named moves and ultimates
 - `23b78d4` 2026-12-25 History: name the commit
 - `d073d81` 2026-12-25 Nine Peaks: class arts for the Monk, Taoist and Assassin
 - `d621268` 2026-12-25 History: name the commit

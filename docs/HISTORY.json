@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-25",
   "stats": {
-    "commits": 111,
+    "commits": 112,
     "activeDays": 5,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-25",
@@ -354,14 +354,6 @@
         "fixes"
       ],
       "text": "Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen."
-    },
-    {
-      "title": "Nine Peaks move names",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -890,6 +882,15 @@
         "combat"
       ],
       "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.",
+      "date": "2026-12-25"
+    },
+    {
+      "title": "Nine Peaks move names",
+      "commit": "2041f6e",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.",
       "date": "2026-12-25"
     }
   ],
@@ -1457,6 +1458,11 @@
       "hash": "23b78d4",
       "date": "2026-12-25",
       "subject": "History: name the commit"
+    },
+    {
+      "hash": "2041f6e",
+      "date": "2026-12-25",
+      "subject": "Nine Peaks: named moves and ultimates"
     }
   ]
 }
