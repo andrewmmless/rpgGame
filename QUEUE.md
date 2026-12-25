@@ -51,23 +51,20 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   game / be natural as well" (fight prompts done; apply the same to every new system)
 
 ### Order of work
-The plan and its reasons: section 13 of `docs/NEW_AREAS.md` (numbers below are its tasks).
-1. **Combat stage 1:** server and fight screen (from `fe4ce2f`, mashing fixed). Then class rhythms, three weapon types and foe families (end of `docs/COMBAT.md`), boss phases, co-op.
-1b. **Names:** review every town, place and key name (realistic, easy to say); apply `docs/NAMES_REWORK.md`, display names only.
-1c. **Fight and road scene:** a real place with depth: foe stands back and rushes in, scenery behind and in front, no
-   flat tiled strip.
-2. **Look at every region, town and screen** in a browser; list what is weak and fix the worst first.
-2b. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts (the Faith path itself is built).
-3. **Movement and speed:** run and dash outside fights, tap to walk, quick travel, touch, loading and frame time.
-4. **Direction:** Horizons panel, Deeds book, bestiary.
-5. **Crafts, Overgeared style,** true to each homeland: timing at the work, maker ranks, named pieces.
-6. **Life:** fishing, rare gathering, cooking discoveries, a home.
-7. **People and places:** routines, townsfolk stories without errands, treasure riddles, restoring a village.
-8. **Balance pass:** boss win rates by level gap, XP per activity, both kingdoms.
-9. **Replayable fights:** Second Circuit, Tower twists, named treasures, secret realms.
-10. **More to own:** pets, mounts, your own sect or order, festivals, board game, seasons.
-11. **Low priority, small life things** (section 13 of `docs/NEW_AREAS.md`): property to buy and decorate, storage, bags.
-12. **Deeper kingdoms:** tasks 11 to 24. Then the Academy, data-driven kingdoms, the Wilds (needs art), the Gate Lands.
+The plan and its reasons: section 13 of `docs/NEW_AREAS.md` (numbers below are its tasks). Andrew: ChatGPT can't make all
+the designs until the night of 2026-12-26, so everything that needs no new art comes first.
+1. **Combat stage 1 and the fight scene:** built; full test run, then live.
+2. **Look at every region, town and screen** (both kingdoms, phone too); fix the worst first.
+3. **Movement and speed:** jog (done), quick travel, touch, loading and frame time.
+4. **Direction:** Horizons panel, Deeds book, bestiary. Teach everything at the moment it is used, no tutorial pages.
+5. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts.
+6. **Crafts** (Overgeared style, true to each homeland), then **life:** fishing, rare gathering, cooking discoveries.
+7. **Class rhythms, three weapon types, foe families** (end of `docs/COMBAT.md`), boss phases, co-op; balance pass.
+8. **Art from Andrew as it arrives:** style test first, then Part 12 F and I, then Part 13. Wilds art (12 D) last.
+9. **People, places, small life things:** routines, stories without errands, property, storage, bags, decorating.
+10. **Replayable fights and more to own:** Second Circuit, Tower twists, named treasures, secret realms, pets, sect,
+    festivals, board game, seasons.
+11. **Bigger steps:** deeper kingdoms (tasks 11 to 18), the Academy, data-driven kingdoms, the Wilds, the Gate Lands.
 - Still open from earlier tasks, fitted in where they belong: 3 village and dungeon screens on a phone; class art and named
   moves in co-op; a balance sim for high art tiers; ultimate charge-up and marked zone; the Heaven's Ladder panel unseen in
   a browser.
