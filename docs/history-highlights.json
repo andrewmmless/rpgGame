@@ -1143,6 +1143,15 @@
         "world"
       ],
       "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints."
+    },
+    {
+      "title": "The Academy opens",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "co-op"
+      ],
+      "text": "Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom."
     }
   ],
   "next": [

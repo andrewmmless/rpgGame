@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The Academy: Teachers' Court and Party Board
+- **By:** Claude Code (second chat)
+- Opens when the home region is cleared, under Adventure tools. A visiting master teaches one taught technique from the other
+  homeland for coins (`src/Academy.java`). The Party Board lists waiting co-op parties from any kingdom; pinning is by choice,
+  kept in memory (no database change), and drops after half an hour (`src/PartyBoard.java`).
+- **Checked:** `AcademyTest`, `PartyBoardTest`, `ControllersImportedTest`; two emulated phones learned a technique, pinned a
+  party and joined it. Not yet: the walk-in city (needs art), Training Yard, Library, Market.
+
 ## 2026-12-26 · Six hidden places
 - **By:** Claude Code
 - `HiddenPlaces`: three bell-order, lamp and stepping-stone puzzle pairs, checked on the server, 80 coins once each. On the

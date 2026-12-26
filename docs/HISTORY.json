@@ -10,17 +10,42 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 177,
-    "activeDays": 6,
-    "firstCommit": "2026-12-21",
+    "commits": 93,
+    "activeDays": 2,
+    "firstCommit": "2026-12-25",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14129,
-    "testLines": 3521,
+    "linesOfCode": 14253,
+    "testLines": 3769,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Towns in full colour",
+      "commit": "c32f012",
+      "tags": [
+        "world"
+      ],
+      "text": "Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer."
+    },
+    {
+      "title": "A green look for a wider world",
+      "commit": "9d1a836",
+      "tags": [
+        "interface"
+      ],
+      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read."
+    },
+    {
+      "title": "Cleaner towns and co-op that shows both kingdoms",
+      "commit": "60d7b72",
+      "tags": [
+        "world",
+        "co-op"
+      ],
+      "text": "Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner."
+    },
     {
       "title": "Techniques that fire when you press them",
       "commit": "6dc6e3f",
@@ -504,6 +529,114 @@
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
     },
     {
+      "title": "Clearer fights and menus",
+      "commit": "ed4c396",
+      "tags": [
+        "ui",
+        "combat"
+      ],
+      "text": "The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set."
+    },
+    {
+      "title": "Cindergard and Cloud Gate are real towns",
+      "commit": "5c0227d",
+      "tags": [
+        "world",
+        "ui"
+      ],
+      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero."
+    },
+    {
+      "title": "Stats for every hero",
+      "commit": "ee514b4",
+      "tags": [
+        "ui"
+      ],
+      "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more."
+    },
+    {
+      "title": "Quicker fights and shops",
+      "commit": "b96045c",
+      "tags": [
+        "performance",
+        "fixes"
+      ],
+      "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons."
+    },
+    {
+      "title": "Play it like a handheld",
+      "commit": "65e4449",
+      "tags": [
+        "phone"
+      ],
+      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster."
+    },
+    {
+      "title": "The Taoist seals",
+      "commit": "d44807f",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike."
+    },
+    {
+      "title": "The Cloud-Cutting Sword",
+      "commit": "e61b700",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades."
+    },
+    {
+      "title": "Arts for every Nine Peaks class",
+      "commit": "d073d81",
+      "tags": [
+        "combat"
+      ],
+      "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more."
+    },
+    {
+      "title": "Nine Peaks move names",
+      "commit": "2041f6e",
+      "tags": [
+        "combat"
+      ],
+      "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts."
+    },
+    {
+      "title": "Heaven's Ladder",
+      "commit": "78abb74",
+      "tags": [
+        "combat"
+      ],
+      "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen."
+    },
+    {
+      "title": "Read your foe",
+      "commit": "54fcf45",
+      "tags": [
+        "combat"
+      ],
+      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog."
+    },
+    {
+      "title": "What's worth doing",
+      "commit": "ceb4d34",
+      "tags": [
+        "world"
+      ],
+      "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
+    },
+    {
+      "title": "The Academy opens",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "co-op"
+      ],
+      "text": "Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom."
+    },
+    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -763,145 +896,6 @@
         "interface"
       ],
       "text": "Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts."
-    },
-    {
-      "title": "Clearer fights and menus",
-      "commit": "ed4c396",
-      "tags": [
-        "ui",
-        "combat"
-      ],
-      "text": "The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.",
-      "date": "2026-12-23"
-    },
-    {
-      "title": "Cindergard and Cloud Gate are real towns",
-      "commit": "5c0227d",
-      "tags": [
-        "world",
-        "ui"
-      ],
-      "text": "Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.",
-      "date": "2026-12-24"
-    },
-    {
-      "title": "Stats for every hero",
-      "commit": "ee514b4",
-      "tags": [
-        "ui"
-      ],
-      "text": "A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.",
-      "date": "2026-12-24"
-    },
-    {
-      "title": "Towns in full colour",
-      "commit": "c32f012",
-      "tags": [
-        "world"
-      ],
-      "text": "Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "A green look for a wider world",
-      "commit": "9d1a836",
-      "tags": [
-        "interface"
-      ],
-      "text": "Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Cleaner towns and co-op that shows both kingdoms",
-      "commit": "60d7b72",
-      "tags": [
-        "world",
-        "co-op"
-      ],
-      "text": "Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Quicker fights and shops",
-      "commit": "b96045c",
-      "tags": [
-        "performance",
-        "fixes"
-      ],
-      "text": "The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Play it like a handheld",
-      "commit": "65e4449",
-      "tags": [
-        "phone"
-      ],
-      "text": "Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "The Taoist seals",
-      "commit": "d44807f",
-      "tags": [
-        "combat"
-      ],
-      "text": "Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "The Cloud-Cutting Sword",
-      "commit": "e61b700",
-      "tags": [
-        "combat"
-      ],
-      "text": "The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Arts for every Nine Peaks class",
-      "commit": "d073d81",
-      "tags": [
-        "combat"
-      ],
-      "text": "The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Nine Peaks move names",
-      "commit": "2041f6e",
-      "tags": [
-        "combat"
-      ],
-      "text": "Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Heaven's Ladder",
-      "commit": "78abb74",
-      "tags": [
-        "combat"
-      ],
-      "text": "Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "Read your foe",
-      "commit": "54fcf45",
-      "tags": [
-        "combat"
-      ],
-      "text": "Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.",
-      "date": "2026-12-25"
-    },
-    {
-      "title": "What's worth doing",
-      "commit": "ceb4d34",
-      "tags": [
-        "world"
-      ],
-      "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander.",
-      "date": "2026-12-25"
     },
     {
       "title": "Cindergard class abilities",
@@ -1215,446 +1209,6 @@
     "After launch: more realms and sides (docs/GAME_PLAN.md section 11)"
   ],
   "commits": [
-    {
-      "hash": "6ff576e",
-      "date": "2026-12-21",
-      "subject": "MASTER_PLAN: Done/Now/Next match what is built"
-    },
-    {
-      "hash": "e8c679a",
-      "date": "2026-12-21",
-      "subject": "PART-10: exact sizes, batch order, bridge note"
-    },
-    {
-      "hash": "8537c09",
-      "date": "2026-12-21",
-      "subject": "Faster loading: cache art and engine for a day, gzip text files, loading screen"
-    },
-    {
-      "hash": "2af0918",
-      "date": "2026-12-21",
-      "subject": "Part 10 F–H: seamless ground, scatter, shore, crossings and regional scenery"
-    },
-    {
-      "hash": "960944e",
-      "date": "2026-12-21",
-      "subject": "Faith rites of Blessing and Valour, preload townsfolk art, handoff"
-    },
-    {
-      "hash": "2a1ef04",
-      "date": "2026-12-21",
-      "subject": "Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy"
-    },
-    {
-      "hash": "f20b733",
-      "date": "2026-12-21",
-      "subject": "Part 10 A–E: technique, ultimate, hero and weapon strips with art handoff"
-    },
-    {
-      "hash": "f7471f6",
-      "date": "2026-12-21",
-      "subject": "Wire Part 10 ground, decals and scenery"
-    },
-    {
-      "hash": "eae7151",
-      "date": "2026-12-21",
-      "subject": "Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy"
-    },
-    {
-      "hash": "4409547",
-      "date": "2026-12-21",
-      "subject": "Part 10: painted ground, decals and scenery wired in; A-E registered; handoff"
-    },
-    {
-      "hash": "d29159a",
-      "date": "2026-12-21",
-      "subject": "Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion"
-    },
-    {
-      "hash": "f4827a7",
-      "date": "2026-12-21",
-      "subject": "Handoff for the next Opus pass: all open problems"
-    },
-    {
-      "hash": "3cfcf4c",
-      "date": "2026-12-22",
-      "subject": "History: commit hash for the techniques entry"
-    },
-    {
-      "hash": "c05a7c1",
-      "date": "2026-12-22",
-      "subject": "Co-op fights: buffered presses, instant hit flash and combo arcs, directional dodge"
-    },
-    {
-      "hash": "94b09a9",
-      "date": "2026-12-22",
-      "subject": "Hints: 'as the ring closes' everywhere"
-    },
-    {
-      "hash": "c240bdd",
-      "date": "2026-12-23",
-      "subject": "Standard project files: queue, log, decisions and shared AI rules"
-    },
-    {
-      "hash": "e1c5988",
-      "date": "2026-12-23",
-      "subject": "Log: note where the standard files were pushed"
-    },
-    {
-      "hash": "75b4d69",
-      "date": "2026-12-23",
-      "subject": "Decisions: combat and progression preferences"
-    },
-    {
-      "hash": "f60e122",
-      "date": "2026-12-23",
-      "subject": "Add the session's Playwright test scripts as an archive (tools/)"
-    },
-    {
-      "hash": "1d5aebc",
-      "date": "2026-12-23",
-      "subject": "Merge branch 'claude/amazing-cannon-q0p743' of https://github.com/andrewmmless/rpgGame into claude/amazing-cannon-q0p743"
-    },
-    {
-      "hash": "2c008b3",
-      "date": "2026-12-23",
-      "subject": "Clean up project notes: one place for each fact"
-    },
-    {
-      "hash": "1cf5595",
-      "date": "2026-12-23",
-      "subject": "Notes: import the previous chat's handoff"
-    },
-    {
-      "hash": "ab06c61",
-      "date": "2026-12-23",
-      "subject": "Notes: match the brain's standards"
-    },
-    {
-      "hash": "5d98f90",
-      "date": "2026-12-23",
-      "subject": "Replace the archived browser scripts with a short guide"
-    },
-    {
-      "hash": "b7e79f8",
-      "date": "2026-12-23",
-      "subject": "Queue: save open questions before closing the chat"
-    },
-    {
-      "hash": "127ba90",
-      "date": "2026-12-23",
-      "subject": "Notes: save the 2026-12-21 checklist chat (open requests, decisions, log)"
-    },
-    {
-      "hash": "5fb3e5c",
-      "date": "2026-12-23",
-      "subject": "Notes: save the last details from the combat-rework chat"
-    },
-    {
-      "hash": "0c6059a",
-      "date": "2026-12-23",
-      "subject": "Notes: combine the two chats' notes and queue the browser checks"
-    },
-    {
-      "hash": "ed4c396",
-      "date": "2026-12-23",
-      "subject": "Fix overlaps and missing art found in browser checks"
-    },
-    {
-      "hash": "036e586",
-      "date": "2026-12-23",
-      "subject": "History: link the fight and menu fixes"
-    },
-    {
-      "hash": "b4f322f",
-      "date": "2026-12-23",
-      "subject": "Notes: organize the repo, merge the capital doc and drop finished art prompts"
-    },
-    {
-      "hash": "734e5ba",
-      "date": "2026-12-23",
-      "subject": "Allow pushing tested work without asking"
-    },
-    {
-      "hash": "76766c0",
-      "date": "2026-12-23",
-      "subject": "Notes: browser-check fixes sent live"
-    },
-    {
-      "hash": "468de3c",
-      "date": "2026-12-24",
-      "subject": "Notes: update the standard section from the brain's template"
-    },
-    {
-      "hash": "3f80b24",
-      "date": "2026-12-24",
-      "subject": "Merge the push-without-asking rule"
-    },
-    {
-      "hash": "35776da",
-      "date": "2026-12-23",
-      "subject": "Notes: save the earlier planning chat (open decisions, may-be-done items, lasting choices)"
-    },
-    {
-      "hash": "5c0227d",
-      "date": "2026-12-24",
-      "subject": "Rebuild the capital and Cloud Gate as real towns"
-    },
-    {
-      "hash": "8cd7a1c",
-      "date": "2026-12-24",
-      "subject": "Notes: history entry for the new towns"
-    },
-    {
-      "hash": "455eae6",
-      "date": "2026-12-24",
-      "subject": "Notes: close the town chat, save open questions"
-    },
-    {
-      "hash": "43bf894",
-      "date": "2026-12-24",
-      "subject": "Queue: note the unmerged planning-chat branch"
-    },
-    {
-      "hash": "ee514b4",
-      "date": "2026-12-24",
-      "subject": "Stats screen: time played and fight records per hero"
-    },
-    {
-      "hash": "904a8e0",
-      "date": "2026-12-24",
-      "subject": "Notes: history entry for the stats screen"
-    },
-    {
-      "hash": "b96045c",
-      "date": "2026-12-25",
-      "subject": "Fewer database trips per command; no road signs in duels; touch wording in co-op help"
-    },
-    {
-      "hash": "a597370",
-      "date": "2026-12-25",
-      "subject": "Notes: history entry for the speed pass"
-    },
-    {
-      "hash": "8f4b5f1",
-      "date": "2026-12-25",
-      "subject": "Notes: close the stats and speed chat"
-    },
-    {
-      "hash": "2f42cb7",
-      "date": "2026-12-25",
-      "subject": "Queue: speed pass is live, checks left for Andrew"
-    },
-    {
-      "hash": "1cf31bd",
-      "date": "2026-12-25",
-      "subject": "Notes: combine the earlier planning chat's notes"
-    },
-    {
-      "hash": "60d7b72",
-      "date": "2026-12-25",
-      "subject": "Fix queued snags, first load-time step, and plans for the map and third kingdom"
-    },
-    {
-      "hash": "92efa67",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "9d1a836",
-      "date": "2026-12-25",
-      "subject": "Green theme"
-    },
-    {
-      "hash": "87b2715",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "c32f012",
-      "date": "2026-12-25",
-      "subject": "Towns start clear of fog; softer night and edges"
-    },
-    {
-      "hash": "724b963",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "c81f381",
-      "date": "2026-12-25",
-      "subject": "Queue: where the run through the list stands"
-    },
-    {
-      "hash": "bb8a072",
-      "date": "2026-12-25",
-      "subject": "Close chat: queue handoff"
-    },
-    {
-      "hash": "ebfc17e",
-      "date": "2026-12-25",
-      "subject": "Plan: the long build, 50 tasks in order"
-    },
-    {
-      "hash": "65e4449",
-      "date": "2026-12-25",
-      "subject": "Handheld mode on upright phones; faster map start"
-    },
-    {
-      "hash": "c6b976e",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "99c411a",
-      "date": "2026-12-25",
-      "subject": "Handheld: sign-in, hero creation and full screens"
-    },
-    {
-      "hash": "d44807f",
-      "date": "2026-12-25",
-      "subject": "Taoist Seals: talismans that burst on the foe's blow, on time or with a strike"
-    },
-    {
-      "hash": "b02d2d8",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "e61b700",
-      "date": "2026-12-25",
-      "subject": "Nine Peaks: the Swordsman's class art changes with each mastery tier"
-    },
-    {
-      "hash": "d621268",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "d073d81",
-      "date": "2026-12-25",
-      "subject": "Nine Peaks: class arts for the Monk, Taoist and Assassin"
-    },
-    {
-      "hash": "23b78d4",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "2041f6e",
-      "date": "2026-12-25",
-      "subject": "Nine Peaks: named moves and ultimates"
-    },
-    {
-      "hash": "00d7a95",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "f4df185",
-      "date": "2026-12-25",
-      "subject": "Tests: bots walk all twelve Nine Peaks routes"
-    },
-    {
-      "hash": "da64f28",
-      "date": "2026-12-25",
-      "subject": "Tests: every side story and hidden cave can be finished"
-    },
-    {
-      "hash": "78abb74",
-      "date": "2026-12-25",
-      "subject": "Heaven's Ladder; plans for combat, long play and things to do"
-    },
-    {
-      "hash": "336b7f2",
-      "date": "2026-12-25",
-      "subject": "History: name the commit"
-    },
-    {
-      "hash": "5d35e70",
-      "date": "2026-12-25",
-      "subject": "Queue: hand off to a new chat"
-    },
-    {
-      "hash": "dc625cd",
-      "date": "2026-12-25",
-      "subject": "Queue: note the failing test in the combat draft"
-    },
-    {
-      "hash": "33ae93c",
-      "date": "2026-12-25",
-      "subject": "Decision: keep the painted pixel art style"
-    },
-    {
-      "hash": "24a0c15",
-      "date": "2026-12-25",
-      "subject": "Decisions: put the art style entry in its place"
-    },
-    {
-      "hash": "e00bc31",
-      "date": "2026-12-25",
-      "subject": "Queue: test the hand-painted style before any new art"
-    },
-    {
-      "hash": "88c304e",
-      "date": "2026-12-25",
-      "subject": "Decisions: the art style is under test"
-    },
-    {
-      "hash": "0e4a9b6",
-      "date": "2026-12-25",
-      "subject": "Close chat: save today's guidelines; non-stop work only when asked"
-    },
-    {
-      "hash": "334f1af",
-      "date": "2026-12-25",
-      "subject": "Parry, break and finisher; fight scenes with depth; jog; Emberwick and the King's Forest; sandbox plan"
-    },
-    {
-      "hash": "5e6a60e",
-      "date": "2026-12-25",
-      "subject": "Queue: order around the art arriving tomorrow night"
-    },
-    {
-      "hash": "b7b899f",
-      "date": "2026-12-25",
-      "subject": "Log: fight scenes, prompts and jog"
-    },
-    {
-      "hash": "9303b3b",
-      "date": "2026-12-25",
-      "subject": "Queue: gameplay before graphics"
-    },
-    {
-      "hash": "54fcf45",
-      "date": "2026-12-25",
-      "subject": "Read your foe: history entry"
-    },
-    {
-      "hash": "19bd03f",
-      "date": "2026-12-25",
-      "subject": "History: hash"
-    },
-    {
-      "hash": "64e5ca7",
-      "date": "2026-12-25",
-      "subject": "Decision: push tested work and report errors"
-    },
-    {
-      "hash": "ceb4d34",
-      "date": "2026-12-25",
-      "subject": "What's worth doing"
-    },
-    {
-      "hash": "41815a5",
-      "date": "2026-12-25",
-      "subject": "History: hash"
-    },
-    {
-      "hash": "bb221a2",
-      "date": "2026-12-25",
-      "subject": "Rule: Render build minutes [skip render]"
-    },
     {
       "hash": "5f1a804",
       "date": "2026-12-25",
@@ -2096,9 +1650,29 @@
       "subject": "History: hash [skip render]"
     },
     {
+      "hash": "4ae74ff",
+      "date": "2026-12-26",
+      "subject": "Tests for bags, Watchfires, the Tower boon, town commands, pets and gifts [skip render]"
+    },
+    {
       "hash": "4522a4b",
       "date": "2026-12-26",
       "subject": "Six hidden places with a puzzle each, found by exploring"
+    },
+    {
+      "hash": "7d08698",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "76cbcf6",
+      "date": "2026-12-26",
+      "subject": "Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p"
+    },
+    {
+      "hash": "42e1ee7",
+      "date": "2026-12-26",
+      "subject": "The Academy opens: its Teachers' Court teaches one technique from the other homeland"
     }
   ]
 }
