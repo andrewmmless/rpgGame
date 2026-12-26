@@ -211,7 +211,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
+      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
       BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -227,6 +227,7 @@ function hub(scene,section='main'){
   on('h-coop',()=>openCoopMenu(scene));
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
+  on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
   on('h-stats',async()=>{await beat();showScreen(scene,'stats');});
@@ -298,6 +299,14 @@ const SCREENS={
     let h='<h2>Second Circuit</h2><p>'+(list.length?'A road you have cleared, walked again with one twist. Tougher, and it pays better. A first finish adds coins.':'Clear a road once and it opens here.')+'</p>';
     list.forEach(r=>{const id='cir-'+r.index;h+=BTN(id,(r.done?'✓ ':'')+r.name+' · '+r.twist,{dis:!town,desc:r.text+(r.done?' Walked before.':' First finish: +'+r.bonus+' coins.')});
       binds.push([id,()=>sact(scene,'circuit',String(r.index),'You set out on the Second Circuit.')]);});
+    return {html:h+BTN('s-back','‹ Back'),binds};
+  },
+  /** The Endless Tower: the next floor, and one choice to climb it with. */
+  tower(scene){
+    const t=game.tower||{},town=game.mode==='TOWN',binds=[];
+    let h='<h2>Endless Tower</h2><p>Floor '+t.floor+(t.twist?' · '+esc(t.twist):'')+'. '+esc(t.text||'')+(town?' Pick what you climb with.':' Return to town to climb.')+'</p>';
+    for(const [id,label,desc] of [['keen','Keen edge','Foes on this floor have less health.'],['stout','Stout heart','Foes on this floor hit softer.']]){
+      h+=BTN('tw-'+id,'Climb · '+label,{dis:!town,desc});binds.push(['tw-'+id,()=>sact(scene,'tower',id,'You climb the tower.')]);}
     return {html:h+BTN('s-back','‹ Back'),binds};
   },
   help(){

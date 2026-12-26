@@ -402,7 +402,7 @@ class MapScene extends Phaser.Scene{
     });
   }
   queueTips(){
-    this.time.delayedCall(1800,()=>tipOnce(this,'move','Walk with WASD or click the ground. Enter talks to people and opens places.',{x:CW/2,y:120,fixed:true}));
+    this.time.delayedCall(1800,()=>tipOnce(this,'move',TouchPad.supported()?'Walk with the arrows. A talks to people and opens places.':'Walk with WASD or click the ground. Enter talks to people and opens places.',{x:CW/2,y:120,fixed:true}));
     this.time.delayedCall(50000,()=>tipOnce(this,'map','Press M for your world map, or Esc for the menu.',{x:CW/2,y:120,fixed:true}));
   }
   spawnEvent(time){

@@ -1077,6 +1077,15 @@
         "combat"
       ],
       "text": "Ultimate moves gather over a marked patch of ground before they land."
+    },
+    {
+      "title": "The Endless Tower is back",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "combat"
+      ],
+      "text": "Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor."
     }
   ],
   "next": [

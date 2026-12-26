@@ -71,7 +71,7 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 7. **Class rhythms, three weapon types, foe families** (end of `docs/COMBAT.md`), boss phases, co-op; balance pass.
 8. **Art from Andrew as it arrives:** style test first, then Part 12 F and I, then Part 13. Wilds art (12 D) last.
 9. **People, places, small life things:** routines, stories without errands, property, storage, bags, decorating.
-10. **Replayable fights and more to own:** Second Circuit, Tower twists, named treasures, secret realms, pets, sect,
+10. **Replayable fights and more to own:** Second Circuit, Tower twists (boon choice done), named treasures, secret realms, pets, sect,
     festivals, board game, seasons.
 11. **Bigger steps:** deeper kingdoms (tasks 11 to 18), the Academy, data-driven kingdoms, the Wilds, the Gate Lands.
 - Gaps in the new work: rebuilt villages look no different (needs art).

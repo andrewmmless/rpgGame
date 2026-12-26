@@ -22,6 +22,23 @@ final class Circuit {
             case FIERCE -> {enemy.circuit(1.0,1.2,PAY);flags.add(FOE);}
         }
     }
+    /** The Endless Tower's one choice before a floor: foes with less health, or foes that hit softer. */
+    static final String KEEN="boon:keen",STOUT="boon:stout";
+    static final double BOON=0.88;
+    static String choose(String boon,Set<String> flags){
+        flags.remove(KEEN);flags.remove(STOUT);
+        if("keen".equals(boon)){flags.add(KEEN);return " You climb with a keen edge: foes here are easier to cut down.";}
+        if("stout".equals(boon)){flags.add(STOUT);return " You climb with a stout heart: foes here hit softer.";}
+        return "";
+    }
+    static void boon(Enemy enemy,Set<String> flags){
+        if(flags.contains(KEEN))enemy.circuit(BOON,1.0,1.0);
+        if(flags.contains(STOUT))enemy.circuit(1.0,BOON,1.0);
+    }
+    static Map<String,Object> tower(boolean open,int floor){
+        Map<String,Object> m=new LinkedHashMap<>();m.put("open",open);m.put("floor",floor);
+        m.put("twist",floor>1?twist(floor).title:"");m.put("text",floor>1?twist(floor).floor:"A plain floor.");return m;
+    }
     static String finish(SubArea path,Set<String> flags,Player player){
         flags.remove(ON);
         if(!flags.add(DONE+path.index()))return "Second Circuit walked again: "+path.name()+".";

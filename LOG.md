@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Endless Tower in the game screen, with a boon
+- **By:** Claude Code
+- The Tower had no button outside the old classic page. It is now under Adventure tools once all four regions are cleared.
+- Each floor is entered with one boon: Keen edge (foe health -12%) or Stout heart (foe damage -12%) (`Circuit`).
+- **Checked:** `TowerTwistTest`; an emulated phone entered floor 1 and started a fight. Also: the first move tip on touch no
+  longer says WASD.
+
 ## 2026-12-26 · Ultimate wind-up and marked zone
 - **By:** Claude Code
 - Solo fights: an ultimate shows a closing ring on the hero and a marked patch under the foe, then the move. The command is
