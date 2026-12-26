@@ -130,7 +130,10 @@ class CoopLive{
     this.swingAt=now+1000;FX.sfx('click');FX.burst(this.s,this.me.img.x,this.me.img.y-20,kind==='objective'?0x9ad8ff:0x66aaff,16,220);this.send(kind);
   }
   instant(v){const now=performance.now();if(this.over)return;if(now<this.swingAt-40){this.later(()=>this.instant(v));return;}this.swingAt=now+1000;FX.sfx(v.startsWith('ability:')?'spell':'click');
-    if(v.startsWith('ability:')){const fo=this.foes[this.target]||this.foes.primary;fo&&FX.burst(this.s,fo.f.x,fo.f.y,FX.spellColor?FX.spellColor(v):0xffd24a,22,280);this.me.img.play&&this.me.img.play('attack');}
+    if(v.startsWith('ability:')){const fo=this.foes[this.target]||this.foes.primary,a=this.abil.find(x=>'ability:'+x.id===v);
+      const show=()=>{if(this.over||!fo||!fo.f.active)return;FX.burst(this.s,fo.f.x,fo.f.y,FX.spellColor?FX.spellColor(v):0xffd24a,22,280);this.me.img.play&&this.me.img.play('attack');};
+      // an ultimate winds up first, with the same ring and marked ground as a solo fight; the command goes at once
+      if(a&&a.role==='ultimate'&&fo){LiveFight.prototype.ultCharge.call({s:this.s,foe:fo.f,hero:this.me.img},a);this.s.time.delayedCall(320,show);}else show();}
     this.send(v+(v.startsWith('ability:')&&this.target==='support'?'@support':''));}
   panel(){
     const me=this.you(),hz=this.hz,d=party.dungeon,o=party.objective;

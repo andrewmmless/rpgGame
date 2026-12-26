@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Co-op ultimates wind up
+- **By:** Claude Code
+- An ultimate in a two-player dungeon shows the same ring and marked ground as a solo fight before it lands.
+- **Checked:** `node --check`, co-op tests. Not watched in a two-player browser session.
+
 ## 2026-12-26 · Squires and disciples
 - **By:** Claude Code
 - `Crew`: one follower per gathering craft (200/400/600 coins, level 5), a material each every third won fight, finer at
