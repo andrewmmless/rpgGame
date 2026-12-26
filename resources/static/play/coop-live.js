@@ -103,8 +103,8 @@ class CoopLive{
       const st=(party.live?.stances||[])[i];h.mark.setText(st==='DEFEND'?'🛡 Guarding':st==='PROTECT'?'🛡 Covering partner':st==='OBJECTIVE'?'⚒ Working':'');
       if(!h.you){const up=(party.live?.high||[])[i],gy=this.s.GY-COOP_HS/2,ty=up?this.s.plats[0].y-COOP_HS/2:gy,tx=up?this.s.plats[0].x+72:h.img.x;if(Math.abs(h.img.y-ty)>2)this.s.tweens.add({targets:h.img,x:tx,y:ty,duration:260,ease:'Quad.easeOut'});}});
     const d=party.dungeon,o=party.objective;
-    this.task.setText(this.hz?'Disarm '+(d?.progress||0)+'/3 · E to work · it hits both of you each strike unless you guard':
-      d?.room===4?d.task+' '+d.progress+'/3 · E to work, 3 to cover your partner':o?o.action+' '+o.progress+'/3'+(o.escort?' · supplies '+o.integrity+'/100':'')+' · E':'');
+    this.task.setText(this.hz?'Disarm '+(d?.progress||0)+'/3 · '+(TouchPad.supported()?'tap Disarm':'E to work')+' · it hits both of you each strike unless you guard':
+      d?.room===4?d.task+' '+d.progress+'/3'+(TouchPad.supported()?'':' · E to work, 3 to cover your partner'):o?o.action+' '+o.progress+'/3'+(o.escort?' · supplies '+o.integrity+'/100':'')+(TouchPad.supported()?'':' · E'):'');
   }
   /** A press a little early is remembered and fires when ready, as in solo fights. */
   later(fn){const wait=this.swingAt-40-performance.now();if(wait>380||this.buffered)return;this.buffered=true;this.s.time.delayedCall(Math.max(0,wait)+5,()=>{this.buffered=false;if(!this.over)fn();});}

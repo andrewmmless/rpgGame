@@ -133,7 +133,7 @@ async function workPlay(scene,{start,done:finishAction,value,say,cue,wait}){
   const bite=game.castBite||1200,cam=scene.cameras.main,cx=cam.width/2,cy=cam.height*.42,D=900;
   const box=scene.add.rectangle(cx,cy,340,118,0x1a1410,.86).setStrokeStyle(2,0xd9b46a,.9).setScrollFactor(0).setDepth(D);
   const t=scene.add.text(cx,cy-30,wait,{fontFamily:'Georgia,serif',fontSize:'20px',color:'#f3e6c8'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
-  const hint=scene.add.text(cx,cy+34,'Space · Enter · tap when the cue shows',{fontFamily:'Georgia,serif',fontSize:'13px',color:'#bda77e'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
+  const hint=scene.add.text(cx,cy+34,TouchPad.supported()?'Tap when the cue shows':'Space · Enter · click when the cue shows',{fontFamily:'Georgia,serif',fontSize:'13px',color:'#bda77e'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
   const bob=scene.add.circle(cx,cy+6,9,0xe8d7a8).setStrokeStyle(2,0x7a5a30).setScrollFactor(0).setDepth(D+1);
   const sway=scene.tweens.add({targets:bob,y:cy+11,duration:520,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
   FX.sfx('step');const t0=performance.now();let done=false,cued=false;
@@ -371,7 +371,7 @@ const SCREENS={
         binds.push(['j-h'+i,()=>{if(quest.screen){showScreen(scene,quest.screen);return;}if(quest.clue){flash(quest.detail);return;}pinHorizon(quest.id);scene.game.events.emit('uiClose');guideTo(scene,quest);}]);});
     }
     qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
-      h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can?' Press Enter to claim.':'')});
+      h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can&&!TouchPad.supported()?' Press Enter to claim.':'')});
       binds.push(['j'+i,()=>sact(scene,'claim',q.id,'Reward claimed.')]);});
     (game.npcQuests||[]).filter(q=>!q.complete).forEach((q,i)=>{
       const can=q.accepted?q.owned>=q.amount:true;

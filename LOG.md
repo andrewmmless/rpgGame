@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Fewer keyboard instructions on phones
+- **By:** Claude Code
+- The co-op task line, fishing hint, escort defeat tip and journal reward note now speak of taps on a touch screen.
+- **Checked:** `node --check`, script versions test. Not seen in a browser.
+
 ## 2026-12-26 · Endless Tower in the game screen, with a boon
 - **By:** Claude Code
 - The Tower had no button outside the old classic page. It is now under Adventure tools once all four regions are cleared.
