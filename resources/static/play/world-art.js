@@ -619,7 +619,7 @@ function drawKingdomEntrance(scene,node,base){
       scene.add.text(sx,sy-6,'◈',{fontSize:'38px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
       (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
-    const GATE={elderlodge:['MOSSFALL_WOOD','Mossfall Wood','Moss, cold streams and somebody else\u2019s snares.'],cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
+    const GATE={elderlodge:['','The Wilds','Moss, grass, white pines and the old forest beyond.'],cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
     if(node.vid==='saltreach'||node.vid==='gullharbour'){
       const px=node.x-215,py=base+18,to=node.vid==='saltreach'?'gullharbour':'saltreach';
       if(artReady(scene,'bldg-ferry-pier')){const im=artStand(scene,px,py+10,'bldg-ferry-pier',104);if(im)im.setDepth(3.3);}

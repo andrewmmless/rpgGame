@@ -18,6 +18,14 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   `tests/play_regression_test.cjs` passes again (stale stubs).
 - **Checked:** emulated phone screens; client tests. The Great Hunt itself only by the server test.
 
+## 2026-12-26 · The Wilds: plains, taiga and Heartwood (tasks 46 to 48, first pass)
+- **By:** Claude Code
+- Three regions, routes 27 to 35, the Thunder Elk, White Lynx and Rootwyrm with their own patterns. Still hidden; all art
+  borrowed. The Endless Tower now opens on Ashwing or on clearing all four regions of any kingdom.
+- **Checked:** `WildsTest`: a skilled bot clears all twelve roads with each class; attack-only fails the three later
+  bosses. Not checked: these regions on a screen. Not built: class moves of their own, companion commands, tracking,
+  calming.
+
 ## 2026-12-26 · A bigger continent (step 2)
 - **By:** Claude Code
 - Places are still written on the old 760 x 285 sketch and spread by `SPREAD` in `core.js` (1.7 across, 1.4 down) to

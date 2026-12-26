@@ -50,6 +50,9 @@ final class RealTime {
             case SECT_PEAKS -> new Rule(420,COUNTER+1.2,"Sect duels: precise dodges, devastating counters.");
             case HEAVENS_RIDGE -> new Rule(380,COUNTER+.8,"Thin air: almost no slack, large counters.");
             case MOSSFALL_WOOD -> new Rule(520,COUNTER,"Soft moss underfoot: a wide dodge window.");
+            case WINDSEA_PLAINS -> new Rule(440,COUNTER+.6,"Open ground: less room to dodge, a sharper counter.");
+            case WHITEPINE_TAIGA -> new Rule(420,COUNTER+1.2,"Deep snow: precise dodges, hard counters.");
+            case HEARTWOOD -> new Rule(380,COUNTER+.8,"The roots move under you: almost no slack, large counters.");
         };
     }
     /** Flow: strikes build up to FLOW_MAX pips; techniques spend them. A perfect dodge and a counter give extra. An ultimate takes a full bar and can be used once per fight. */

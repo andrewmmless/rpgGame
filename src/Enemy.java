@@ -43,10 +43,10 @@ public class Enemy extends Character {
         return switch(name) {
             case "Frost Elemental" -> round%3==0?Move.SAP:Move.ATTACK;
             case "Dark Cultist" -> round%3==0?Move.RECOVER:Move.ATTACK;
-            case "Cave Spider", "Storm Harpy" -> round%3==0?Move.POISON:Move.ATTACK;
-            case "Stone Golem", "Skeleton Knight", "Ancient Guardian" -> round%3==0?Move.GUARD:Move.ATTACK;
+            case "Cave Spider", "Storm Harpy", "Rot Spider", "Grass Viper", "Spore Crawler" -> round%3==0?Move.POISON:Move.ATTACK;
+            case "Stone Golem", "Skeleton Knight", "Ancient Guardian", "Rot Treant", "Root Horror", "Rime Bear" -> round%3==0?Move.GUARD:Move.ATTACK;
             case "Wraith", "Shadow Knight" -> round%3==1?Move.DRAIN:Move.ATTACK;
-            case "Orc Grunt", "Cave Troll", "Wyvern", "Tower Shade" -> round%3==0?Move.CHARGE:round%3==1?Move.HEAVY:Move.ATTACK;
+            case "Orc Grunt", "Cave Troll", "Wyvern", "Tower Shade", "Steppe Boar", "Bull Moose", "Blighted Boar" -> round%3==0?Move.CHARGE:round%3==1?Move.HEAVY:Move.ATTACK;
             // past the first region, plain foes mix in a two-hit combo (in real time each hit is dodged on its own)
             default -> level>=8&&round%4==2?Move.FRENZY:Move.ATTACK;
         };

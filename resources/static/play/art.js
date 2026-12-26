@@ -54,7 +54,7 @@ function artFit(img,n,h,maxW){const f=ART_FILES[n];let w=h*f.w/f.h;if(maxW&&w>ma
 
 // ----- scene backdrops -----
 const ROUTE_BG={'The Rope Bridges':'bg-rope-bridges','Venom Marsh':'bg-venom-marsh','Dragon Gate Falls':'bg-dragon-gate-falls','Thousand Sword Forest':'bg-thousand-sword-forest','The Bell Tower Stair':'bg-bell-tower-stair','Crimson Lotus Temple':'bg-crimson-lotus-temple','Cloudsea Ridge':'bg-cloudsea-ridge','The Ruined Immortal Palace':'bg-immortal-palace','Heaven\u2019s Pillar':'bg-heavens-pillar','The Misty Stair':'bg-misty-stair','The Bamboo Sea':'bg-bamboo-sea','Black Wind Pass':'bg-black-wind-pass','Blighted Grove':'bg-blighted-grove','The Drowned Archive':'bg-drowned-archive',"The Wyrm's Hollow":'bg-wyrms-hollow'};
-const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate',JADE_RIVER_GORGES:'bg-reedwater',SECT_PEAKS:'bg-bellrest',HEAVENS_RIDGE:'bg-skyrest',MOSSFALL_WOOD:'bg-whispering-woods'};
+const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate',JADE_RIVER_GORGES:'bg-reedwater',SECT_PEAKS:'bg-bellrest',HEAVENS_RIDGE:'bg-skyrest',MOSSFALL_WOOD:'bg-whispering-woods',WINDSEA_PLAINS:'bg-crown-district',WHITEPINE_TAIGA:'bg-skyrest',HEARTWOOD:'bg-whispering-woods'};
 function backdropName(){
   const e=game.enemy||{},r=game.route||{};
   if(/Heart Demon/i.test(e.name||''))return 'bg-heart-demon';
@@ -143,7 +143,9 @@ function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
 // ----- enemies and bosses: by name first, then by kind -----
 const ENEMY_ART=[
   // Wilds stand-ins
-  [/Old Mossback/i,'enemy-mountain-bear'],[/Pale Stag/i,'enemy-demon-tiger'],[/Thorn Sprite/i,'enemy-fox-spirit'],[/Poacher/i,'enemy-bandit'],
+  [/Old Mossback/i,'enemy-mountain-bear'],[/Pale Stag/i,'enemy-demon-tiger'],[/Thorn Sprite/i,'enemy-fox-spirit'],[/Poacher|Trapper|Raider Chief|Garrick|Warden Ulf|Drumcaller/i,'enemy-bandit'],[/Plains Raider/i,'enemy-black-wind-bandit'],
+  [/Stormhawk/i,'enemy-thunder-hawk'],[/Grass Viper/i,'enemy-jade-serpent'],[/Thunder Elk/i,'boss-thunder-roc'],[/White Lynx/i,'enemy-demon-tiger'],[/Rootwyrm/i,'boss-old-jade-carp'],
+  [/Moose|Rime Bear/i,'enemy-mountain-bear'],[/Ice Wisp/i,'enemy-cloud-spirit'],[/Treant|Root Horror/i,'enemy-stone-golem'],[/Spore|Mother of Spores/i,'enemy-venom-moths'],[/Rot Hound/i,'enemy-mountain-wolf'],[/Rot Shaman/i,'enemy-dark-cultist'],
   [/Cave Salamander/i,'boss-cave-salamander'],
   [/Admiral Mok/i,'boss-admiral-mok'],[/Cliff Ape Matriarch/i,'boss-cliff-ape-matriarch'],[/Marsh Toad Elder/i,'boss-marsh-toad-elder'],[/Sword Puppet General/i,'boss-sword-puppet-general'],[/Fallen Abbot/i,'boss-fallen-abbot'],
   [/Ashen Moon Envoy/i,'boss-ashen-moon-envoy'],[/Ashen Moon Sovereign/i,'boss-ashen-moon-sovereign'],[/Thunder Roc/i,'boss-thunder-roc'],[/Celestial Guardian/i,'boss-celestial-guardian'],[/Old Jade Carp/i,'boss-old-jade-carp'],[/Stone Arhat/i,'boss-stone-arhat'],[/Mirror Self/i,'boss-mirror-self'],

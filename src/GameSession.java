@@ -57,7 +57,9 @@ public final class GameSession {
     private Map<String,Object> hazardView(RouteHazard hz){
         Map<String,Object> m=new LinkedHashMap<>(hz.view(claimed,enemy.isBoss(),combat.getRound()));
         m.put("title",hzText("title",hz.title));m.put("rule",hzText("rule",hz.rule));if(hz.hasAction())m.put("action",hzText("action",hz.action));
-        m.put("status",((String)m.get("status")).replace("Wagon integrity",hzText("meter","Wagon integrity")).replace("signal fires",hzText("fires","signal fires")));
+        String status=(String)m.get("status"),swap=hzText("words",""); // "from=to" pairs, separated by semicolons
+        for(String pair:swap.split(";")){String[] p=pair.split("=",2);if(p.length==2)status=status.replace(p[0],p[1]);}
+        m.put("status",status);
         return m;
     }
     private RouteHazard hazard(){return missionActive()?RouteHazard.of(route().index()):null;}
@@ -210,7 +212,7 @@ public final class GameSession {
                 say("Encountered "+enemy.getName()+" (level "+enemy.getLevel()+").");
             }
             case "tower" -> {
-                inTown(); require(cleared.size()==4,"Defeat Ashwing to unlock the Endless Tower.");
+                inTown(); require(towerOpen(),"Defeat Ashwing to unlock the Endless Tower.");
                 towerFloor=towerBest+1;area=Area.DRAGONS_SPIRE;room=0;mode=Mode.TRAIL;
                 say("You enter floor "+towerFloor+" of the Endless Tower."+(towerFloor>1?" "+Circuit.twist(towerFloor).title+": "+Circuit.twist(towerFloor).floor:"")+Circuit.choose(value,claimed));
             }
@@ -727,6 +729,10 @@ public final class GameSession {
         return "";
     }
     private int openedChests() { return (int)claimed.stream().filter(id->id.startsWith("chest:")).count(); }
+    /** Ashwing is down, or every region of some kingdom is: clearing more never closes it again. */
+    private boolean towerOpen(){
+        return cleared.contains(Area.DRAGONS_SPIRE.name())||KingdomData.ALL.stream().anyMatch(k->{List<Area> all=Area.of(k.id());return all.size()==4&&all.stream().allMatch(a->cleared.contains(a.name()));});
+    }
     private int availableChests() { return Math.max(0,(kills>=3?1:0)+cleared.size()+towerBest-openedChests()); }
     private Equipment item(String id) { return inventory.stream().filter(i->i.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Item not found.")); }
     private void drop(boolean boss) {
@@ -777,7 +783,7 @@ public final class GameSession {
         if("first_steps".equals(id)) {require(kills>=3,"Defeat three enemies first.");xp=20;coins=20;}
         else {
             Area target=Area.valueOf(id);require(cleared.contains(id),"Defeat this region's boss first.");
-            xp=Balance.xpNeeded(target.getMinLevel());coins=40+target.ordinal()*40;
+            xp=Balance.xpNeeded(target.getMinLevel());coins=40+(target.ordinal()<8?target.ordinal():target.ordinal()%4)*40;
         }
         claimed.add(id);player.gainXp(xp);player.addCoins(coins);say("Quest reward: +"+xp+" XP and +"+coins+" coins.");
     }
@@ -835,7 +841,7 @@ public final class GameSession {
         view.put("relics",Relics.view(claimed));view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().filter(r->!Kingdoms.hiddenFrom(r.area().getKingdom(),claimed)).map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
-        view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);view.put("tower",Circuit.tower(cleared.size()==4,towerBest+1));
+        view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);view.put("tower",Circuit.tower(towerOpen(),towerBest+1));
         view.put("kills",kills);view.put("deaths",deaths);view.put("stats",stats());view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
         view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("works",VillageWorks.view(player,claimed));view.put("fit",Families.fit(claimed,player.getPlayerClass()));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
         view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());

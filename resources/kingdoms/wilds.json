@@ -1,7 +1,7 @@
 {
   "id": "wilds",
   "kingdom": "The Wilds",
-  "about": "The third kingdom, built in stages and hidden from players until it looks right. Mossfall Wood is its first region.",
+  "about": "The third kingdom, built in stages and hidden from players until it looks right.",
   "unlockedBy": null,
   "hidden": true,
   "harbour": "A forest road leads north from Elderlodge.",
@@ -166,6 +166,57 @@
       "gearPrefix": "Mossfall",
       "gatheringArea": "",
       "bossMaterial": "Mossback claw"
+    },
+    {
+      "area": "WINDSEA_PLAINS",
+      "subtitle": "Grass to the sky and the herds that cross it",
+      "story": "The herds are running the wrong way, and border raiders ride behind them to sell what falls.",
+      "boss": "Thunder Elk",
+      "quest": "Find what drives the herds and turn the great elk home.",
+      "enemies": [
+        "Plains Raider",
+        "Stormhawk",
+        "Steppe Boar",
+        "Grass Viper",
+        "Raider Archer"
+      ],
+      "gearPrefix": "Windsea",
+      "gatheringArea": "",
+      "bossMaterial": "Thunder antler"
+    },
+    {
+      "area": "WHITEPINE_TAIGA",
+      "subtitle": "White pines, deep snow and long silence",
+      "story": "Snares lie under the snow from tree to tree. The Iron Snare winters here, and something white is hunting them.",
+      "boss": "White Lynx",
+      "quest": "Break the Iron Snare and answer the White Lynx.",
+      "enemies": [
+        "Snow Wolf",
+        "Bull Moose",
+        "Rime Bear",
+        "Ice Wisp",
+        "Iron Snare Trapper"
+      ],
+      "gearPrefix": "Whitepine",
+      "gatheringArea": "",
+      "bossMaterial": "Frost pelt"
+    },
+    {
+      "area": "HEARTWOOD",
+      "subtitle": "The oldest trees, and what is eating them",
+      "story": "The Rot has its root here. The great trees stand grey, and the ground moves where nothing should.",
+      "boss": "Rootwyrm",
+      "quest": "Cut the Rot out at its root.",
+      "enemies": [
+        "Rot Treant",
+        "Rot Hound",
+        "Spore Crawler",
+        "Root Horror",
+        "Rot Shaman"
+      ],
+      "gearPrefix": "Heartwood",
+      "gatheringArea": "",
+      "bossMaterial": "Heartwood amber"
     }
   ],
   "routes": [
@@ -185,7 +236,7 @@
         "title": "Store sleds",
         "rule": "Sick beasts go for the sleds. Each round you do not Escort costs 6 sled strength; Escort restores 15. At 0 the haulers cut loose and run.",
         "action": "Guard the sleds",
-        "meter": "Sled strength"
+        "words": "Wagon integrity=Sled strength"
       }
     },
     {
@@ -204,7 +255,7 @@
         "title": "Watch fires",
         "rule": "Search twice in a fight to wake the watch fires. Once they burn, the lodge archers hit your foe every round.",
         "action": "Wake a watch fire",
-        "fires": "watch fires"
+        "words": "signal fires=watch fires"
       }
     },
     {
@@ -223,6 +274,169 @@
         "title": "Rotten ground",
         "rule": "The hollow burns you for 2% of your maximum health each round. Clearing the sap stops it for three rounds.",
         "action": "Clear the sap"
+      }
+    },
+    {
+      "index": 27,
+      "area": "WINDSEA_PLAINS",
+      "name": "The Long Grass",
+      "minLevel": 16,
+      "maxLevel": 20,
+      "captain": "Tracker Rook",
+      "mission": "Bring the herders’ wagons through the raiders",
+      "opening": "‘The herders will not stay another night. Their wagons go to the lodge, and the raiders know it.’",
+      "ending": "The last wagon rolls under the trees. A herder presses a knot of braided grass into your hand and says nothing.",
+      "guardian": "Raider Chief Orsk",
+      "hazard": "CONVOY",
+      "hazardText": {
+        "title": "Herd wagons",
+        "rule": "Raiders go for the wagons. Each round you do not Escort costs 6; Escort restores 15. At 0 the herders scatter.",
+        "action": "Guard the wagons",
+        "words": "Wagon integrity=Herd wagons"
+      }
+    },
+    {
+      "index": 28,
+      "area": "WINDSEA_PLAINS",
+      "name": "Drums on the Flats",
+      "minLevel": 21,
+      "maxLevel": 25,
+      "captain": "Lodge Mother Wren",
+      "mission": "Silence the raider drums",
+      "opening": "‘You can hear them from my window now. While they drum, the herds cannot rest. Make it quiet.’",
+      "ending": "The drums lie split in the grass. That night the whole plain breathes out.",
+      "guardian": "Drumcaller Sessa",
+      "hazard": "WAR_DRUMS",
+      "hazardText": {
+        "title": "Raider drums",
+        "rule": "Each round the drums beat, your foe hits harder. Silence them to start the count again.",
+        "action": "Silence a drum"
+      }
+    },
+    {
+      "index": 29,
+      "area": "WINDSEA_PLAINS",
+      "name": "The Running Herd",
+      "minLevel": 26,
+      "maxLevel": 30,
+      "captain": "Old Hunter Bram",
+      "mission": "Stand against the stampede and meet the Thunder Elk",
+      "opening": "‘He was never cruel. A king of elk does not run his herd to death unless something is at its heels. Stand your ground.’",
+      "ending": "The Thunder Elk stops, sides heaving, and looks back the way he came: north, to the white pines. Then he walks the herd home.",
+      "guardian": "Thunder Elk",
+      "hazard": "HOLD_LINE",
+      "hazardText": {
+        "title": "The stampede",
+        "rule": "The herd does not stop coming: your foe hits a fifth harder. Stand six rounds and it parts around you.",
+        "action": "Stand fast"
+      }
+    },
+    {
+      "index": 30,
+      "area": "WHITEPINE_TAIGA",
+      "name": "The Lantern Trail",
+      "minLevel": 31,
+      "maxLevel": 35,
+      "captain": "Herbalist Fen",
+      "mission": "Keep the lamps burning through the white woods",
+      "opening": "‘The trail is lamps or nothing. In the dark you will walk in circles until you sleep, and then you stay.’",
+      "ending": "You hang the last lamp at the far cairn. Fen counts the burned wicks and writes the number down.",
+      "guardian": "Snare Warden Ulf",
+      "hazard": "LAMPS",
+      "hazardText": {
+        "title": "Trail lamps",
+        "rule": "Your lamp burns for six rounds. When it is dark your foe hits a quarter harder. Relight it.",
+        "action": "Relight the lamp"
+      }
+    },
+    {
+      "index": 31,
+      "area": "WHITEPINE_TAIGA",
+      "name": "The Iron Snare",
+      "minLevel": 36,
+      "maxLevel": 40,
+      "captain": "Tracker Rook",
+      "mission": "Break the poachers’ winter camp under the ice cliffs",
+      "opening": "‘Garrick is up there. He taught me to set my first wire. Watch the cliffs; he likes to bring them down.’",
+      "ending": "The camp burns. Garrick looks at Rook a long while. ‘The white one took six of mine,’ he says. ‘You go and ask it why.’",
+      "guardian": "Garrick of the Iron Snare",
+      "hazard": "ROCKFALL",
+      "hazardText": {
+        "title": "Falling ice",
+        "rule": "Ice breaks from the cliffs every fourth round. Dodge when it falls.",
+        "action": "Watch the cliff"
+      }
+    },
+    {
+      "index": 32,
+      "area": "WHITEPINE_TAIGA",
+      "name": "Thawwater Gorge",
+      "minLevel": 41,
+      "maxLevel": 45,
+      "captain": "Lodge Mother Wren",
+      "mission": "Cross the thaw and answer the White Lynx",
+      "opening": "‘She guards the last clean water above the Heartwood. She does not know you from them. Show her.’",
+      "ending": "The White Lynx drinks, watching you over the water. When you turn to go, one set of tracks follows you half the way down.",
+      "guardian": "White Lynx",
+      "hazard": "FLOOD",
+      "hazardText": {
+        "title": "Thaw water",
+        "rule": "The water rises each round. At the fourth mark it sweeps at you. Open the ice to drain it.",
+        "action": "Open the ice"
+      }
+    },
+    {
+      "index": 33,
+      "area": "HEARTWOOD",
+      "name": "The Grey Trunks",
+      "minLevel": 46,
+      "maxLevel": 50,
+      "captain": "Herbalist Fen",
+      "mission": "Clear a path through the rotting trees",
+      "opening": "‘This is where it starts. Do not stand long on the black ground, and do not let it into a cut.’",
+      "ending": "Behind you, one grey trunk shows a thumb of green. Fen sits down in the leaves and does not get up for some time.",
+      "guardian": "The Hollow Treant",
+      "hazard": "BLIGHT",
+      "hazardText": {
+        "title": "Rotten ground",
+        "rule": "The ground burns you for 2% of your maximum health each round. Clearing it stops the burn for three rounds.",
+        "action": "Clear the rot"
+      }
+    },
+    {
+      "index": 34,
+      "area": "HEARTWOOD",
+      "name": "The Singing Roots",
+      "minLevel": 51,
+      "maxLevel": 55,
+      "captain": "Tracker Rook",
+      "mission": "Break the Rot shamans’ totem",
+      "opening": "‘They are singing to it. Lodge folk, some of them, who thought they could steer it. Stop the song.’",
+      "ending": "The totem cracks and the roots go slack. One of the singers begins, very quietly, to weep.",
+      "guardian": "Mother of Spores",
+      "hazard": "RITUAL",
+      "hazardText": {
+        "title": "Rot totem",
+        "rule": "While the totem stands, your foe takes half damage. Work it each round to hold the ward down.",
+        "action": "Break the totem"
+      }
+    },
+    {
+      "index": 35,
+      "area": "HEARTWOOD",
+      "name": "The Root of It",
+      "minLevel": 56,
+      "maxLevel": 60,
+      "captain": "Lodge Mother Wren",
+      "mission": "Go down under the oldest tree and end the Rot",
+      "opening": "‘I will hold the fire. Every hunter who ever thanked a beast is behind you tonight. Go down and finish it.’",
+      "ending": "The Rootwyrm comes apart like wet bark. Far overhead something that has not moved in years puts out a leaf.",
+      "guardian": "Rootwyrm",
+      "hazard": "SIEGE",
+      "hazardText": {
+        "title": "The waking roots",
+        "rule": "Each stop on the way down is a wave of three. Brace to guard yourself for two rounds.",
+        "action": "Brace"
       }
     }
   ],
@@ -243,6 +457,51 @@
       "route": 26,
       "waystation": "The moss here is grey at the edges. Rook will not let anyone drink from the pool.",
       "guardian": "The hill stands up. Old Mossback opens one black eye."
+    },
+    {
+      "route": 27,
+      "waystation": "A herder child asks whether your beast bites. It considers the question and lies down.",
+      "guardian": "A rider in a horned cap wheels out of the grass."
+    },
+    {
+      "route": 28,
+      "waystation": "You lie in the grass while the drums go by, and count them.",
+      "guardian": "A woman stands over the largest drum, sticks raised."
+    },
+    {
+      "route": 29,
+      "waystation": "Bram says the ground is telling him things. He will not say what until you stand up.",
+      "guardian": "The grass parts, and the sky behind him is full of weather."
+    },
+    {
+      "route": 30,
+      "waystation": "Under the snow, a snare. Under the snare, older ones.",
+      "guardian": "A man with a long iron hook lifts his lamp to see you."
+    },
+    {
+      "route": 31,
+      "waystation": "Rook cuts wire in silence for an hour, then asks if you have anything hot.",
+      "guardian": "Garrick steps out with a coil on each shoulder."
+    },
+    {
+      "route": 32,
+      "waystation": "The river talks under the ice. It is louder than it was.",
+      "guardian": "White on white. You see the eyes first."
+    },
+    {
+      "route": 33,
+      "waystation": "Your companion will not drink here. Neither do you.",
+      "guardian": "A tree that is not rooted turns round."
+    },
+    {
+      "route": 34,
+      "waystation": "The song gets into your teeth.",
+      "guardian": "Something round and pale rises from the circle of singers."
+    },
+    {
+      "route": 35,
+      "waystation": "At the last root, everyone who walked with you sits for a moment and says nothing.",
+      "guardian": "The floor of the hollow uncoils."
     }
   ],
   "bounties": [],

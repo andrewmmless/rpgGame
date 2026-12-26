@@ -56,7 +56,9 @@ async function run(scene,action,value){
 // How each region's road is dressed: ground painting, small plants, trees or rocks behind, and the colour of the worn path.
 const STAGE={WHISPERING_WOODS:['woods','woods','kings-forest',0x7a5a38],STONEFANG_CAVES:['highland-rock','highland-rock','stonefang',0x4a4048],
   FORGOTTEN_RUINS:['heath','heath','lanternfall',0x5c5648],DRAGONS_SPIRE:['barrens','barrens','ashwatch',0x5a4440],CLOUDFOOT_VALLEY:['cloudfoot','cloudfoot','cloudfoot',0x9a8a6a],
-  JADE_RIVER_GORGES:['jade-gorge','jade-gorge','jade-gorge',0x8a806a],SECT_PEAKS:['sect-stone','sect-stone','sect-peaks',0x8c8884],HEAVENS_RIDGE:['ridge','ridge','heavens-ridge',0x8e8c92]};
+  JADE_RIVER_GORGES:['jade-gorge','jade-gorge','jade-gorge',0x8a806a],SECT_PEAKS:['sect-stone','sect-stone','sect-peaks',0x8c8884],HEAVENS_RIDGE:['ridge','ridge','heavens-ridge',0x8e8c92],
+  // the Wilds borrow painted ground until their own art arrives
+  MOSSFALL_WOOD:['woods','woods','kings-forest',0x6a5c34],WINDSEA_PLAINS:['heath','heath','kings-forest',0x8a7a48],WHITEPINE_TAIGA:['ridge','ridge','heavens-ridge',0x8a8c98],HEARTWOOD:['cloudfoot','woods','lanternfall',0x5a5440]};
 const stageArt=area=>{const s=STAGE[area];return s?['ground-v3-'+s[0],'ground-v3-objects-'+s[1],'scenery-'+s[2]]:[];};
 /** The road as a place: one painted ground, a worn path with ragged soft edges, scenery standing behind it and plants in
  *  front. False when the pictures are not in yet, so the old tiles are drawn. */

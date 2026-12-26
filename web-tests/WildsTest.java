@@ -79,7 +79,14 @@ class WildsTest {
     private static void mash(RealTimeFightTest bot,GameSession g){
         for(int i=0;i<20000&&g.snapshot().mode().equals("COMBAT");i++){RealTimeFightTest.tryAct(g,"swing");bot.now+=RealTime.SWING;}
     }
-    /** A bot walks the three roads; with skill 0 it only presses strike and should not get past the region. */
+    private void run(RealTimeFightTest bot,GameSession g,SubArea at,double skill,Random r){
+        g.command("adventure",at.area().name()+":"+at.index());
+        for(int s=0;s<300;s++){String m=g.snapshot().mode();
+            if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))break;
+            switch(m){case "TRAIL"->g.command("continue","");case "OBJECTIVE"->g.command("objective","");case "SHRINE"->g.command("spring","");default->{if(skill>0)bot.fight(g,skill,r);else mash(bot,g);}}
+        }
+    }
+    /** A bot walks the roads; with skill 0 it only presses strike and should not get past the region. */
     private void walk(double skill,boolean clears){
         List<String> stuck=new ArrayList<>();
         for(PlayerClass type:PlayerClass.values()){
@@ -87,18 +94,21 @@ class WildsTest {
             GameSession g=hunter(type,20+type.ordinal());Random r=new Random(type.ordinal());g.useClock(()->bot.now);
             g.command("tutorial","");bot.fight(g,.8,r);
             StringBuilder line=new StringBuilder("wilds "+type+" skill "+skill+":");
-            for(int route=24;route<=26;route++){
+            for(int route=24;route<=(clears?35:26);route++){
                 SubArea at=SubArea.get(route);int runs=0,deaths=0;
                 while(!at.complete(flags(g),g.snapshot().cleared())&&runs<25){
                     runs++;
                     if(g.snapshot().mode().equals("DEFEAT")){deaths++;g.command("recover","");}
                     if(!g.snapshot().mode().equals("TOWN"))g.command("town","");
                     g.command("rest","");
-                    g.command("adventure",at.area().name()+":"+route);
-                    for(int s=0;s<300;s++){String m=g.snapshot().mode();
-                        if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))break;
-                        switch(m){case "TRAIL"->g.command("continue","");case "OBJECTIVE"->g.command("objective","");case "SHRINE"->g.command("spring","");default->{if(skill>0)bot.fight(g,skill,r);else mash(bot,g);}}
+                    if(clears&&Boolean.TRUE.equals(NinePeaksTest.asc(g).get("ready"))){g.command("breakthrough","");bot.fight(g,.8,r);if(!g.snapshot().mode().equals("TOWN"))g.command("town","");g.command("rest","");}
+                    if(clears&&!Boolean.TRUE.equals(NinePeaksTest.asc(g).get("meditated")))g.command("meditate","");
+                    // the great beasts of the later regions: swinging alone must not beat them, even with the skilled hero's gear
+                    if(clears&&runs==1&&(route==29||route==32||route==35)){
+                        GameSession copy=SectLifeTest.with(g);copy.useClock(()->bot.now);run(bot,copy,at,0,r);
+                        assertFalse(at.complete(flags(copy),copy.snapshot().cleared()),type+" mashed through "+at.name());
                     }
+                    run(bot,g,at,skill,r);
                 }
                 line.append(" [").append(route).append(' ').append(runs).append('/').append(deaths).append(" L").append(g.player().getLevel()).append(']');
                 if(!at.complete(flags(g),g.snapshot().cleared())){stuck.add(type+" stuck on "+at.name()+" at level "+g.player().getLevel());break;}

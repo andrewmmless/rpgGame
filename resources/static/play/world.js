@@ -676,7 +676,7 @@ class MapScene extends Phaser.Scene{
   peaksRoads(gate){
     gate=this.roadGate=gate||this.roadGate||{area:'CLOUDFOOT_VALLEY',title:'Cloudfoot Valley'};
     const p=$('panel'),town=game.mode==='TOWN';this.registry.set('closable',true);
-    const routes=(game.routes||[]).filter(r=>r.area===gate.area);
+    const routes=(game.routes||[]).filter(r=>gate.area?r.area===gate.area:r.kingdom==='wilds');
     let html=`<h2>The roads <small style="font-weight:normal;opacity:.7">· ${esc(gate.title)}</small></h2><p>${esc(gate.blurb||'Choose a road.')}</p>`;
     if(!routes.length)html+='<p><small>The roads from here open to heroes born to them.</small></p>';
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#2c3d31"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
