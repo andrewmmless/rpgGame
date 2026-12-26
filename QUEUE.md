@@ -8,9 +8,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48); (3) townsfolk,
   life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - **Now:** task 41. Server words and names per kingdom into `resources/kingdoms/*.json`, then the client's two-way checks.
-- **A bigger continent** (Andrew, 2026-12-26: "Isn't that pretty small for a full game continent"). Now 760 x 285 tiles,
-  about 2 minutes across on foot. Claude recommended about 3 times the area (4 to 5 minutes across): load the ground in
-  pieces first, then grow the map as the Wilds goes in, with things to find on the way and quick travel.
+- **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
+  `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.

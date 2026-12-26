@@ -39,6 +39,22 @@ wakes up inside water or rock; phone speed does not get worse.
 **Art needed:** large mountain pieces (several shapes, snowy and bare) and sea cliffs. Check `docs/art-packs/` first; most
 likely a new section for ChatGPT.
 
+## A bigger continent (Andrew asked 2026-12-26: "queue the plan for that and then do when you think we should")
+
+Now 760 x 285 tiles: about 2 minutes across on foot. Target about **1300 x 500** (3 times the area, about 4 minutes across).
+
+**When:** right after kingdoms are data (tasks 41, 42) and before any Wilds ground is laid, so the Wilds is built once, on
+the big map. Wilds rules, classes and companion do not wait for it.
+
+1. **Load the world in pieces.** `world.js` paints one ground picture for the whole map (6080 x 2280 pixels) and one fog
+   layer. At 3 times the area that is too big for a phone. Paint only the pieces around the hero and drop far ones. No
+   visible change; time the map start before and after on the same machine.
+2. **Grow the map** and spread places out, the Wilds in the north. Doors, people, finds and roads must all still be
+   reachable, and a returning hero must not wake inside water, rock or a wall.
+3. **Fill the new room:** something to see or do about every 20 to 30 seconds of walking (finds, camps, gathering spots,
+   small ruins), not only longer roads.
+4. **Quick travel** between towns you have visited, so the size never becomes a chore.
+
 ## Geography
 - **The Ember Basin** (centre): a broad river valley around the capital, rich farmland, the oldest roads. The **Cinder River** runs from the mountains in the north-east down through the capital to the sea in the south-west.
 - **The Stonefang Range** (north and east): mountain wall, mines, passes. The **Spire** is its tallest peak in the far north-east, the Ash comes from there.

@@ -2,6 +2,7 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-26: A bigger continent, about 3 times the area** (Andrew asked for the plan; timing left to Claude).
 - **2026-12-26: Simple and nice looking, not over-Chinese** (Andrew). The Nine Peaks keeps a light martial-arts flavour:
   fewer pagoda roofs, lanterns, red and gold and ornament; calm, readable scenes. Applies to all new art.
 - **2026-12-25: Medium difficulty, overlevelling allowed.** Not too easy, not Elden Ring hard. Spending time to outlevel a
