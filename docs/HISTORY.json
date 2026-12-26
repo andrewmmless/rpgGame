@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 93,
+    "commits": 94,
     "activeDays": 2,
     "firstCommit": "2026-12-25",
     "lastCommit": "2026-12-26",
@@ -628,15 +628,6 @@
       "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
     },
     {
-      "title": "The Academy opens",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "co-op"
-      ],
-      "text": "Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom."
-    },
-    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -1197,6 +1188,16 @@
       ],
       "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.",
       "date": "2026-12-26"
+    },
+    {
+      "title": "The Academy opens",
+      "commit": "29004a0",
+      "tags": [
+        "world",
+        "co-op"
+      ],
+      "text": "Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom.",
+      "date": "2026-12-26"
     }
   ],
   "next": [
@@ -1673,6 +1674,11 @@
       "hash": "42e1ee7",
       "date": "2026-12-26",
       "subject": "The Academy opens: its Teachers' Court teaches one technique from the other homeland"
+    },
+    {
+      "hash": "29004a0",
+      "date": "2026-12-26",
+      "subject": "The Academy: the Party Board, plus its log and history entries"
     }
   ]
 }
