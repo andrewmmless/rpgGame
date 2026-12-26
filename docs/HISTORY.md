@@ -6,19 +6,18 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 574
+- commits: 592
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14886
-- testLines: 4075
+- linesOfCode: 15658
+- testLines: 4333
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
-- ****: No more freeze on the way back to the map. Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
@@ -144,6 +143,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
 - **2026-12-26**: A bigger continent. The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to.
+- **2026-12-26**: No more freeze on the way back to the map. Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.
 - **2026-12-26**: Ultimates wind up. Ultimate moves gather over a marked patch of ground before they land.
 - **2026-12-26**: The Endless Tower is back. Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.
 - **2026-12-26**: Ability training and more, back on the game screen. Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials.
@@ -176,7 +176,25 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `132e39d` 2026-12-26 Open the Academy's hall and library
+- `ffd1455` 2026-12-26 Add a training yard where nothing is won or lost
+- `759af7c` 2026-12-26 Add weekend festivals with a keepsake for the home
+- `7eff10a` 2026-12-26 Never leave gathering blocked after leaving mid-work
+- `40fbe0c` 2026-12-26 Visit other players' homes; fix gathering, race and old-save gaps
+- `f31fce4` 2026-12-26 Add six timed road races between towns
+- `5a3035f` 2026-12-26 Bring letters from people you know to your home
+- `c679815` 2026-12-26 Let a hero choose which manual art is ready in fights
+- `c98a09a` 2026-12-26 List area map places on phones; fix co-op cover parry, chest limits and old trophies
+- `f901599` 2026-12-26 Put fishing, foraging and mining spots along the roads of the open map
+- `7163565` 2026-12-26 Add a home of your own: buy a house, furnish it, store gear, grow a garden
+- `bcd9644` 2026-12-26 Make foes fight like their family, so each region asks for its own answers
+- `e3c4f1a` 2026-12-26 Let co-op partners break a foe and finish it together; bring back co-op danger rings
+- `d20a49d` 2026-12-26 Add marked ground to elite and boss fights; keep class and sect arts on the fight bar
+- `b2c3f38` 2026-12-26 Give the Wilds walkable regions, camps and sights
+- `beb1372` 2026-12-26 Merge the live freeze fix
 - `22f567c` 2026-12-26 Companions and Wilds class mechanics work in co-op
+- `5bcc153` 2026-12-26 History: hash
+- `126c17f` 2026-12-26 Fix the freeze on returning to the map
 - `aae0b7e` 2026-12-26 Fix the freeze on returning to the map; companion orders and a shorter fight bar
 - `5268548` 2026-12-26 Add tracking and calming to the Wilds, fix what the bug check found, and make the tests fast
 - `d86317b` 2026-12-26 Hand off: queue what is left on the Wilds [skip render]

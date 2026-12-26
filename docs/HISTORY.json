@@ -10,25 +10,17 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 574,
+    "commits": 592,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14886,
-    "testLines": 4075,
+    "linesOfCode": 15658,
+    "testLines": 4333,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "No more freeze on the way back to the map",
-      "commit": "126c17f",
-      "tags": [
-        "fix"
-      ],
-      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed."
-    },
     {
       "title": "Chapter I: The Eastern Road is complete",
       "commit": "",
@@ -1192,6 +1184,15 @@
         "world"
       ],
       "text": "The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "No more freeze on the way back to the map",
+      "commit": "126c17f",
+      "tags": [
+        "fix"
+      ],
+      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.",
       "date": "2026-12-26"
     },
     {
@@ -4252,9 +4253,99 @@
       "subject": "Fix the freeze on returning to the map; companion orders and a shorter fight bar"
     },
     {
+      "hash": "126c17f",
+      "date": "2026-12-26",
+      "subject": "Fix the freeze on returning to the map"
+    },
+    {
+      "hash": "5bcc153",
+      "date": "2026-12-26",
+      "subject": "History: hash"
+    },
+    {
       "hash": "22f567c",
       "date": "2026-12-26",
       "subject": "Companions and Wilds class mechanics work in co-op"
+    },
+    {
+      "hash": "beb1372",
+      "date": "2026-12-26",
+      "subject": "Merge the live freeze fix"
+    },
+    {
+      "hash": "b2c3f38",
+      "date": "2026-12-26",
+      "subject": "Give the Wilds walkable regions, camps and sights"
+    },
+    {
+      "hash": "d20a49d",
+      "date": "2026-12-26",
+      "subject": "Add marked ground to elite and boss fights; keep class and sect arts on the fight bar"
+    },
+    {
+      "hash": "e3c4f1a",
+      "date": "2026-12-26",
+      "subject": "Let co-op partners break a foe and finish it together; bring back co-op danger rings"
+    },
+    {
+      "hash": "bcd9644",
+      "date": "2026-12-26",
+      "subject": "Make foes fight like their family, so each region asks for its own answers"
+    },
+    {
+      "hash": "7163565",
+      "date": "2026-12-26",
+      "subject": "Add a home of your own: buy a house, furnish it, store gear, grow a garden"
+    },
+    {
+      "hash": "f901599",
+      "date": "2026-12-26",
+      "subject": "Put fishing, foraging and mining spots along the roads of the open map"
+    },
+    {
+      "hash": "c98a09a",
+      "date": "2026-12-26",
+      "subject": "List area map places on phones; fix co-op cover parry, chest limits and old trophies"
+    },
+    {
+      "hash": "c679815",
+      "date": "2026-12-26",
+      "subject": "Let a hero choose which manual art is ready in fights"
+    },
+    {
+      "hash": "5a3035f",
+      "date": "2026-12-26",
+      "subject": "Bring letters from people you know to your home"
+    },
+    {
+      "hash": "f31fce4",
+      "date": "2026-12-26",
+      "subject": "Add six timed road races between towns"
+    },
+    {
+      "hash": "40fbe0c",
+      "date": "2026-12-26",
+      "subject": "Visit other players' homes; fix gathering, race and old-save gaps"
+    },
+    {
+      "hash": "7eff10a",
+      "date": "2026-12-26",
+      "subject": "Never leave gathering blocked after leaving mid-work"
+    },
+    {
+      "hash": "759af7c",
+      "date": "2026-12-26",
+      "subject": "Add weekend festivals with a keepsake for the home"
+    },
+    {
+      "hash": "ffd1455",
+      "date": "2026-12-26",
+      "subject": "Add a training yard where nothing is won or lost"
+    },
+    {
+      "hash": "132e39d",
+      "date": "2026-12-26",
+      "subject": "Open the Academy's hall and library"
     }
   ]
 }
