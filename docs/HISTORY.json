@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 551,
+    "commits": 564,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14387,
-    "testLines": 3830,
+    "linesOfCode": 14570,
+    "testLines": 3932,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -1176,6 +1176,15 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "A bigger continent",
+      "commit": "9534051",
+      "tags": [
+        "world"
+      ],
+      "text": "The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to.",
+      "date": "2026-12-26"
     },
     {
       "title": "Ultimates wind up",
@@ -4123,6 +4132,71 @@
       "hash": "0f842fd",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "89d3f44",
+      "date": "2026-12-26",
+      "subject": "History rebuilt; drop committed Python cache [skip render]"
+    },
+    {
+      "hash": "7d68358",
+      "date": "2026-12-26",
+      "subject": "Queue: the plan from here [skip render]"
+    },
+    {
+      "hash": "ca7592d",
+      "date": "2026-12-26",
+      "subject": "Queue: handoff for a new chat [skip render]"
+    },
+    {
+      "hash": "5629257",
+      "date": "2026-12-26",
+      "subject": "Queue: what is not deployed yet [skip render]"
+    },
+    {
+      "hash": "9223f51",
+      "date": "2026-12-26",
+      "subject": "Queue: Andrew wants continuous work in the next chat [skip render]"
+    },
+    {
+      "hash": "fba905c",
+      "date": "2026-12-26",
+      "subject": "Queue: non-stop build started, Wilds approved, terrain checked on a phone [skip render]"
+    },
+    {
+      "hash": "e33b0b7",
+      "date": "2026-12-26",
+      "subject": "Kingdom words and names come from each kingdom's data file [skip render]"
+    },
+    {
+      "hash": "8b005a5",
+      "date": "2026-12-26",
+      "subject": "Plan a bigger continent [skip render]"
+    },
+    {
+      "hash": "1a61806",
+      "date": "2026-12-26",
+      "subject": "Screens read each kingdom from one table; any number of homelands"
+    },
+    {
+      "hash": "8e20956",
+      "date": "2026-12-26",
+      "subject": "Paint the world's ground in pieces so the continent can grow"
+    },
+    {
+      "hash": "7f66d60",
+      "date": "2026-12-26",
+      "subject": "Add the Wilds' server side: Mossfall Wood, companion and class mechanics, hidden from players"
+    },
+    {
+      "hash": "9534051",
+      "date": "2026-12-26",
+      "subject": "Spread the world over a continent about 2.4 times bigger"
+    },
+    {
+      "hash": "0571a3d",
+      "date": "2026-12-26",
+      "subject": "History: hash"
     }
   ]
 }

@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 551
+- commits: 564
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14387
-- testLines: 3830
+- linesOfCode: 14570
+- testLines: 3932
 - regions: 4
 - routes: 12
 - classes: 4
@@ -142,6 +142,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Quicker first load. Animals and passers-by now load just after you arrive, so the world appears sooner.
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
+- **2026-12-26**: A bigger continent. The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to.
 - **2026-12-26**: Ultimates wind up. Ultimate moves gather over a marked patch of ground before they land.
 - **2026-12-26**: The Endless Tower is back. Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.
 - **2026-12-26**: Ability training and more, back on the game screen. Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials.
@@ -174,6 +175,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0571a3d` 2026-12-26 History: hash
+- `9534051` 2026-12-26 Spread the world over a continent about 2.4 times bigger
+- `7f66d60` 2026-12-26 Add the Wilds' server side: Mossfall Wood, companion and class mechanics, hidden from players
+- `8e20956` 2026-12-26 Paint the world's ground in pieces so the continent can grow
+- `1a61806` 2026-12-26 Screens read each kingdom from one table; any number of homelands
+- `8b005a5` 2026-12-26 Plan a bigger continent [skip render]
+- `e33b0b7` 2026-12-26 Kingdom words and names come from each kingdom's data file [skip render]
+- `fba905c` 2026-12-26 Queue: non-stop build started, Wilds approved, terrain checked on a phone [skip render]
+- `9223f51` 2026-12-26 Queue: Andrew wants continuous work in the next chat [skip render]
+- `5629257` 2026-12-26 Queue: what is not deployed yet [skip render]
+- `ca7592d` 2026-12-26 Queue: handoff for a new chat [skip render]
+- `7d68358` 2026-12-26 Queue: the plan from here [skip render]
+- `89d3f44` 2026-12-26 History rebuilt; drop committed Python cache [skip render]
 - `0f842fd` 2026-12-26 History: hash [skip render]
 - `4dabb5f` 2026-12-26 Merge the Part 12 terrain art and use it on the map
 - `6d03521` 2026-12-26 History: hash [skip render]
