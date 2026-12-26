@@ -3,6 +3,8 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
+- **Left by the test chat (closed 2026-12-26).** Not yet seen in a browser: selling five materials, waystation Rescue/Scout,
+  and the Academy under Pastimes on the merged menu. Academy still open: walk-in city, Training Yard, Great Library, Market.
 - **Non-stop build (Andrew, 2026-12-25: "do NOT stop or ask", for the next 2 days).** Claude Code,
   `claude/funny-heisenberg-1rb16p`. Work down the order below. Two scheduled tasks wake that chat at :07 and :37
   (`trig_01Pe38ZBN27LgW9H25C9JXFN`, `trig_01WVbNoNroikhz8SdTz2DTWB`); turn both off when Andrew stops the build.
