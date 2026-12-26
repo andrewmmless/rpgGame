@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Class strike rhythms
+- **By:** Claude Code
+- `RealTime.rhythm`: chain per class (Warrior 3, Mage 2, Cleric 3, Rogue 5), same average per swing, so a steady chain is
+  worth the same. Solo fights only; co-op keeps the three-beat look. Charged strikes are unchanged.
+- **Checked:** full test run (with the balance bots) passed, `ClassRhythmTest`. Not felt by hand.
+
 ## 2026-12-26 · History restored
 - **By:** Claude Code
 - A 24 December run in a partial (shallow) clone had dropped about 300 lines from `docs/HISTORY.md`. Rebuilt from full git

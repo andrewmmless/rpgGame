@@ -1177,6 +1177,14 @@
         "co-op"
       ],
       "text": "Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom."
+    },
+    {
+      "title": "Each class strikes to its own beat",
+      "commit": "3c17f90",
+      "tags": [
+        "combat"
+      ],
+      "text": "Knights land a heavy third blow, Mages a harder second, Priests keep the steady three, and Rogues save a deep cut for the fifth quick strike."
     }
   ],
   "next": [

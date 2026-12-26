@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 519
+- commits: 521
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14331
-- testLines: 3799
+- linesOfCode: 14340
+- testLines: 3819
 - regions: 4
 - routes: 12
 - classes: 4
@@ -155,6 +155,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
 - **2026-12-26**: Descriptions on phones. Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.
 - **2026-12-26**: The Academy opens. Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom.
+- **2026-12-26**: Each class strikes to its own beat. Knights land a heavy third blow, Mages a harder second, Priests keep the steady three, and Rogues save a deep cut for the fifth quick strike.
 
 ## Up next
 
@@ -168,6 +169,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `3c17f90` 2026-12-26 Each class strikes to its own beat (full test run pending) [skip render]
+- `e91db2b` 2026-12-26 Restore the full history; refuse to rebuild it from a partial clone [skip render]
 - `55ef795` 2026-12-26 Merge the builder's latest work into the Academy
 - `3453353` 2026-12-26 Merge the builder's followers and Pastimes menu into the Academy
 - `1dae2e5` 2026-12-26 History: hash [skip render]
