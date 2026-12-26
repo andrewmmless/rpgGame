@@ -7,7 +7,7 @@ const WM={W:1200,H:520,mx:.66,my:.58}; // the game world fills u in [-mx,mx], v 
 /** Where a world-pixel position lands on the atlas canvas. */
 WM.IMG={W:1664,H:936,key:'map-continent'}; // the painted continent (Part 8); markers are fitted to the picture, not to world collision
 /** Where a world-pixel position lands on the atlas base: the painted map when loaded, else the generated canvas. */
-WM.at=(wx,wy)=>{const fx=wx/(WORLD_COLS*48),fy=wy/(WORLD_ROWS*48);
+WM.at=(wx,wy)=>{const fx=wx/(WORLD_COLS*48),fy=(wy/48-SPREAD.north)/(WORLD_ROWS-SPREAD.north);
   if(WM.useImg){const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const X=[0,.234,.474,.579,.967,1],U=[.03,.21,.40,.58,.90,.97];let i=0;while(i<X.length-2&&fx>X[i+1])i++;
     const u=U[i]+(U[i+1]-U[i])*Math.max(0,Math.min(1,(fx-X[i])/(X[i+1]-X[i])));
     return {x:WM.IMG.W*cl(u,.03,.97),y:WM.IMG.H*cl(1.56*fy-.406,.05,.94)};}
@@ -82,10 +82,10 @@ function openAtlas(ui){
   T(W/2,26,'The World',24,'#ffd98a');T(W/2,52,'Every kingdom and region. Gold marks where you stand.',13,'#cdbfa3',{st:2});
   // places: hubs and villages from the area data, dimmed until you have walked there
   const vis=ws&&ws.visited;
-  const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE}));
+  const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:nodeX(n),y:nodeY(n)}));
   for(const n of list){if(!n.label||n.x==null)continue;const p=WM.at(n.x,n.y),x=ox+p.x*sc,y=oy+p.y*sc,hub=n.kind==='capital',seen=!vis||vis.has(n.id)||hub;
     const ic=icon(hub?0:1,x,y,hub?30:22);if(!ic){g.fillStyle(0x1a1018,.95).fillCircle(x,y,hub?8:6).lineStyle(1.5,0xffffff,.9).strokeCircle(x,y,hub?8:6);g.fillStyle(seen?0xffe08a:0x9a8a7a,1).fillCircle(x,y,hub?5:3.5);}if(n.kind!=='gather')T(x,y+(ic?(hub?20:15):(hub?14:12)),n.label,hub?14:11,seen?'#fff':'#d8cdb8',{st:3});}
-  for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){const col=l[1],row=l[2];if(col==null)continue;const ii=ICON_FOR(l[0]);const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;if(ii>=0&&icon(ii,x,y,16))continue;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
+  for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){if(l[1]==null)continue;const col=mapCol(l[1]),row=mapRow(l[2]);const ii=ICON_FOR(l[0]);const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;if(ii>=0&&icon(ii,x,y,16))continue;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
   // fog of war: unvisited parts of the painted map sit under a parchment fog; places you have been and the hubs stay clear
   if(WM.useImg&&artReady(ui,'map-continent-fog')&&ws){
     const fg=ui.add.tileSprite(ox,oy,mw,mh,artKey('map-continent-fog')).setOrigin(0).setAlpha(.34).setTileScale(sc*.6);L.add(fg);
@@ -105,7 +105,7 @@ function openAtlas(ui){
 /** An upright phone gets the painted map at full height, dragged sideways, with names you can read. */
 function phoneAtlas(ui){
   const ws=ui.scene.manager.getScenes(true).find(x=>x.hero&&x.WW),vis=ws&&ws.visited;
-  const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE}));
+  const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:nodeX(n),y:nodeY(n)}));
   const pin=(wx,wy,text,cls)=>{const p=WM.at(wx,wy);return '<span class="'+cls+'" style="left:'+(100*p.x/WM.IMG.W)+'%;top:'+(100*p.y/WM.IMG.H)+'%">'+esc(text)+'</span>';};
   let marks=list.filter(n=>n.label&&n.x!=null).map(n=>pin(n.x,n.y,n.label,!vis||vis.has(n.id)||n.kind==='capital'?'':'far')).join('');
   if(ws&&game.kingdom!==undefined)marks+=pin(ws.hero.x,ws.hero.y,'You','you');

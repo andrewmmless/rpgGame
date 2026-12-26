@@ -49,7 +49,7 @@ the big map. Wilds rules, classes and companion do not wait for it.
 1. **Load the world in pieces.** `world.js` paints one ground picture for the whole map (6080 x 2280 pixels) and one fog
    layer. At 3 times the area that is too big for a phone. Paint only the pieces around the hero and drop far ones. No
    visible change; time the map start before and after on the same machine.
-2. **Grow the map** and spread places out, the Wilds in the north. Doors, people, finds and roads must all still be
+2. *(Done 2026-12-26: 1292 x 399; the north band for the Wilds is `SPREAD.north`, still 0.)* **Grow the map** and spread places out, the Wilds in the north. Doors, people, finds and roads must all still be
    reachable, and a returning hero must not wake inside water, rock or a wall.
 3. **Fill the new room:** something to see or do about every 20 to 30 seconds of walking (finds, camps, gathering spots,
    small ruins), not only longer roads.

@@ -18,7 +18,7 @@ class MapScene extends Phaser.Scene{
   preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','ui-mount-badge','prop-horse-trough','bldg-gate','scenery-crown-estates',...(inPeaks()?[]:CIND_CAPITAL_ONLY),...Object.values(SITE_ART),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-market-hall','bldg-cind-forge','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
   create(){
     FX.enter(this,'map','fireflies');
-    const K=WORLD_SCALE,S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:n.x*K,y:n.y*K}));
+    const S=48,COLS=WORLD_COLS,ROWS=WORLD_ROWS,WW=COLS*S,WH=ROWS*S,wn=this.wn=nodes.map(n=>({...n,x:nodeX(n),y:nodeY(n)}));
     this.walk = new WalkSpace(20, 40, WW-20, WH-20);
     this.nearGhost = null;
     const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
@@ -49,7 +49,7 @@ class MapScene extends Phaser.Scene{
     const roadTiles=mainRoad.map(cell=>cell.split(',').map(Number));
     const trailheads=[];
     const sites=SURVEY_SITES.map(([id,fx,fy,title,style,story])=>{
-      const tx=Math.round(fx*WORLD_BASE_COLS),ty=Math.round(fy*ROWS);
+      const tx=mapCol(fx*360),ty=mapRow(fy*285);
       let nearest=null,distance=Infinity;
       for(const pt of roadTiles){
         const d=(pt[0]-tx)**2+(pt[1]-ty-1)**2;
@@ -74,7 +74,7 @@ class MapScene extends Phaser.Scene{
     const pools=[[.12,.12,9,5],[.22,.30,13,7],[.30,.64,18,9],[.12,.82,21,9],
       [.57,.19,17,8],[.68,.35,11,7],[.80,.21,14,8],[.81,.68,20,9],
       [.55,.82,18,10],[.88,.87,15,8],[.16,.57,12,7],[.38,.26,15,9]]
-      .map(([x,y,rx,ry])=>[Math.round(x*WORLD_BASE_COLS),Math.round(y*ROWS),rx,ry]);
+      .map(([x,y,rx,ry])=>[mapCol(x*360),mapRow(y*285),Math.round(rx*1.35),Math.round(ry*1.2)]);
     const water=this.water=new Set();
     for(const [mx,my,rx,ry] of pools){
       for(let y=my-ry;y<=my+ry;y++)for(let x=mx-rx;x<=mx+rx;x++){
@@ -96,9 +96,19 @@ class MapScene extends Phaser.Scene{
     // Every cell's random draw is taken once, in map order, so a piece looks the same whenever it is painted
     // (and the scenery seeded after this does not move).
     const luck=new Float32Array(COLS*ROWS),roadStamp=new Uint8Array(COLS*ROWS);
-    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const i=y*COLS+x,key=x+','+y;luck[i]=rnd.frac();
-      if(!plaza(x,y)&&!water.has(key)&&road.has(key))roadStamp[i]=rnd.frac()<.2?39+rnd.between(0,3):25;}
-    const flatColour=(x,y)=>plaza(x,y)?'#b4aa99':water.has(x+','+y)?'#306971':road.has(x+','+y)?'#a98a5e':kingdomBiome(x,y,COLS,ROWS).ground[1];
+    const cells=set=>[...set].map(key=>key.split(',').map(Number)).filter(([x,y])=>x>=0&&y>=0&&x<COLS&&y<ROWS);
+    for(let i=0;i<luck.length;i++)luck[i]=rnd.frac();
+    for(const [x,y] of cells(road))if(!plaza(x,y)&&!water.has(x+','+y))roadStamp[y*COLS+x]=rnd.frac()<.2?39+rnd.between(0,3):25;
+    // the small whole-world picture: country first, then roads, water and the capital's plaza on top
+    const overview=img=>{
+      const px=new Uint32Array(img.data.buffer),seen=new Map(),abgr=hex=>{let v=seen.get(hex);
+        if(v===undefined){const n=parseInt(hex.slice(1),16);seen.set(hex,v=(0xff000000|(n&255)<<16|n&0xff00|n>>16)>>>0);}return v;};
+      for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)px[y*COLS+x]=abgr(kingdomBiome(x,y).ground[1]);
+      for(const [x,y] of cells(road))px[y*COLS+x]=abgr('#a98a5e');
+      for(const [x,y] of cells(water))px[y*COLS+x]=abgr('#306971');
+      for(let y=cy-2;y<=cy+8;y++)for(let x=cx-6;x<=cx+6;x++)px[y*COLS+x]=abgr('#b4aa99');
+      return img;
+    };
     const paintCell=(ctx,x,y)=>{
       const covered=y>=1&&!faded(x)&&!unpainted(x,y),i=y*COLS+x;
       const paint=f=>ctx.drawImage(sheet,f%12*16,Math.floor(f/12)*16,16,16,x*16,y*16,16,16);
@@ -135,7 +145,7 @@ class MapScene extends Phaser.Scene{
         }
       }
     };
-    this.ground=new GroundPieces(this,COLS,ROWS,S,paintCell,flatColour,(ctx)=>{for(const [x,y] of trailheads)roadFurniture(ctx,x,y,'sign');});
+    this.ground=new GroundPieces(this,COLS,ROWS,S,paintCell,overview,(ctx)=>{for(const [x,y] of trailheads)roadFurniture(ctx,x,y,'sign');});
     this.events.once('shutdown',()=>this.ground.destroy());
     this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y)&&!walled(x,y),unpainted,S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
@@ -149,9 +159,7 @@ class MapScene extends Phaser.Scene{
       if(onRoad||water.has(col+','+row)||inSite(col,row)||inEstate(col,row))continue;
       if(wn.some(n=>Math.hypot(n.x-(col+.5)*S,n.y-row*S)<180)||townZone((col+.5)*S,row*S))continue;
       const px=(col+.5)*S,py=(row+.85)*S;
-      const pp=sceneryProp(this,biome,col,row);
-      const im=(pp?this.add.image(px,py,pp[0],pp[1]).setOrigin(.5,1).setScale(1.45):this.add.image(px,py,kingdomProp(this,biome,(col+row)%2)).setOrigin(.5,1).setScale(2.4)).setDepth(2).setVisible(false);
-      {const k=Math.floor(px/PROP_CELL)+','+Math.floor(py/PROP_CELL);(this.propCells.get(k)||this.propCells.set(k,[]).get(k)).push(im);}
+      {const k=Math.floor(px/PROP_CELL)+','+Math.floor(py/PROP_CELL);(this.propCells.get(k)||this.propCells.set(k,[]).get(k)).push({px,py,biome,col,row});}
       if(biome.prop!=='reed')this.walk.add(px-12,py-17,24,16);
     }
     // landmarks
@@ -171,7 +179,7 @@ class MapScene extends Phaser.Scene{
     // outskirts: lanes of homes, gardens and yards spread out from every town core, so a town sits on the land like a real settlement
     artLoad(this,[...Object.values(PAVE),...CAPITAL_DISTRICT,...CAPITAL_STREET,...OUTSKIRT_HOMES.cind,...OUTSKIRT_HOMES.peaks,...OUTSKIRT_YARD.cind,...OUTSKIRT_YARD.peaks],()=>{ // after the first frame, so the map never waits on them
       wn.filter(n=>n._g).forEach(n=>paveTown(this,n,Math.floor(n.y/S)*S,n._g));
-      wn.filter(n=>n.kind==='capital'||n.kind==='village').forEach(n=>townOutskirts(this,n,Math.floor(n.y/S)*S,{S,road,water,inEstate}));for(const l of this.propCells.values())for(const im of l)im.setVisible(false);this.propShown.clear();this.propAt='';});
+      wn.filter(n=>n.kind==='capital'||n.kind==='village').forEach(n=>townOutskirts(this,n,Math.floor(n.y/S)*S,{S,road,water,inEstate}));for(const l of this.propCells.values())for(const im of l)im.setVisible?.(false);this.propShown.clear();this.propAt='';});
     // drifting clouds
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
@@ -233,11 +241,12 @@ class MapScene extends Phaser.Scene{
       for(const n of this.wn.filter(n=>n.kind==='capital'||n.kind==='village')){const plan=townPlan(n),base=Math.floor(n.y/S)*S,hw=plan?plan.hw:(n.kind==='capital'?680:367)*VILLAGE_SCALE,dep=plan?plan.dep-plan.oy:(n.kind==='capital'?980:475)*VILLAGE_SCALE,foot=plan?plan.oy:75;
         clear.fillRect((n.x-hw-240)/FOG_SCALE,(base-dep-360)/FOG_SCALE,(hw*2+480)/FOG_SCALE,(dep+foot+600)/FOG_SCALE);}
       this.fog.erase(clear);clear.destroy();}
-    this.seen=new Set(ls('fog-v3',[]));this.cell=null;
+    this.seen=new Set(ls('fog-v4',null)||ls('fog-v3',[]).map(k=>{const [x,y]=k.split(',').map(Number); // v3: the smaller world
+      return Math.floor(mapX(x*64+32)/64)+','+Math.floor((mapY(y*64+32)-SPREAD.north*48)/64);}));this.cell=null;
     this.eraseFog=(x,y)=>this.fog.erase(brush,x/FOG_SCALE-FOG_RADIUS,y/FOG_SCALE-FOG_RADIUS);
     const capital=this.wn[0];
     for(const [dx,dy] of [[0,0],[-125,15],[125,15],[0,125],[0,240]])this.eraseFog(capital.x+dx,capital.y+dy);
-    this.seen.forEach(k=>{const [x,y]=k.split(',').map(Number);this.eraseFog(x*64+32,y*64+32);});
+    this.seen.forEach(k=>{const [x,y]=this.seenAt(k);this.eraseFog(x,y);});
     // day and night
     this.dusk=this.add.rectangle(0,0,CW,H,0x14185a,.1).setOrigin(0).setScrollFactor(0).setDepth(35);
     // discoveries
@@ -274,7 +283,8 @@ class MapScene extends Phaser.Scene{
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
       if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700*VILLAGE_SCALE&&y>n.y-800*VILLAGE_SCALE&&y<n.y+140*VILLAGE_SCALE)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
     // hidden places: the open ground nearest each anchor, clear of towns, water and other discoveries
-    const hiddenAt={};for(const [hid,[ax,ay]] of Object.entries(HIDDEN_SPOTS)){
+    const hiddenAt={};for(const [hid,[sketchX,sketchY]] of Object.entries(HIDDEN_SPOTS)){
+      const ax=Math.round(mapX(sketchX)),ay=Math.round(mapY(sketchY));
       const fits=(x,y)=>{if(x<200||x>WW-200||y<200||y>WH-200)return false;const cx=Math.floor(x/S),cy=Math.floor(y/S);
         for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(this.water.has((cx+i)+','+(cy+j))||inEstate(cx+i,cy+j)||inSite(cx+i,cy+j))return false;
         for(let dx=-192;dx<=192;dx+=48)for(let dy=-192;dy<=192;dy+=48)if(this.walk.blocked(x+dx,y+dy))return false; // open all round: no walls or houses hiding it
@@ -319,8 +329,8 @@ class MapScene extends Phaser.Scene{
     }
     // continent landmarks: borders, waystation, camps, shrines and the sights of each Nine Peaks region (painted art where it exists)
     const late=[]; // landmark pictures are far off: they load after the world is up, so entering the game is quicker
-    for(const [lid,col0,row0,art,h,title,text] of EAST_LANDMARKS){
-      let col=col0,row=row0;
+    for(const [lid,sketchCol,sketchRow,art,h,title,text] of EAST_LANDMARKS){
+      const col0=mapCol(sketchCol),row0=mapRow(sketchRow);let col=col0,row=row0;
       if(this.walk.blocked(col*S,row*S)){ // a landmark on a blocked cell moves to the nearest open one instead of vanishing
         let hit=null;for(let r=1;r<=8&&!hit;r++)for(let dy=-r;dy<=r&&!hit;dy++)for(let dx=-r;dx<=r&&!hit;dx++)
           if(Math.max(Math.abs(dx),Math.abs(dy))===r&&!this.walk.blocked((col0+dx)*S,(row0+dy)*S)&&!inEstate(col0+dx,row0+dy))hit=[col0+dx,row0+dy];
@@ -347,7 +357,7 @@ class MapScene extends Phaser.Scene{
     const CAVE_SPOTS=[[470,128],[600,138],[660,158],[722,92]];
     (game.caves||[]).forEach(cv=>{
       if(!cv.unlocked&&!cv.complete)return;
-      let [col,row]=CAVE_SPOTS[cv.id]||[0,0];if(!col)return;
+      const spot=CAVE_SPOTS[cv.id];if(!spot)return;let col=mapCol(spot[0]),row=mapRow(spot[1]);
       for(let r=0;r<12&&this.walk.blocked(col*S,row*S);r++){col+=(r%2?-1:1)*(1+(r>>1));row+=(r%3)-1;}
       const cx=col*S,cy=row*S;
       if(artReady(this,'bldg-cave-mouth')){const im=artStand(this,cx,cy+10,'bldg-cave-mouth',120);if(im){im.setDepth(3.2);this.walk.add(cx-im.displayWidth*.3,cy-14,im.displayWidth*.6,22);}}
@@ -355,7 +365,7 @@ class MapScene extends Phaser.Scene{
       (this.doors||(this.doors=[])).push({id:'cave:'+cv.id,kind:'cave',cave:cv.id,x:cx,y:cy+22,label:(cv.complete?'Revisit: ':'Enter: ')+cv.name});
     });
     this.refreshVMarks();
-    this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v3');
+    this.found=found;this.poiKey=key('poi');this.fogKey=key('fog-v4');
     this.counter=this.add.text(12,118,'',{fontFamily:'Georgia',fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     // roaming monsters
     const KIND={WHISPERING_WOODS:'wolf',STONEFANG_CAVES:'spider',FORGOTTEN_RUINS:'skeleton',DRAGONS_SPIRE:'winged'};
@@ -364,12 +374,12 @@ class MapScene extends Phaser.Scene{
     // The March is wild: bandits and wolves roam it, and fights there use the nearest open Cindergard region's encounters (real region content for the Nine Peaks side arrives later).
     {const fall=this.wn.find(n=>n.id==='WHISPERING_WOODS'&&n.open)||this.wn.find(n=>n.kind==='region'&&n.open);
       if(fall)[[385,150,'bandit'],[395,120,'wolf'],[410,150,'bandit'],[418,170,'wolf'],[400,100,'wolf'],[425,135,'bandit'],[392,185,'bandit'],[432,110,'wolf']].forEach(([c,r,k])=>{
-        const hx=c*S+rnd.between(-60,60),hy=r*S+rnd.between(-40,40);if(this.walk.blocked(hx,hy))return;
+        const hx=mapCol(c)*S+rnd.between(-60,60),hy=mapRow(r)*S+rnd.between(-40,40);if(this.walk.blocked(hx,hy))return;
         const sp=enemyImg(this,hx,hy,k,54).setDepth(8);this.walk.place(sp);this.mobs.push({sp,n:fall,hx:sp.x,hy:sp.y,tx:sp.x,ty:sp.y,next:0});});}
     this.lastEnc=0;this.puff=0;
     // minimap
     this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=84;
-    this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');this.visKey=key('visited');this.mapUI=null;
+    this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');if(inPeaks())this.visited.add('V_cloudgate');this.visKey=key('visited');this.mapUI=null;
     this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
     this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
     this.mmNote=this.add.text(CW-this.mmW-10,14+this.mmH,'M · world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
@@ -440,11 +450,11 @@ class MapScene extends Phaser.Scene{
     const mw=this.mmW,mh=this.mmH,sc=mw/MINIMAP_SPAN,ox=CW-mw-10,g=this.mm,x0=this.hero.x-MINIMAP_SPAN/2,y0=this.hero.y-mh/sc/2;
     g.clear().fillStyle(0x10160f,.85).fillRect(ox,10,mw,mh);
     // the same reach the map's fog clears round each step, as squares so they can be trimmed to the box
-    const reach=FOG_RADIUS*FOG_SCALE*.8;g.fillStyle(0x5d8a4e,1);this.seen.forEach(k=>{const [a,b]=k.split(',').map(Number),px=a*64+32,py=b*64+32,
+    const reach=FOG_RADIUS*FOG_SCALE*.8;g.fillStyle(0x5d8a4e,1);this.seen.forEach(k=>{const [px,py]=this.seenAt(k),
       l=Math.max(0,(px-reach-x0)*sc),t=Math.max(0,(py-reach-y0)*sc),r=Math.min(mw,(px+reach-x0)*sc),d=Math.min(mh,(py+reach-y0)*sc);
       if(r>l&&d>t)g.fillRect(ox+l,10+t,r-l,d-t);});
     // towns and camps; the capital stays on the rim as a bearing home when it is off the edge
-    this.wn.forEach(n=>{const cap=n.kind==='capital';if(!cap&&!this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64)))return;
+    this.wn.forEach(n=>{const cap=n.kind==='capital';if(!cap&&!this.hasSeen(n.x,n.y))return;
       const x=(n.x-x0)*sc,y=(n.y-y0)*sc;if(!cap&&(x<3||y<3||x>mw-3||y>mh-3))return;
       g.fillStyle(cap?0xffd24a:n.kind==='gather'?0x8fe0a0:0xe0705a,1).fillCircle(ox+Phaser.Math.Clamp(x,4,mw-4),10+Phaser.Math.Clamp(y,4,mh-4),3.5);});
     g.lineStyle(1,0,.8).fillStyle(0xffffff,1).fillCircle(ox+mw/2,10+mh/2,3).strokeCircle(ox+mw/2,10+mh/2,3);
@@ -452,7 +462,7 @@ class MapScene extends Phaser.Scene{
   }
   openWorldMap(){
     if(this.mapUI)return;this.openNow();FX.sfx('click');this.registry.set('hideHud',true);
-    const hc=this.hero.x/48,B=hc<WORLD_BASE_COLS?[0,WORLD_BASE_COLS,'Cindergard']:hc<440?[WORLD_BASE_COLS,440,"Wayfarers' March"]:[440,WORLD_COLS,'The Nine Peaks'],bx0=B[0]*48,bx1=B[1]*48,bw=bx1-bx0;
+    const hc=this.hero.x/48,B=hc<WORLD_BASE_COLS?[0,WORLD_BASE_COLS,'Cindergard']:hc<mapCol(440)?[WORLD_BASE_COLS,mapCol(440),"Wayfarers' March"]:[mapCol(440),WORLD_COLS,'The Nine Peaks'],bx0=B[0]*48,bx1=B[1]*48,bw=bx1-bx0;
     const sc=Math.min((CW-80)/bw,(H-110)/this.WH),mw=bw*sc,mh=this.WH*sc,ox=(CW-mw)/2,oy=70,mxp=wx=>ox+(wx-bx0)*sc,inB=wx=>wx>=bx0-40&&wx<=bx1+40;
     const c=this.mapUI=this.add.container(0,0).setScrollFactor(0).setDepth(950);
     const backdrop=this.add.graphics(),g=this.add.graphics();
@@ -466,7 +476,7 @@ class MapScene extends Phaser.Scene{
     T(CW/2,30,'Area map · '+B[2],{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
     T(CW/2,54,'Click a place to travel. Esc closes. The World map in Adventure tools shows every kingdom.',{fontSize:'14px',color:'#cdbfa3'});
     this.wn.forEach(n=>{
-      const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64));if(!known||!inB(n.x))return;
+      const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.hasSeen(n.x,n.y);if(!known||!inB(n.x))return;
       const vis=this.visited.has(n.id),x=mxp(n.x),y=oy+n.y*sc;
       const icon=n.kind==='capital'?'castle':n.kind==='village'?'village':n.kind==='gather'?'gather':n.art==='caves'?'cave':n.art;
       g.fillStyle(0x2c2030,.94).fillCircle(x,y,14);
@@ -522,13 +532,17 @@ class MapScene extends Phaser.Scene{
     else{const cx=CW/2,cy=H/2,a=Math.atan2(sy-cy,sx-cx),ex=Phaser.Math.Clamp(cx+Math.cos(a)*2000,50,CW-50),ey=Phaser.Math.Clamp(cy+Math.sin(a)*2000,80,H-60),ca=Math.cos(a),sa=Math.sin(a);
       g.fillTriangle(ex+ca*18,ey+sa*18,ex-ca*8-sa*11,ey-sa*8+ca*11,ex-ca*8+sa*11,ey-sa*8-ca*11);this.wpT.setPosition(ex-ca*10,ey-sa*10+(sa>0?-26:26)).setText(w.label+' · '+Math.round(d/10)+' paces');}
   }
+  /** Explored cells are 64 px squares, counted from the sketch's top edge. */
+  seenKey(x,y){return Math.floor(x/64)+','+Math.floor((y-SPREAD.north*48)/64);}
+  seenAt(k){const [a,b]=k.split(',').map(Number);return [a*64+32,b*64+32+SPREAD.north*48];}
+  hasSeen(x,y){return this.seen.has(this.seenKey(x,y));}
   markFound(o){o.tw&&o.tw.stop();o.g.setVisible(false);o.s.setScale(1.3).setAlpha(.65).setTint(0xb0b5c6);}
   saveExplore(){try{localStorage.setItem(this.fogKey,JSON.stringify([...this.seen]));localStorage.setItem(this.poiKey,JSON.stringify([...this.found]));localStorage.setItem(this.visKey,JSON.stringify([...this.visited]));}catch(e){}}
   reveal(force){
-    const cx=Math.floor(this.hero.x/64),cy=Math.floor(this.hero.y/64),k=cx+','+cy;
+    const k=this.seenKey(this.hero.x,this.hero.y);
     if(!force&&k===this.cell)return;this.cell=k;
     if(!this.seen.has(k)){this.seen.add(k);if(this.seen.size%12===0)this.saveExplore();}
-    this.eraseFog(cx*64+32,cy*64+32);
+    this.eraseFog(...this.seenAt(k));
     this.drawMinimap();
     const total=Math.ceil(this.WW/64)*Math.ceil(this.WH/64);
     const biome=kingdomBiome(this.hero.x/48,this.hero.y/48,WORLD_COLS,WORLD_ROWS);
@@ -536,13 +550,17 @@ class MapScene extends Phaser.Scene{
     this.lastBiome=biome.name;
     this.counter.setText(biome.name+'   ·   ✦ Discoveries '+this.found.size+'/'+this.pois.length+'   ·   Explored '+Math.min(100,Math.round(this.seen.size/total*100*1.8))+'%');
   }
+  makeProp({px,py,biome,col,row}){
+    const pp=sceneryProp(this,biome,col,row);
+    return (pp?this.add.image(px,py,pp[0],pp[1]).setOrigin(.5,1).setScale(1.45):this.add.image(px,py,kingdomProp(this,biome,(col+row)%2)).setOrigin(.5,1).setScale(2.4)).setDepth(2);
+  }
   /** Show only the backdrop props in grid cells around the camera; runs when the camera enters a new cell. */
   cullProps(){
     const cam=this.cameras.main,x0=Math.floor(cam.scrollX/PROP_CELL)-1,y0=Math.floor(cam.scrollY/PROP_CELL)-1,x1=Math.floor((cam.scrollX+cam.width/cam.zoom)/PROP_CELL)+1,y1=Math.floor((cam.scrollY+cam.height/cam.zoom)/PROP_CELL)+1,at=x0+','+y0+','+x1+','+y1;
     if(at===this.propAt)return;this.propAt=at;
     const want=new Set();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)want.add(x+','+y);
-    for(const k of this.propShown)if(!want.has(k)){const l=this.propCells.get(k);if(l)for(const im of l)im.setVisible(false);}
-    for(const k of want)if(!this.propShown.has(k)){const l=this.propCells.get(k);if(l)for(const im of l)im.setVisible(true);}
+    for(const k of this.propShown)if(!want.has(k)){const l=this.propCells.get(k);if(l)for(const im of l)im.setVisible?.(false);}
+    for(const k of want)if(!this.propShown.has(k)){const l=this.propCells.get(k);if(l)for(let i=0;i<l.length;i++){if(!l[i].setVisible)l[i]=this.makeProp(l[i]);l[i].setVisible(true);}}
     this.propShown=want;
   }
   update(time,dt){

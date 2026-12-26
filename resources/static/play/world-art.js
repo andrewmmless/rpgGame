@@ -98,14 +98,15 @@ const EAST_BIOMES=[
   {name:'Heaven’s Ridge', ground:['#aab4bd','#bcc6ce','#cfd8de'], ink:'#7f8b95', light:'#f0f4f6', prop:'crag', density:.09}
 ];
 const EAST_EDGES=[440,540,620,700];
-function kingdomBiome(x,y,cols,rows){
-  if(x>=WORLD_BASE_COLS){
+function kingdomBiome(x,y){
+  x/=SPREAD.x;y=(y-SPREAD.north)/SPREAD.y; // regions are drawn on the sketch
+  if(x>=360){
     const xx=x+Math.round(5*Math.sin(y/9)+3*Math.sin(y/4+x/13));
     let i=0;while(i<EAST_EDGES.length&&xx>=EAST_EDGES[i])i++;
     return EAST_BIOMES[i];
   }
-  const u=x/WORLD_BASE_COLS+.042*Math.sin(y/15)+.018*Math.sin((x+y)/7);
-  const v=y/rows+.038*Math.sin(x/19)+.016*Math.cos((x-y)/8);
+  const u=x/360+.042*Math.sin(y/15)+.018*Math.sin((x+y)/7);
+  const v=y/285+.038*Math.sin(x/19)+.016*Math.cos((x-y)/8);
   let best=KINGDOM_BIOMES[0],distance=Infinity;
   for(const biome of KINGDOM_BIOMES){
     const d=(u-biome.x)**2+(v-biome.y)**2;

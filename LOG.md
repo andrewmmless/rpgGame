@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · A bigger continent (step 2)
+- **By:** Claude Code
+- Places are still written on the old 760 x 285 sketch and spread by `SPREAD` in `core.js` (1.7 across, 1.4 down) to
+  1292 x 399. Towns keep their size. Explored ground carries over (`fog-v4`). Scenery is made when first seen and the
+  area-map picture is written as pixels, so map start got faster (about 0.55 s to 0.4 s in software rendering).
+  A Nine Peaks hero's area map now shows Cloud Gate from the start.
+- **Checked:** every town, door and find reachable by flood fill for both kingdoms; emulated phone and desktop. Not on a
+  real phone. `tests/play_regression_test.cjs` fails with or without this change (`URLSearchParams is not defined`).
+
 ## 2026-12-26 · The Wilds: server side of Mossfall Wood, classes and companion (tasks 43, 44)
 - **By:** Claude Code
 - `resources/kingdoms/wilds.json` marked `"hidden": true`: Mossfall Wood (routes 24 to 26, Old Mossback with its own

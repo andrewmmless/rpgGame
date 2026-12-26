@@ -115,8 +115,16 @@ function storyQuest(){
 const regionPos=[[14.4,28],[47.8,19],[81,28],[90,56]];
 const gatherPos=[[14.4,86.8],[50,88],[85.5,86.8]],peakGather=[[528,182],[640,205],[532,246]] /* disciples' own grounds, in map columns and rows */,gatherNames=['Foraging woods','Mining grounds','Fishing island'];
 // One continent: Cindergard fills the first 360 columns, then the neutral Wayfarers' March, then the Nine Peaks regions (valley, gorges, sect peaks, cloud ridge).
-const WORLD_SCALE=19,WORLD_BASE_COLS=360,WORLD_COLS=760,WORLD_ROWS=285;
-const WORLD_TILE_PIXELS=8, WORLD_OVERVIEW_PIXELS=2, FOG_SCALE=16, FOG_RADIUS=28; // fog is coarse so it still fits a phone on a bigger map
+// The world is drawn on a 760 x 285 sketch and spread over a much bigger continent. Places are written in sketch
+// columns and rows; towns keep their own size, so only the country between them grows. `north` is empty room to add
+// above the sketch (the Wilds), in tiles.
+const WORLD_SCALE=19,SPREAD={x:1.7,y:1.4,north:0};
+const mapCol=c=>Math.round(c*SPREAD.x),mapRow=r=>Math.round(r*SPREAD.y)+SPREAD.north;
+const mapX=px=>px*SPREAD.x,mapY=px=>px*SPREAD.y+SPREAD.north*48;
+/** World-pixel position of a map node (its x and y are kept in sketch units). */
+const nodeX=n=>mapX(n.x*WORLD_SCALE),nodeY=n=>mapY(n.y*WORLD_SCALE);
+const WORLD_BASE_COLS=mapCol(360),WORLD_COLS=mapCol(760),WORLD_ROWS=mapRow(285);
+const WORLD_TILE_PIXELS=8, WORLD_OVERVIEW_PIXELS=1, FOG_SCALE=24, FOG_RADIUS=19; // fog is coarse so it still fits a phone on a bigger map
 let questsVisible=true;
 try{questsVisible=localStorage.getItem('wf-quest-tracker')!=='off';}catch(e){}
 

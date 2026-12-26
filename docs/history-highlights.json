@@ -9,6 +9,7 @@
     "Render"
   ],
   "highlights": [
+    {"title": "A bigger continent", "commit": "HEAD", "tags": ["world"], "text": "The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to."},
     {
       "title": "Towns in full colour",
       "commit": "c32f012",

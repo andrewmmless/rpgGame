@@ -11,7 +11,7 @@ function v2(n,old){return artOk('ground-v3-'+n)?'ground-v3-'+n:artOk('ground-v2-
 /* Part 12 roads are one seamless painting each, so every road (the March too) is brushed on as a soft path. */
 function v3road(n,old){return artOk('ground-v3-road-'+n)?'ground-v3-road-'+n:old;}
 const GROUND_RE=/^ground-v[23]-(?!objects-|border-|shore|road-|town-)/;
-const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.1,SHORE:'ground-v3-shore',X0:360,X1:440,FADE:12,
+const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.1,SHORE:'ground-v3-shore',X0:mapCol(360),X1:mapCol(440),FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
   // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
@@ -177,13 +177,12 @@ class PaintedGround{
  *  grows too big for a phone as the continent grows). A small whole-world picture lies underneath and serves the area map. */
 class GroundPieces {
   static SIZE=32; // tiles to a piece
-  constructor(scene,cols,rows,tile,paintCell,flatColour,paintOver){
+  constructor(scene,cols,rows,tile,paintCell,overview,paintOver){
     Object.assign(this,{s:scene,cols,rows,tile,paintCell,paintOver,pieces:new Map()});
-    const P=WORLD_OVERVIEW_PIXELS;
-    const all=scene.textures.createCanvas('world-ground',cols*P,rows*P),ctx=all.getContext();
-    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){ctx.fillStyle=flatColour(x,y);ctx.fillRect(x*P,y*P,P,P);}
-    all.refresh();
-    scene.add.image(0,0,'world-ground').setOrigin(0).setScale(tile/P).setDepth(-.2);
+    // one pixel a tile, written straight into the picture: half a million separate squares took a third of a second
+    const all=scene.textures.createCanvas('world-ground',cols,rows),ctx=all.getContext();
+    ctx.putImageData(overview(ctx.createImageData(cols,rows)),0,0);all.refresh();
+    scene.add.image(0,0,'world-ground').setOrigin(0).setScale(tile).setDepth(-.2);
   }
   make(cx,cy){
     const n=GroundPieces.SIZE,px=WORLD_TILE_PIXELS,key='ground-piece:'+cx+','+cy;

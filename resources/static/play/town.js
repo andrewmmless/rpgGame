@@ -133,15 +133,15 @@ class TownScene extends Phaser.Scene{
   }
   leaveCapital(){
     const capital=nodes.find(node=>node.kind==='capital');
-    const x=capital.x*WORLD_SCALE;
-    const y=Math.floor(capital.y*WORLD_SCALE/48)*48;
+    const x=nodeX(capital);
+    const y=Math.floor(nodeY(capital)/48)*48;
     this.registry.set('resume',{k:'map',x,y:y+94});
     this.scene.start('map');
   }
   leaveVillage(){
     if(this.leaving)return;this.leaving=true;this.open=true;
     const n=VILLAGE_NODES.find(x=>x.vid===this.vid);
-    if(n)this.game.registry.set('resume',{k:'map',x:n.x*WORLD_SCALE,y:n.y*WORLD_SCALE+70});
+    if(n)this.game.registry.set('resume',{k:'map',x:nodeX(n),y:nodeY(n)+70});
     this.cameras.main.fadeOut(220,0,0,0);this.cameras.main.once('camerafadeoutcomplete',()=>this.scene.start('map'));
   }
   openPack(){
