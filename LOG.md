@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Nine Peaks class arts at full strength in co-op
+- **By:** Claude Code
+- In dungeons a class art now leaves the same helpers it does alone: the floating sword or array strikes as the foe attacks, the
+  ring of blades, ward or bell takes a blow (also for the partner standing in front), smoke softens the next one, and the
+  Assassin's double repeats moves. The party view counts them. Only Heaven's Mark stays solo, since dungeons have no talismans.
+- **Checked:** co-op balance, boss and class tests still pass, plus a new test of the sword and its ring. Not seen on screen.
+
 ## 2026-12-26 · The Academy's hall
 - **By:** Claude Code
 - Menu, Pastimes, The Academy now leads into a hall you walk about in (once your home region is cleared): the visiting masters,
