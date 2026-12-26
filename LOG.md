@@ -18,6 +18,19 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   `tests/play_regression_test.cjs` passes again (stale stubs).
 - **Checked:** emulated phone screens; client tests. The Great Hunt itself only by the server test.
 
+## 2026-12-26 · Fixed: the game froze on returning to the map
+- **By:** Claude Code
+- A hero past the first rank or realm froze the whole game on coming back to the map, until a reload: the glow, horse and
+  bonded weapon were reused after the last visit destroyed them. Reproduced on the live code (0 frames), gone after the fix.
+- `tests/play_regression_test.cjs` now fails if a picture made on demand is not reset.
+
+## 2026-12-26 · The Wilds: companion orders; fewer buttons in a fight
+- **By:** Claude Code
+- The companion attacks, guards (takes one blow in nine) or fetches coins; set in its menu. A fight shows four techniques
+  and the ultimate (a saved loadout decides), for every kingdom. Closer stand-in backdrops for the four Wilds regions.
+- **Checked:** emulated phone: all four regions, tracking, calming, the Great Hunt (a loss) from the screens; bots with
+  each order in the Great Hunt. Not seen on screen: a Great Hunt win, co-op.
+
 ## 2026-12-26 · The Wilds: tracking and calming; bug check of the day's work; tests 20 times faster
 - **By:** Claude Code (bug check by a separate agent)
 - **Tracking:** once per trip, read three signs and find a rare beast, one per region (`WildHunt.java`). **Calming:** a worn

@@ -28,6 +28,12 @@ test('running pose follows the current frame even at subpixel speeds',()=>{
   scene.events.emit('postupdate',26,150);
   assert.equal(h.artCur,h.artIdle);
 });
+test('a fight shows four techniques and the ultimate, and a saved loadout wins',()=>{
+  const T=(id,role,unlockLevel)=>({id,role,unlockLevel}),abilities=[T('a','opener',1),T('b','recovery',3),T('c','finisher',5),T('d','defence',8),T('e','opener',12),T('f','finisher',20),T('u','ultimate',45),T('late','opener',60)];
+  const show=loadout=>[...client(['live'],{game:{abilities,player:{level:50},build:{loadout}}})('fightTechniques().map(a=>a.id)')].join('');
+  assert.equal(show(['a','b','c','d','e','f','u']),'cdefu');
+  assert.equal(show(['a','b']).slice(0,2),'ab');assert.equal(show(['a','b']).length,5);
+});
 test('dodge and held movement never write horizontal position together',()=>{
   const fight=client(['live'])('Object.create(LiveFight.prototype)');
   const keys=Object.fromEntries('RIGHT LEFT UP DOWN W A S D'.split(' ').map(k=>[k,{isDown:k==='D'}]));
@@ -56,4 +62,10 @@ test('a late dungeon poll cannot replace a newer party or restart its scene',asy
   resolve({joined:true,state:'LOBBY',round:1});
   await first;
   assert.equal(run('party.round'),2);
+});
+test('coming back to the map never reuses pictures the last visit destroyed',()=>{
+  const src=fs.readFileSync(path.join(__dirname,'../resources/static/play/world.js'),'utf8');
+  const lazy=[...src.matchAll(/if\(!this\.(\w+)\)\{?this\.\1=this\.add/g)].map(m=>m[1]);
+  assert.ok(lazy.includes('aura')&&lazy.includes('rideImg')&&lazy.includes('natalArt'));
+  for(const name of lazy)assert.ok(src.includes('this.'+name+'=null'),name+' must be reset when the scene starts');
 });

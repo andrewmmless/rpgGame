@@ -261,12 +261,17 @@ function openCoopMenu(scene,joinOnly=false){
 
 /** Wilds heroes choose which beast walks with them. */
 const BEAST_TEXT={wolf:'Bites hardest.',hawk:'Builds Flow.',bear:'Heals you a little.'};
+const BEAST_ORDER={attack:['Attack','It strikes as hard as it can.'],guard:['Guard me','It takes one blow for you, then rests for eight. Its own strikes are half as strong.'],fetch:['Fetch','It finds coins after each win. Its own strikes are half as strong.']};
 function companionMenu(scene){
   const c=game.companion;
   $('panel').innerHTML='<h2>Your companion</h2><p>A '+c.age+' '+c.beast+'. It joins every third strike that lands, and grows with your Season.</p>'+
+    Object.keys(BEAST_ORDER).map(o=>BTN('co-'+o,(o===c.order?'● ':'○ ')+BEAST_ORDER[o][0],{dis:game.mode==='COMBAT',desc:BEAST_ORDER[o][1]})).join('')+
     c.all.map(b=>BTN('cb-'+b,b[0].toUpperCase()+b.slice(1)+(b===c.beast?' · with you':''),{dis:b===c.beast||game.mode!=='TOWN',desc:BEAST_TEXT[b]})).join('')+BTN('cb-back','‹ Back');
   c.all.forEach(b=>{const el=$('cb-'+b);if(el)el.onclick=async()=>{
     try{game=await api('/api/command',{version:game.version,action:'beast',value:b});FX.sfx('coin');}catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+    companionMenu(scene);};});
+  Object.keys(BEAST_ORDER).forEach(o=>{$('co-'+o).onclick=async()=>{
+    try{game=await api('/api/command',{version:game.version,action:'beast_order',value:o});FX.sfx('click');}catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
     companionMenu(scene);};});
   $('cb-back').onclick=()=>hub(scene,'pastimes');
 }

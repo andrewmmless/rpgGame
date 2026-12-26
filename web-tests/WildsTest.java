@@ -69,9 +69,10 @@ class WildsTest {
         }
     }
     /** A level 10 hero with just enough Kinship faces the Pale Stag. */
-    private boolean hunt(PlayerClass type,int seed,boolean careful){
+    private boolean hunt(PlayerClass type,int seed,boolean careful){return hunt(type,seed,careful,"attack");}
+    private boolean hunt(PlayerClass type,int seed,boolean careful,String order){
         RealTimeFightTest bot=new RealTimeFightTest();GameSession start=hunter(type,100+seed);start.player().setLevel(10);
-        GameSession g=SectLifeTest.with(start,"asc:insight:25");g.useClock(()->bot.now);
+        GameSession g=SectLifeTest.with(start,"asc:insight:25","beastdo:"+order);g.useClock(()->bot.now);
         g.command("breakthrough","");assertEquals("The Pale Stag",((Map<?,?>)g.view().get("enemy")).get("name"));
         if(careful)bot.fight(g,.8,new Random(seed));else mash(bot,g);
         return Ascension.broken(flags(g))==1;
@@ -117,5 +118,24 @@ class WildsTest {
         }
         if(clears)assertTrue(stuck.isEmpty(),stuck.toString());
         else assertEquals(PlayerClass.values().length,stuck.size(),"every class should stall: "+stuck);
+    }
+
+    @Test void theCompanionTakesOneOrderAtATime(){
+        GameSession g=hunter(PlayerClass.ROGUE,3);
+        assertThrows(IllegalArgumentException.class,()->g.command("beast_order","sleep"));
+        assertFalse(WildArts.guards(flags(g)),"attack is the default");assertEquals(0,WildArts.fetched(flags(g),g.player()));
+        g.command("beast_order","guard");Set<String> f=new HashSet<>(flags(g));
+        assertTrue(WildArts.guards(f));for(int i=0;i<WildArts.GUARD_REST;i++)assertFalse(WildArts.guards(f),"resting");assertTrue(WildArts.guards(f));
+        g.command("beast_order","fetch");assertTrue(WildArts.fetched(flags(g),g.player())>0);assertFalse(WildArts.guards(new HashSet<>(flags(g))));
+        assertEquals(1,flags(g).stream().filter(x->x.startsWith("beastdo:")).count());
+    }
+    /** No order may be the only sensible one, and none may carry a masher past a great beast. */
+    @Test void everyOrderIsFairInTheGreatHunt(){
+        for(String order:WildArts.ORDERS){
+            int careful=0,mashed=0;
+            for(PlayerClass type:PlayerClass.values())for(int seed=0;seed<4;seed++){if(hunt(type,seed,true,order))careful++;if(hunt(type,seed,false,order))mashed++;}
+            System.out.println("great hunt, "+order+": careful "+careful+"/16, mashing "+mashed+"/16");
+            assertTrue(careful>=13,order+" careful "+careful);assertTrue(mashed<=3,order+" mashing "+mashed);
+        }
     }
 }

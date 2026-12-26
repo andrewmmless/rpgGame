@@ -2,6 +2,8 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-26: A fight shows four techniques and the ultimate.** Claude recommended it on 2026-12-22; done under Andrew's
+  "auto approve everything". A saved loadout picks the four.
 - **2026-12-26: Build the Wilds now** (Andrew: "when you get there you can build the wilds"). It stays hidden from players
   until it looks right.
 - **2026-12-26: A bigger continent, about 3 times the area** (Andrew asked for the plan; timing left to Claude).

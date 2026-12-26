@@ -9,10 +9,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Sonnet agents do the test runs and bug checks while the main chat builds.
   - **Works:** kingdoms mostly as data; the bigger continent (1292 x 399); the Wilds hidden behind `/play/?wilds`: four
     regions, twelve roads, four great beasts, companion, Great Hunt, Elderlodge. `WildsTest` covers all four classes.
-  - **Left on the Wilds:** look at routes 27 to 35 and the twelve-road gate list on a phone screen (never seen); companion
-    commands and tricks; painted ultimates; the Great Hunt from the screens;
-    co-op; real art (`docs/art-packs/PART-12.md` section D, then point the stand-ins in `art.js`, `route.js`, `wilds.js`
-    at it). Unhide only when it looks right.
+  - **Left on the Wilds before art:** co-op with a Wilds hero; walkable ground and small lodge camps for the plains, taiga and
+    Heartwood (their roads are only a list at the gate). Then art (`docs/art-packs/PART-12.md` section D; point the
+    stand-ins in `art.js`, `route.js`, `wilds.js` at it). Unhide only when it looks right.
   - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
 - **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). After the Wilds' tracking and calming: what is
@@ -162,8 +161,6 @@ open: walk-in city, Training Yard, Great Library, Market.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
 - **Old files on Andrew's PC:** two git stashes from the old work branch (local edits, and copies of `ground-v3` art). `main` already has
   files with those art names. Don't `stash pop`; look inside before dropping them.
-- **Hotbar:** show only the 4 chosen techniques in each fight? (Asked 2026-12-22. Claude recommends yes: it fits "few controls",
-  and the four-slot loadout already exists.)
 - **Combat feel at real speed,** both kingdoms and a phone: stagger, the two-hit dodge, ranged foes, the low-health pulse.
 - **Speed check, first thing:** walk through the rebuilt Cindergard on a real phone and computer. More is on screen since 2026-12-24.
   The cloud browser can't measure it. If it stutters, look at `updateTownLife` and the number of pictures first. To undo, `git revert`

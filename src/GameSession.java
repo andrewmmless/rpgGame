@@ -238,6 +238,7 @@ public final class GameSession {
             case "fit" -> {inTown();say(Families.refit(value,claimed));}
             case "works" -> {inTown();say(VillageWorks.build(value,player,claimed));tradeXp(VillageWorks.xp(claimed,value));}
             case "beast" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(WildArts.choose(value,claimed));}
+            case "beast_order" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(WildArts.command(value,claimed));}
             case "track" -> {inTown();say(WildHunt.start(value,claimed,cleared,random));}
             case "sign" -> {
                 inTown();List<String> lines=new ArrayList<>();Enemy found=WildHunt.choose(value,player,claimed,random,lines);lines.forEach(this::say);
@@ -450,6 +451,7 @@ public final class GameSession {
                 afterVictory(enemy.isBoss());
                 Relics.victory(claimed,player,enemy).forEach(this::say);
                 boolean calmed=calmedNow;calmedNow=false;
+                {int found=WildArts.fetched(claimed,player);if(found>0){player.addCoins(found);say("Your "+WildArts.beast(claimed)+" drops "+found+" coins at your feet.");}}
                 if(WildHunt.fighting(claimed)){kills++;WildHunt.win(claimed).forEach(this::say);if(!calmed)drop(false);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(PostGame.active(claimed)!=null){kills++;PostGame.win(player,inventory,claimed,random).forEach(this::say);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
@@ -680,7 +682,9 @@ public final class GameSession {
             if(CombatEngine.damaging(planned)&&spiritStrike(PeaksMoves.bloom(claimed),"The venom blossom bursts for "))return true;
             int blade=!evaded&&CombatEngine.damaging(planned)&&!enemy.hasStatus(StatusEffect.Kind.STUN)?ArtTiers.block(claimed):-1;
             boolean parried=!evaded&&blade<0&&!enemy.hasStatus(StatusEffect.Kind.STUN)&&BreakSystem.parries(claimed,planned,strike);
-            boolean blocked=blade>=0||parried;
+            boolean guarded=!evaded&&blade<0&&!parried&&CombatEngine.damaging(planned)&&!enemy.hasStatus(StatusEffect.Kind.STUN)&&WildArts.guards(claimed);
+            if(guarded)say("Your "+WildArts.beast(claimed)+" throws itself in the way.");
+            boolean blocked=blade>=0||parried||guarded;
             if(parried){say("Parry!");claimed.add("rt:open");if(BreakSystem.add(claimed,enemy,BreakSystem.PARRIED)){say("Broken! "+enemy.getName()+" drops. Strike now!");strike+=BreakSystem.DOWN;}}
             if(blade>=0){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":player.getPlayerClass()==PlayerClass.MAGE?"The Spirit Ward takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
@@ -847,7 +851,7 @@ public final class GameSession {
     Map<String,Object> fightView(){
         if(!actionFight())return null;
         Map<String,Object> fight=RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area);
-        if(WildArts.on(claimed)){fight.put("canCalm",WildHunt.canCalm(claimed,enemy)&&!WildHunt.calming(claimed));fight.put("calming",WildHunt.calming(claimed));}
+        if(WildArts.on(claimed)){fight.put("beast",!enemy.isBoss()&&WildHunt.beast(enemy.getName()));fight.put("canCalm",WildHunt.canCalm(claimed,enemy)&&!WildHunt.calming(claimed));fight.put("calming",WildHunt.calming(claimed));}
         return fight;
     }
     /** The road's hazard in the current fight, or null when there is none. */

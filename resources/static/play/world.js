@@ -195,7 +195,7 @@ class MapScene extends Phaser.Scene{
 
     const destination=this.registry.get('roadDestination');
     this.registry.remove('roadDestination');
-    this.waypoint=null;
+    this.waypoint=null;this.aura=null;this.rideImg=null;this.natalArt=null;this.natalBl=null; // the last visit's pictures are destroyed; reusing them froze the map after a fight
     const stop=wn.find(node=>node.id===destination);
     if(stop){
       this.waypoint={x:stop.x,y:stop.y+50,label:stop.label};

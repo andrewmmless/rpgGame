@@ -15,6 +15,17 @@ const FOE_BAR=92; // width of the slim health bar over the foe
 const TECH_MELEE=/^(slash|bash|blades|stealth|poison)$/;
 /** Blows in each class's chain (RealTime.rhythm on the server); the last is the big one. */
 const CHAIN={WARRIOR:3,MAGE:2,CLERIC:3,ROGUE:5};
+/** What a fight shows: four techniques and the ultimate. A saved loadout decides; without one, the newest of each kind of
+ *  technique goes first, so there is always something to open with, finish with and recover with. */
+function fightTechniques(){
+  const all=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level),ult=all.filter(a=>a.role==='ultimate').slice(-1),rest=all.filter(a=>a.role!=='ultimate');
+  if(rest.length<=4)return rest.concat(ult);
+  const chosen=game.build?.loadout||[],newest=rest.map((a,i)=>[a,i]).sort((x,y)=>y[0].unlockLevel-x[0].unlockLevel||y[1]-x[1]).map(x=>x[0]);
+  const keep=new Set(chosen.length<=4?rest.filter(a=>chosen.includes(a.id)):[]);
+  for(const roles of [['opener'],['finisher'],['recovery','defence']]){const a=newest.find(a=>roles.includes(a.role));if(a&&keep.size<4&&![...keep].some(k=>roles.includes(k.role)))keep.add(a);}
+  for(const a of newest)if(keep.size<4)keep.add(a);
+  return rest.filter(a=>keep.has(a)).concat(ult);
+}
 class LiveFight{
   constructor(s){
     this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
@@ -240,12 +251,12 @@ class LiveFight{
     g.fillStyle(0xcfeaff,.95).fillPoints([p(0,-22),p(5,-12),p(4,9),p(-4,9),p(-5,-12)],true).fillStyle(0x3f6f9f,1).fillPoints([p(-9,9),p(9,9),p(9,12),p(-9,12)],true).fillPoints([p(-2,12),p(2,12),p(2,20),p(-2,20)],true);
   }
   panel(){
-    this.abil=(game.abilities||[]).filter(a=>a.unlockLevel<=game.player.level).slice(0,7);
+    this.abil=fightTechniques();
     const p=$('panel');
     p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (red diamond: heavy, dodge it; strike just before a quick blow to parry)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
-      (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>'+(game.companion&&!this.trial?'<button id="lf-k" title="A worn-down beast can be calmed: stop striking and let two blows miss." disabled>Calm</button>':'');
+      (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>'+(game.action?.beast?'<button id="lf-k" title="A worn-down beast can be calmed: stop striking and let two blows miss." disabled>Calm</button>':'');
     this.abil.forEach((a,i)=>{$('lf-'+i).onclick=()=>this.tech(i);});
     const pb=$('lf-p');if(pb)pb.onclick=()=>{if(performance.now()>=this.potionAt)this.send('potion');};
     $('lf-f').onclick=()=>this.send('flee');const ob=$('lf-o');if(ob)ob.onclick=()=>this.work();
