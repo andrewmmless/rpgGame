@@ -80,7 +80,7 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 5. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts.
 6. **Crafts** (Overgeared style, true to each homeland), then **life:** fishing, rare gathering, cooking discoveries.
 7. **Class rhythms, three weapon types, foe families** (end of `docs/COMBAT.md`), boss phases, co-op; balance pass.
-8. **Art from Andrew as it arrives:** style test first, then Part 12 F and I, then Part 13. Wilds art (12 D) last.
+8. **Art from Andrew as it arrives:** in the order in `docs/art-packs/ORDER.md`.
 9. **People, places, small life things:** routines, stories without errands, property, storage, bags, decorating.
 10. **Replayable fights and more to own:** Second Circuit, Tower twists (boon choice done), named treasures, secret realms, pets, sect,
     festivals, board game (done: Watchfires), seasons. (Also done: pets with stand-in art, six hidden places as the first secret realms, squires and disciples, the Academy's Teachers' Court and Party Board; these last two wait for the next push to `rework`.)
