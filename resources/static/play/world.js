@@ -481,9 +481,10 @@ class MapScene extends Phaser.Scene{
     const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
     T(CW/2,30,'Area map · '+B[2],{fontSize:'26px',color:'#ffe08a',strokeThickness:6});
     T(CW/2,54,'Click a place to travel. Esc closes. The World map in Adventure tools shows every kingdom.',{fontSize:'14px',color:'#cdbfa3'});
+    const shown=[];
     this.wn.concat(this.camps).forEach(n=>{
       const known=n.kind==='capital'||this.waypoint?.label===n.label||this.visited.has(n.id)||this.hasSeen(n.x,n.y);if(!known||!inB(n.x,n.y))return;
-      const vis=this.visited.has(n.id),x=mxp(n.x),y=myp(n.y);
+      shown.push(n);const vis=this.visited.has(n.id),x=mxp(n.x),y=myp(n.y);
       const icon=n.kind==='capital'?'castle':n.kind==='village'||n.kind==='camp'?'village':n.kind==='gather'?'gather':n.art==='caves'?'cave':n.art;
       g.fillStyle(0x2c2030,.94).fillCircle(x,y,14);
       g.lineStyle(1,vis?0xe9c477:0x807581,1).strokeCircle(x,y,14);
@@ -511,7 +512,11 @@ class MapScene extends Phaser.Scene{
     if(this.waypoint){g.lineStyle(2,0xffe08a,.9).strokeCircle(mxp(this.waypoint.x),myp(this.waypoint.y),8);}
     const hx=mxp(this.hero.x),hy=myp(this.hero.y),ring=this.add.circle(hx,hy,7,0xffffff,0).setStrokeStyle(2,0xffffff);c.add(ring);this.tweens.add({targets:ring,scale:2.2,alpha:0,duration:1100,repeat:-1});
     g.fillStyle(0xffffff,1).fillCircle(hx,hy,5);g.lineStyle(2,0x000000,1).strokeCircle(hx,hy,5);T(hx,hy-16,'You',{fontSize:'13px',color:'#ffffff'});
-    $('panel').innerHTML='<h2>Area map · '+B[2]+'</h2><p>Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.</p><button id="m-world">World map</button>';
+    // on a phone the buttons cover the map and its pins are too small to tap: the places are listed instead, nearest first
+    const far=n=>Math.hypot(this.hero.x-n.x,this.hero.y-n.y),list=onPhone()?shown.sort((p,q)=>far(p)-far(q)):[];
+    $('panel').innerHTML='<h2>Area map · '+B[2]+'</h2><p>'+(list.length?'Choose a place, nearest first. ✓ marks where you can travel at once.':'Click a place on the map to walk or travel there.\n\nYou can fast travel only to places you have already walked to.')+'</p>'+
+      list.map((n,i)=>'<button id="m-to'+i+'">'+(this.visited.has(n.id)?'✓ ':'')+esc(n.label)+'</button>').join('')+'<button id="m-world">World map</button>';
+    list.forEach((n,i)=>{$('m-to'+i).onclick=()=>this.mapPick(n);});
     $('m-world').onclick=()=>{const ui=this.scene.get('ui');this.closeWorldMap(true);ui&&openAtlas(ui);};
   }
   closeWorldMap(full){

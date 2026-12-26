@@ -446,7 +446,7 @@ public class CoopDungeon {
             for(Member m:members){m.action=m.health>0&&m.stance!=null?m.stance:"WAIT";m.dodge=m.health>0&&m.dodgeAt>0&&m.dodgeAt>=strikeAt-WINDOW&&m.dodgeAt<=strikeAt+GRACE;}
             int fill=0;boolean quick=quickBlow(),real=state.equals("BATTLE")&&enemyHealth>0&&!foe(1).hasStatus(StatusEffect.Kind.STUN)&&(!regionalBoss()||CombatEngine.damaging(foe(1).move(round)));
             if(real)for(int t:targets()){Member m=members.get(t);if(m.health<=0||!reads(m))continue;
-                if(m.dodge)fill+=PAIR_DODGE;else if(quick&&parried(m)){m.dodge=true;fill+=BreakSystem.PARRIED;say("Parry! "+m.original.player().name()+" turns the blow aside.");}}
+                if(m.dodge)fill+=PAIR_DODGE;else if(quick&&parried(m)&&!"PROTECT".equals(members.get(1-t).stance)){m.dodge=true;fill+=BreakSystem.PARRIED;say("Parry! "+m.original.player().name()+" turns the blow aside.");}}
             liveBeat=true;try{resolve(now,random);}finally{liveBeat=false;}
             for(Member m:members){m.stance=null;m.hit=null;m.action=null;m.dodge=false;}
             beatDamage=0;beatAbilityHit=false;strikeAt+=BEAT;long landed=strikeAt-BEAT;if(cutShort){cutShort=false;fill+=BreakSystem.INTERRUPT;}

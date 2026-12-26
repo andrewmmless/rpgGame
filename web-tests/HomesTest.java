@@ -51,4 +51,14 @@ class HomesTest {
         later.command("home_harvest","0");assertEquals(1,Cooking.dishes(later.snapshot().claimed(),Cooking.HEARTY));refused(later,"home_harvest","0");
     }
     @Test void everyPieceHasAKingdomThatExists(){for(Homes.Piece p:Homes.CATALOG)assertTrue(p.kingdom().isEmpty()||KingdomData.ALL.stream().anyMatch(k->k.id().equals(p.kingdom())),p.id());}
+    @Test void equippingFromTheChestStillNeedsRoomInTheBag(){
+        GameSession g=hero(9000);g.command("home_buy",DOOR);g.command("home_store","g4");
+        while(((List<?>)g.view().get("inventory")).size()<30)g.command("buy_gear","WEAPON");
+        refused(g,"equip","g4");g.command("sell","g6");g.command("equip","g4");assertTrue(((List<?>)home(g).get("chest")).isEmpty());
+    }
+    @Test void anOlderSaveKeepsItsTrophies(){
+        GameSession g=hero(900);GameSave s=g.snapshot();
+        g=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),Set.of("WHISPERING_WOODS"),s.claimed(),s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+        g.command("home_buy",DOOR);assertTrue(home(g).get("catalog").toString().contains("trophy-0"));
+    }
 }

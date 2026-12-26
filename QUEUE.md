@@ -23,7 +23,6 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   lanterns, red and gold.
 - **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
   for the rework: the welcome panel is see-through over the map; far-road fog has a hard edge.
-- **Area map unusable on a phone** (found 2026-12-26): its own button panel covers the map, so places can't be tapped.
 - **Next push to `rework` first of all:** co-op danger rings have been missing live since 2026-12-22; fixed on `main`.
 - **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
   `main`, not on `rework`.

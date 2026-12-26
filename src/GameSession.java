@@ -169,7 +169,7 @@ public final class GameSession {
                 boolean clean=g.reel(tier,claimed,clock.getAsLong());say(g.gather(tier,player,claimed,cleared,random)+(clean?g.bonus(tier,claimed):" Your timing was off, but you still bring something home."));tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));if(action.equals("gather"))tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
-            case "home_buy" -> {inTown();say(Homes.buy(value,player,claimed));}
+            case "home_buy" -> {inTown();say(Homes.buy(value,player,claimed));Homes.remember(claimed,cleared);}
             case "home_grow" -> {inTown();say(Homes.grow(player,claimed));}
             case "home_furnish" -> {inTown();say(Homes.furnish(value,player,claimed));}
             case "home_place" -> {inTown();Homes.place(value,claimed);}
@@ -353,7 +353,7 @@ public final class GameSession {
                 say("Opened a milestone chest: "+reward.name()+" ("+reward.rarity().name().toLowerCase(Locale.ROOT)+").");
             }
             case "equip" -> {
-                inTown();Equipment item=item(value);Homes.takeOut(claimed,item.id());equipped.put(item.slot(),item.id());applyEquipment();say("Equipped "+item.name()+".");
+                inTown();Equipment item=item(value);if(Homes.stored(claimed,item.id()))Homes.fetch(item,inventory.size()-Homes.storedCount(claimed),claimed);equipped.put(item.slot(),item.id());applyEquipment();say("Equipped "+item.name()+".");
             }
             case "protect_item" -> {inTown();Equipment item=item(value);String key="keep:"+item.id();if(!claimed.remove(key))claimed.add(key);say("Updated item sale protection.");}
             case "sell_many" -> {
@@ -763,7 +763,7 @@ public final class GameSession {
             if(slot==Equipment.Slot.CHARM)continue;
             String word=slot==Equipment.Slot.WEAPON?"weapon":"armour";
             Equipment worn=inventory.stream().filter(i->i.id().equals(equipped.get(slot))).findFirst().orElse(null);
-            Optional<Equipment> better=inventory.stream().filter(i->i.slot()==slot&&(worn==null||i.power()>=worn.power()+3)).max(Comparator.comparingInt(Equipment::power));
+            Optional<Equipment> better=inventory.stream().filter(i->i.slot()==slot&&!Homes.stored(claimed,i.id())&&(worn==null||i.power()>=worn.power()+3)).max(Comparator.comparingInt(Equipment::power));
             if(better.isPresent())return "You carry a better "+word+": "+better.get().name()+". Equip it from your pack.";
             if(worn==null)return "You have no "+word+". Buy one at the Hearthforge.";
             if(worn.level()+8<shopLevel())return "Your "+word+" is level "+worn.level()+". The Hearthforge sells level "+shopLevel()+" gear, or you can upgrade it there.";

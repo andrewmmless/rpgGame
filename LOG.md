@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Area map on phones; four fixes from the bug check
+- **By:** Claude Code (bug check by a separate agent)
+- On a phone the area map lists its places as buttons, nearest first, instead of hiding tiny pins behind the panel.
+- Fixed: in co-op, a partner covered by Protect no longer also "parries" the blow that lands on the protector; the gear hint no
+  longer points at gear in the home chest; equipping from the chest needs room in the bag; older saves get their trophies.
+- **Checked:** full tests with a test for each server rule except the hint; fast travel from the list in an emulated phone.
+
 ## 2026-12-26 · Wayside spots (bigger continent, step 3)
 - **By:** Claude Code
 - Ninety fishing banks, herb patches and ore outcrops lie along the roads, the same places every visit. Walk up and work one

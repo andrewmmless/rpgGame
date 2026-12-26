@@ -114,4 +114,9 @@ class CoopRealTimeTest {
         for(String key:List.of("dangerous","next","targets","heavy","tell","brk","brkMax","down"))assertTrue(v.containsKey(key),key);
         assertEquals(Boolean.TRUE,v.get("dangerous"));
     }
+    /** A blow a partner steps in front of lands on the partner, so the one it was meant for has nothing to parry. */
+    @Test void aCoveredPartnerDoesNotAlsoParry(){
+        CoopDungeon p=party(PlayerClass.WARRIOR,PlayerClass.WARRIOR,4);Random r=new Random(3);p.act("p0","tick",0,r);
+        p.act("p1","protect",p.strikeAt-900,r);p.act("p0","swing",p.strikeAt-150,r);p.act("p0","tick",p.strikeAt+CoopDungeon.GRACE,r);assertEquals(0,p.brk);
+    }
 }

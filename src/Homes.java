@@ -31,7 +31,6 @@ final class Homes {
     /** Gear resting in the chest. */
     static boolean stored(Set<String> flags,String item){return flags.contains("home:kept:"+item);}
     static int storedCount(Set<String> flags){return (int)flags.stream().filter(f->f.startsWith("home:kept:")).count();}
-    static void takeOut(Set<String> flags,String item){flags.remove("home:kept:"+item);}
 
     /** "door|room picture|town", as the door you stand in describes itself. */
     static String buy(String where,Player p,Set<String> flags){
@@ -50,7 +49,11 @@ final class Homes {
     }
     // ---------- Furnishing ----------
     private static Piece piece(String id){return CATALOG.stream().filter(x->x.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Nobody sells that."));}
-    private static boolean trophyWon(Piece x,Set<String> flags){return flags.contains(SubArea.get(x.region()*3+2).key());}
+    private static boolean trophyWon(Piece x,Set<String> flags){return flags.contains(SubArea.get(x.region()*3+2).key())||flags.contains("home:beat:"+x.region());}
+    /** Older saves remember a beaten region by its name only: note those down so their trophies are here too. */
+    static void remember(Set<String> flags,Set<String> cleared){
+        for(Piece x:CATALOG)if(x.region()>=0&&!trophyWon(x,flags)&&SubArea.get(x.region()*3+2).complete(flags,cleared))flags.add("home:beat:"+x.region());
+    }
     static int owned(Set<String> flags,Piece x){return x.region()>=0?(trophyWon(x,flags)?1:0):number(flags,"home:own:"+x.id()+":");}
     private static List<String[]> placed(Set<String> flags){
         return flags.stream().filter(f->f.startsWith("home:put:")).map(f->f.substring(9).split(":")).sorted(Comparator.comparingInt(a->Integer.parseInt(a[0]))).toList();
@@ -85,7 +88,7 @@ final class Homes {
     }
     static String fetch(Equipment item,int carried,Set<String> flags){
         CoopDungeon.require(stored(flags,item.id()),"That is not in the chest.");CoopDungeon.require(carried<Bags.size(flags),"Make room in your bag first.");
-        takeOut(flags,item.id());return "You take "+item.name()+" out of the chest.";
+        flags.remove("home:kept:"+item.id());return "You take "+item.name()+" out of the chest.";
     }
     // ---------- The garden: it grows while you win fights, never on a clock ----------
     private static long season(Set<String> flags){return HeroStats.get(flags,"won")+4*HeroStats.get(flags,"coop");}
