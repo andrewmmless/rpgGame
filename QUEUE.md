@@ -3,21 +3,18 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"Build and plan for game development"** (Andrew, 2026-12-26; non-stop, no approvals; Claude, `claude/tender-dirac-ym8amr`).
-  Andrew, same chat: "when you get there you can build the wilds". Order: (1) kingdoms as data (tasks 41, 42 of
-  `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48); (3) townsfolk,
-  life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
-  - **Done:** task 41's server half and the client's kingdom table (`KINGDOM_UI`). Town plans, world art and sect screens
-    still ask "is this the Nine Peaks"; each gets its Wilds version as the Wilds is built (that also proves task 42).
-  - **Done:** bigger continent step 1 (the world loads in pieces).
-  - **Done:** Wilds server side for Mossfall Wood, classes and companion (43, 44; hidden).
-  - **Done:** the continent is about 2.4 times bigger (1292 x 399).
-  - **Done:** Wilds first pass with stand-in art, hidden behind `/play/?wilds` (45).
-  - **Done:** Wilds inn, lodge house, ladder words, companion on the road (45).
-  - **Done:** 46 to 48 as a first pass (data and bosses).
-  - **Next:** check 46 to 48 on a phone; Wilds class moves, companion commands, tracking and calming; art (Part 12 D).
-- **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
-  `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
+- **"Build and plan for game development"** (Andrew, 2026-12-26; Claude, `claude/tender-dirac-ym8amr`; handed off, free for
+  the next chat). Andrew: "when you get there you can build the wilds". Non-stop needs saying again in the new chat.
+  - **Works:** kingdoms mostly as data; the bigger continent (1292 x 399); the Wilds hidden behind `/play/?wilds`: four
+    regions, twelve roads, four great beasts, companion, Great Hunt, Elderlodge. `WildsTest` covers all four classes.
+  - **Left on the Wilds:** look at routes 27 to 35 and the twelve-road gate list on a phone screen (never seen); class moves
+    and ultimates of their own; companion commands and tricks; tracking and calming; the Great Hunt from the screens;
+    co-op; real art (`docs/art-packs/PART-12.md` section D, then point the stand-ins in `art.js`, `route.js`, `wilds.js`
+    at it). Unhide only when it looks right.
+  - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
+  - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
+- **A bigger continent** (Andrew, 2026-12-26). Ground is bigger. Left: steps 3 and 4 in `docs/KINGDOM_MAP.md`, "A bigger
+  continent" (fill the new room; travel).
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.

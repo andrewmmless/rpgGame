@@ -2,6 +2,8 @@
 
 Lasting choices and why, newest first.
 
+- **2026-12-26: Build the Wilds now** (Andrew: "when you get there you can build the wilds"). It stays hidden from players
+  until it looks right.
 - **2026-12-26: A bigger continent, about 3 times the area** (Andrew asked for the plan; timing left to Claude).
 - **2026-12-26: Simple and nice looking, not over-Chinese** (Andrew). The Nine Peaks keeps a light martial-arts flavour:
   fewer pagoda roofs, lanterns, red and gold and ornament; calm, readable scenes. Applies to all new art.
