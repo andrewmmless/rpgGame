@@ -551,6 +551,9 @@ const SCREENS={
       ab.forEach((a,i)=>{const on=scene._lo.has(a.id);h+=BTN('l'+i,(on?'● ':'○ ')+a.name,{dis:!town,desc:on?'In your loadout.':'Click to add.'});binds.push(['l'+i,()=>{if(on)scene._lo.delete(a.id);else if(scene._lo.size>=4){flash('Four at most. Take one out first.');FX.sfx('deny');return;}else if(scene._lo.size<4)scene._lo.add(a.id);else flash('Four techniques at most.');scene.screenRefresh&&scene.screenRefresh();}]);});
       h+=BTN('l-save','Save loadout',{dis:!town||!scene._lo.size,desc:'Use only the selected techniques.'});binds.push(['l-save',()=>sact(scene,'loadout',[...scene._lo].join(','),'Loadout saved.')]);
       h+=BTN('l-def','Use the default loadout',{dis:!town,desc:'The newest of each kind you know, evolved forms included.'});binds.push(['l-def',()=>{scene._lo=null;sact(scene,'default_loadout','','Default loadout.');}]);}
+    const arts=(game.abilities||[]).filter(a=>/^art_/.test(a.id)); // a fight has room for the sect technique and one or two of these
+    if(arts.length>1){const now=arts.find(a=>a.front)||arts[arts.length-1];h+='<p>Manual art you always have ready in a fight:</p>';
+      arts.forEach((a,i)=>{h+=BTN('ma'+i,(a===now?'● ':'○ ')+a.name,{dis:!town||a===now&&a.front});binds.push(['ma'+i,()=>sact(scene,'manual_art',a.id,a.name+' is ready in every fight.')]);});}
     const up=(b.abilities||[]).filter(a=>a.unlocked&&a.rank<3);
     if(up.length&&(b.skillPoints>0||(b.abilities||[]).some(a=>a.rank>0))){h+='<p>Training: '+b.skillPoints+' skill point'+(b.skillPoints===1?'':'s')+'. Each rank makes a technique cheaper and stronger.</p>';
       up.forEach((a,i)=>{h+=BTN('u'+i,'Train '+a.name+' · rank '+a.rank+'/3',{dis:!town||!b.skillPoints,desc:'Costs a skill point. Lower resource cost and 8% more direct damage or healing per rank.'});binds.push(['u'+i,()=>sact(scene,'upgrade_ability',a.id,a.name+' trained.')]);});}

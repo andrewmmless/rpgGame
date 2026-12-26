@@ -81,4 +81,13 @@ class SectLifeTest {
         GameSession unaffiliated=NinePeaksTest.disciple(PlayerClass.WARRIOR,6);
         assertThrows(IllegalArgumentException.class,()->unaffiliated.command("treasury","qi_pill"),"join a sect first");
     }
+    /** With several manuals learned, the hero says which one is always ready in a fight; it survives a new loadout, not a reset. */
+    @SuppressWarnings("unchecked") @Test void theHeroChoosesWhichManualArtIsReady(){
+        GameSession g=with(member(PlayerClass.WARRIOR,2),"np:manual:cloud_steps","np:manual:azure_wave","np:manual:iron_root");
+        assertThrows(IllegalArgumentException.class,()->g.command("manual_art","art_heaven_fist"));assertThrows(IllegalArgumentException.class,()->g.command("manual_art","ko_slash"));
+        g.command("manual_art","art_cloud_steps");g.command("manual_art","art_azure_wave");
+        List<Object> front=new ArrayList<>();for(Map<String,Object> a:(List<Map<String,Object>>)g.view().get("abilities"))if(Boolean.TRUE.equals(a.get("front")))front.add(a.get("id"));
+        assertEquals(List.of("art_azure_wave"),front);
+        g.command("default_loadout","");assertTrue(g.snapshot().claimed().contains("build:front:art_azure_wave"));
+    }
 }

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Combat plan finished: choose your manual art
+- **By:** Claude Code
+- A hero with several manuals picks which art is always ready in a fight (Hero & settings, Build & skills). That was the last
+  open item of "Read, Break, Finish". What is left is Andrew's feel check on a real phone ("Waiting on Andrew").
+- **Checked:** server and client tests. The new buttons were not looked at on screen.
+
 ## 2026-12-26 · Area map on phones; four fixes from the bug check
 - **By:** Claude Code (bug check by a separate agent)
 - On a phone the area map lists its places as buttons, nearest first, instead of hiding tiny pins behind the panel.

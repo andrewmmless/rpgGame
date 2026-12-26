@@ -28,6 +28,7 @@ public final class CharacterBuild {
             case "upgrade_ability" -> {Ability a=p.getAllBuildAbilities().stream().filter(x->x.id().equals(choice)).findFirst().orElseThrow(()->new IllegalArgumentException("Unknown ability."));CoopDungeon.require(p.abilityUnlocked(a)&&skillPoints(p,flags)>0&&value(flags,"skill:"+choice)<3,"Ability locked, rank capped or no training points.");put(flags,"skill:"+choice,value(flags,"skill:"+choice)+1);}
             case "default_loadout" -> flags.removeIf(f->f.startsWith("build:slot:"));
             case "loadout" -> {String[] ids=choice.split(",",-1);Set<String> unique=new HashSet<>(Arrays.asList(ids));CoopDungeon.require(ids.length>0&&ids.length<=4&&unique.size()==ids.length,"Choose one to four distinct abilities.");for(String id:ids)CoopDungeon.require(p.getAllBuildAbilities().stream().anyMatch(a->a.id().equals(id)&&p.abilityUnlocked(a)),"Loadout contains a locked or unknown ability.");flags.removeIf(f->f.startsWith("build:slot:"));for(String id:ids)flags.add("build:slot:"+id);}
+            case "manual_art" -> {CoopDungeon.require(choice!=null&&choice.startsWith("art_")&&Cultivation.abilities(flags).stream().anyMatch(a->a.id().equals(choice)),"You have not learned that art.");flags.removeIf(f->f.startsWith("build:front:"));flags.add("build:front:"+choice);}
             case "reset_build" -> flags.removeIf(f->f.startsWith("build:"));
             default -> throw new IllegalArgumentException("Unknown build action.");
         }
