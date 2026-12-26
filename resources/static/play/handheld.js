@@ -8,9 +8,9 @@ const Handheld={
   /** An open phone keyboard shrinks the window. That must not look like turning the phone, or the layout changes under
    *  your thumbs and the keyboard shuts. While a text box is focused at the same width, the last answer is kept. */
   typing(){const e=document.activeElement;return !!e&&(e.tagName==='TEXTAREA'||e.tagName==='INPUT'&&!['checkbox','radio','button'].includes(e.type));},
-  shape(){
+  shape(){ // "portrait" takes in upright tablets too: the desktop dock is tiny there and has no real text boxes
     if(!(this.typing()&&this.held&&this.held.w===innerWidth))this.held={w:innerWidth,
-      portrait:innerWidth<=700&&innerHeight>innerWidth,sideways:innerHeight<=500&&innerWidth>innerHeight};
+      portrait:innerWidth<=1100&&innerHeight>innerWidth,sideways:innerHeight<=500&&innerWidth>innerHeight};
     return this.held;
   },
   portrait(){return TouchPad.supported()&&this.shape().portrait;},
@@ -24,7 +24,7 @@ const Handheld={
   /** A phone held sideways, walking or fighting: the same buttons and status card float over a full-screen picture. */
   overlay(){return this.sideways()&&!!this.world()&&!this.world().open&&!this.story()&&!!(game&&game.player&&game.player.name);},
   /** True while the deck stands in for the writing drawn on the canvas. */
-  covering(){return !!this.deck&&!this.deck.hidden&&(this.portrait()||document.documentElement.classList.contains('deck-wide'));},
+  covering(){return !!this.deck&&!this.deck.hidden&&(this.portrait()||['deck-wide','deck-side'].some(c=>document.documentElement.classList.contains(c)));},
   on(){return this.portrait()&&(this.signup()||!!this.story()||!!this.world()&&!!(game&&game.player&&game.player.name));},
 
   /** A zoomed camera would also blow up what is pinned to the screen (quest line, minimap, dusk tint) and push it off
@@ -103,8 +103,13 @@ const Handheld={
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
     const sheet=!covered&&this.sideways()&&!!u&&(!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
     const wide=!covered&&!sheet&&!!u&&this.overlay();
+    // choosing a hero and watching the opening: the picture matters, so the sheet stands beside it instead of over it
+    const side=sheet&&(!!this.story()||u.scene.manager.getScenes(true).some(s=>s.sys.settings.key==='create'));
+    if(side!==root.classList.contains('deck-side')){root.classList.toggle('deck-side',side);setTimeout(()=>{const s=window.__wf.scale;s.getParentBounds();s.refresh();},0);}
     d.hidden=(!on||covered)&&!sheet&&!wide;root.classList.toggle('deck-wide',wide);root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet&&!wide);root.classList.toggle('deck-sheet',sheet);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');
+    // sideways, the minimap would sit under the Menu and Map buttons, and the Map button does its job
+    if(map&&map.mm){const show=!wide;for(const o of [map.mm,map.mmZone,map.mmNote])o&&o.visible!==show&&o.setVisible(show);if(map.mmZone?.input)map.mmZone.input.enabled=show;}
     if(map&&map.hero){const z=this.portrait()?this.ZOOM:1,c=map.cameras.main;if(c.zoom!==z)c.setZoom(z);}
     if(on!==this.was||was!==this.portrait()){this.was=on;if(u){u.sig='';u.rebuild(true);}}
     if(wide){const c=window.__wf.canvas.getBoundingClientRect(),view=window.__wf.scale.gameSize.height; // hide the desktop dock under a plain strip

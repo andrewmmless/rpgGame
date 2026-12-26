@@ -1185,6 +1185,15 @@
         "combat"
       ],
       "text": "Knights land a heavy third blow, Mages a harder second, Priests keep the steady three, and Rogues save a deep cut for the fifth quick strike."
+    },
+    {
+      "title": "Phone and tablet screens fixed",
+      "commit": "HEAD",
+      "tags": [
+        "mobile",
+        "fix"
+      ],
+      "text": "Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate."
     }
   ],
   "next": [

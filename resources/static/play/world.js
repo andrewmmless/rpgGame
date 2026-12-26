@@ -12,6 +12,7 @@ const AURA_COLOURS=[0xffffff,0x9ad7ff,0xbfa0ff,0xffd98a,0xff9a6a,0xff6aa0],NO_FA
 const PROP_CELL=640; // backdrop props are culled in cells this many world pixels wide
 /** Buildings only Cindergard's capital uses. A Nine Peaks hero starts far away, so these can arrive after the world does. */
 const CIND_CAPITAL_ONLY=['bldg-cind-royal-stable','bldg-cind-lodge','bldg-cind-guild-estate','prop-cind-waystone','prop-cind-coach','prop-cind-noticeboard','bldg-keep','bldg-cathedral'];
+const MINIMAP_SPAN=1600; // how much of the world, in pixels, the minimap's width covers
 class MapScene extends Phaser.Scene{
   constructor(){super('map');}
   preload(){kload(this);artNeed(this,[...Object.values(SCENERY),'natal-blade','natal-staff','natal-mace','natal-daggers','ui-mount-badge','prop-horse-trough','bldg-gate','scenery-crown-estates',...(inPeaks()?[]:CIND_CAPITAL_ONLY),...Object.values(SITE_ART),...(game.player?['gallop4','idle4'].map(s=>'hero-'+heroArtName(null,false).slice(5)+'-ride-'+s):[]),...(inPeaks()?['bldg-peaks-noodle-shop','bldg-peaks-cottage-a','bldg-peaks-terrace-a','bldg-peaks-bathhouse','bldg-peaks-cottage-b','bldg-peaks-warehouse']:['bldg-cind-cottage-a','bldg-cind-bakery','bldg-cind-terrace-a','bldg-cind-apothecary','bldg-cind-cottage-b','bldg-cind-library']),'bldg-cind-market-hall','bldg-cind-forge','bldg-house','bldg-house-2','bldg-house-3','bldg-teahouse','bldg-herb-shop','bldg-sect-hall','bldg-pilgrim-inn','prop-peaks-statue','prop-peaks-lantern','prop-peaks-bench','prop-peaks-noticeboard','prop-peaks-cart','villager-farmer','villager-merchant','villager-old-woman','villager-guard','villager-baker','villager-child','villager-blacksmith','villager-priestess','town-icon-village','town-icon-harbour','bldg-house-a','bldg-house-b','bldg-house-c','bldg-inn','bldg-shop','bldg-smithy','bldg-chapel','prop-cind-fountain','prop-cind-lamppost','prop-cind-bench','prop-barrels','prop-crates','prop-flowerpots','prop-cind-signpost','prop-cind-cart']);this.load.svg('cloud','/play/art/cloud.svg',{width:320,height:120});}
@@ -175,7 +176,7 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
-    this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}else if(inPeaks()){const cg=this.wn.find(n=>n.vid==='cloudgate');if(cg)this.hero.setPosition(cg.x,cg.y+170);}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
+    this.hshadow=this.add.ellipse(cap.x,cap.y-66,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y-90,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}else if(inPeaks()){const cg=this.wn.find(n=>n.vid==='cloudgate');if(cg)this.hero.setPosition(cg.x,cg.y+170);}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
     this.walk.place(this.hero);
     petFollower(this,this.hero);
     this.horse=this.add.graphics().setDepth(9.5).setVisible(false);
@@ -367,11 +368,11 @@ class MapScene extends Phaser.Scene{
         const sp=enemyImg(this,hx,hy,k,54).setDepth(8);this.walk.place(sp);this.mobs.push({sp,n:fall,hx:sp.x,hy:sp.y,tx:sp.x,ty:sp.y,next:0});});}
     this.lastEnc=0;this.puff=0;
     // minimap
-    this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=Math.round(130*WH/WW);
+    this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=84;
     this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');this.visKey=key('visited');this.mapUI=null;
     this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
     this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
-    this.add.text(CW-this.mmW-10,14+this.mmH,'M · world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
+    this.mmNote=this.add.text(CW-this.mmW-10,14+this.mmH,'M · world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
     this.evt=null;this.nextEvt=22000;this.tracker();
     this.wpG=this.add.graphics().setScrollFactor(0).setDepth(62);this.wpT=this.add.text(0,0,'',{fontFamily:'Georgia',fontSize:'14px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(62).setOrigin(.5);
     const evm=()=>{if(this.open||!this.scene.isActive())return;this.openWorldMap();},evc=()=>this.closeWorldMap();
@@ -437,6 +438,21 @@ class MapScene extends Phaser.Scene{
     this.nextEvt=time+30000;
   }
   endEvent(){if(!this.evt)return;this.evt.objs.forEach(o=>o.destroy());this.evt=null;this.nextEvt=this.time.now+120000+Math.random()*120000;this.near=undefined;this.nearNode=null;this.refreshHint&&this.refreshHint();}
+  /** The minimap is the country round the hero: the whole two-continent world squeezed into that box showed nothing. */
+  drawMinimap(){
+    const mw=this.mmW,mh=this.mmH,sc=mw/MINIMAP_SPAN,ox=CW-mw-10,g=this.mm,x0=this.hero.x-MINIMAP_SPAN/2,y0=this.hero.y-mh/sc/2;
+    g.clear().fillStyle(0x10160f,.85).fillRect(ox,10,mw,mh);
+    // the same reach the map's fog clears round each step, as squares so they can be trimmed to the box
+    const reach=FOG_RADIUS*FOG_SCALE*.8;g.fillStyle(0x5d8a4e,1);this.seen.forEach(k=>{const [a,b]=k.split(',').map(Number),px=a*64+32,py=b*64+32,
+      l=Math.max(0,(px-reach-x0)*sc),t=Math.max(0,(py-reach-y0)*sc),r=Math.min(mw,(px+reach-x0)*sc),d=Math.min(mh,(py+reach-y0)*sc);
+      if(r>l&&d>t)g.fillRect(ox+l,10+t,r-l,d-t);});
+    // towns and camps; the capital stays on the rim as a bearing home when it is off the edge
+    this.wn.forEach(n=>{const cap=n.kind==='capital';if(!cap&&!this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64)))return;
+      const x=(n.x-x0)*sc,y=(n.y-y0)*sc;if(!cap&&(x<3||y<3||x>mw-3||y>mh-3))return;
+      g.fillStyle(cap?0xffd24a:n.kind==='gather'?0x8fe0a0:0xe0705a,1).fillCircle(ox+Phaser.Math.Clamp(x,4,mw-4),10+Phaser.Math.Clamp(y,4,mh-4),3.5);});
+    g.lineStyle(1,0,.8).fillStyle(0xffffff,1).fillCircle(ox+mw/2,10+mh/2,3).strokeCircle(ox+mw/2,10+mh/2,3);
+    g.lineStyle(2,0xf3e6d3,.9).strokeRect(ox,10,mw,mh);
+  }
   openWorldMap(){
     if(this.mapUI)return;this.openNow();FX.sfx('click');this.registry.set('hideHud',true);
     const hc=this.hero.x/48,B=hc<WORLD_BASE_COLS?[0,WORLD_BASE_COLS,'Cindergard']:hc<440?[WORLD_BASE_COLS,440,"Wayfarers' March"]:[440,WORLD_COLS,'The Nine Peaks'],bx0=B[0]*48,bx1=B[1]*48,bw=bx1-bx0;
@@ -516,10 +532,7 @@ class MapScene extends Phaser.Scene{
     if(!force&&k===this.cell)return;this.cell=k;
     if(!this.seen.has(k)){this.seen.add(k);if(this.seen.size%12===0)this.saveExplore();}
     this.eraseFog(cx*64+32,cy*64+32);
-    const mw=this.mmW,sc=mw/this.WW,ox=CW-mw-10,g=this.mm;g.clear();g.fillStyle(0x000000,.65).fillRect(ox,10,mw,this.mmH);g.lineStyle(2,0xf3e6d3,.9).strokeRect(ox,10,mw,this.mmH);
-    g.fillStyle(0x6aa05a,.85);this.seen.forEach(kk=>{const [a,b]=kk.split(',').map(Number);g.fillRect(ox+a*64*sc,10+b*64*sc,64*sc+1,64*sc+1);});
-    this.wn.forEach(n=>{if(n.kind==='capital'||this.seen.has(Math.floor(n.x/64)+','+Math.floor(n.y/64))){g.fillStyle(n.kind==='capital'?0xffd24a:n.kind==='gather'?0x5ec27a:0xe0705a,1).fillCircle(ox+n.x*sc,10+n.y*sc,3.5);}});
-    g.fillStyle(0xffffff,1).fillCircle(ox+this.hero.x*sc,10+this.hero.y*sc,3);
+    this.drawMinimap();
     const total=Math.ceil(this.WW/64)*Math.ceil(this.WH/64);
     const biome=kingdomBiome(this.hero.x/48,this.hero.y/48,WORLD_COLS,WORLD_ROWS);
     if(this.lastBiome&&this.lastBiome!==biome.name){flash(EAST_BIOME_NOTE[biome.name]||('Entering '+biome.name));}

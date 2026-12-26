@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Phone, tablet and sign-in screen fixes
+- **By:** Claude Code
+- Every tap on a phone's HTML button also pressed whatever Phaser had drawn under it (`input.windowEvents` off now).
+  On a sideways phone, "Close" opened Equipment.
+- A reshaped screen stretched the picture (`setGameSize`, not `resize`).
+- Upright tablets use the phone layout; sideways hero creation and the opening sit beside the picture; minimap shows the
+  country round the hero; Cindergard heroes start in sight of the gate; a lone last button spans the menu.
+- **Checked:** emulated iPhone SE, iPhone 13 (both ways) and iPad from sign-up to a fight, `TapThroughTest`, full test run.
+  Not checked on a real phone; co-op screens not looked at.
+
 ## 2026-12-26 · Slightly lighter first load for Nine Peaks heroes
 - **By:** Claude Code
 - They no longer wait for eight pictures only Cindergard's capital uses (about 4.0 MB to 3.75 MB in the browser check).

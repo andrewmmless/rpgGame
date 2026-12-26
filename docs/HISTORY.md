@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 521
+- commits: 523
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14340
-- testLines: 3819
+- linesOfCode: 14364
+- testLines: 3830
 - regions: 4
 - routes: 12
 - classes: 4
@@ -19,6 +19,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
+- ****: Phone and tablet screens fixed. Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -169,6 +170,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `22c74a4` 2026-12-26 Nine Peaks heroes wait for fewer pictures on a first visit
+- `ce6bd79` 2026-12-26 Log and history: class strike rhythms [skip render]
 - `3c17f90` 2026-12-26 Each class strikes to its own beat (full test run pending) [skip render]
 - `e91db2b` 2026-12-26 Restore the full history; refuse to rebuild it from a partial clone [skip render]
 - `55ef795` 2026-12-26 Merge the builder's latest work into the Academy
