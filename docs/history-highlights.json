@@ -1188,7 +1188,7 @@
     },
     {
       "title": "Phone and tablet screens fixed",
-      "commit": "HEAD",
+      "commit": "ca5c3a2",
       "tags": [
         "mobile",
         "fix"

@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 523
+- commits: 524
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
@@ -19,7 +19,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Phone and tablet screens fixed. Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -157,6 +156,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Descriptions on phones. Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.
 - **2026-12-26**: The Academy opens. Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom.
 - **2026-12-26**: Each class strikes to its own beat. Knights land a heavy third blow, Mages a harder second, Priests keep the steady three, and Rogues save a deep cut for the fifth quick strike.
+- **2026-12-26**: Phone and tablet screens fixed. Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.
 
 ## Up next
 
@@ -170,6 +170,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `ca5c3a2` 2026-12-26 Phone and tablet: stop taps passing through to hidden buttons, stretched picture, sideways hero creation, minimap
 - `22c74a4` 2026-12-26 Nine Peaks heroes wait for fewer pictures on a first visit
 - `ce6bd79` 2026-12-26 Log and history: class strike rhythms [skip render]
 - `3c17f90` 2026-12-26 Each class strikes to its own beat (full test run pending) [skip render]
