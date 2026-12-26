@@ -5,7 +5,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 Nothing right now.
 
-**Art startup:** First walk draft saved. Check repeated leading leg in frames 1 and 3. Attack awaits "next". Say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
+**Art:** hero walk/attack test made and checked in an emulated phone. Next to make: Part 12 F1, F2, F3 and F7
+(`docs/art-packs/ORDER.md`).
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -127,9 +128,8 @@ Checked on emulated phones: sign-in to first fight, journal, map, equipment, co-
 Guild, Stats, Adventure tools, Hero & settings, the guild room, building interiors, later dungeon rooms.
 
 ## Waiting on Andrew
-- **Art:** say "Wayfarer art"; it starts with the outlined-pixel hero walk/attack test (`docs/art-packs/HERO-ANIMATION-TEST.md`),
-  then the order in `docs/art-packs/ORDER.md`. Outlined pixel art is chosen (`DECISIONS.md`). Standing preview:
-  `/play/index.html?hero-preview=saber` with a Nine Peaks swordsman; not yet checked in a browser or on a phone.
+- **Saber hero animation:** open `docs/art-packs/references/saber-preview.html` and decide whether it goes into the game. The
+  walk has a high step, and it is untried on a real phone. The live hero is unchanged.
 - **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op. Also not
   played by hand: the other 2026-12-25 and 26 additions (forging, digging, oath and fitting are tested only through the server).
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal

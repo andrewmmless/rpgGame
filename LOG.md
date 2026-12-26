@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Saber walk and attack test
+- **By:** Codex (branch `art/outlined-pixel-hero-test`)
+- Saved alternating walk and saber attack originals. Open `docs/art-packs/references/saber-preview.html` for the isolated loop.
+- **Checked:** all eight frames in touch-emulated Edge at 390×844 and 844×390. The raised knee gives the walk a high step.
+
 ## 2026-12-26 · Art branch merged, queue tidied
 - **By:** Claude Code
 - Merged `art/outlined-pixel-hero-test` (style rules, hero reference, first walk draft, "Wayfarer art", opt-in preview) and the
@@ -16,6 +21,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **By:** Claude Code
 - `STYLE.md` is left to ChatGPT's update on its art branch; `PART-14.md` lists pets, squire and disciple
   portraits and puzzle pieces. By file name, at least 45 pictures in Part 12 and all 49 in Part 13 are not in the game.
+
 
 ## 2026-12-26 · Official swordsman reference and opt-in game preview
 - **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
