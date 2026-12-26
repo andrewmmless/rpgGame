@@ -2,6 +2,9 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## Saber animation test · Codex
+- Saved alternating walk and saber attack originals. Open docs/art-packs/references/saber-preview.html for the isolated loop. Checked all eight frames in touch-emulated Edge at 390×844 and 844×390 on Bamboo Sea and Training Yard. Walking uses 54 × 1.6 and combat 150 × 1.6. The raised knee gives the walk a high step.
+
 ## 2026-12-26 Â· Official swordsman reference and opt-in game preview
 - **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
 - Saved Andrew's exact confirmed 1024 Ã— 1536 PNG in `docs/art-packs/references/hero-saber-official.png`, with identical runtime copy in `resources/static/play/art/reference/hero-saber-official.png`. `/play/index.html?hero-preview=saber` opts the local Nine Peaks swordsman's standing pose into the new art; the old animations, other classes, and default play are unchanged. Updated style and animation brief reference paths.

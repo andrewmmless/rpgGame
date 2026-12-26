@@ -24,7 +24,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
   Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
 
-**Art startup:** First walk draft saved. Check repeated leading leg in frames 1 and 3. Attack awaits "next". say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
+**Art startup:** See docs/art-packs/ORDER.md on main for the next part.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -141,7 +141,6 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Official reference confirmed and saved as `docs/art-packs/references/hero-saber-official.png`; identical runtime image at `resources/static/play/art/reference/hero-saber-official.png`. Opt-in in-game standing preview: `/play/index.html?hero-preview=saber` for the local Nine Peaks swordsman. Default art and all existing animations stay intact. Renderer regression and script stamp passed; actual phone browser check remains open because the local server would not start. Start with `Wayfarer art` per `AGENTS.md`; use `docs/art-packs/HERO-ANIMATION-TEST.md` directly. Next: generate/save the missing walk and attack sheets and test both at real gameplay size in both phone orientations before any more art. Not Pokémon style. After passing, run Part 12 F, I, A, and D (Wilds last).
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
