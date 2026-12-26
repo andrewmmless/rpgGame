@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Watchfires, a town board game
+- **By:** Claude Code
+- An original 5×5 game (`src/Watchfires.java`, `docs/NEW_AREAS.md` 75): a new fire takes a rival one beside it that has two or
+  more of yours next to it. The opponent always opens. Three opponents per homeland, 30/60/120 coins once each.
+- **Measured:** a two-move-lookahead bot wins 200, 176 and 119 of 200 against them.
+- **Checked:** `WatchfiresTest`; a game played on an emulated phone.
+
 ## 2026-12-26 · Actions that were only on the old page
 - **By:** Claude Code
 - Added to the game screen: ability training (Build), campaign catch-up XP (Journal), Rescue/Scout at a story waystation,

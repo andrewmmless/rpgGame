@@ -1095,6 +1095,14 @@
         "combat"
       ],
       "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials."
+    },
+    {
+      "title": "Watchfires, a board game",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Sit down in town to a small board game of claiming fires, against three people of your homeland. The first win over each pays coins."
     }
   ],
   "next": [

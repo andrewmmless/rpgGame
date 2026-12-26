@@ -116,6 +116,26 @@ class CreateScene extends Phaser.Scene{
 
 
 // ---------- Menu hub and extra screens (journal, build, forge, gathering, rivals, adventurers) ----------
+/** Watchfires, the town's board game. It sits over the game in its own layer so the board keeps its shape on a phone. */
+function openWatchfires(){
+  let box=document.getElementById('watchfires');
+  if(!box){box=document.createElement('div');box.id='watchfires';box.setAttribute('role','dialog');box.setAttribute('aria-label','Watchfires');document.body.appendChild(box);}
+  let busy=false,said='';
+  const send=async value=>{if(busy)return;busy=true;
+    try{game=await api('/api/command',{version:game.version,action:'watchfire',value});said=(game.log||[]).slice(-1)[0]||'';FX.sfx('step');draw();}catch(e){flash(e.message);}busy=false;};
+  const draw=()=>{const w=game.watchfires||{},b=w.board;
+    let h='<div class="card"><h2>Watchfires</h2>';
+    if(!b||w.over){h+=(b?'<p><strong>'+esc(said||('Fires: you '+w.mine+', them '+w.theirs+'.'))+'</strong></p>':'')+'<p>Light fires in turn. A new fire takes a rival one beside it that now has two or more of yours next to it, and more than of its own. Most fires wins.</p>'+
+      (w.opponents||[]).map((o,i)=>'<button data-start="'+i+'">'+(o.beaten?'✓ ':'')+esc(o.name)+(o.beaten?'':' · '+o.prize+' coins')+'</button>').join('');}
+    else h+='<p>'+esc(w.foe)+' · you <b class="mine">'+w.mine+'</b> · them <b class="theirs">'+w.theirs+'</b></p>';
+    if(b)h+='<div class="grid">'+[...b].map((c,i)=>'<button class="'+(c==='m'?'mine':c==='t'?'theirs':c==='#'?'well':'')+'" data-at="'+i+'"'+(c!=='.'||w.over?' disabled':'')+' aria-label="square '+(i+1)+(c==='m'?', yours':c==='t'?', theirs':c==='#'?', the well':', free')+'"></button>').join('')+'</div>';
+    box.innerHTML=h+'<button data-close>Close</button></div>';
+    box.querySelectorAll('[data-start]').forEach(e=>e.onclick=()=>send('start:'+e.dataset.start));
+    box.querySelectorAll('[data-at]').forEach(e=>e.onclick=()=>send('place:'+e.dataset.at));
+    box.querySelector('[data-close]').onclick=()=>box.remove();
+  };
+  draw();
+}
 const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
 /** Hands-on gathering: cast (or wind up), wait for the cue, then press (Space, Enter, click or tap). The server times it:
     acting on the cue earns one extra material; a miss, or no press at all, still gathers normally. */
@@ -212,7 +232,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -227,6 +247,7 @@ function hub(scene,section='main'){
   on('h-coop',()=>openCoopMenu(scene));
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
+  on('h-wf',()=>openWatchfires());
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
