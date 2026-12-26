@@ -270,7 +270,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -286,7 +286,7 @@ function hub(scene,section='main'){
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
-  on('h-pet',()=>showScreen(scene,'pet'));
+  on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
   on('h-places',()=>showScreen(scene,'places'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
