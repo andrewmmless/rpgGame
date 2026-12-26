@@ -1119,6 +1119,14 @@
         "world"
       ],
       "text": "As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again."
+    },
+    {
+      "title": "Much shorter wait after a break",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The server starts about three times faster, so the first visit after nobody has played for a while waits far less."
     }
   ],
   "next": [

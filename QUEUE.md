@@ -105,7 +105,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - **Faster load into the game** (Andrew, 2026-12-25: "my biggest annoyance when trying to play"). First step done: far-off
   landmarks load after the world appears (throttled test: first visit 9.7 s to 8.7 s; return visit about 4 s, unchanged).
   Left: a first visit is still mostly pictures loaded before the world (animal strips, village buildings; old-style villages in
-  `world-art.js` need their life art at create). Animal strips moved after the world on 2026-12-25 (about 0.6 s faster in a throttled test). A return visit is mostly painting the ground canvas in `world.js` and
+  `world-art.js` need their life art at create). Animal strips moved after the world on 2026-12-25 (about 0.6 s faster in a throttled test). The bigger wait was the server waking: about 60 s on Render, cut to roughly a third on 2026-12-26 (check the live logs). A return visit is mostly painting the ground canvas in `world.js` and
   uploading pictures, not downloading. Also check the live server's wake-up time. Failed: running the boot API calls in
   parallel caused 401 errors on the signed-out title screen (reverted).
 - **A map that makes sense** (Andrew, 2026-12-25): a real continent, big mountains on the edges, water and so on, like a real
@@ -117,6 +117,9 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
   only new stars cost twice as much.
 - **Pets need art** (found 2026-12-26): the dog and cat pictures have scenery baked in, so they can't follow the hero.
   Ask ChatGPT for both on a see-through background, walking and sitting, four frames each.
+- **The server sleeps when idle** (Render free plan). A free outside pinger could keep it awake, but it would use most of
+  the month's 750 free hours, shared with any other free service. Waiting on Andrew; recommended: leave it, start-up is now
+  much shorter.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
   river yet. They go in with the rivers in `docs/KINGDOM_MAP.md`.
 

@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 171,
+    "commits": 172,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Much shorter wait after a break",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "The server starts about three times faster, so the first visit after nobody has played for a while waits far less."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2042,6 +2050,11 @@
       "hash": "8a4360d",
       "date": "2026-12-26",
       "subject": "Townsfolk tell their own stories as you grow close"
+    },
+    {
+      "hash": "b7f35e9",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }

@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Server starts about three times faster
+- **By:** Claude Code
+- Render's logs showed 61-65 s from process start to ready, on a free plan that sleeps when idle. The Docker image now
+  unpacks the jar, records its classes at build time (`app.jsa`) and runs with `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`.
+- **Checked:** in a container limited to 0.15 CPU: 57 s before, 16 s after. Register, sign-in, new hero and load worked
+  against H2 and Postgres. Live timing is not measured yet.
+
 ## 2026-12-26 · Townsfolk stories
 - **By:** Claude Code
 - Each of the six townsfolk tells a two-part story at two and four hearts (`Bonds`), and the kitchen screen can replay
