@@ -1086,6 +1086,15 @@
         "combat"
       ],
       "text": "Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor."
+    },
+    {
+      "title": "Ability training and more, back on the game screen",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "combat"
+      ],
+      "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials."
     }
   ],
   "next": [

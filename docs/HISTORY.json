@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 159,
+    "commits": 162,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 13745,
-    "testLines": 3368,
+    "linesOfCode": 13752,
+    "testLines": 3383,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,15 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Ability training and more, back on the game screen",
+      "commit": "HEAD",
+      "tags": [
+        "world",
+        "combat"
+      ],
+      "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1945,6 +1954,21 @@
       "hash": "df4516d",
       "date": "2026-12-26",
       "subject": "Endless Tower in the game screen, with a boon for each floor"
+    },
+    {
+      "hash": "0a88f20",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "fdc2f20",
+      "date": "2026-12-26",
+      "subject": "Phones read taps, not keys, in co-op, fishing and journal hints"
+    },
+    {
+      "hash": "5324635",
+      "date": "2026-12-26",
+      "subject": "Queue: second batch for the live game on 2026-12-26"
     }
   ]
 }

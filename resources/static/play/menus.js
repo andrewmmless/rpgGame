@@ -364,12 +364,15 @@ const SCREENS={
   },
   journal(scene){
     const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of '+(inPeaks()?'the valley':'Cindergard')+'\'s people.</p>';
+    const extra=()=>{if(!(game.storyCatchupXp>0))return '';binds.push(['j-catch',()=>sact(scene,'story_catchup','','Training caught up.')]);
+      return BTN('j-catch','Claim +'+game.storyCatchupXp+' XP · campaign training',{dis:game.mode!=='TOWN',desc:'Catches your level up with the story you have finished. Claim it in town.'});};
     if(scene.city||scene.wn){
       const list=horizons(),pin=pinned()||'story';
       if(list.length)h='<h2>Journal · What’s worth doing</h2><p>Pick one to be guided there, or ignore them and wander.</p>';
       list.forEach((quest,i)=>{h+=BTN('j-h'+i,(quest.id===pin?'◆ ':'')+quest.kind+': '+quest.label,{desc:shortLine(quest.detail||quest.label,140)});
         binds.push(['j-h'+i,()=>{if(quest.screen){showScreen(scene,quest.screen);return;}if(quest.clue){flash(quest.detail);return;}pinHorizon(quest.id);scene.game.events.emit('uiClose');guideTo(scene,quest);}]);});
     }
+    h+=extra();
     qs.forEach((q,i)=>{const done=game.claimed.includes(q.id),can=q.complete&&!done&&game.mode!=='COMBAT';
       h+=BTN('j'+i,(done?'✓ ':q.complete?'★ ':'')+q.name+' · '+(done?'claimed':q.progress),{dis:!can,desc:q.desc+' Reward: '+q.reward+'.'+(can&&!TouchPad.supported()?' Press Enter to claim.':'')});
       binds.push(['j'+i,()=>sact(scene,'claim',q.id,'Reward claimed.')]);});
@@ -450,6 +453,9 @@ const SCREENS={
       ab.forEach((a,i)=>{const on=scene._lo.has(a.id);h+=BTN('l'+i,(on?'● ':'○ ')+a.name,{dis:!town,desc:on?'In your loadout.':'Click to add.'});binds.push(['l'+i,()=>{if(on)scene._lo.delete(a.id);else if(scene._lo.size>=4){flash('Four at most. Take one out first.');FX.sfx('deny');return;}else if(scene._lo.size<4)scene._lo.add(a.id);else flash('Four techniques at most.');scene.screenRefresh&&scene.screenRefresh();}]);});
       h+=BTN('l-save','Save loadout',{dis:!town||!scene._lo.size,desc:'Use only the selected techniques.'});binds.push(['l-save',()=>sact(scene,'loadout',[...scene._lo].join(','),'Loadout saved.')]);
       h+=BTN('l-def','Use the default loadout',{dis:!town,desc:'Everything you know, evolved forms included.'});binds.push(['l-def',()=>{scene._lo=null;sact(scene,'default_loadout','','Default loadout.');}]);}
+    const up=(b.abilities||[]).filter(a=>a.unlocked&&a.rank<3);
+    if(up.length&&(b.skillPoints>0||(b.abilities||[]).some(a=>a.rank>0))){h+='<p>Training: '+b.skillPoints+' skill point'+(b.skillPoints===1?'':'s')+'. Each rank makes a technique cheaper and stronger.</p>';
+      up.forEach((a,i)=>{h+=BTN('u'+i,'Train '+a.name+' · rank '+a.rank+'/3',{dis:!town||!b.skillPoints,desc:'Costs a skill point. Lower resource cost and 8% more direct damage or healing per rank.'});binds.push(['u'+i,()=>sact(scene,'upgrade_ability',a.id,a.name+' trained.')]);});}
     h+=BTN('s-reset','Reset build (free)',{dis:!town,desc:'Take back every attribute point and respec.'});binds.push(['s-reset',()=>sact(scene,'reset_build','','Build reset.')]);
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
@@ -494,7 +500,8 @@ const SCREENS={
       h+=BTN('g'+i,verb+': '+s.name+' ('+s.owned+')',{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:s.unlocked?s.material+' · '+s.owned+' stored. Costs 8 resource.':'Requires profession level '+s.requiredLevel+'.'});
       binds.push(['g'+i,()=>gatherPlay(scene,g.id,s.tier)]);
       h+=BTN('x'+i,'Explore: '+s.name,{dis:!s.unlocked||!g.open||game.mode!=='TOWN',desc:'Look for discoveries. Costs 12 resource, earns 35 profession XP, fewer materials. Three trips guarantee a find.'});
-      binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);});
+      binds.push(['x'+i,()=>sact(scene,'survey',g.id+':'+s.tier,()=>(game.log||[]).slice(-1)[0]||'You explore.')]);
+      if(s.owned>=5){h+=BTN('v'+i,'Sell 5 '+s.material+' · '+(10+10*s.tier)+' coins',{dis:game.mode!=='TOWN'});binds.push(['v'+i,()=>sact(scene,'sell_material',g.id+':'+s.tier,'Sold five.')]);}});
     if(pr&&pr.toolRank<3){h+=BTN('s-tool','Improve '+pr.toolName,{dis:!g.open||g.level<pr.toolLevel||game.player.coins<pr.toolCoins||pr.basicOwned<pr.toolMaterials,desc:'Rank '+pr.toolRank+'/3. Next: level '+pr.toolLevel+', '+pr.toolCoins+' coins, '+pr.toolMaterials+' materials ('+pr.basicOwned+' owned). Each rank adds one material per trip.'});binds.push(['s-tool',()=>sact(scene,'upgrade_tool',g.id,'Tool improved.')]);}
     h+=BTN('s-back','‹ Back');return {html:h,binds:[...binds,['s-back',()=>{scene.screenRefresh=null;scene.open=false;$('panel').innerHTML='';scene.registry.set('closable',false);scene.refreshHint&&scene.refreshHint();}]]};
   },

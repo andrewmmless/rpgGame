@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Actions that were only on the old page
+- **By:** Claude Code
+- Added to the game screen: ability training (Build), campaign catch-up XP (Journal), Rescue/Scout at a story waystation,
+  selling five materials (gathering screen). `PlayScreenCommandsTest` keeps them there. Bulk selling is still classic only.
+- **Checked:** ability training tried on an emulated phone; the other three not seen in a browser.
+
 ## 2026-12-26 · Fewer keyboard instructions on phones
 - **By:** Claude Code
 - The co-op task line, fishing hint, escort defeat tip and journal reward note now speak of taps on a touch screen.
