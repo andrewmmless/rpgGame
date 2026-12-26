@@ -5,6 +5,10 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 ## In progress
 - **"start, dont ask me for anything and continuously build i dont want to approve anything auto approve for me"**
   (Andrew, 2026-12-26). Non-stop mode is on in that chat. Claude Code, `claude/compassionate-mccarthy-51ncn2`.
+- **"Build and plan for game development"** (Andrew, 2026-12-26). Order for this chat: (1) make the code ready for a third
+  kingdom (tasks 41, 42 of `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right
+  (43 to 48; Andrew asked whether filler art works, not yet said to start it); (3) townsfolk, life and crafts; (4) combat,
+  classes and balance; (5) map, Academy and small items. Rough guess: 35 to 60 hours of Claude time.
 - **Part 12 art, the rest** (started by Codex on the art branch): terrain is merged and in the game (not checked on a phone, not deployed). F4
   backdrops and the remaining sections are not made (they need ChatGPT). Keep scenes calm, light martial-arts flavour,
   fewer pagodas, lanterns, red and gold.
