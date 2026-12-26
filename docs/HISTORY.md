@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 528
+- commits: 529
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
@@ -19,7 +19,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Equipment works on phones. The equipment page has readable details and real buttons for every piece, on a phone held either way.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -159,6 +158,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Each class strikes to its own beat. Knights land a heavy third blow, Mages a harder second, Priests keep the steady three, and Rogues save a deep cut for the fifth quick strike.
 - **2026-12-26**: Phone and tablet screens fixed. Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.
 - **2026-12-26**: Co-op works with the phone held sideways. The dungeon lobby shows its Start button again, and every fight button fits on screen.
+- **2026-12-26**: Equipment works on phones. The equipment page has readable details and real buttons for every piece, on a phone held either way.
 
 ## Up next
 
@@ -172,6 +172,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `3b514cc` 2026-12-26 Equipment and guild room work on phones; art direction recorded
 - `dc7a977` 2026-12-26 History: hash [skip render]
 - `2f303e0` 2026-12-26 Co-op on a sideways phone: lobby buttons reachable, fight buttons all fit
 - `f739fff` 2026-12-26 Queue: broken-phone-screens fix goes to the live game

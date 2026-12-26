@@ -1207,7 +1207,7 @@
     },
     {
       "title": "Equipment works on phones",
-      "commit": "HEAD",
+      "commit": "3b514cc",
       "tags": [
         "mobile",
         "fix"
