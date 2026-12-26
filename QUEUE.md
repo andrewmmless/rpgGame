@@ -3,6 +3,7 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
+- **can you finish the rest of p12** (Codex, art/outlined-pixel-hero-test). Starting with F1, F2, F3 and F7.
 Nothing right now.
 
 **Art:** hero walk/attack test made and checked in an emulated phone. Next to make: Part 12 F1, F2, F3 and F7
