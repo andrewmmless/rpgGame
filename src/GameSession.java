@@ -53,6 +53,13 @@ public final class GameSession {
         KingdomData.Kingdom home=Kingdoms.origin(claimed);
         if(!home.id().equals(KingdomData.ALL.get(0).id())){log.clear();say("Welcome to "+home.name()+", "+player.getName()+". Your first road leaves from "+home.hub()+".");}
     }
+    /** The hazard panel in the route's own words. */
+    private Map<String,Object> hazardView(RouteHazard hz){
+        Map<String,Object> m=new LinkedHashMap<>(hz.view(claimed,enemy.isBoss(),combat.getRound()));
+        m.put("title",hzText("title",hz.title));m.put("rule",hzText("rule",hz.rule));if(hz.hasAction())m.put("action",hzText("action",hz.action));
+        m.put("status",((String)m.get("status")).replace("Wagon integrity",hzText("meter","Wagon integrity")).replace("signal fires",hzText("fires","signal fires")));
+        return m;
+    }
     private RouteHazard hazard(){return missionActive()?RouteHazard.of(route().index()):null;}
     private Enemy siegeFoe(Enemy base){int xp=Math.max(1,Balance.enemyXp(base.getLevel())/2);Enemy foe=new Enemy(base.getName(),base.getLevel(),Math.max(1,base.getMaxHealth()*45/100),base.getAttackPower(),base.getDefence(),2+base.getLevel()/2,4+base.getLevel(),xp,xp);Weakness.apply(foe);applyDifficulty(foe);return foe;}
     private int missionValue(String key,int fallback){String prefix="mission:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElse(fallback);}
@@ -821,7 +828,7 @@ public final class GameSession {
         claimed.stream().filter(f->f.startsWith("gx:")||f.startsWith("wk:")).findFirst().ifPresent(f->view.put("castBite",Math.max(0,Long.parseLong(f.substring(f.lastIndexOf(':')+1))-clock.getAsLong()))); // a cast in progress: ms until the bite
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()){RouteHazard hz=hazard();view.put("routeHazard",Map.of("title",hzText("title",hz.title),"rule",hzText("rule",hz.rule),"action",hzText("action",hz.action)));
-            if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
+            if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hazardView(hz));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("companion",WildArts.view(claimed));view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));

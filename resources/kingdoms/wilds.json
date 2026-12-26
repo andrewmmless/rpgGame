@@ -184,7 +184,8 @@
       "hazardText": {
         "title": "Store sleds",
         "rule": "Sick beasts go for the sleds. Each round you do not Escort costs 6 sled strength; Escort restores 15. At 0 the haulers cut loose and run.",
-        "action": "Guard the sleds"
+        "action": "Guard the sleds",
+        "meter": "Sled strength"
       }
     },
     {
@@ -202,7 +203,8 @@
       "hazardText": {
         "title": "Watch fires",
         "rule": "Search twice in a fight to wake the watch fires. Once they burn, the lodge archers hit your foe every round.",
-        "action": "Wake a watch fire"
+        "action": "Wake a watch fire",
+        "fires": "watch fires"
       }
     },
     {

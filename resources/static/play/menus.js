@@ -49,9 +49,10 @@ class TitleScene extends Phaser.Scene{
   }
 }
 // Character creation: pick a name and a class with the four heroes on stage.
+const offeredHomes=()=>Object.entries(KINGDOM_UI).filter(([,u])=>!u.hidden||new URLSearchParams(location.search).has('wilds'));
 class CreateScene extends Phaser.Scene{
   constructor(){super('create');}
-  preload(){kload(this);artNeed(this,['bg-two-lands',...['WARRIOR','MAGE','CLERIC','ROGUE'].flatMap(k=>Object.keys(KINGDOM_UI).map(h=>heroArtName(k,false,h)))]);}
+  preload(){kload(this);artNeed(this,['bg-two-lands',...['WARRIOR','MAGE','CLERIC','ROGUE'].flatMap(k=>offeredHomes().map(([h])=>heroArtName(k,false,h)))]);}
   create(){
     FX.enter(this,'town','leaves');
     this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
@@ -61,7 +62,7 @@ class CreateScene extends Phaser.Scene{
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
     this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];this.home='cindergard';
     // Homelands: where you start and which power system grows with you.
-    this.homes=Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.name,u.card.tag,u.card.desc,u.card.colour]);
+    this.homes=offeredHomes().map(([id,u])=>[id,u.name,u.card.tag,u.card.desc,u.card.colour]);
     this.paths=Object.fromEntries(Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.classes]));
     this.pathText=Object.fromEntries(Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.pathText]));
     this.homeCards=this.homes.map(([id,name,tag,desc,col],i)=>{const n=this.homes.length,cw=n>2?276:350,x=W/2+(i-(n-1)/2)*(cw+(n>2?14:30)),y=148;
@@ -258,6 +259,18 @@ function openCoopMenu(scene,joinOnly=false){
   }
 }
 
+/** Wilds heroes choose which beast walks with them. */
+const BEAST_TEXT={wolf:'Bites hardest.',hawk:'Builds Flow.',bear:'Heals you a little.'};
+function companionMenu(scene){
+  const c=game.companion;
+  $('panel').innerHTML='<h2>Your companion</h2><p>A '+c.age+' '+c.beast+'. It joins every third strike that lands, and grows with your Season.</p>'+
+    c.all.map(b=>BTN('cb-'+b,b[0].toUpperCase()+b.slice(1)+(b===c.beast?' · with you':''),{dis:b===c.beast||game.mode!=='TOWN',desc:BEAST_TEXT[b]})).join('')+BTN('cb-back','‹ Back');
+  c.all.forEach(b=>{const el=$('cb-'+b);if(el)el.onclick=async()=>{
+    try{game=await api('/api/command',{version:game.version,action:'beast',value:b});FX.sfx('coin');}catch(e){flash(e.message);if(e.status===409)game=await api('/api/game');}
+    companionMenu(scene);};});
+  $('cb-back').onclick=()=>hub(scene,'pastimes');
+}
+
 function hub(scene,section='main'){
   scene.openNow&&scene.openNow();scene.screenRefresh=null;scene.hubSection=section;
   const pl=game.player,town=game.mode==='TOWN';
@@ -270,13 +283,13 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      (!inPeaks()||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
+      ((game.kingdom||'cindergard')==='cindergard'||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
       BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
-    pastimes:()=> BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
+    pastimes:()=> BTN('h-wf','Watchfires (board game)',{dis:!town})+(game.companion?BTN('h-companion','Companion · '+game.companion.beast,{dis:!town}):BTN('h-pet','Dog or cat',{dis:!town}))+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
-      (game.player.type==='WARRIOR'&&!inPeaks()?BTN('h-oath','Oath · '+OATHS[oathNow()][0],{dis:!town,desc:OATHS[oathNow()][1]}):'')+
+      (game.player.type==='WARRIOR'&&(game.kingdom||'cindergard')==='cindergard'?BTN('h-oath','Oath · '+OATHS[oathNow()][0],{dis:!town,desc:OATHS[oathNow()][1]}):'')+
       BTN('h-fit','Weapon fit · '+(FITS[game.fit]||FITS.keen)[0],{dis:!town,desc:(FITS[game.fit]||FITS.keen)[1]})+
       BTN('h-fights','Fights · '+((game.claimed||[]).includes('fight:plain')?'plain':'parry & break'),{dis:!town})+
       BTN('h-snd',FX.muted?'Sound: off':'Sound: on')+BTN('h-back','‹ Main menu')
@@ -288,6 +301,7 @@ function hub(scene,section='main'){
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
+  on('h-companion',()=>companionMenu(scene));
   on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
   on('h-places',()=>showScreen(scene,'places'));
   on('h-crew',()=>showScreen(scene,'crew'));
@@ -360,7 +374,7 @@ const SCREENS={
   },
   /** Cleared roads again, each with its one twist. */
   circuit(scene){
-    const binds=[],town=game.mode==='TOWN',list=(game.circuit||[]).filter(r=>(r.kingdom==='ninepeaks')===inPeaks());
+    const binds=[],town=game.mode==='TOWN',list=(game.circuit||[]).filter(r=>r.kingdom===(game.kingdom||'cindergard'));
     let h='<h2>Second Circuit</h2><p>'+(list.length?'A road you have cleared, walked again with one twist. Tougher, and it pays better. A first finish adds coins.':'Clear a road once and it opens here.')+'</p>';
     list.forEach(r=>{const id='cir-'+r.index;h+=BTN(id,(r.done?'✓ ':'')+r.name+' · '+r.twist,{dis:!town,desc:r.text+(r.done?' Walked before.':' First finish: +'+r.bonus+' coins.')});
       binds.push([id,()=>sact(scene,'circuit',String(r.index),'You set out on the Second Circuit.')]);});
@@ -429,7 +443,7 @@ const SCREENS={
     h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>hub(scene)]]};
   },
   journal(scene){
-    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of '+(inPeaks()?'the valley':'Cindergard')+'\'s people.</p>';
+    const qs=journalQuests(),binds=[];let h='<h2>Journal</h2><p>Your objectives and the requests of '+(inPeaks()?'the valley':kd().name)+'\'s people.</p>';
     const extra=()=>{if(!(game.storyCatchupXp>0))return '';binds.push(['j-catch',()=>sact(scene,'story_catchup','','Training caught up.')]);
       return BTN('j-catch','Claim +'+game.storyCatchupXp+' XP · campaign training',{dis:game.mode!=='TOWN',desc:'Catches your level up with the story you have finished. Claim it in town.'});};
     if(scene.city||scene.wn){

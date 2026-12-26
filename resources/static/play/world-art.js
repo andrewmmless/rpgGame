@@ -97,9 +97,11 @@ const EAST_BIOMES=[
   {name:'The Sect Peaks', ground:['#8b7f78','#9c9088','#ad9f95'], ink:'#6a5e58', light:'#d6c4b0', prop:'crag', density:.13},
   {name:'Heaven’s Ridge', ground:['#aab4bd','#bcc6ce','#cfd8de'], ink:'#7f8b95', light:'#f0f4f6', prop:'crag', density:.09}
 ];
+const WILD_BIOME={name:'Mossfall Wood', ground:['#3c5438','#486040','#546c46'], ink:'#24402c', light:'#8a9a54', prop:'oak', density:.2};
 const EAST_EDGES=[440,540,620,700];
 function kingdomBiome(x,y){
   x/=SPREAD.x;y=(y-SPREAD.north)/SPREAD.y; // regions are drawn on the sketch
+  if(SPREAD.north&&y<6*Math.sin(x/23)+3*Math.sin(x/7)-4)return WILD_BIOME; // north of the old edge: the Wilds
   if(x>=360){
     const xx=x+Math.round(5*Math.sin(y/9)+3*Math.sin(y/4+x/13));
     let i=0;while(i<EAST_EDGES.length&&xx>=EAST_EDGES[i])i++;
@@ -158,7 +160,7 @@ function paintKingdomGround(ctx,x,y,roll,biome){
 
 // Small original silhouettes share a cached pixel texture per region and variation.
 // Painted scenery strips (Part 10 H): 6 cells of 64x72 per region. A prop picks one cell by its position; until a strip is loaded the code silhouette below is used.
-const SCENERY={'The King’s Forest':'scenery-kings-forest','Stonefang Highlands':'scenery-stonefang','The Crown Estates':'scenery-crown-estates','Lanternfall Heath':'scenery-lanternfall','Ashwatch Barrens':'scenery-ashwatch','Saltreach Coast':'scenery-saltreach','The Reedwater Fens':'scenery-reedwater','Wayfarers’ March':'scenery-march','Cloudfoot Valley':'scenery-cloudfoot','Jade River Gorges':'scenery-jade-gorge','The Sect Peaks':'scenery-sect-peaks','Heaven’s Ridge':'scenery-heavens-ridge'};
+const SCENERY={'Mossfall Wood':'scenery-kings-forest','The King’s Forest':'scenery-kings-forest','Stonefang Highlands':'scenery-stonefang','The Crown Estates':'scenery-crown-estates','Lanternfall Heath':'scenery-lanternfall','Ashwatch Barrens':'scenery-ashwatch','Saltreach Coast':'scenery-saltreach','The Reedwater Fens':'scenery-reedwater','Wayfarers’ March':'scenery-march','Cloudfoot Valley':'scenery-cloudfoot','Jade River Gorges':'scenery-jade-gorge','The Sect Peaks':'scenery-sect-peaks','Heaven’s Ridge':'scenery-heavens-ridge'};
 /** [textureKey, frame] for a painted prop, or null while its strip is not loaded. */
 function sceneryProp(scene,biome,col,row){
   const n=SCENERY[biome.name];if(!n||!artReady(scene,n))return null;
@@ -551,10 +553,10 @@ function drawKingdomEntrance(scene,node,base){
   }else if(node.kind==='village'){
     const colors={
       hearthglen:[0x8b5344,0xb29880],stonefang:[0x585a65,0x9c9190],
-      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6],gullharbour:[0x3c5a74,0xe8dcc2]
+      lanternfall:[0x655977,0xa194a0],ashwatch:[0x7e4546,0xa48580],saltreach:[0x49676c,0xb3a18b],elderlodge:[0x5a4630,0xc2a67c],cloudgate:[0x2f5d50,0xeadfc4],reedwater:[0x35575f,0xe0d6bd],bellrest:[0x6a3b32,0xe6d9c0],skyrest:[0x4a5a6a,0xf0ede6],gullharbour:[0x3c5a74,0xe8dcc2]
     };
     const [roof,wall]=colors[node.vid];
-    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca,gullharbour:0x8e9a98};
+    const terrain={hearthglen:0xa58051,stonefang:0x80776d,lanternfall:0x777184,ashwatch:0x75636a,saltreach:0xab9171,elderlodge:0x56704a,cloudgate:0x6f8a6a,reedwater:0x6b7d84,bellrest:0x8f8176,skyrest:0xb7c2ca,gullharbour:0x8e9a98};
     // The village is a big walled-in district: an inner square, an outer ring of side streets and a north avenue.
     poly(terrain[node.vid],[[-600,-55],[-590,-420],[-470,-660],[-250,-720],[260,-720],[470,-640],[600,-400],[590,-100],[470,-8],[-470,-8]]);
     poly(0xb59a7d,[[-37,0],[-38,-113],[-72,-237],[-58,-399],[35,-420],[12,-236],[38,-115],[39,0]]);
@@ -617,7 +619,7 @@ function drawKingdomEntrance(scene,node,base){
       scene.add.text(sx,sy-6,'◈',{fontSize:'38px',color:'#bfe6ff',stroke:'#27507a',strokeThickness:5}).setOrigin(.5,1).setDepth(3.3);
       (scene.doors||(scene.doors=[])).push({id:'stone:'+node.vid,kind:'stone',x:sx,y:sy-30,sid:node.vid,label:'Touch the waystone'});
     }
-    const GATE={cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
+    const GATE={elderlodge:['MOSSFALL_WOOD','Mossfall Wood','Moss, cold streams and somebody else\u2019s snares.'],cloudgate:['CLOUDFOOT_VALLEY','Cloudfoot Valley',''],reedwater:['JADE_RIVER_GORGES','Jade River Gorges','Rope bridges, poison mist and pirate water.'],bellrest:['SECT_PEAKS','The Sect Peaks','Sword formations, tolling bells and a blood rite.'],skyrest:['HEAVENS_RIDGE','Heaven\u2019s Ridge','Thin air, ruined palace wards and the Sovereign\u2019s summit.']}[node.vid];
     if(node.vid==='saltreach'||node.vid==='gullharbour'){
       const px=node.x-215,py=base+18,to=node.vid==='saltreach'?'gullharbour':'saltreach';
       if(artReady(scene,'bldg-ferry-pier')){const im=artStand(scene,px,py+10,'bldg-ferry-pier',104);if(im)im.setDepth(3.3);}

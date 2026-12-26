@@ -12,7 +12,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   - **Done:** bigger continent step 1 (the world loads in pieces).
   - **Done:** Wilds server side for Mossfall Wood, classes and companion (43, 44; hidden).
   - **Done:** the continent is about 2.4 times bigger (1292 x 399).
-  - **Next:** the Wilds in a new northern band (`SPREAD.north` in `core.js`), its client and stand-in art (45).
+  - **Done:** Wilds first pass with stand-in art, hidden behind `/play/?wilds` (45).
+  - **Next:** Wilds interiors, trial screen and companion in fights; Great Hunt (45); then 46 to 48 and Wilds art prompts.
 - **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
   `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4

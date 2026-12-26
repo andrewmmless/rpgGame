@@ -184,7 +184,7 @@ class MapScene extends Phaser.Scene{
     for(let i=0;i<7;i++){const c=this.add.image(Phaser.Math.Between(0,WW),120+i*190,'cloud').setDisplaySize(170,64).setDepth(28).setAlpha(.5);
       this.tweens.add({targets:c,x:WW+140,duration:90000+i*12000,repeat:-1,onRepeat:()=>{c.x=-140;}});}
     // hero
-    this.hshadow=this.add.ellipse(cap.x,cap.y-66,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y-90,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}else if(inPeaks()){const cg=this.wn.find(n=>n.vid==='cloudgate');if(cg)this.hero.setPosition(cg.x,cg.y+170);}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
+    this.hshadow=this.add.ellipse(cap.x,cap.y-66,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y-90,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}else if(kd().village){const home=this.wn.find(n=>n.vid===kd().village);if(home)this.hero.setPosition(home.x,home.y+170);}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
     this.walk.place(this.hero);
     petFollower(this,this.hero);
     this.horse=this.add.graphics().setDepth(9.5).setVisible(false);
@@ -379,7 +379,7 @@ class MapScene extends Phaser.Scene{
     this.lastEnc=0;this.puff=0;
     // minimap
     this.mm=this.add.graphics().setScrollFactor(0).setDepth(60);this.mmW=130;this.mmH=84;
-    this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');if(inPeaks())this.visited.add('V_cloudgate');this.visKey=key('visited');this.mapUI=null;
+    this.visited=new Set(ls('visited',['CAPITAL']));this.visited.add('CAPITAL');if(kd().village)this.visited.add('V_'+kd().village);this.visKey=key('visited');this.mapUI=null;
     this.mmZone=this.add.zone(CW-this.mmW-10,10,this.mmW,this.mmH).setOrigin(0).setScrollFactor(0).setDepth(61).setInteractive({useHandCursor:true});
     this.mmZone.on('pointerdown',()=>{FX.sfx('click');this.game.events.emit('uiMap');});
     this.mmNote=this.add.text(CW-this.mmW-10,14+this.mmH,'M · world map',{fontFamily:'Georgia',fontSize:'12px',color:'#f3e6d3',stroke:'#000',strokeThickness:3}).setScrollFactor(0).setDepth(60);
@@ -676,9 +676,9 @@ class MapScene extends Phaser.Scene{
   peaksRoads(gate){
     gate=this.roadGate=gate||this.roadGate||{area:'CLOUDFOOT_VALLEY',title:'Cloudfoot Valley'};
     const p=$('panel'),town=game.mode==='TOWN';this.registry.set('closable',true);
-    const routes=(game.routes||[]).filter(r=>r.kingdom==='ninepeaks'&&r.area===gate.area);
-    let html=`<h2>The roads <small style="font-weight:normal;opacity:.7">· ${esc(gate.title)}</small></h2><p>${esc(gate.blurb||'Mist on the stair, wind in the bamboo, drums in the pass.')}</p>`;
-    if(!routes.length)html+='<p><small>The roads of this kingdom open to Nine Peaks heroes.</small></p>';
+    const routes=(game.routes||[]).filter(r=>r.area===gate.area);
+    let html=`<h2>The roads <small style="font-weight:normal;opacity:.7">· ${esc(gate.title)}</small></h2><p>${esc(gate.blurb||'Choose a road.')}</p>`;
+    if(!routes.length)html+='<p><small>The roads from here open to heroes born to them.</small></p>';
     routes.forEach(r=>{html+=`<button id="mr${r.index}" ${!r.unlocked||!town?'disabled':''} ${r.complete?'style="background:#2c3d31"':''}>${r.complete?'Patrol: ':''}${esc(r.name)} · Lv ${r.minLevel}–${r.maxLevel}</button> `;});
     p.innerHTML=html;
     routes.forEach(r=>{const el=$('mr'+r.index);if(el&&r.unlocked)el.onclick=()=>this.peaksRoadsAct('adventure',r.area+':'+r.index,'You set out for '+r.name+'.');});

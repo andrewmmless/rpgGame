@@ -30,16 +30,18 @@ function petFollower(scene,hero,feet=24){
   let sp=null,shade=null,kind='',t=0,face=1;
   const drop=()=>{sp?.destroy();shade?.destroy();sp=shade=null;kind='';};
   const step=(time,dt)=>{
-    const want=game?.pet?.active||'';
-    if(want!==kind){drop();kind=want;if(want)artLoad(scene,['pet-'+want],()=>{if(kind!==want||sp||!hero.active)return;
-      const h=want==='dog'?34:28,s=h/ART_FILES['pet-'+want].h;
+    // a Wilds companion stands in with creature art until it has its own; it takes the place of a dog or cat
+    const beast=game?.companion?.beast,want=beast||game?.pet?.active||'';
+    if(want!==kind){drop();kind=want;const name=beast?{wolf:'enemy-forest-wolf',hawk:'enemy-thunder-hawk',bear:'enemy-mountain-bear'}[beast]:'pet-'+want;
+      if(want)artLoad(scene,[name],()=>{if(kind!==want||sp||!hero.active)return;
+      const grown=beast?({pup:.7,young:.85,grown:1,elder:1.15}[game.companion.age]||1):1,h=beast?{wolf:48,hawk:38,bear:66}[beast]*grown:want==='dog'?34:28,s=h/ART_FILES[name].h;
       shade=scene.add.ellipse(hero.x-30,hero.y+feet,h*.8,7,0x000000,.3).setDepth(9);
-      sp=scene.add.image(hero.x-30,hero.y+feet,artKey('pet-'+want)).setOrigin(.5,1).setScale(s).setDepth(9.8);});}
+      sp=scene.add.image(hero.x-30,hero.y+feet,artKey(name)).setOrigin(.5,1).setScale(s).setDepth(9.8);sp.facesLeft=!!beast;});}
     if(!sp||!hero.active)return;
     const gx=hero.x-face*30,gy=hero.y+feet-2,dx=gx-shade.x,dy=gy-shade.y,d=Math.hypot(dx,dy);
     if(d>420){shade.setPosition(gx,gy);}                       // fast travel: come along at once
     else if(d>6){const v=Math.min(d,Math.max(.09,d*.004)*dt);shade.x+=dx/d*v;shade.y+=dy/d*v;t+=dt;
-      if(Math.abs(dx)>4)sp.setFlipX(dx<0);}
+      if(Math.abs(dx)>4)sp.setFlipX((dx<0)!==sp.facesLeft);}
     else t=0;
     const moved=hero.x-(step.lastX??hero.x);if(Math.abs(moved)>.3)face=Math.sign(moved);step.lastX=hero.x;
     sp.setPosition(shade.x,shade.y-(t?Math.abs(Math.sin(t/90))*5:0)).setDepth(shade.y>hero.y+feet?10.2:9.8).setVisible(hero.visible);shade.setVisible(hero.visible);
@@ -52,7 +54,7 @@ function artFit(img,n,h,maxW){const f=ART_FILES[n];let w=h*f.w/f.h;if(maxW&&w>ma
 
 // ----- scene backdrops -----
 const ROUTE_BG={'The Rope Bridges':'bg-rope-bridges','Venom Marsh':'bg-venom-marsh','Dragon Gate Falls':'bg-dragon-gate-falls','Thousand Sword Forest':'bg-thousand-sword-forest','The Bell Tower Stair':'bg-bell-tower-stair','Crimson Lotus Temple':'bg-crimson-lotus-temple','Cloudsea Ridge':'bg-cloudsea-ridge','The Ruined Immortal Palace':'bg-immortal-palace','Heaven\u2019s Pillar':'bg-heavens-pillar','The Misty Stair':'bg-misty-stair','The Bamboo Sea':'bg-bamboo-sea','Black Wind Pass':'bg-black-wind-pass','Blighted Grove':'bg-blighted-grove','The Drowned Archive':'bg-drowned-archive',"The Wyrm's Hollow":'bg-wyrms-hollow'};
-const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate',JADE_RIVER_GORGES:'bg-reedwater',SECT_PEAKS:'bg-bellrest',HEAVENS_RIDGE:'bg-skyrest'};
+const AREA_BG={WHISPERING_WOODS:'bg-whispering-woods',STONEFANG_CAVES:'bg-stonefang-caves',FORGOTTEN_RUINS:'bg-forgotten-ruins',DRAGONS_SPIRE:'bg-dragons-spire',CLOUDFOOT_VALLEY:'bg-cloud-gate',JADE_RIVER_GORGES:'bg-reedwater',SECT_PEAKS:'bg-bellrest',HEAVENS_RIDGE:'bg-skyrest',MOSSFALL_WOOD:'bg-whispering-woods'};
 function backdropName(){
   const e=game.enemy||{},r=game.route||{};
   if(/Heart Demon/i.test(e.name||''))return 'bg-heart-demon';
@@ -140,6 +142,8 @@ function artPuff(scene,n,x,y,h,depth,ms=60,opt={}){
 
 // ----- enemies and bosses: by name first, then by kind -----
 const ENEMY_ART=[
+  // Wilds stand-ins
+  [/Old Mossback/i,'enemy-mountain-bear'],[/Pale Stag/i,'enemy-demon-tiger'],[/Thorn Sprite/i,'enemy-fox-spirit'],[/Poacher/i,'enemy-bandit'],
   [/Cave Salamander/i,'boss-cave-salamander'],
   [/Admiral Mok/i,'boss-admiral-mok'],[/Cliff Ape Matriarch/i,'boss-cliff-ape-matriarch'],[/Marsh Toad Elder/i,'boss-marsh-toad-elder'],[/Sword Puppet General/i,'boss-sword-puppet-general'],[/Fallen Abbot/i,'boss-fallen-abbot'],
   [/Ashen Moon Envoy/i,'boss-ashen-moon-envoy'],[/Ashen Moon Sovereign/i,'boss-ashen-moon-sovereign'],[/Thunder Roc/i,'boss-thunder-roc'],[/Celestial Guardian/i,'boss-celestial-guardian'],[/Old Jade Carp/i,'boss-old-jade-carp'],[/Stone Arhat/i,'boss-stone-arhat'],[/Mirror Self/i,'boss-mirror-self'],

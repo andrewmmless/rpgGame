@@ -54,7 +54,7 @@ function peaksQuest(){
 /** Horizons: a few things worth doing now, read from the hero. A direction, not a quest list: nothing is handed out, and
  *  pinning one only changes where "Guide me" and the tracker point. */
 function horizons(){
-  const out=[],peaks=inPeaks(),lv=game.player?.level||1,home=peaks?'cloudgate':'capital',node=peaks?'V_cloudgate':'CAPITAL';
+  const out=[],peaks=inPeaks(),lv=game.player?.level||1,home=kd().village||'capital',node=home==='capital'?'CAPITAL':'V_'+home;
   const add=(id,kind,label,detail,place,town=home,at=node)=>out.push({id,kind,label,detail,place,town,node:at});
   const story=storyQuest();if(story)out.push({id:'story',kind:'Your story',...story});
   // grow stronger: the nearest thing the next levels bring
@@ -95,8 +95,16 @@ function nextQuest(){
   return storyQuest();
 }
 
+function wildsQuest(){
+  const a=game.ascension,at=(label,place,detail)=>({label,town:'elderlodge',place,node:'V_elderlodge',detail});
+  if(a?.ready)return at('Face the '+a.trial+' from the Lodge House','velder','You have '+a.insight+'/'+a.need+' '+a.resource+'.');
+  if(a?.atWall)return at('Gather '+a.resource+' to break through','vinn',a.insight+'/'+a.need+'. '+a.gather);
+  const route=(game.routes||[]).find(r=>r.kingdom==='wilds'&&r.unlocked&&!r.complete);
+  return route?at(route.name,'vgate',route.mission):at('Mossfall Wood is quiet','vgate','Walk the roads again, or look around the wood.');
+}
 function storyQuest(){
   if(inPeaks())return peaksQuest();
+  if(game.kingdom==='wilds')return wildsQuest();
   const story=game.story;
   if(game.storyDecision?.available)
     return {label:'Decide Cedric’s sealed order',town:'capital',place:'barracks',node:'CAPITAL',detail:game.storyDecision.title};
@@ -123,7 +131,9 @@ const mapCol=c=>Math.round(c*SPREAD.x),mapRow=r=>Math.round(r*SPREAD.y)+SPREAD.n
 const mapX=px=>px*SPREAD.x,mapY=px=>px*SPREAD.y+SPREAD.north*48;
 /** World-pixel position of a map node (its x and y are kept in sketch units). */
 const nodeX=n=>mapX(n.x*WORLD_SCALE),nodeY=n=>mapY(n.y*WORLD_SCALE);
-const WORLD_BASE_COLS=mapCol(360),WORLD_COLS=mapCol(760),WORLD_ROWS=mapRow(285);
+const WORLD_BASE_COLS=mapCol(360),WORLD_COLS=mapCol(760);let WORLD_ROWS=mapRow(285);
+/** A Wilds hero's world has a northern band with their forest in it; everyone else's is unchanged. */
+function openNorth(){SPREAD.north=124;WORLD_ROWS=mapRow(285);}
 const WORLD_TILE_PIXELS=8, WORLD_OVERVIEW_PIXELS=1, FOG_SCALE=24, FOG_RADIUS=19; // fog is coarse so it still fits a phone on a bigger map
 let questsVisible=true;
 try{questsVisible=localStorage.getItem('wf-quest-tracker')!=='off';}catch(e){}

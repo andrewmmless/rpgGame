@@ -28,7 +28,7 @@ class PaintedGround{
   inZone(x){return x>=PG.X0&&x<PG.X1;}
   fillSheet(x,y){
     const b=this.biomeOf(x,y);let i=KINGDOM_BIOMES.indexOf(b);if(i>=0)return PG.CIND[i];
-    i=EAST_BIOMES.indexOf(b);return PG.EAST[Math.max(0,i)];
+    i=EAST_BIOMES.indexOf(b);return i<0?PG.CIND[0]:PG.EAST[i]; // the Wilds borrows the King's Forest
   }
   roadSheet(x){return this.inZone(x)?PG.ROAD_MARCH:x<PG.X0?PG.ROAD_CIND:PG.ROAD_PEAKS;}
   /** The sheet and cell for one tile. Only the March road uses edge cells; other roads are fills with a flip. */

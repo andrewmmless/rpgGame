@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The Wilds: Elderlodge and Mossfall Wood with stand-in art (task 45, first pass)
+- **By:** Claude Code
+- Hidden: the homeland card shows only on `/play/?wilds`. A Wilds hero's map gets a northern band (`openNorth`) with
+  Elderlodge, its townsfolk, the road gate and Mossfall ground; the companion follows on the map (creature art); a
+  Companion menu; the tracker follows the Wilds roads. Other homelands' maps and lists are unchanged.
+- Also fixed: the hidden kingdom's roads and regions no longer appear in other players' game at all.
+- **Checked:** emulated phone: create, intro, town, take a road, fight. Not checked: interiors, the Great Hunt from the
+  screens, co-op. All art is borrowed.
+
 ## 2026-12-26 · A bigger continent (step 2)
 - **By:** Claude Code
 - Places are still written on the old 760 x 285 sketch and spread by `SPREAD` in `core.js` (1.7 across, 1.4 down) to
