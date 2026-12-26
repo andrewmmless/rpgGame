@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 181
+- commits: 182
 - activeDays: 6
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-26
-- linesOfCode: 14197
+- linesOfCode: 14199
 - testLines: 3717
 - regions: 4
 - routes: 12
@@ -149,8 +149,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Bigger bags and clearing out. Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen.
 - **2026-12-26**: Townsfolk tell you their stories. As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again.
 - **2026-12-26**: Much shorter wait after a break. The server starts about three times faster, so the first visit after nobody has played for a while waits far less.
-- **2026-12-26**: A dog or cat at your heel. Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight.
-- **2026-12-26**: Six hidden places. Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.
+- **2026-12-26**: A dog or cat at your heel. Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.
+- **2026-12-26**: Six hidden places. Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.
 - **2026-12-26**: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
 
 ## Up next
@@ -165,6 +165,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `4143fee` 2026-12-26 History: hash [skip render]
 - `2b215c6` 2026-12-26 Squires and disciples who bring back materials
 - `76cbcf6` 2026-12-26 Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p
 - `7d08698` 2026-12-26 History: hash [skip render]

@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 181,
+    "commits": 182,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14197,
+    "linesOfCode": 14199,
     "testLines": 3717,
     "regions": 4,
     "routes": 12,
@@ -1192,7 +1192,7 @@
       "tags": [
         "world"
       ],
-      "text": "Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight.",
+      "text": "Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.",
       "date": "2026-12-26"
     },
     {
@@ -1201,7 +1201,7 @@
       "tags": [
         "world"
       ],
-      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.",
+      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.",
       "date": "2026-12-26"
     },
     {
@@ -2128,6 +2128,11 @@
       "hash": "2b215c6",
       "date": "2026-12-26",
       "subject": "Squires and disciples who bring back materials"
+    },
+    {
+      "hash": "4143fee",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }
