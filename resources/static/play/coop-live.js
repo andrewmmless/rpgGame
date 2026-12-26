@@ -138,7 +138,7 @@ class CoopLive{
   panel(){
     const me=this.you(),hz=this.hz,d=party.dungeon,o=party.objective;
     const task=hz?'Disarm':d?.room===4?d.task:o?o.action:null;
-    this.abil=hz?[]:(me.abilities||[]).slice(0,5);
+    this.abil=hz?[]:fightTechniques(me.abilities,4);
     const b=(id,label,key,desc)=>`<button id="${id}"${key?' data-co-key="'+key+'"':''} data-desc="${esc(desc)}">${esc(label)}</button>`;
     let html='<p id="c-flow"></p><p>'+(TouchPad.supported()?(hz?'Defend or protect your partner as the trap fires, or tap Disarm.':'⚔ strike · DODGE as the ring closes · pad to move, up to jump'):hz?'Guard (2) or cover your partner (3) as the trap fires; press E to disarm.':'Space or click: strike · Shift: dodge as the ring closes · W: jump to a ledge · Tab: switch target')+'</p>';
     html+=b('c-def','Defend',2,'Guard yourself through the next strike.')+b('c-pro','Protect',3,'Take the next strike for your partner.')+

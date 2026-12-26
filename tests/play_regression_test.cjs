@@ -28,11 +28,14 @@ test('running pose follows the current frame even at subpixel speeds',()=>{
   scene.events.emit('postupdate',26,150);
   assert.equal(h.artCur,h.artIdle);
 });
-test('a fight shows four techniques and the ultimate, and a saved loadout wins',()=>{
-  const T=(id,role,unlockLevel)=>({id,role,unlockLevel}),abilities=[T('a','opener',1),T('b','recovery',3),T('c','finisher',5),T('d','defence',8),T('e','opener',12),T('f','finisher',20),T('u','ultimate',45),T('late','opener',60)];
-  const show=loadout=>[...client(['live'],{game:{abilities,player:{level:50},build:{loadout}}})('fightTechniques().map(a=>a.id)')].join('');
-  assert.equal(show(['a','b','c','d','e','f','u']),'cdefu');
-  assert.equal(show(['a','b']).slice(0,2),'ab');assert.equal(show(['a','b']).length,5);
+test('a fight shows a fitting few techniques and never hides what makes a hero theirs',()=>{
+  const T=(id,role,unlockLevel,art)=>({id,role,unlockLevel,art}),own=[T('a','opener',1),T('b','recovery',3),T('c','finisher',5),T('d','defence',8),T('e','opener',12),T('f','finisher',20),T('u','ultimate',45),T('late','opener',60)];
+  const show=(abilities,args='')=>[...client(['live'],{game:{abilities,player:{level:50}}})('fightTechniques('+args+').map(a=>a.id)')].join(' ');
+  assert.equal(show(own),'c d e f u');
+  assert.equal(show([own[0],own[1],own[6]]),'a b u','a saved loadout is left alone');
+  const peaks=[T('ko','finisher',1,true),...own.slice(1),T('sect_x','defence',1),T('art_1','opener',1),T('art_2','opener',1)];
+  assert.equal(show(peaks),'ko d e f sect_x art_2 u','the class art and the sect technique stay');
+  assert.equal(show(peaks,'game.abilities,4').split(' ').length,5);assert.match(show(peaks,'game.abilities,4'),/ko .*sect_x u/);
 });
 test('dodge and held movement never write horizontal position together',()=>{
   const fight=client(['live'])('Object.create(LiveFight.prototype)');
@@ -74,4 +77,10 @@ test('each camp in the Wilds serves one region, and the next hunt points to it',
   assert.deepEqual([...camps].map(c=>c.area),['WINDSEA_PLAINS','WHITEPINE_TAIGA','HEARTWOOD']);
   for(const c of camps){assert.ok(c.lines.length>=2&&c.keeper&&c.blurb);assert.ok(c.from==='elderlodge'||[...camps].some(o=>o.vid===c.from));}
   const ids=[...run('WILD_LANDMARKS')].map(l=>l[0]);assert.equal(new Set(ids).size,ids.length);
+});
+test('stepping out of marked ground counts from its edge, sideways or up and down',()=>{
+  const l=client(['live'])('Object.create(LiveFight.prototype)');l.mark={x:300,y:226};
+  const at=(x,y)=>{l.hero={x,y};return l.outOfMark();};
+  assert.equal(at(300,200),false);assert.equal(at(380,200),false);assert.equal(at(400,200),true);assert.equal(at(300,250),true);
+  l.mark=null;assert.equal(at(900,200),false,'nothing marked, nothing to leave');
 });

@@ -85,7 +85,7 @@ function openAtlas(ui){
   const list=ws&&ws.wn?ws.wn:(typeof nodes!=='undefined'?nodes:[]).map(n=>({...n,x:nodeX(n),y:nodeY(n)}));
   for(const n of list){if(!n.label||n.x==null)continue;const p=WM.at(n.x,n.y),x=ox+p.x*sc,y=oy+p.y*sc,hub=n.kind==='capital',seen=!vis||vis.has(n.id)||hub;
     const ic=icon(hub?0:1,x,y,hub?30:22);if(!ic){g.fillStyle(0x1a1018,.95).fillCircle(x,y,hub?8:6).lineStyle(1.5,0xffffff,.9).strokeCircle(x,y,hub?8:6);g.fillStyle(seen?0xffe08a:0x9a8a7a,1).fillCircle(x,y,hub?5:3.5);}if(n.kind!=='gather')T(x,y+(ic?(hub?20:15):(hub?14:12)),n.label,hub?14:11,seen?'#fff':'#d8cdb8',{st:3});}
-  for(const l of (typeof EAST_LANDMARKS!=='undefined'?landmarks():[])){if(l[1]==null)continue;const col=mapCol(l[1]),row=mapRow(l[2]);const ii=ICON_FOR(l[0]);const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;if(ii>=0&&icon(ii,x,y,16))continue;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
+  for(const l of (typeof EAST_LANDMARKS!=='undefined'?EAST_LANDMARKS:[])){if(l[1]==null)continue;const col=mapCol(l[1]),row=mapRow(l[2]);const ii=ICON_FOR(l[0]);const p=WM.at(col*48,row*48),x=ox+p.x*sc,y=oy+p.y*sc;if(ii>=0&&icon(ii,x,y,16))continue;g.fillStyle(0xfff0c0,.9).fillCircle(x,y,2);}
   // fog of war: unvisited parts of the painted map sit under a parchment fog; places you have been and the hubs stay clear
   if(WM.useImg&&artReady(ui,'map-continent-fog')&&ws){
     const fg=ui.add.tileSprite(ox,oy,mw,mh,artKey('map-continent-fog')).setOrigin(0).setAlpha(.34).setTileScale(sc*.6);L.add(fg);

@@ -199,7 +199,7 @@ class MapScene extends Phaser.Scene{
     const destination=this.registry.get('roadDestination');
     this.registry.remove('roadDestination');
     this.waypoint=null;this.aura=null;this.rideImg=null;this.natalArt=null;this.natalBl=null;this.mountBadge=null; // the last visit's pictures are destroyed; reusing them froze the map after a fight
-    const stop=wn.find(node=>node.id===destination);
+    const stop=wn.concat(this.camps).find(node=>node.id===destination);
     if(stop){
       this.waypoint={x:stop.x,y:stop.y+50,label:stop.label};
     }
@@ -397,7 +397,7 @@ class MapScene extends Phaser.Scene{
   tracker(){
     const quest=nextQuest();
     const txt=quest?.label||'The roads are open. Explore, hunt and uncover secrets.';
-    const node=this.wn.find(n=>n.id===quest?.node);
+    const node=this.wn.concat(this.camps).find(n=>n.id===quest?.node);
     if(!window.wfRecap&&(game.player.level>1||game.kills>0)){window.wfRecap=true;setTimeout(()=>flash('Welcome back, '+game.player.name+' (Lv '+game.player.level+'). Next: '+txt),1800);}
     this.trackT=this.add.text(12,142,'◆ '+txt+'   ·   Click for Journal',{fontFamily:'Georgia',fontSize:'15px',color:'#ffd9a0',stroke:'#000',strokeThickness:4}).setScrollFactor(0).setDepth(60);
     this.trackT.setVisible(questsVisible);

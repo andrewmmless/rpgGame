@@ -44,4 +44,20 @@ class BreakSystemTest {
         assertFalse(BreakSystem.add(f,foe(),1000));BreakSystem.swung(f,1000);
         assertFalse(BreakSystem.parries(f,Enemy.Move.ATTACK,1100));
     }
+    @Test void onlyElitesAndDesperateBossesMarkTheGround(){
+        Set<String> f=new HashSet<>();Enemy boss=new Enemy("Pit Boss",20,500,5,5,0,0,0,0).asBoss();int heavy=1; // charge, heavy, attack
+        assertEquals(Enemy.Move.HEAVY,boss.move(heavy));
+        BreakSystem.plan(f,boss,heavy);assertFalse(BreakSystem.marked(f,heavy),"not while it is fresh");
+        boss.restoreHealth(200);BreakSystem.plan(f,boss,heavy);assertTrue(BreakSystem.marked(f,heavy));
+        assertFalse(BreakSystem.marked(f,heavy+1),"only the blow it was planned for");
+        BreakSystem.plan(f,boss,heavy+1);assertFalse(BreakSystem.marked(f,heavy+1));
+        BreakSystem.plan(f,new Enemy("Orc Grunt",20,500,5,5,0,0,0,0),1);assertFalse(BreakSystem.marked(f,1),"plain foes stay simple");
+        BreakSystem.plan(f,new Enemy("Orc Grunt",20,500,5,5,0,0,0,0).elite(false),1);assertTrue(BreakSystem.marked(f,1));
+        f.add(BreakSystem.PLAIN);BreakSystem.plan(f,boss,heavy);assertFalse(BreakSystem.marked(f,heavy),"plain fights stay as they were");
+    }
+    @Test void walkingOutOnlyCountsAsTheBlowComesDown(){
+        Set<String> f=new HashSet<>();Enemy e=new Enemy("Orc Grunt",20,500,5,5,0,0,0,0).elite(false);BreakSystem.plan(f,e,1);
+        assertFalse(BreakSystem.out(f,1,10_000));RealTime.set(f,"out",9_000);assertFalse(BreakSystem.out(f,1,10_000),"too early: they may have walked back in");
+        RealTime.set(f,"out",9_900);assertTrue(BreakSystem.out(f,1,10_000));assertFalse(BreakSystem.out(f,2,10_000));
+    }
 }

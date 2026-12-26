@@ -14,6 +14,19 @@ final class BreakSystem {
     static final int SWING=12, CHARGED=30, TECHNIQUE=25, COUNTER=30, PARRIED=45, INTERRUPT=50;
     static final double FINISHER=.6;
 
+    /** Marked ground: an elite's heavy blow, or a desperate boss's, falls on a patch of ground instead of on you. It hurts as
+     *  much as before and a dodge still avoids it, but you can also just walk out. It then takes the foe STUCK to recover. */
+    static final long MARK_TELL=1100, STUCK=900;static final int MARK_LEVEL=8, MARKED=30;
+    /** Decided once, as the blow is planned, so a foe turning desperate cannot change ground already marked. */
+    static void plan(Set<String> flags,Enemy e,int round){
+        flags.removeIf(f->f.startsWith("rt:mark:")||f.startsWith("rt:out:"));
+        if(!on(flags)||e.move(round)!=Enemy.Move.HEAVY||e.getLevel()<MARK_LEVEL)return;
+        if(e.isElite()&&!e.isBoss()||e.desperate()&&e.move(round-1)!=Enemy.Move.HEAVY)RealTime.set(flags,"mark",round);
+    }
+    static boolean marked(Set<String> flags,int round){return round>0&&RealTime.get(flags,"mark")==round;}
+    /** The hero stood outside the mark as the blow came down. */
+    static boolean out(Set<String> flags,int round,long strike){return marked(flags,round)&&RealTime.get(flags,"out")>=strike-MARK_TELL/2;}
+
     static boolean on(Set<String> flags){return !flags.contains(PLAIN);}
     static int max(Enemy e){return e.isBoss()?160:e.isElite()?100:60;}
     static int meter(Set<String> flags){return (int)RealTime.get(flags,"brk");}

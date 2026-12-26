@@ -35,7 +35,7 @@ Enemy types that favour a kind of move in real-time fights (armoured: pierce; sh
 ## Deliberately left out
 Toggles, channeling, summons, twelve martial paths, hidden elemental maths, many keybinds, training-dummy grinding. They are in the ideas file if we ever want them.
 
-## Next system: Read, Break, Finish (2026-12-25, to build)
+## Read, Break, Finish (planned 2026-12-25; built, except co-op)
 
 **Andrew (2026-12-25):** it must feel super fun and not be a headache when grinding; no trial needed first. So: ordinary
 foes stay quick and relaxed (break in a few hits, finisher ends it; no tell ever has to be answered), elites and bosses use

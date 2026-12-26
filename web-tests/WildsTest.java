@@ -138,4 +138,23 @@ class WildsTest {
             assertTrue(careful>=13,order+" careful "+careful);assertTrue(mashed<=3,order+" mashing "+mashed);
         }
     }
+    /** A hurt boss marks the ground: standing still is hit, walking out is not, and the foe is slow to recover. */
+    @Test void walkingOffMarkedGroundIsAnAnswerToo(){
+        int walked=0,opened=0,stood=0;
+        for(boolean walk:new boolean[]{true,false})for(int seed=0;seed<6;seed++){
+            RealTimeFightTest bot=new RealTimeFightTest();GameSession start=hunter(PlayerClass.WARRIOR,300+seed);start.player().setLevel(10);
+            GameSession g=SectLifeTest.with(start,"asc:insight:25");g.useClock(()->bot.now);g.command("breakthrough","");
+            for(int i=0;i<4000&&g.snapshot().mode().equals("COMBAT");i++){
+                Map<?,?> a=g.fightView();long in=((Number)a.get("strikeIn")).longValue();boolean danger=(Boolean)a.get("dangerous"),marked=(Boolean)a.get("marked");
+                if(danger&&in>0&&in<=100){
+                    int hp=g.player().getHealth(),logged=g.snapshot().log().size();
+                    if(marked){if(walk)g.command("act","out");}else RealTimeFightTest.tryAct(g,"dodge");
+                    bot.now+=in+RealTime.GRACE+10;RealTimeFightTest.tryAct(g,"tick");
+                    if(marked&&walk){walked++;assertEquals(hp,g.player().getHealth());if(String.join("|",g.snapshot().log()).contains("It hits empty ground"))opened++;}
+                    if(marked&&!walk&&(!g.snapshot().mode().equals("COMBAT")||g.player().getHealth()<hp))stood++;
+                }else{if(!marked&&(!danger||in>300))RealTimeFightTest.tryAct(g,"swing");bot.now+=50;}
+            }
+        }
+        assertTrue(walked>0&&opened==walked,"walked out "+walked+", opened "+opened);assertTrue(stood>0,"standing in it hurts");
+    }
 }

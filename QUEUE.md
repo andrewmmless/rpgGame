@@ -14,8 +14,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
     Not seen on screen: a Great Hunt win.
   - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
-- **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). After the Wilds' tracking and calming: what is
-  left of "Read, Break, Finish" in `docs/COMBAT.md`, then balance and polish. Same chat.
+- **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). Same chat. Marked ground is done. Left: co-op
+  break and finisher, areas that lean on their own foes and tells, balance pass. Found on the way: with three or more manuals
+  only the newest one or two show in a fight; let the loadout choose them.
 - **A bigger continent** (Andrew, 2026-12-26). Ground is bigger. Left: steps 3 and 4 in `docs/KINGDOM_MAP.md`, "A bigger
   continent" (fill the new room; travel).
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4

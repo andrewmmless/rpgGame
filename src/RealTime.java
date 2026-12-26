@@ -156,7 +156,7 @@ final class RealTime {
         v.put("beat",beat(enemy));
         Enemy.Move next=enemy.move(round);
         v.put("flow",flow(flags));v.put("shield",shield(flags));v.put("shieldMax",enemy.isBoss()?Math.max(1,enemy.getMaxHealth()*SHIELD_PERCENT/100):0);v.put("flowMax",FLOW_MAX);v.put("ultUsed",get(flags,"ult")>0);
-        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));v.put("tell",flags.contains("rt:follow")?FOLLOW-50:tell(next));v.put("twoHit",next==Enemy.Move.FRENZY);v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
+        v.put("next",next.name());v.put("dangerous",CombatEngine.damaging(next));boolean marked=BreakSystem.marked(flags,round)&&CombatEngine.damaging(next);v.put("marked",marked);v.put("tell",flags.contains("rt:follow")?FOLLOW-50:marked?BreakSystem.MARK_TELL:tell(next));v.put("twoHit",next==Enemy.Move.FRENZY);v.put("heavy",heavy(next));v.put("staggered",flags.contains("rt:stag"));v.put("hits",get(flags,"hits"));
         v.put("swingIn",left(flags,"swing",0,now));
         v.put("dodgeIn",left(flags,"dodge",DODGE_COOLDOWN,now));
         v.put("potionIn",left(flags,"potion",0,now));

@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Combat: marked ground; the fight bar keeps class and sect arts
+- **By:** Claude Code (bug check by a separate agent)
+- The fourth tell: an elite's heavy blow (level 8 up) or a desperate boss's falls on a ring of ground. Walk out or dodge;
+  the foe is then stuck for a moment and its break bar fills. Same damage as before; plain fights unchanged.
+- The bug check found that the new shorter bar hid the Nine Peaks class art and sect technique (never deployed). Fixed: those
+  always stay. Co-op uses the same rule, so a high-level hero sees their ultimate there again.
+- **Checked:** tests; bots; the ring, walking out and the opening in an emulated phone fight. Not tried by hand.
+
 ## 2026-12-26 · The Wilds: ground, camps and co-op
 - **By:** Claude Code
 - The northern land is four regions with roads: Windsea Plains, Mossfall Wood, Whitepine Taiga, the Heartwood. Three small
