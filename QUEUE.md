@@ -24,7 +24,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
   Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
 
-**Waiting on Andrew (art):** see the outlined-pixel hero animation test below; the style choice is settled.
+**Art startup:** say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -141,7 +141,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Waiting for Andrew to supply the chosen hero's four-frame walk and four-frame attack generated from the reference. Test both at real gameplay size on a phone before any more art. Keep existing assets. Not Pokémon style. After passing, run Part 12 F, I, A, and D in the established order (Wilds last). Prompt: `docs/art-packs/HERO-ANIMATION-TEST.md`. Save the chosen reference at `docs/art-packs/references/hero-saber-official.png` and the returned raw walk and attack sheets alongside it (see prompt for exact names); do not replace live sprites. Check against actual gameplay size in both phone orientations before generating more.
+- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Start with the `Wayfarer art` command in `AGENTS.md`; use `docs/art-packs/HERO-ANIMATION-TEST.md` directly, without asking Andrew to paste it. **Waiting on Andrew:** confirm or attach the selected reference (two saved swordsman images exist and the previous local transfer could not reserve a workspace; no official image has been uploaded). Save the confirmed original to `docs/art-packs/references/hero-saber-official.png`. Generate missing walk/attack sheets one at a time, or save originals Andrew sends, beside it using the exact names in the brief. Test both at real gameplay size on a phone in both orientations before any more art. Keep existing live assets. Not Pokémon style. After passing, run Part 12 F, I, A, and D in the established order (Wilds last).
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:

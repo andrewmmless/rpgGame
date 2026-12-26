@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · One-command art startup
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Added the `Wayfarer art` startup command to `AGENTS.md`; queue and animation brief now direct the AI to generate missing sheets itself, save originals, skip existing test sheets, and validate them at phone size before further art.
+- **Open:** the selected reference is unconfirmed; local transfer could not reserve a workspace. No reference or sheets uploaded, no game assets edited, no deployment.
+
 ## 2026-12-26 · Hero animation test handoff
 - **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
 - Saved the exact animation prompt with the full style block in `docs/art-packs/HERO-ANIMATION-TEST.md`; queue records reference and raw-sheet paths plus phone-size testing gate.

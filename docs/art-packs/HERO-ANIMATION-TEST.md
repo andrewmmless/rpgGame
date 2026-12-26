@@ -2,7 +2,7 @@
 
 **Reference:** `references/hero-saber-official.png` (Andrew's selected original character; save the exact reference before generating). Keep the current in-game assets unchanged. Save the returned original sheets as `references/hero-saber-walk4-test.png` and `references/hero-saber-attack4-test.png`. These are test sources, not live asset replacements.
 
-Copy the following prompt into a fresh image-generation chat with the official reference attached.
+Use the following prompt directly in the image-generation tool with the official reference attached when Andrew says "Wayfarer art" (see `AGENTS.md`). No separate art chat or manual prompt copy is required. Generate one missing sheet at a time, save each original immediately, and resume on "next". If Andrew supplies a sheet instead, save it and skip generation.
 
 ---
 
@@ -55,4 +55,4 @@ Generate only Image 1 first. Wait for me to say "next" before generating Image 2
 
 ---
 
-When Andrew returns both sheets, save the originals beside the reference and test the animations in an isolated preview at real in-game hero size, against game backgrounds, on phone portrait and landscape layouts. Check identity, silhouette, foot alignment, timing and clipping. No additional art or Render deployment before the test passes. Preserve the existing game's art.
+When both generated or supplied sheets are saved, save the originals beside the reference and test the animations in an isolated preview at real in-game hero size, against game backgrounds, on phone portrait and landscape layouts. Check identity, silhouette, foot alignment, timing and clipping. No additional art or Render deployment before the test passes. Preserve the existing game's art.
