@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 186
+- commits: 187
 - activeDays: 6
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-26
@@ -75,7 +75,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
-- ****: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -153,6 +152,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: A dog or cat at your heel. Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.
 - **2026-12-26**: Six hidden places. Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.
 - **2026-12-26**: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
+- **2026-12-26**: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
 
 ## Up next
 
@@ -166,6 +166,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `ebb1aad` 2026-12-26 Co-op ultimates wind up like solo ones
 - `e3eec24` 2026-12-26 Log: measured live start-up [skip render]
 - `6f8da81` 2026-12-26 Merge branch 'tmp-rework' into claude/funny-heisenberg-1rb16p
 - `dd5378d` 2026-12-26 Queue: third batch for the live game on 2026-12-26

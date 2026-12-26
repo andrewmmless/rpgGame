@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 186,
+    "commits": 187,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,15 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Co-op ultimates wind up",
-      "commit": "HEAD",
-      "tags": [
-        "combat",
-        "coop"
-      ],
-      "text": "In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1220,6 +1211,16 @@
         "world"
       ],
       "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Co-op ultimates wind up",
+      "commit": "ebb1aad",
+      "tags": [
+        "combat",
+        "coop"
+      ],
+      "text": "In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.",
       "date": "2026-12-26"
     }
   ],
@@ -2162,6 +2163,11 @@
       "hash": "e3eec24",
       "date": "2026-12-26",
       "subject": "Log: measured live start-up [skip render]"
+    },
+    {
+      "hash": "ebb1aad",
+      "date": "2026-12-26",
+      "subject": "Co-op ultimates wind up like solo ones"
     }
   ]
 }
