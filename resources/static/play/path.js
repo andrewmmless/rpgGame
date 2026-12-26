@@ -12,7 +12,7 @@ function openPath(ui){
   const G=ui.add.graphics();L.add(G);
   const veil=ui.add.rectangle(0,0,W,H+DOCK,0x000000,.72).setOrigin(0).setInteractive();L.addAt(veil,0);
   G.fillStyle(PATH_COL.bg,.98).fillRoundedRect(24,16,W-48,H+DOCK-32,14).lineStyle(2,PATH_COL.gold,1).strokeRoundedRect(24,16,W-48,H+DOCK-32,14);
-  T(W/2,26,A?'The Cultivation Path':'The Order\'s Path',22,'#ffd98a',{ox:.5});
+  T(W/2,26,A?'The '+ladderWords().title+' Path':'The Order\'s Path',22,'#ffd98a',{ox:.5});
   T(W/2,54,pl.name+' · '+classLabel(pl.type)+(A?' · '+A.title:' · Level '+pl.level),14,PATH_COL.cream,{ox:.5,b:false});
   const bar=(x,y,w,h,r,c1,c2)=>{G.fillStyle(0x0b0710,1).fillRoundedRect(x,y,w,h,h/2).lineStyle(1,0x5a4630,1).strokeRoundedRect(x,y,w,h,h/2);
     const f=Math.max(0,Math.min(1,r));if(f>0.01){G.fillGradientStyle(c1,c1,c2,c2,1).fillRoundedRect(x+1,y+1,(w-2)*f,h-2,(h-2)/2);}};
@@ -35,7 +35,7 @@ function openPath(ui){
     // insight
     T(60,y,A.resource||'Insight',15,PATH_COL.cream);T(W-60,y,A.insight+' / '+A.need,14,A.ready?'#9fffd8':PATH_COL.mut,{ox:1});
     bar(60,y+22,W-120,16,A.insight/Math.max(1,A.need),0xb08cff,0x5a3fb0);y+=50;
-    const msg=A.ready?'Your '+(A.resource||'Insight')+' is full. Face your '+A.trial+' at the Sect Hall.':A.atWall?A.wallText+'':(A.gather||'')+' The breakthrough waits at Layer 9.';
+    const msg=A.ready?'Your '+(A.resource||'Insight')+' is full. Face the '+A.trial+' at the '+ladderWords().hall+'.':A.atWall?A.wallText+'':(A.gather||'')+' The breakthrough waits '+ladderWords().peak.toLowerCase()+'.';
     T(60,y,msg,13,A.ready?'#9fffd8':PATH_COL.mut,{w:W-120,b:false});y+=44;
     T(60,y,'Combat Power: '+abbr(A.power),14,'#9fffd8');y+=26;
     T(60,y,'Realm bonus: +'+A.bonusPct+'% health and attack'+(A.next?'  ·  Next realm: '+A.next+' (+'+(A.bonusPct+A.bonusPerTier)+'%)':'  ·  Highest realm reached'),13,'#ffe9b0');y+=34;
@@ -73,7 +73,7 @@ function openPath(ui){
       const t=T(cx,by+20,label,16,on?'#fff':PATH_COL.mut,{ox:.5,oy:.5});T(cx,by+46,on?'':why,11,'#ff9a7a',{ox:.5,b:false,st:0});
       if(on)t.setInteractive({useHandCursor:true}).on('pointerdown',fn);};
     const run=async(action,msg,reopen)=>{const sc=world();closePath(ui);if(sc)await sact(sc,action,'',msg);else{try{game=await api('/api/command',{version:game.version,action,value:''});flash(typeof msg==='function'?msg():msg);}catch(e){flash(e.message);}}if(reopen)openPath(ui);};
-    btn(W/2-130,230,'Meditate · +3 Insight',town&&!A.meditated,A.meditated?'Already meditated this trip':'Go to a town or village',()=>run('meditate','You meditate. +3 Insight. Health and resource restored.',true));
+    btn(W/2-130,230,ladderWords().sit+' · +3 '+(A.resource||'Insight'),town&&!A.meditated,A.meditated?'Already meditated this trip':'Go to a town or village',()=>run('meditate',ladderWords().msg+' +3 '+(A.resource||'Insight')+'. Health and resource restored.',true));
     btn(W/2+130,230,'Break Through',town&&A.ready,!A.atWall?'Reach the Peak (Layer 9)':A.insight<A.need?'Need '+A.need+' '+(A.resource||'Insight'):'Go to a town or village',()=>run('breakthrough','Your '+A.trial+' rises to meet you.',false));
   }
   if(!A&&game.ranks&&game.ranks.faith!=null){// rites row: all optional sidegrades; Mending is the plain one
@@ -98,7 +98,7 @@ function openPath(ui){
         t.setInteractive({useHandCursor:true}).on('pointerdown',async()=>{const sc=ui.scene.manager.getScenes(true).find(x=>x.sys.settings.key!=='ui');closePath(ui);if(sc)await sact(sc,'order',o,'You swear to the Order of the '+ON[o]);openPath(ui);});});}
   }
   {// origin: one small permanent gift, chosen once
-    const peaks=!!A,NAMES={hardy:peaks?'Iron Body':'Shield-born',keen:peaks?'Sword Heart':'Keen-eyed',swift:peaks?'Wind Step':'Light-footed'},TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
+    const peaks=!!A,NAMES=originNames(),TXT={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
     const og=NAMES[game.heroOrigin]?game.heroOrigin:null; // game.origin is the homeland
     if(og){T(W/2,H+DOCK-176,'Origin: '+NAMES[og]+' ('+TXT[og]+')',13,'#e8d6a8',{ox:.5});}
     else if(game.mode==='TOWN'){T(W/2,H+DOCK-199,'Choose your origin (once)',13,'#e8d6a8',{ox:.5});

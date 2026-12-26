@@ -67,6 +67,8 @@ KINGDOM_UI.ninepeaks={
       'Haneul: ‘Good. Talent makes people lazy. Here you climb realm by realm, and every wall you break is your own.’',
       'Haneul: ‘Before I let you on the Misty Stair, show me how you fight.’'],
     wolf:'A stray mountain wolf slips out of the mist by the gate…'},
+  // words for the screens of its power ladder
+  ladder:{title:'Cultivation',hall:'Sect Hall',sit:'Meditate',sat:'You have meditated since your last trip.',msg:'You meditate.',ready:'Your qi is pressing on the wall. Sit. Face yourself.',next:'Next realm',peak:'At the Peak (layer 9)'},
   welcome:{label:'Start training',desc:'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.',
     go:'Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.'}
 };

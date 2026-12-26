@@ -38,6 +38,10 @@ const inPeaks=()=>game.kingdom==='ninepeaks';
 // What the screens need to know about each kingdom: each file in kingdoms/ adds its own entry, so a new kingdom is a new file.
 const KINGDOM_UI={};
 const kd=id=>KINGDOM_UI[id||game.kingdom]||KINGDOM_UI.cindergard;
+/** The once-only origin gifts, in each homeland's words. */
+const originNames=()=>({ninepeaks:{hardy:'Iron Body',keen:'Sword Heart',swift:'Wind Step'},wilds:{hardy:'Thick Hide',keen:'Hawk Eye',swift:'Deer Step'}})[game.origin]||{hardy:'Shield-born',keen:'Keen-eyed',swift:'Light-footed'};
+/** Words for the hero's own power ladder (it stays with them when they travel). Cindergard has ranks instead. */
+const ladderWords=()=>kd(game.origin).ladder||KINGDOM_UI.ninepeaks.ladder;
 // Everyone goes home to the one continent map (Nine Peaks heroes appear at Cloud Gate).
 function homeScene(scene){scene.scene.start('map');}
 function peaksQuest(){

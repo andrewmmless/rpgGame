@@ -12,6 +12,7 @@ KINGDOM_UI.wilds={
       'Wren: ‘Something is wrong in the old forest. Beasts come to our doors with black on their mouths.’',
       'Wren: ‘Before you carry our stores through that, show me how you fight.’'],
     wolf:'A thin grey wolf steps out of the ferns, black sap on its muzzle…'},
+  ladder:{title:'Seasons',hall:'Lodge House',sit:'Sit by the fire',sat:'You have sat by the fire since your last trip.',msg:'You sit by the fire.',ready:'The wood has gone quiet. The Pale Stag is waiting for you.',next:'Next Season',peak:'At the ninth Ring'},
   welcome:{label:'Start hunting',desc:'Lodge Mother Wren waits in the lodge house. The roads leave from the gate at Elderlodge.',
     go:'Speak to Lodge Mother Wren in Elderlodge, or take the roads at its gate.'}
 };

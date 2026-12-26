@@ -277,7 +277,7 @@ function hub(scene,section='main'){
   const heading={main:'Menu',adventure:'Adventure tools',pastimes:'Pastimes'}[section]||'Hero & settings';
   const options={
     main:()=> (town?BTN('h-coop','Play together'):'')+
-      BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+BTN('h-stats','Stats')+
+      BTN('h-journal','Quests')+BTN('h-path',game.ascension?ladderWords().title:'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+BTN('h-stats','Stats')+
       (scene.sys.settings.key==='route'?BTN('h-town','Return to town'):'')+
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
@@ -401,10 +401,11 @@ const SCREENS={
     const add=(id,label,desc,on,action,value,msg)=>{const key='pt-'+id;return BTN(key,label,{dis:!on,desc})+(binds.push([key,()=>sact(scene,action,value,msg)]),'');};
     const lines=[];let h='';
     if(A){
-      lines.push(A.title+' · Level '+pl.level,(A.resource||'Insight')+' '+A.insight+' / '+A.need,'Combat power '+A.power,A.ready?'Face your '+A.trial+' at the Sect Hall.':A.atWall?A.wallText:(A.gather||''));
+      lines.push(A.title+' · Level '+pl.level,(A.resource||'Insight')+' '+A.insight+' / '+A.need,'Combat power '+A.power,A.ready?'Face the '+A.trial+' at the '+ladderWords().hall+'.':A.atWall?A.wallText:(A.gather||''));
       if(C)lines.push(C.sect?'Sect: '+C.sect.name+' · '+C.sect.technique:C.canJoin?'Choose a sect at the Sect Hall.':'Sects take disciples from stage '+C.sectLevel+'.');
-      h+=add('med','Meditate · +3 Insight',A.meditated?'Already done this trip.':'In a town or village.',town&&!A.meditated,'meditate','','You meditate. +3 Insight.');
-      h+=add('brk','Break through',A.ready?'Your '+A.trial+' rises to meet you.':'At the Peak (layer 9), with enough '+(A.resource||'Insight')+'.',town&&A.ready,'breakthrough','','Your '+A.trial+' rises.');
+      const w=ladderWords(),res=A.resource||'Insight';
+      h+=add('med',w.sit+' · +3 '+res,A.meditated?'Already done this trip.':'In a town or village.',town&&!A.meditated,'meditate','',w.msg+' +3 '+res+'.');
+      h+=add('brk','Break through',A.ready?'Your '+A.trial+' rises to meet you.':w.peak+', with enough '+res+'.',town&&A.ready,'breakthrough','','Your '+A.trial+' rises.');
     }else{
       lines.push('Level '+pl.level+(pl.rank?' · '+pl.rank:''));
       if(R&&R.next)lines.push('Next rank: '+R.next+' at level '+R.nextLevel+'.');
@@ -416,10 +417,10 @@ const SCREENS={
         if(!R.order&&pl.level>=10)for(const [o,n,t] of [['dawn','Dawn','+1 Faith per win'],['shield','Shield','rites cost 6'],['lance','Lance','heal 2% per win']])
           h+=add('ord-'+o,'Swear to the '+n+' (once)',t,town,'order',o,'You swear to the Order of the '+n+'.');}
     }
-    const names={hardy:A?'Iron Body':'Shield-born',keen:A?'Sword Heart':'Keen-eyed',swift:A?'Wind Step':'Light-footed'},gift={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
+    const names=originNames(),gift={hardy:'+defence',keen:'+attack',swift:'wider dodge'};
     if(names[game.heroOrigin])lines.push('Origin: '+names[game.heroOrigin]+' ('+gift[game.heroOrigin]+')');
     else for(const o of Object.keys(names))h+=add('org-'+o,'Origin (once): '+names[o],gift[o],town,'origin',o,'Origin set: '+names[o]+'.');
-    return {html:'<h2>'+(A?'Cultivation':'Your path')+'</h2><p>'+esc(lines.filter(Boolean).join('\n'))+'</p>'+h+BTN('s-back','‹ Back'),binds};
+    return {html:'<h2>'+(A?ladderWords().title:'Your path')+'</h2><p>'+esc(lines.filter(Boolean).join('\n'))+'</p>'+h+BTN('s-back','‹ Back'),binds};
   },
   stats(scene){
     const s=game.stats||{},n=v=>Number(v||0).toLocaleString('en-GB'),mins=Math.floor((s.millis||0)/60000);

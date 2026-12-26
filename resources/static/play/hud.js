@@ -94,7 +94,7 @@ class Hud{
     this.lvT.setText('Lv '+pl.level);this.potT.setText(String(pl.potions));this.potI.setAlpha(pl.potions?1:.35);this.coinT.setText(String(pl.coins));
     {const X=this.X,Y=this.Y,y=Y+Hud.F.h*this.k+6,w=140,r=pl.nextXp?Math.min(1,pl.xp/pl.nextXp):1,a=game.ascension;
       this.xpG.clear().fillStyle(0x080c0a,1).fillRoundedRect(X+84,y,w,8,4).fillStyle(a&&a.atWall?0xb08cff:0xe0b04a,1).fillRoundedRect(X+85,y+1,Math.max(0,(w-2)*(a&&a.atWall?Math.min(1,a.insight/Math.max(1,a.need)):r)),6,3);
-      this.xpT.setText(a&&a.atWall?'Insight '+a.insight+'/'+a.need:'XP '+pl.xp+'/'+pl.nextXp).setPosition(X+84+w+6,y-3);}
+      this.xpT.setText(a&&a.atWall?(a.resource||'Insight')+' '+a.insight+'/'+a.need:'XP '+pl.xp+'/'+pl.nextXp).setPosition(X+84+w+6,y-3);}
     const hp=heroPortrait(),want2=this.por&&this.por.texture.key!==artKey(hp);
     if(want2&&artOk(hp)&&!this.porWait){this.porWait=true;artLoad(this.s,hp,()=>{this.porWait=false;if(this.por)this.por.setTexture(artKey(hp)).setDisplaySize(Hud.F.por[2]*2*this.k,Hud.F.por[2]*2*this.k);});}
     const tl=this.techs(),was=!!this.techOn;this.techOn=tl.length>0;if(was!==this.techOn){this.s.sig='';this.s.rebuild(true);}if(tl.length)this.drawTech(tl);else if(this.tb){this.tb.destroy(true);this.tb=null;this.tsig='';}
