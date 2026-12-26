@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Broken on sideways phones: road stops had no buttons (deployed)
+- **By:** Claude Code
+- **Was live since the sideways-phone menus (59f5f18):** on a phone held sideways the waystation, task, route-complete and
+  defeat screens showed no choices, so the hero was stuck until the phone was turned upright. Now they open like other menus.
+- Went to the live game with the whole batch since 5bcc153. That is over the daily limit (Render lists six deploys earlier on
+  2026-12-26, counting all chats), under the broken-game exception, and replaces the deploy planned for 2026-12-27.
+- **Checked:** full tests; rescue, scout, spring, task, complete and defeat on an emulated sideways phone in both homelands;
+  rescue and scout also upright; selling five materials both ways.
+
 ## 2026-12-26 · Every co-op dungeon room checked on a phone
 - **By:** Claude Code
 - What to do now (dodge, disarm, the boss's task) shows in the phone's own readable text line instead of tiny, overlapping

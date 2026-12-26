@@ -9,6 +9,9 @@
     "Render"
   ],
   "highlights": [
+  {"title": "Road stops on a sideways phone", "commit": "HEAD", "tags": ["mobile"], "text": "The waystation, task, victory and defeat screens on the roads show their choices again when you hold your phone sideways."},
+  {"title": "Dungeons you can read on a phone", "commit": "0eff75c", "tags": ["mobile", "co-op"], "text": "Two-player dungeons tell you what to do in readable words, put the room's own button first and list the rewards at the end."},
+  {"title": "A stall of your own", "commit": "3e415bc", "tags": ["world"], "text": "Leave spare gear on the stall at home and it sells for half as much again while you are out winning fights."},
   {"title": "The Academy's hall", "commit": "132e39d", "tags": ["world"], "text": "Once your home region is cleared you can walk into the Academy: visiting masters, the Party Board, the Great Library and the way to the training yard."},
   {"title": "A training yard", "commit": "ffd1455", "tags": ["combat"], "text": "Try your moves on a wooden post or a sparring partner of your level. Nothing is won or lost, and it tells you your damage a second."},
   {"title": "Weekend festivals", "commit": "759af7c", "tags": ["life"], "text": "Every Friday to Sunday one of four festivals is on. Join in, do three small things and take home a keepsake."},

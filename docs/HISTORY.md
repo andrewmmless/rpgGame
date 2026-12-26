@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 593
+- commits: 601
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 15658
-- testLines: 4333
+- linesOfCode: 15742
+- testLines: 4362
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: Road stops on a sideways phone. The waystation, task, victory and defeat screens on the roads show their choices again when you hold your phone sideways.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
@@ -142,6 +143,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Quicker first load. Animals and passers-by now load just after you arrive, so the world appears sooner.
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
+- **2026-12-26**: Dungeons you can read on a phone. Two-player dungeons tell you what to do in readable words, put the room's own button first and list the rewards at the end.
+- **2026-12-26**: A stall of your own. Leave spare gear on the stall at home and it sells for half as much again while you are out winning fights.
 - **2026-12-26**: The Academy's hall. Once your home region is cleared you can walk into the Academy: visiting masters, the Party Board, the Great Library and the way to the training yard.
 - **2026-12-26**: A training yard. Try your moves on a wooden post or a sparring partner of your level. Nothing is won or lost, and it tells you your damage a second.
 - **2026-12-26**: Weekend festivals. Every Friday to Sunday one of four festivals is on. Join in, do three small things and take home a keepsake.
@@ -187,6 +190,14 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0eff75c` 2026-12-26 Make every co-op dungeon room readable on a phone; painted stand-ins for the Warden and Mistbinder
+- `20556b2` 2026-12-26 Point the resize test at the function's new home
+- `b8bb656` 2026-12-26 Start Nine Peaks heroes at Cloud Gate again; load the map's art during the opening and build the map once
+- `0c26a72` 2026-12-26 Fix the browser check helper's sign-up race; log measured race times
+- `3e415bc` 2026-12-26 Add a stall at home; let close furniture win over the signs behind it
+- `d82185f` 2026-12-26 Return from the training yard to where you stood; partner keeps pace; festival messages
+- `31b16eb` 2026-12-26 Give Nine Peaks class arts their higher-tier helpers in co-op
+- `44ba307` 2026-12-26 Add the release's history entries and the deploy note [skip render]
 - `0945f7c` 2026-12-26 Write the history entries for the next release [skip render]
 - `132e39d` 2026-12-26 Open the Academy's hall and library
 - `ffd1455` 2026-12-26 Add a training yard where nothing is won or lost

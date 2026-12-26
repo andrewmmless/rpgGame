@@ -10,17 +10,25 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 593,
+    "commits": 601,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 15658,
-    "testLines": 4333,
+    "linesOfCode": 15742,
+    "testLines": 4362,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "Road stops on a sideways phone",
+      "commit": "HEAD",
+      "tags": [
+        "mobile"
+      ],
+      "text": "The waystation, task, victory and defeat screens on the roads show their choices again when you hold your phone sideways."
+    },
     {
       "title": "Chapter I: The Eastern Road is complete",
       "commit": "",
@@ -1176,6 +1184,25 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "Dungeons you can read on a phone",
+      "commit": "0eff75c",
+      "tags": [
+        "mobile",
+        "co-op"
+      ],
+      "text": "Two-player dungeons tell you what to do in readable words, put the room's own button first and list the rewards at the end.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "A stall of your own",
+      "commit": "3e415bc",
+      "tags": [
+        "world"
+      ],
+      "text": "Leave spare gear on the stall at home and it sells for half as much again while you are out winning fights.",
+      "date": "2026-12-26"
     },
     {
       "title": "The Academy's hall",
@@ -4454,6 +4481,46 @@
       "hash": "0945f7c",
       "date": "2026-12-26",
       "subject": "Write the history entries for the next release [skip render]"
+    },
+    {
+      "hash": "44ba307",
+      "date": "2026-12-26",
+      "subject": "Add the release's history entries and the deploy note [skip render]"
+    },
+    {
+      "hash": "31b16eb",
+      "date": "2026-12-26",
+      "subject": "Give Nine Peaks class arts their higher-tier helpers in co-op"
+    },
+    {
+      "hash": "d82185f",
+      "date": "2026-12-26",
+      "subject": "Return from the training yard to where you stood; partner keeps pace; festival messages"
+    },
+    {
+      "hash": "3e415bc",
+      "date": "2026-12-26",
+      "subject": "Add a stall at home; let close furniture win over the signs behind it"
+    },
+    {
+      "hash": "0c26a72",
+      "date": "2026-12-26",
+      "subject": "Fix the browser check helper's sign-up race; log measured race times"
+    },
+    {
+      "hash": "b8bb656",
+      "date": "2026-12-26",
+      "subject": "Start Nine Peaks heroes at Cloud Gate again; load the map's art during the opening and build the map once"
+    },
+    {
+      "hash": "20556b2",
+      "date": "2026-12-26",
+      "subject": "Point the resize test at the function's new home"
+    },
+    {
+      "hash": "0eff75c",
+      "date": "2026-12-26",
+      "subject": "Make every co-op dungeon room readable on a phone; painted stand-ins for the Warden and Mistbinder"
     }
   ]
 }

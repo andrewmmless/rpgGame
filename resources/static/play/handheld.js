@@ -103,7 +103,7 @@ const Handheld={
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
     // the co-op lobby and its end screens have buttons of their own, which the floating walk controls cannot show
     const party=!!u&&!u.hud.techOn&&u.entries.length>0&&['dungeon','pack','guild-room'].includes(this.world()?.sys.settings.key);
-    const sheet=!covered&&this.sideways()&&!!u&&(party||!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
+    const sheet=!covered&&this.sideways()&&!!u&&(party||!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open||!!this.world()?.shrine)); // a road stop (waystation, task, end of the road) waits for a choice without a menu being open
     const wide=!covered&&!sheet&&!!u&&this.overlay();
     // choosing a hero and watching the opening: the picture matters, so the sheet stands beside it instead of over it
     const side=sheet&&(party||!!this.story()||u.scene.manager.getScenes(true).some(s=>s.sys.settings.key==='create'));
