@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 180,
+    "commits": 181,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Squires and disciples of your own",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1210,6 +1202,15 @@
         "world"
       ],
       "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Squires and disciples of your own",
+      "commit": "2b215c6",
+      "tags": [
+        "world"
+      ],
+      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.",
       "date": "2026-12-26"
     }
   ],
@@ -2122,6 +2123,11 @@
       "hash": "76cbcf6",
       "date": "2026-12-26",
       "subject": "Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p"
+    },
+    {
+      "hash": "2b215c6",
+      "date": "2026-12-26",
+      "subject": "Squires and disciples who bring back materials"
     }
   ]
 }
