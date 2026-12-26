@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 156,
+    "commits": 157,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Ultimates wind up",
-      "commit": "HEAD",
-      "tags": [
-        "combat"
-      ],
-      "text": "Ultimate moves gather over a marked patch of ground before they land."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1128,6 +1120,15 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "Ultimates wind up",
+      "commit": "1f49ee6",
+      "tags": [
+        "combat"
+      ],
+      "text": "Ultimate moves gather over a marked patch of ground before they land.",
+      "date": "2026-12-26"
     }
   ],
   "next": [
@@ -1919,6 +1920,11 @@
       "hash": "0329a7e",
       "date": "2026-12-26",
       "subject": "Queue: what went to the live game on 2026-12-26"
+    },
+    {
+      "hash": "1f49ee6",
+      "date": "2026-12-26",
+      "subject": "Ultimates wind up over a marked patch of ground"
     }
   ]
 }
