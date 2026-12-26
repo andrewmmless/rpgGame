@@ -1122,7 +1122,7 @@
     },
     {
       "title": "Much shorter wait after a break",
-      "commit": "HEAD",
+      "commit": "82d8340",
       "tags": [
         "world"
       ],
