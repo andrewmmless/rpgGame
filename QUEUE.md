@@ -3,25 +3,18 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-Nothing right now. Andrew closed a chat on 2026-12-26 to start a new one and wants continuous work there; non-stop mode
-starts once their first message in that chat asks for it.
-
-- **"Build and plan for game development"** (Andrew, 2026-12-26). Order: (1) make the code ready for a third kingdom (tasks
-  41, 42 of `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48;
-  Andrew asked whether filler art works, but has not said to start it: they would say "build the Wilds"); (3) townsfolk,
-  life and crafts; (4) combat, classes and balance; (5) map, Academy and small items. Rough guess given to Andrew: 35 to 60
-  hours of Claude time in all, 8 to 14 of it the Wilds.
-  - **Task 41, where it stands:** looked at only, no code changed. About 260 lines in `src/` and `play/` name a kingdom or
-    check "peaks". `KingdomData.java` already loads `resources/kingdoms/*.json`. Suggested first slice, no change for players:
-    a per-kingdom words-and-names block in each JSON (follower word, squire names, natal prefix, charm names, board-game
-    opponents, Academy master), checked at load; then `MasteryArts` teachings keyed by kingdom id, not a `peaks` boolean
-    (tests call it with booleans); `homeArea()` and the presence `HOMES` set from `KingdomData`.
+- **"Build and plan for game development"** (Andrew, 2026-12-26; non-stop, no approvals; Claude, `claude/tender-dirac-ym8amr`).
+  Andrew, same chat: "when you get there you can build the wilds". Order: (1) kingdoms as data (tasks 41, 42 of
+  `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48); (3) townsfolk,
+  life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
+  - **Now:** task 41. Server words and names per kingdom into `resources/kingdoms/*.json`, then the client's two-way checks.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.
+- **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
+  for the rework: the welcome panel is see-through over the map; far-road fog has a hard edge.
 - **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
   `main`, not on `rework`.
-- **Next:** check the terrain on a phone-sized screen, then task 41.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
