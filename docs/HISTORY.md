@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 545
+- commits: 546
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
@@ -19,7 +19,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Menu fixes on phones. Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -160,6 +159,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Phone and tablet screens fixed. Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.
 - **2026-12-26**: Co-op works with the phone held sideways. The dungeon lobby shows its Start button again, and every fight button fits on screen.
 - **2026-12-26**: Equipment works on phones. The equipment page has readable details and real buttons for every piece, on a phone held either way.
+- **2026-12-26**: Menu fixes on phones. Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival.
 
 ## Up next
 
@@ -173,6 +173,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `4af69e2` 2026-12-26 Fix phone menu Back, welcome panel and Nine Peaks duel button; hand off to a cloud chat [skip render]
 - `1221df0` 2026-12-26 Bring in the saber walk and attack preview [skip render]
 - `7cb0d31` 2026-12-26 Record the test chat's queue note as merged [skip render]
 - `fc7d6ef` 2026-12-26 Merge the art branch, tidy the queue, keep scripts LF [skip render]
