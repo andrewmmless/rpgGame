@@ -187,6 +187,7 @@ class RouteScene extends Phaser.Scene{
     this.hshadow=this.add.ellipse(sx0,spawnY+26,40,12,0x000000,.4).setDepth(9);
     this.hero=heroImg(this,sx0,spawnY,54).setDepth(10);
     this.walk.place(this.hero);
+    if(game.companion)petFollower(this,this.hero,26); // the beast walks the road and stands by in fights
     const prev=this.registry.get('prevRoom');this.registry.set('prevRoom',room);
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
     const cam=this.cameras.main;cam.setBackgroundColor('#14100e');cam.setSize(CW,H);cam.setBounds(0,0,WW,WH);cam.startFollow(this.hero,true,.12,.12,-60,0);cam.setRoundPixels(true);

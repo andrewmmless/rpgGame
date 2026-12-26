@@ -13,7 +13,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   - **Done:** Wilds server side for Mossfall Wood, classes and companion (43, 44; hidden).
   - **Done:** the continent is about 2.4 times bigger (1292 x 399).
   - **Done:** Wilds first pass with stand-in art, hidden behind `/play/?wilds` (45).
-  - **Next:** Wilds interiors, trial screen and companion in fights; Great Hunt (45); then 46 to 48 and Wilds art prompts.
+  - **Done:** Wilds inn, lodge house, ladder words, companion on the road (45).
+  - **Next:** 46 to 48 (plains, taiga, Heartwood) and Wilds art prompts for ChatGPT.
 - **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
   `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4

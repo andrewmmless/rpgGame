@@ -11,6 +11,13 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **Checked:** emulated phone: create, intro, town, take a road, fight. Not checked: interiors, the Great Hunt from the
   screens, co-op. All art is borrowed.
 
+## 2026-12-26 · The Wilds: inn, lodge house and companion in fights
+- **By:** Claude Code
+- Elderlodge's fire hall and lodge house work (sit by the fire, Seasons, Great Hunt button); each homeland's ladder words
+  and origin names come from its own file; the companion walks the road and stands by in fights (art only).
+  `tests/play_regression_test.cjs` passes again (stale stubs).
+- **Checked:** emulated phone screens; client tests. The Great Hunt itself only by the server test.
+
 ## 2026-12-26 · A bigger continent (step 2)
 - **By:** Claude Code
 - Places are still written on the old 760 x 285 sketch and spread by `SPREAD` in `core.js` (1.7 across, 1.4 down) to

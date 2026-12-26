@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {EventEmitter}=require('node:events');
 function client(files,bindings={}){
-  const context=vm.createContext({performance,Phaser:{Scene:class{}},...bindings});
+  const context=vm.createContext({performance,URLSearchParams,location:{search:''},Phaser:{Scene:class{}},...bindings});
   for(const file of files)vm.runInContext(fs.readFileSync(path.join(__dirname,'../resources/static/play',file+'.js'),'utf8'),context);
   return code=>vm.runInContext(code,context);
 }
@@ -15,7 +15,7 @@ test('running pose follows the current frame even at subpixel speeds',()=>{
     setScale(){} setOrigin(){} setAngle(){} once(){}
     setDisplaySize(w,h){this.displayHeight=h;}
   }
-  const run=client(['art-manifest','art'],{game:{player:{type:'WARRIOR'}},inPeaks:()=>true,
+  const run=client(['art-manifest','art'],{game:{player:{type:'WARRIOR'}},inPeaks:()=>true,kd:()=>({heroes:{WARRIOR:'saber'}}),
     Phaser:{GameObjects:{Image},Math:{Clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}}});
   const scene={events:new EventEmitter(),add:{image:()=>new Image()},textures:{exists:key=>!key.includes('dust')}};
   const h=run('heroArt')(scene,0,0,54);
