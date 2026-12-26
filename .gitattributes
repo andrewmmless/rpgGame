@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Scripts are cached under a hash of their bytes, so they must be identical on every machine.
+*.js text eol=lf

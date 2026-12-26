@@ -1,9 +1,6 @@
 # Art pack Part 13: the sandbox life (crafts, weapons, gathering, movement)
 
-Art for the plan in section 13 of `docs/NEW_AREAS.md`. **The art style is not decided** (test pending, and it may change for
-the whole game). So this pack says only **what** each picture shows, its shape and its file name. The **style** comes from
-whatever block `STYLE.md` holds when you run it. Sizes are for the current pixel style; a painted style may draw larger,
-and Claude resizes. The game works without any of these, so nothing waits on them.
+Art for the plan in section 13 of `docs/NEW_AREAS.md`. **The art style is settled:** refined outlined pixel art, chosen by Andrew on 2026-12-26. This pack says **what** each picture shows, its shape and its file name. Use the full current **ChatGPT block** in `STYLE.md`. Sizes are for pixel art; Claude resizes. Before making any of this pack, pass the hero walk/attack phone-size test in `STYLE.md`. The game works without any of these, so nothing waits on them.
 
 **A style change is gradual** (Andrew): old and new art may be mixed. Send pieces as they are done, most-seen first
 (heroes, fight foes and backdrops, then towns), one screen or area at a time.

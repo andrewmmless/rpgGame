@@ -2,25 +2,25 @@
 
 Everything the next stage needs, in build order: **A** the Nine Peaks classes, **B** Cindergard's class mechanics, **C** the Academy, **D** the Wilds. Designs: `docs/NEW_AREAS.md` and `docs/NINE_PEAKS_CLASSES.md`. About 300 images.
 
-**Do Part 11 first.** Part 11 (`docs/art-packs/PART-11.md`) redoes the small art that made the game look cheap: icons, HUD frames, hit effects and a few characters. Part 12 is drawn in that same house style from the start, so nothing in it will need redoing.
+**Do Part 11 first.** Part 11 (`docs/art-packs/PART-11.md`) redoes the small art that made the game look cheap: icons, HUD frames, hit effects and a few characters. Part 12 uses the refined outlined pixel house style. Before making any additional art, pass the hero walk/attack phone-size test in `STYLE.md`; keep existing assets. After that, follow the art priorities in `QUEUE.md`.
 
 **If ChatGPT can read and push to the repo**, send it:
-> Read `docs/art-packs/STYLE.md` and `docs/art-packs/PART-12.md` in the rpgGame repo on branch `main`. Generate every image Part 12 lists, in order, in the house style. Skip any file that already exists under `resources/static/play/art/`. Save each into the folder named. Only add new image files. Pull the latest branch right before each push.
+> Read `docs/art-packs/STYLE.md` and `docs/art-packs/PART-12.md` in the rpgGame repo on branch `main`. Only after the hero animation phone-size test in `STYLE.md` passes, generate the requested Part 12 sections in the house style, following the priorities in `QUEUE.md`. Skip any file that already exists under `resources/static/play/art/`. Save each into the folder named. Only add new image files. Pull the latest branch right before each push.
 
 **If it can't reach the repo:** start a new chat, paste the Style block, then one section at a time. Ask for the images one by one and say "next" after each. Put them in the folders named and tell Claude "Part 12 <section> is in".
 
 ## Style (paste this first, every chat)
 
-> **STYLE for every image in this chat: "beautiful but cozy" pixel art. Aim for stunning, polished, premium-looking art, beautiful through taste and harmony, never through clutter or glare.**
-> - Crisp pixel art with clean square pixels and a thin dark outline (warm dark brown, not black). Light from the top-left. No blur, no anti-aliased gradients, no lens flares.
+> **STYLE for every image in this chat: "beautiful but cozy" outlined pixel art. Aim for stunning, polished, premium-looking art, beautiful through taste and harmony, never through clutter or glare.**
+> - Crisp pixel art with clean square pixels and a thin, confident dark outline (warm dark brown, not black) that survives at phone size. Use deliberate square-pixel steps, never soft painted edges on world sprites. Light from the top-left. No blur, no anti-aliased gradients, no lens flares.
 > - Mood: a gorgeous illustrated storybook. Rich atmosphere and depth, golden-hour or misty light, lived-in and hand-made. Inviting and wondrous, never loud or cheap.
-> - Colour: harmonious, warm and natural, with rich but not oversaturated tones and soft value contrast between near and far. Ink, slate, moss, jade, rice-paper cream, warm wood, soft brick. At most ONE accent colour per image, used sparingly. No neon, no magenta, no electric purple, no pure saturated red or gold.
-> - Shapes: readable shapes with a strong silhouette that still reads at small size. Leave some calm space. Big backdrops keep the rich, detailed painted look of the existing Wayfarer backdrops (those are the reference for quality); small art (icons, frames, effects) stays simple.
+> - Colour: harmonious, warm and natural, with rich but not oversaturated tones and soft value contrast between near and far. Ink, slate, moss, jade, rice-paper cream, warm wood, soft brick. At most ONE accent colour per image, used sparingly; each hero class has one recognizable accent, consistent across its animations and outfits. No neon, no magenta, no electric purple, no pure saturated red or gold.
+> - Shapes: readable shapes with a strong silhouette that still reads at actual gameplay size on a phone. Leave some calm space. Environments and big backdrops use rich painterly-pixel rendering with the detailed atmosphere of the existing Wayfarer backdrops (those are the reference for quality); small art (icons, frames, effects) stays simple.
 > - Glow: only where there is a real light source (a lamp, a flame, a spell's core), small and soft. No radial burst backgrounds, no sparkle confetti, no starbursts.
-> - People: natural proportions, practical clothes, calm or gently expressive faces. No screaming, no pin-up outfits, no chibi.
+> - People: slightly chunkier natural adult proportions, practical clothes, calm or gently expressive faces. Keep limbs, hands and weapons distinct at phone size. Portraits are the exception to the sprite rendering: more detailed hand-painted head-and-shoulders portraits, faithful to the pixel character identity, palette and storybook mood. No screaming, no pin-up outfits, no chibi.
 > - Frames and UI: thin, quiet borders of dark lacquered wood, carved stone, ink line or folded paper. No thick gold, no gems, no bevels, no skulls or dragons on frames.
-> - Effects: brush strokes, ink, mist, embers, petals, paper talismans and soft light, mostly translucent, never larger than needed. Power reads through shape and motion, not brightness.
-> - No text, letters, numbers, signatures or watermarks. Transparent background (or plain flat magenta #FF00FF if transparency fails), one subject, centred, fully visible.
+> - Effects: brush strokes, ink, mist, embers, petals, paper talismans and soft light, mostly translucent, never larger than needed. Combat is expressive through readable poses, anticipation, impact and recovery; power reads through shape and motion, not brightness. No heavy glow or visual clutter.
+> - No text, letters, numbers, signatures or watermarks. Transparent background (or plain flat magenta #FF00FF if transparency fails), one subject, centred, fully visible (unless the brief specifies a scene or a sheet; obey its layout and background format).
 > - Original designs only: do not copy any existing game, comic, film, character or real religious figure.
 
 **Per area:**
@@ -35,9 +35,9 @@ Everything the next stage needs, in build order: **A** the Nine Peaks classes, *
 - **Effects:** one horizontal strip, cells **192 x 192** (6 cells unless stated), drawn facing right, most of each cell transparent. Ultimates: cells **384 x 192**, 10 to 12 cells.
 - **Icons:** **128 x 128**, frameless, one object or gesture, like a small painted woodcut (see Part 11, section A).
 - **Enemies:** `enemy-<name>.png` (one picture, facing left) and `enemy-<name>-anim4.png` (4 cells facing right: idle, wind-up, strike, hurt). Bosses use `boss-<name>` the same way, drawn about twice as big.
-- **NPCs:** `npc-<name>.png` (standing, facing the viewer) and `portrait-<name>.png` (280 x 280).
+- **NPCs:** `npc-<name>.png` (outlined pixel sprite standing, facing the viewer) and `portrait-<name>.png` (280 x 280, more detailed hand-painted portrait).
 - **Buildings:** three-quarter top-down view, front door at the bottom centre, same scale as the existing town houses, **one step simpler than a palace**: lived-in, a little trim, few flags. Interiors: a wide 16:9 room like a stage set with the front wall removed, door at the bottom centre, warm light, no people.
-- **Backdrops:** wide 16:9 painted scenes like the existing `bg-*` backdrops (the quality bar).
+- **Backdrops:** wide 16:9 rich painterly-pixel scenes like the existing `bg-*` backdrops (the quality bar).
 - **Ground:** `ground-v2-<name>.png` 512 x 512, a 4 x 4 grid of 16 seamless calm variants (any cell beside any other, mostly plain, a few small features). `decals-<name>.png` 512 x 512, 16 small objects, one per cell.
 - **Map scenery:** `scenery-<name>.png`, one strip of small map props (trees, rocks, huts), 64 x 72 per cell, 6 cells.
 

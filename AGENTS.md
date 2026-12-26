@@ -57,6 +57,17 @@ Skip this section if the `brain` repo is open in the chat.
 - **Simple, nice graphics:** not a cheap mobile-game look, not blocky pixel-3D, not Pokemon style.
 - **Borrow what works** from successful games without copying any one of them.
 
+## Art sessions (one-command startup)
+
+When Andrew says **"Wayfarer art"**, **"start art"**, or **"continue art"**, resume the art workflow directly, without asking him to copy a prompt into another chat. This is permission for the next queued art step only, not for non-stop generation or deployment.
+
+1. Pull/check the latest remote branch `art/outlined-pixel-hero-test` (or a successor recorded in the queue); use that branch for the isolated art trial. Read the latest queue, log, decision and entire `docs/art-packs/STYLE.md`. Do not take another chat's in-progress work.
+2. Use `docs/art-packs/HERO-ANIMATION-TEST.md` as the executable brief, and the exact official reference in its `references/` subfolder. If the reference is missing or ambiguous, request it once; never guess or substitute the existing live hero.
+3. If no test sheets are saved, generate the four-frame walk with the reference using the available image-generation tool. Inspect it and save the original PNG under the exact name in the brief. On Andrew's "next", generate the four-frame attack with the same reference. If a sheet already exists, skip its generation. Use the full saved style block internally; do not return a prompt for Andrew to recopy.
+4. When both sheets exist, test at actual gameplay size in an isolated local phone preview (portrait and landscape); save results in the queue/log, and report what still needs approval or real-device checking. Do not generate further art before the test passes. Keep existing assets untouched.
+5. After the test passes, resume only the next requested queued art pack, following STYLE.md, file names, and the queue priorities. Batch when safe, minimise generation calls without cutting corners, and record exactly what was saved or skipped.
+6. Commit and push finished art-source/notes to the art branch, verify the remote ref, and never force-push or deploy from the art test. Respect the shared Render limit. If a tool cannot generate or save images, clearly state the blocker; do not claim the file was saved.
+
 ## Design rule
 
 Keep power systems simple: one ladder, one resource, one trial per kingdom. No random failure, no extra currencies, no mandatory quest grinding.

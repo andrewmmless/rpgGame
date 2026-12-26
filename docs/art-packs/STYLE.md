@@ -1,11 +1,14 @@
 # Wayfarer house style: beautiful but cozy
 
-This is the art direction for every pack from Part 11 on. Paste the **ChatGPT block** at the top of every art chat, before the file list. Older packs (Parts 1 to 10) predate it; `PART-11.md` lists which of their files get remade.
+This is the art direction for every pack from Part 11 on. Andrew settled the style on 2026-12-26: outlined pixel art wins over the hand-painted world-sprite test. Keep all existing assets; introduce the refined style gradually. Paste the **ChatGPT block** at the top of every art chat, before the file list. Older packs (Parts 1 to 10) predate it; `PART-11.md` lists which of their files get remade.
 
 ## What we want, in one line
 It should look amazing: rich, polished, painterly pixel art with beautiful light and real craft, the kind of screen you stop to look at. But it's beautiful the way a cozy illustrated storybook is, through taste and restraint, not noise. The opposite of a badly designed gacha game that buries everything in gold, glow and clutter.
 
 **Do not overcorrect into dull.** Muted does not mean grey or flat. Keep depth, atmosphere, lovely colour harmony, glowing windows at dusk, light through mist, detailed hand-made textures. Spend the detail where the eye should go and let the rest breathe.
+
+## Hero animation gate (2026-12-26)
+Before generating any more art, make only the chosen Nine Peaks swordsman's four-frame walk and four-frame attack from Andrew's selected outlined pixel hero reference. Keep the existing art untouched. Preview both strips against real game backgrounds at the actual in-game sprite size in phone portrait and landscape layouts; check identity, silhouette, clear poses, foot alignment, animation timing and clipping. Use an isolated/local preview, not a Render deploy. Record the result and wait for Andrew if a real-device check is needed. Only move on to later art after this test passes.
 
 ## What made some art feel cheap (avoid all of this)
 - Thick shiny gold frames, bevels, gems and glossy highlights on icons and HUD pieces.
@@ -18,16 +21,16 @@ It should look amazing: rich, polished, painterly pixel art with beautiful light
 
 ## ChatGPT block (copy this exactly)
 
-> **STYLE for every image in this chat: "beautiful but cozy" pixel art. Aim for stunning, polished, premium-looking art, beautiful through taste and harmony, never through clutter or glare.**
-> - Crisp pixel art with clean square pixels and a thin dark outline (warm dark brown, not black). Light from the top-left. No blur, no anti-aliased gradients, no lens flares.
+> **STYLE for every image in this chat: "beautiful but cozy" outlined pixel art. Aim for stunning, polished, premium-looking art, beautiful through taste and harmony, never through clutter or glare.**
+> - Crisp pixel art with clean square pixels and a thin, confident dark outline (warm dark brown, not black) that survives at phone size. Use deliberate square-pixel steps, never soft painted edges on world sprites. Light from the top-left. No blur, no anti-aliased gradients, no lens flares.
 > - Mood: a gorgeous illustrated storybook. Rich atmosphere and depth, golden-hour or misty light, lived-in and hand-made. Inviting and wondrous, never loud or cheap.
-> - Colour: harmonious, warm and natural, with rich but not oversaturated tones and soft value contrast between near and far. Ink, slate, moss, jade, rice-paper cream, warm wood, soft brick. At most ONE accent colour per image, used sparingly. No neon, no magenta, no electric purple, no pure saturated red or gold.
-> - Shapes: readable shapes with a strong silhouette that still reads at small size. Leave some calm space. Big backdrops keep the rich, detailed painted look of the existing Wayfarer backdrops (those are the reference for quality); small art (icons, frames, effects) stays simple.
+> - Colour: harmonious, warm and natural, with rich but not oversaturated tones and soft value contrast between near and far. Ink, slate, moss, jade, rice-paper cream, warm wood, soft brick. At most ONE accent colour per image, used sparingly; each hero class has one recognizable accent, consistent across its animations and outfits. No neon, no magenta, no electric purple, no pure saturated red or gold.
+> - Shapes: readable shapes with a strong silhouette that still reads at actual gameplay size on a phone. Leave some calm space. Environments and big backdrops use rich painterly-pixel rendering with the detailed atmosphere of the existing Wayfarer backdrops (those are the reference for quality); small art (icons, frames, effects) stays simple.
 > - Glow: only where there is a real light source (a lamp, a flame, a spell's core), small and soft. No radial burst backgrounds, no sparkle confetti, no starbursts.
-> - People: natural proportions, practical clothes, calm or gently expressive faces. No screaming, no pin-up outfits, no chibi.
+> - People: slightly chunkier natural adult proportions, practical clothes, calm or gently expressive faces. Keep limbs, hands and weapons distinct at phone size. Portraits are the exception to the sprite rendering: more detailed hand-painted head-and-shoulders portraits, faithful to the pixel character identity, palette and storybook mood. No screaming, no pin-up outfits, no chibi.
 > - Frames and UI: thin, quiet borders of dark lacquered wood, carved stone, ink line or folded paper. No thick gold, no gems, no bevels, no skulls or dragons on frames.
-> - Effects: brush strokes, ink, mist, embers, petals, paper talismans and soft light, mostly translucent, never larger than needed. Power reads through shape and motion, not brightness.
-> - No text, letters, numbers, signatures or watermarks. Transparent background (or plain flat magenta #FF00FF if transparency fails), one subject, centred, fully visible.
+> - Effects: brush strokes, ink, mist, embers, petals, paper talismans and soft light, mostly translucent, never larger than needed. Combat is expressive through readable poses, anticipation, impact and recovery; power reads through shape and motion, not brightness. No heavy glow or visual clutter.
+> - No text, letters, numbers, signatures or watermarks. Transparent background (or plain flat magenta #FF00FF if transparency fails), one subject, centred, fully visible (unless the brief specifies a scene or a sheet; obey its layout and background format).
 > - Original designs only: do not copy any existing game, comic, film, character or real religious figure.
 
 ## What already hits the mark
@@ -54,7 +57,8 @@ Paths below are relative to [the art directory](../../resources/static/play/art/
 | Nine Peaks street | ninepeaks/bldg-herb-shop.png | Visible roof plane and right wall, dark eaves, separate slate highlights, stepped stone base |
 | Nine Peaks room | ninepeaks/int-peaks-herbshop.png | Hanging stock, lateral sunlight, quiet floor around the entrance |
 | Cindergard | ninepeaks/bldg-cind-lodge.png and ninepeaks/int-cind-lodge.png | Pale masonry, strong blue cloth, warm firelight, carved oak |
-| Hero identity | ninepeaks/hero-saber.png | Hair knot, red ties, robe layers and weapon silhouette |
+| New swordsman identity | `docs/art-packs/references/hero-saber-official.png` (repository path, not art-directory relative) | Andrew's exact approved outlined-pixel reference: match costume, face, hair, one red accent and saber in every new frame |
+| Existing hero identity (before animation test) | ninepeaks/hero-saber.png | Hair knot, red ties, robe layers and weapon silhouette |
 | Mounted motion | anim/hero-priest-ride-gallop4.png | Four equal cells, rightward travel, horse and rider moving together |
 | Map symbols | ui/ui-town-icons-peaks.png | Shape, spacing and contrast at small size |
 
@@ -74,7 +78,7 @@ Think in large connected shapes first. At town scale the roof, entrance and one 
 
 **Interiors.** Frame a 16∶9 stage with back and side walls and a bottom-centre exit. Keep the arrival area readable under the player. Place stock and furniture around the edges, with one strong focal point beyond the threshold. Keep separately rendered people out of the background. Match the outside location through a window or a repeated material.
 
-**Characters and animation.** Lock costume, weapon, proportions, palette and camera across frames. Draw the action poses individually. Anchor feet to a common ground line and allow room for trailing cloth. In a gallop show gathering, extension, suspension and landing. Let the rider follow the saddle. For idle motion keep planted hooves steady while the horse breathes, lifts its head or swishes its tail. Preview the last-to-first transition.
+**Characters and animation.** Lock costume, weapon, proportions, palette and camera across frames. Keep slightly chunkier adult silhouettes readable on phones, with one consistent class accent and a confident outline. Use purposeful anticipation, impact and recovery in combat rather than glow. Draw the action poses individually. Anchor feet to a common ground line and allow room for trailing cloth. In a gallop show gathering, extension, suspension and landing. Let the rider follow the saddle. For idle motion keep planted hooves steady while the horse breathes, lifts its head or swishes its tail. Preview the last-to-first transition.
 
 **Terrain and maps.** Follow the specified tile order. For Part 8 use four fills, four straight edges, four outer corners and four inner corners. Test repeated fills and connected turns side by side. Match coastlines, roads and region order to the map plan. Keep navigational labels separate.
 

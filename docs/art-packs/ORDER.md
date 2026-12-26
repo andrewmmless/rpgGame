@@ -3,7 +3,7 @@
 The order to make art in, most seen first. What each file is stays in its Part; rules stay in `STYLE.md`.
 Finish and check one step in the game before starting the next.
 
-1. **Hero test:** the saber hero's walk and attack (`HERO-ANIMATION-TEST.md` on branch `art/outlined-pixel-hero-test`).
+1. **Hero test:** the saber hero's walk and attack (`HERO-ANIMATION-TEST.md`).
 2. **Where you walk:** Part 12 F1, F2, F3, F7 (roads, biome edges, town ground, ground clutter).
 3. **Fights and the screen on top:** Part 12 F4, F5, F6 (wide backdrops, lighter health and dialog frames, map markers).
 4. **Reading a fight:** Part 12 I (warnings before blows, parry and break, finishers, bars, fight ground).

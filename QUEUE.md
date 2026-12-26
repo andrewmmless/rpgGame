@@ -3,29 +3,9 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **Non-stop build (Andrew, 2026-12-25: "do NOT stop or ask", for the next 2 days).** Claude Code,
-  `claude/funny-heisenberg-1rb16p`. Work down the order below. Two scheduled tasks wake that chat at :07 and :37
-  (`trig_01Pe38ZBN27LgW9H25C9JXFN`, `trig_01WVbNoNroikhz8SdTz2DTWB`); turn both off when Andrew stops the build.
-  Anything that could lose saves, change the database, break login or delete data goes under "Waiting on Andrew".
-  Answer Andrew in short plain words.
-- **While you were away (2026-12-25):** all on `rework` as of 0fda4c0: Cindergard class abilities (Knight's oath in
-  Settings), forge timing and maker ranks, Deeds book, two discoverable dishes, a little XP for trades, treasure maps,
-  full-size menus on a sideways phone, foe families and weapon fittings, less XP from outgrown foes, village works, readable path and help screens on a phone, Second Circuit, named treasures, Tower floor twists. Forging, digging,
-  oath and fitting are tested through the server, not played by hand. Live already: parry and
-  break combat, fight scenes, jog, Journal directions. Phone screens and sign-in were rebuilt the same day; check them on a real phone.
-  Pushed to `rework` 2026-12-26 00:05 UTC: co-op phone panel, faster first load, Cindergard class abilities and Nine Peaks arts
-  in two-player dungeons, no keyboard hints on phones. None of it is played by hand on a real phone.
-  Second push 2026-12-26: Endless Tower button with a boon for each floor, ultimate wind-up, tap hints on phones.
-  Third push 2026-12-26: ability training, material selling, catch-up and waystation buttons brought back to the game screen,
-  bigger bags, the Watchfires board game, townsfolk stories, a dog or cat (stand-in art), six hidden places with puzzles, and
-  a much faster server start. Checked by tests and an emulated phone, not by hand on a real phone.
-  Fourth push 2026-12-26, over the limit because phones were broken (menu taps also pressed hidden buttons): that fix,
-  no stretched picture, tablet sign-in, minimap; plus squires and disciples, Academy and Party Board, Pastimes menu,
-  class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
-  Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
+Nothing right now.
 
-**Waiting on Andrew (art):** the outlined pixel hero's 4-frame walk and 4-frame attack from ChatGPT, to test at real size
-(direction in `DECISIONS.md`).
+**Art startup:** First walk draft saved. Check repeated leading leg in frames 1 and 3. Attack awaits "next". Say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -80,7 +60,8 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 5. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts.
 6. **Crafts** (Overgeared style, true to each homeland), then **life:** fishing, rare gathering, cooking discoveries.
 7. **Class rhythms, three weapon types, foe families** (end of `docs/COMBAT.md`), boss phases, co-op; balance pass.
-8. **Art from Andrew as it arrives:** in the order in `docs/art-packs/ORDER.md`.
+8. **Art from Andrew as it arrives:** the outlined-pixel hero phone animation test first, then the order in
+   `docs/art-packs/ORDER.md`.
 9. **People, places, small life things:** routines, stories without errands, property, storage, bags, decorating.
 10. **Replayable fights and more to own:** Second Circuit, Tower twists (boon choice done), named treasures, secret realms, pets, sect,
     festivals, board game (done: Watchfires), seasons. (Also done: pets with stand-in art, six hidden places as the first secret realms, squires and disciples, the Academy's Teachers' Court and Party Board; these last two wait for the next push to `rework`.)
@@ -146,18 +127,16 @@ Checked on emulated phones: sign-in to first fight, journal, map, equipment, co-
 Guild, Stats, Adventure tools, Hero & settings, the guild room, building interiors, later dungeon rooms.
 
 ## Waiting on Andrew
-- **Merge ChatGPT's art branch into `main`?** (asked 2026-12-26, no answer yet; recommended: yes.) `art/outlined-pixel-hero-test`
-  holds the full style rules, the official hero reference, the walk/attack brief, the "Wayfarer art" command and an opt-in
-  hero preview. Until merged, a new chat on `main` will not see that command. The only clash with `main` is `LOG.md`.
-  Not merged or tested with the full suite by Claude.
-- **Art:** say "Wayfarer art"; order in `docs/art-packs/ORDER.md`, starting with the hero walk/attack test. Outlined pixel
-  art is chosen (`DECISIONS.md`).
-- **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op.
+- **Art:** say "Wayfarer art"; it starts with the outlined-pixel hero walk/attack test (`docs/art-packs/HERO-ANIMATION-TEST.md`),
+  then the order in `docs/art-packs/ORDER.md`. Outlined pixel art is chosen (`DECISIONS.md`). Standing preview:
+  `/play/index.html?hero-preview=saber` with a Nine Peaks swordsman; not yet checked in a browser or on a phone.
+- **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op. Also not
+  played by hand: the other 2026-12-25 and 26 additions (forging, digging, oath and fitting are tested only through the server).
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
   section 11 of `docs/NEW_AREAS.md`.
-- **Wilds art:** run Part 12 section D in ChatGPT (Andrew: can from about 6 pm on 2026-12-26). Needed from task 44 only.
+- **Wilds art:** after the phone animation test passes, run Part 12 section D in ChatGPT (Andrew: can from about 6 pm on 2026-12-26). Needed from task 44 only.
 - **Handheld mode:** play it upright on your phone and say what feels too small or in the way (sent live 2026-12-25).
 - **Look at the live site on your phone** (sent 2026-12-25): green theme, brighter towns, and the co-op return to town.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).

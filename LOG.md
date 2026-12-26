@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Art branch merged, queue tidied
+- **By:** Claude Code
+- Merged `art/outlined-pixel-hero-test` (style rules, hero reference, first walk draft, "Wayfarer art", opt-in preview) and the
+  test chat's queue note. Cleared the ended non-stop build from "In progress".
+- **Checked:** full test run and the preview test passed. **Pushed:** `main`; no Render deploy.
+
 ## 2026-12-26 · Long-build chat closed
 - **By:** Claude Code. Non-stop mode ended at Andrew's pause; both hourly check-ins are off. Live (`rework` 297e9ee): all
   game work above. **Pushed:** `main`.
@@ -10,6 +16,28 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **By:** Claude Code
 - `STYLE.md` is left to ChatGPT's update on its art branch; `PART-14.md` lists pets, squire and disciple
   portraits and puzzle pieces. By file name, at least 45 pictures in Part 12 and all 49 in Part 13 are not in the game.
+
+## 2026-12-26 · Official swordsman reference and opt-in game preview
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Saved Andrew's exact confirmed 1024 × 1536 PNG in `docs/art-packs/references/hero-saber-official.png`, with identical runtime copy in `resources/static/play/art/reference/hero-saber-official.png`. `/play/index.html?hero-preview=saber` opts the local Nine Peaks swordsman's standing pose into the new art; the old animations, other classes, and default play are unchanged. Updated style and animation brief reference paths.
+- **Checked:** exact PNG Git blob hash matches the download; `node --check` on art.js, `scripts/version_scripts.py` on staged script/index, and `tests/hero_reference_preview_test.cjs` pass (default, opt-in idle/side stance and scale, old attack, other classes/homeland, other player, missing image fallback). Local game server did not become reachable; actual browser and phone view remain unchecked. No Render deploy.
+- **Next:** generate or save the missing walk/attack originals; run the real game-size phone comparison in portrait and landscape before any further art.
+
+## 2026-12-26 · One-command art startup
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Added the `Wayfarer art` startup command to `AGENTS.md`; queue and animation brief now direct the AI to generate missing sheets itself, save originals, skip existing test sheets, and validate them at phone size before further art.
+- **Open:** the selected reference is unconfirmed; local transfer could not reserve a workspace. No reference or sheets uploaded, no game assets edited, no deployment.
+
+## 2026-12-26 · Hero animation test handoff
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Saved the exact animation prompt with the full style block in `docs/art-packs/HERO-ANIMATION-TEST.md`; queue records reference and raw-sheet paths plus phone-size testing gate.
+- **Open:** confirm and save the selected official reference; receive both original animation sheets, then test in an isolated game-size phone preview. No live art changed or deployment.
+
+## 2026-12-26 · Outlined pixel art direction
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Updated `docs/art-packs/STYLE.md`, the copied blocks in Parts 11 and 12, and Part 13's settled direction. Reconciled older decision and queue notes. Retained existing art, formats, palettes and generation/export rules.
+- **Checked:** the copied style blocks match exactly; no game or asset changes. The reference-based walk/attack prompt is supplied to Andrew. Phone-size animation validation is pending the returned frames; no deployment.
+
 
 ## 2026-12-26 · Equipment and guild room on phones
 - **By:** Claude Code
