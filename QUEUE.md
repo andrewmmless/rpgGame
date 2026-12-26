@@ -24,7 +24,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
   Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
 
-**Art startup:** say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
+**Art startup:** First walk draft saved. Check repeated leading leg in frames 1 and 3. Attack awaits "next". say "Wayfarer art" in a repo-enabled chat; see the outlined-pixel hero animation test below. The style choice is settled.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
