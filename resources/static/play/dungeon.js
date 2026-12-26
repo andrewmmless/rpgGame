@@ -9,7 +9,7 @@ class DungeonScene extends Phaser.Scene{
   preload(){
     kload(this);
     this.dk=party.enemy?enemyKind(party.enemy.name):'golem';
-    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type,m.home)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow','ui-flow-pips']);
+    if(party.members)artNeed(this,[AREA_BG[party.area],...party.members.flatMap(m=>heroArtAll(m.type,m.home)),...(party.enemy?enemyArtAll(party.enemy.name,this.dk):[]),...(party.supportEnemy?enemyArtAll(party.supportEnemy.name,'cultist'):[]),'fx-dodge-trail','fx-dust-step','ui-telegraph-ring','ui-damage-digits','enemy-elite-glow','ui-flow-pips']);
     if(this.dk==='dragon'&&!this.textures.exists('enemy-dragon'))this.load.svg('enemy-dragon','/play/art/enemy-dragon.svg',{width:600,height:340});
   }
   mv(action,value){
@@ -314,7 +314,9 @@ class DungeonScene extends Phaser.Scene{
     const top=fl?fl.y:GY;if(s.y>=top){s.y=top;s.vy=0;}
     this.meSprite.setPosition(s.x,s.y-(this.meFoot||0));this.registry.set('side',s);if(this.wave)this.tickWave();
     const up=s.y<GY-20&&s.vy===0,txt=up?'On the ledge: you dodge single hits (if your partner stays down),\nbut hit weaker and cannot disarm.':'Jump onto a ledge to dodge single hits — but your partner must stay on the ground.';
-    if(this.hint&&this.hint.text!==txt)this.hint.setText(txt);
+    if(this.hint){ // it makes way for the task: a phone shows both in its own text line, and a wide screen has them one below the other
+      const busy=!!this.live?.task?.text,show=!Handheld.covering()&&(up||!busy);
+      if(this.hint.text!==txt)this.hint.setText(txt);this.hint.setVisible(show).setY(busy?206:150);}
   }
   async leave(destination='town',rewardId){
     if(this.leaving)return;
@@ -432,7 +434,8 @@ class DungeonScene extends Phaser.Scene{
       (party.rewards||[]).forEach((r,i)=>this.add.text(W/2,250+i*70,`${r.name}: +${r.xp} XP, +${r.coins} coins${r.convertedCoins?'\nBag full · sold loot for '+r.convertedCoins+' coins':r.item?'\nFound '+r.item.name:''}`,{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3',align:'center',stroke:'#000',strokeThickness:4}).setOrigin(.5,0));
       if(party.dungeon&&party.dungeon.vault)this.add.text(W/2,420,'Vault bonus applied',{fontFamily:'Georgia',fontSize:'18px',color:'#e8c24a'}).setOrigin(.5);
     }else{FX.sfx('defeat');this.add.text(W/2,250,'No clear rewards. Rest and try again.',{fontFamily:'Georgia',fontSize:'20px',color:'#f3e6d3'}).setOrigin(.5);}
-    $('panel').innerHTML='<div><button id="d-leave">Return to town →</button></div>';$('d-leave').onclick=()=>this.leave();
+    const got=r=>r.name+': +'+r.xp+' XP, +'+r.coins+' coins'+(r.convertedCoins?', and '+r.convertedCoins+' for loot that did not fit':r.item?', '+r.item.name:'');
+    $('panel').innerHTML='<div><h2>'+(win?'Victory!':party.state==='ABANDONED'?'The party disbanded':'Defeated')+'</h2>'+(win?(party.rewards||[]).map(r=>'<p>'+esc(got(r))+'</p>').join(''):'<p>No clear rewards. Rest and try again.</p>')+'<button id="d-leave">Return to town →</button></div>';$('d-leave').onclick=()=>this.leave();
     if(win){
       this.showRewardComparison(party);
       if(party.enemy?.name==='Rootbound Warden')this.offerGuildTrophy('warden_trophy','Warden antlers');

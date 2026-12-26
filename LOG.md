@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Every co-op dungeon room checked on a phone
+- **By:** Claude Code
+- What to do now (dodge, disarm, the boss's task) shows in the phone's own readable text line instead of tiny, overlapping
+  words in the picture. Each room's own button (Disarm, Sever the roots) comes first, not off the edge of the screen.
+- The end screen lists the rewards. On shorter upright phones the move pad no longer runs into the buttons below it.
+- The Rootbound Warden (stone golem) and the Mistbinder (dark cultist) use painted stand-ins instead of old drawings.
+- **Checked:** full tests; all four dungeons played by two scripted heroes, one phone upright and one sideways, with health
+  topped up and foes weakened. The Lantern Crypt run stopped at the rescue screen, so its victory was not seen. Not hand-played.
+
 ## 2026-12-26 · New heroes reach the map sooner, and in the right town
 - **By:** Claude Code
 - **Bug fixed, never live:** since the Wilds groundwork (4eebc87), Nine Peaks heroes started at Cindergard's gate instead of

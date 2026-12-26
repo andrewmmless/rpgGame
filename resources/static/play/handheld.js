@@ -137,9 +137,10 @@ const Handheld={
       return;
     }
     this.status(play.querySelector('.stat'));
-    this.fill(play.querySelector('.techs'),fight?u.hud.techs().map(t=>({label:t.base+(t.cd?' '+Math.ceil(t.cd)+'s':''),off:!!t.e.disabled,go:()=>u.choose(t.i)})):[]);
-    const hint=fight?'':u.registry.get('hint')||'',line=play.querySelector('.hint'),text=hint?'▶ '+hint:(!fight&&u.body)||'';
-    if(line.textContent!==text)line.textContent=text;
+    // a room's own job (disarm, sever) goes first: at the end of the row it would be off the screen
+    this.fill(play.querySelector('.techs'),fight?u.hud.techs().sort((a,b)=>(b.e.el.id==='c-obj')-(a.e.el.id==='c-obj')).map(t=>({label:t.base+(t.cd?' '+Math.ceil(t.cd)+'s':''),off:!!t.e.disabled,go:()=>u.choose(t.i)})):[]);
+    const hint=fight?'':u.registry.get('hint')||'',line=play.querySelector('.hint'),text=hint?'▶ '+hint:fight?this.world()?.live?.deckLine?.()||'':u.body||'';
+    line.classList.toggle('now',fight);if(line.textContent!==text)line.textContent=text;
     const sc=this.world();
     play.querySelector('.map').hidden=sc.sys.settings.key!=='map';
     for(const [k,show] of [['.a',!fight],['.strike',fight],['.dodge',fight],['.charge',fight&&typeof LiveFight!=='undefined'&&sc.live instanceof LiveFight]])play.querySelector(k).hidden=!show;

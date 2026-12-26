@@ -146,7 +146,8 @@ const ENEMY_ART=[[/^Wooden Post/,'bldg-training-post'],[/^Sparring Partner/,'ene
   // Wilds stand-ins
   [/Old Mossback/i,'enemy-mountain-bear'],[/Pale Stag/i,'enemy-demon-tiger'],[/Thorn Sprite/i,'enemy-fox-spirit'],[/Poacher|Trapper|Raider Chief|Garrick|Warden Ulf|Drumcaller/i,'enemy-bandit'],[/Plains Raider/i,'enemy-black-wind-bandit'],
   [/Stormhawk/i,'enemy-thunder-hawk'],[/Grass Viper/i,'enemy-jade-serpent'],[/Thunder Elk/i,'boss-thunder-roc'],[/White Lynx/i,'enemy-demon-tiger'],[/Rootwyrm/i,'boss-old-jade-carp'],
-  [/Moose|Rime Bear/i,'enemy-mountain-bear'],[/Ice Wisp/i,'enemy-cloud-spirit'],[/Treant|Root Horror/i,'enemy-stone-golem'],[/Spore|Mother of Spores/i,'enemy-venom-moths'],[/Rot Hound/i,'enemy-mountain-wolf'],[/Rot Shaman/i,'enemy-dark-cultist'],
+  [/Moose|Rime Bear/i,'enemy-mountain-bear'],[/Ice Wisp/i,'enemy-cloud-spirit'],[/Treant|Root Horror|Rootbound Warden/i,'enemy-stone-golem'],[/Spore|Mother of Spores/i,'enemy-venom-moths'],[/Rot Hound/i,'enemy-mountain-wolf'],[/Rot Shaman/i,'enemy-dark-cultist'],
+  [/Mistbinder/i,'enemy-dark-cultist'],
   [/Cave Salamander/i,'boss-cave-salamander'],
   [/Admiral Mok/i,'boss-admiral-mok'],[/Cliff Ape Matriarch/i,'boss-cliff-ape-matriarch'],[/Marsh Toad Elder/i,'boss-marsh-toad-elder'],[/Sword Puppet General/i,'boss-sword-puppet-general'],[/Fallen Abbot/i,'boss-fallen-abbot'],
   [/Ashen Moon Envoy/i,'boss-ashen-moon-envoy'],[/Ashen Moon Sovereign/i,'boss-ashen-moon-sovereign'],[/Thunder Roc/i,'boss-thunder-roc'],[/Celestial Guardian/i,'boss-celestial-guardian'],[/Old Jade Carp/i,'boss-old-jade-carp'],[/Stone Arhat/i,'boss-stone-arhat'],[/Mirror Self/i,'boss-mirror-self'],

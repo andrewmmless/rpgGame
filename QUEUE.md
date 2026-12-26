@@ -140,7 +140,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Phone screen sweep, left to open
-Later co-op dungeon rooms; selling five materials and waystation Rescue/Scout (not yet seen in a browser). Academy still
+The Rootbound Warden needs its own picture (a stone golem stands in); selling five materials and waystation Rescue/Scout (not yet seen in a browser). Academy still
 open: the city outside the hall (art), and a market between players (rules against abuse first).
 
 ## Waiting on Andrew
