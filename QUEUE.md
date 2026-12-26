@@ -115,6 +115,8 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - **Top art tier comes fast** (found 2026-12-25): a Nine Peaks hero reaches Supreme after about 60 uses, within one walk of
   the roads. Slowing it would lower some saved heroes' tiers, so it waits for Andrew. Suggested: keep earned tiers and make
   only new stars cost twice as much.
+- **Pets need art** (found 2026-12-26): the dog and cat pictures have scenery baked in, so they can't follow the hero.
+  Ask ChatGPT for both on a see-through background, walking and sitting, four frames each.
 - **Two bridge pictures have nowhere to go** (`bridge-wood-plank-v2`, `bridge-stone-long-v2`): no walk-in town or road has a
   river yet. They go in with the rivers in `docs/KINGDOM_MAP.md`.
 

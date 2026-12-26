@@ -508,8 +508,15 @@ const SCREENS={
     const have=K.recipes.filter(r=>r.dishes>0);
     (game.bonds||[]).forEach((bd,j)=>{const hearts='♥'.repeat(bd.hearts)+'♡'.repeat(5-bd.hearts),dish=have.find(r=>r.id===bd.favourite)||have[0];
       h+=BTN('b'+j,'Share with '+bd.name+' '+hearts,{dis:!town||bd.hearts>=5||!dish,desc:bd.name+', '+bd.role+'. Loves '+bd.favouriteName+' (two points; any dish is one). '+(bd.kind?'Kindness: '+bd.perk:'At three hearts: '+bd.perk)+(dish?' Gives: '+dish.name+'.':' Cook a dish to share.')});
-      if(dish)binds.push(['b'+j,()=>sact(scene,'gift',bd.id+':'+dish.id,()=>(game.log||[]).slice(-1)[0]||'Given.')]);});
+      if(dish)binds.push(['b'+j,()=>sact(scene,'gift',bd.id+':'+dish.id,()=>(game.log||[]).slice(-1)[0]||'Given.')]);
+      if((bd.told||[]).length){h+=BTN('t'+j,'What '+bd.name+' has told you · '+bd.told.length+'/5',{desc:'Read it again.'});binds.push(['t'+j,()=>showScreen(scene,'tales',bd.id)]);}});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
+  },
+  /** A townsperson's words so far: more come as you grow close. */
+  tales(scene,id){
+    const bd=(game.bonds||[]).find(x=>x.id===id)||{told:[]};
+    const h='<h2>'+esc(bd.name||'')+'</h2>'+bd.told.map(l=>'<p>'+esc(l)+'</p>').join('')+(bd.told.length<5?'<p><small>There is more, when you know each other better.</small></p>':'');
+    return {html:h+BTN('t-back','‹ Back'),binds:[['t-back',()=>showScreen(scene,'kitchen')]]};
   },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];

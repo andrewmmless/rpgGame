@@ -1111,6 +1111,14 @@
         "world"
       ],
       "text": "Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen."
+    },
+    {
+      "title": "Townsfolk tell you their stories",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again."
     }
   ],
   "next": [

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Townsfolk stories
+- **By:** Claude Code
+- Each of the six townsfolk tells a two-part story at two and four hearts (`Bonds`), and the kitchen screen can replay
+  everything they have said. First part of `docs/NEW_AREAS.md` 68; nothing changes in the town yet.
+- **Checked:** `BondTalesTest`, `BondsTest`. Not seen in a browser.
+
 ## 2026-12-26 · Bigger bags, sell plain gear
 - **By:** Claude Code
 - `src/Bags.java`: bag sizes 30/40/50 (400 and 1500 coins), kept in `claimed`, so no save format change. Nothing carried is

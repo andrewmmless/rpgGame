@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 168,
+    "commits": 170,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 13894,
-    "testLines": 3441,
+    "linesOfCode": 13926,
+    "testLines": 3455,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Townsfolk tell you their stories",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2018,6 +2026,16 @@
       "hash": "0a0c485",
       "date": "2026-12-26",
       "subject": "Bigger bags to buy, and sell plain gear in one go"
+    },
+    {
+      "hash": "3ffc8b6",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "d7c2daf",
+      "date": "2026-12-26",
+      "subject": "Co-op reward only says it sold the piece when the bag is really full"
     }
   ]
 }

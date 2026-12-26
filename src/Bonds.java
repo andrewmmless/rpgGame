@@ -22,6 +22,28 @@ public enum Bonds {
         "SHOP:peaks",new String[]{"Merchant Dal counts the peppers with a merchant’s eye. ‘Well spiced. You could sell these.’","‘For you, a disciple’s price. Do not tell the outer court.’","Dal slides a lacquered abacus bead across the counter. ‘It never added a false sum. Carry it and you will not either.’"},
         "FRIEND:peaks",new String[]{"Senior Sister Yeon sips and looks away. ‘…It is acceptable. Do not look so pleased.’","‘I will put in a word with the pill hall. Do not get lost in the Bamboo Sea; I will not come looking.’","Yeon ties a faded sword tassel to your belt. ‘My first. It saw me through my first trial. It will see you through yours. Probably.’"});
 
+    /** Their own story, told in two parts at two and four hearts. */
+    private static final Map<String,String[]> TALES=Map.of(
+        "INN:cind",new String[]{"‘My boy marched with the gate company. I still set his place some nights. Daft, isn’t it?’",
+            "‘I took his bowl down. Not to forget him. So somebody hungry could use it. That was you, you know.’"},
+        "SHOP:cind",new String[]{"‘See this burn? First blade I ever made for a soldier. It broke. He didn’t come to complain.’",
+            "‘I test every edge twice now. You’re the first I’ve told why. Don’t make me regret it.’"},
+        "FRIEND:cind",new String[]{"‘My teacher could name any leaf by smell. Near the end she couldn’t name me.’",
+            "‘I’ve been writing it all down, every leaf. If I forget one day, someone can read it back to me.’"},
+        "INN:peaks",new String[]{"‘I climbed the stair once, when my legs were young. The elders said my root was too thin.’",
+            "‘So I feed the ones who climb. Half the masters on that peak have eaten at this table. I count them as mine.’"},
+        "SHOP:peaks",new String[]{"‘My father sold one bad pill recipe and lost our name in three valleys.’",
+            "‘I open every jar before I sell it. A merchant’s name is his root. I mean to leave my daughter a sound one.’"},
+        "FRIEND:peaks",new String[]{"‘I failed my first trial. Twice. Nobody at the sect speaks of it, because I asked them not to.’",
+            "‘If your wall does not break today, sit beside me. Sitting is also practice.’"});
+    /** Everything they have told you so far, in order. */
+    static List<String> told(Set<String> flags,Bonds b){
+        int h=hearts(flags,b);String key=b.name()+(peaks(flags)?":peaks":":cind");List<String> out=new ArrayList<>();
+        String[] l=LINES.get(key),t=TALES.get(key);
+        if(h>=1)out.add(l[0]);if(h>=2)out.add(t[0]);if(h>=KIND_HEARTS)out.add(l[1]);if(h>=4)out.add(t[1]);if(h>=5)out.add(l[2]);
+        return out;
+    }
+
     static boolean peaks(Set<String> flags){return Kingdoms.from(flags,"ninepeaks");}
     String name(Set<String> flags){return peaks(flags)?peaksName:cindName;}
     String role(Set<String> flags){return peaks(flags)?peaksRole:cindRole;}
@@ -42,6 +64,9 @@ public enum Bonds {
         if(after>before){out.append(" ♥ ").append(after).append("/5.");
             String[] lines=LINES.get(b.name()+(peaks(flags)?":peaks":":cind"));
             if(after==1)out.append(" ").append(lines[0]);
+            String[] tale=TALES.get(b.name()+(peaks(flags)?":peaks":":cind"));
+            if(before<2&&after>=2)out.append(" ").append(tale[0]);
+            if(before<4&&after>=4)out.append(" ").append(tale[1]);
             if(after==KIND_HEARTS)out.append(" ").append(lines[1]).append(" (").append(b.perk).append(")");
             if(after==5&&flags.add("bond:keepsake:"+b.name())){out.append(" ").append(lines[2]).append(" (+").append(KEEPSAKE_COINS).append(" coins)");p.addCoins(KEEPSAKE_COINS);}}
         return out.toString();
@@ -52,7 +77,7 @@ public enum Bonds {
 
     static List<Map<String,Object>> view(Set<String> flags){
         List<Map<String,Object>> out=new ArrayList<>();
-        for(Bonds b:values())out.add(Map.of("id",b.name(),"name",b.name(flags),"role",b.role(flags),"hearts",hearts(flags,b),"points",points(flags,b),"favourite",b.favourite.name(),"favouriteName",b.favourite.name(flags),"perk",b.perk,"kind",kind(flags,b)));
+        for(Bonds b:values())out.add(Map.of("id",b.name(),"name",b.name(flags),"role",b.role(flags),"hearts",hearts(flags,b),"points",points(flags,b),"favourite",b.favourite.name(),"favouriteName",b.favourite.name(flags),"perk",b.perk,"kind",kind(flags,b),"told",told(flags,b)));
         return out;
     }
 }
