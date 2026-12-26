@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 95,
+    "commits": 99,
     "activeDays": 2,
     "firstCommit": "2026-12-25",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14323,
+    "linesOfCode": 14331,
     "testLines": 3799,
     "regions": 4,
     "routes": 12,
@@ -628,12 +628,21 @@
       "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
     },
     {
-      "title": "Squires and disciples of your own",
-      "commit": "2b215c6",
+      "title": "Co-op ultimates wind up",
+      "commit": "ebb1aad",
       "tags": [
-        "world"
+        "combat",
+        "coop"
       ],
-      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn."
+      "text": "In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone."
+    },
+    {
+      "title": "Descriptions on phones",
+      "commit": "710c5da",
+      "tags": [
+        "phone"
+      ],
+      "text": "Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1198,6 +1207,15 @@
       "date": "2026-12-26"
     },
     {
+      "title": "Squires and disciples of your own",
+      "commit": "2b215c6",
+      "tags": [
+        "world"
+      ],
+      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.",
+      "date": "2026-12-26"
+    },
+    {
       "title": "The Academy opens",
       "commit": "29004a0",
       "tags": [
@@ -1679,9 +1697,24 @@
       "subject": "Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p"
     },
     {
+      "hash": "2b215c6",
+      "date": "2026-12-26",
+      "subject": "Squires and disciples who bring back materials"
+    },
+    {
+      "hash": "4143fee",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
       "hash": "42e1ee7",
       "date": "2026-12-26",
       "subject": "The Academy opens: its Teachers' Court teaches one technique from the other homeland"
+    },
+    {
+      "hash": "d8d092a",
+      "date": "2026-12-26",
+      "subject": "Group the pastimes in the menu; say why followers are locked"
     },
     {
       "hash": "29004a0",
@@ -1692,6 +1725,11 @@
       "hash": "1b605b9",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "3453353",
+      "date": "2026-12-26",
+      "subject": "Merge the builder's followers and Pastimes menu into the Academy"
     }
   ]
 }

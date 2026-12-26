@@ -10,6 +10,17 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - **Checked:** `AcademyTest`, `PartyBoardTest`, `ControllersImportedTest`; two emulated phones learned a technique, pinned a
   party and joined it. Not yet: the walk-in city (needs art), Training Yard, Library, Market.
 
+## 2026-12-26 · Button descriptions on phones
+- **By:** Claude Code
+- Found while opening all 30 menus on an emulated phone: descriptions were never shown there. `handheld.js` now has a
+  "Details" button that lays each description under its button. Everything else fit, upright and sideways.
+- **Checked:** Deeds and Village works seen with Details on, upright. Not on a real phone.
+
+## 2026-12-26 · Co-op ultimates wind up
+- **By:** Claude Code
+- An ultimate in a two-player dungeon shows the same ring and marked ground as a solo fight before it lands.
+- **Checked:** `node --check`, co-op tests. Not watched in a two-player browser session.
+
 ## 2026-12-26 · Squires and disciples
 - **By:** Claude Code
 - `Crew`: one follower per gathering craft (200/400/600 coins, level 5), a material each every third won fight, finer at
@@ -34,7 +45,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - Render's logs showed 61-65 s from process start to ready, on a free plan that sleeps when idle. The Docker image now
   unpacks the jar, records its classes at build time (`app.jsa`) and runs with `-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`.
 - **Checked:** in a container limited to 0.15 CPU: 57 s before, 16 s after. Register, sign-in, new hero and load worked
-  against H2 and Postgres. Live timing is not measured yet.
+  against H2 and Postgres. Live (Render logs): 65 s before, 22 s after.
 
 ## 2026-12-26 · Townsfolk stories
 - **By:** Claude Code

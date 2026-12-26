@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 95
+- commits: 99
 - activeDays: 2
 - firstCommit: 2026-12-25
 - lastCommit: 2026-12-26
-- linesOfCode: 14323
+- linesOfCode: 14331
 - testLines: 3799
 - regions: 4
 - routes: 12
@@ -90,7 +90,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Heaven's Ladder. Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen.
 - ****: Read your foe. Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.
 - ****: What's worth doing. The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander.
-- ****: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
+- ****: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
+- ****: Descriptions on phones. Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -152,6 +153,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Much shorter wait after a break. The server starts about three times faster, so the first visit after nobody has played for a while waits far less.
 - **2026-12-26**: A dog or cat at your heel. Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.
 - **2026-12-26**: Six hidden places. Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.
+- **2026-12-26**: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
 - **2026-12-26**: The Academy opens. Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom.
 
 ## Up next
@@ -166,9 +168,13 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `3453353` 2026-12-26 Merge the builder's followers and Pastimes menu into the Academy
 - `1b605b9` 2026-12-26 History: hash [skip render]
 - `29004a0` 2026-12-26 The Academy: the Party Board, plus its log and history entries
+- `d8d092a` 2026-12-26 Group the pastimes in the menu; say why followers are locked
 - `42e1ee7` 2026-12-26 The Academy opens: its Teachers' Court teaches one technique from the other homeland
+- `4143fee` 2026-12-26 History: hash [skip render]
+- `2b215c6` 2026-12-26 Squires and disciples who bring back materials
 - `76cbcf6` 2026-12-26 Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p
 - `7d08698` 2026-12-26 History: hash [skip render]
 - `4522a4b` 2026-12-26 Six hidden places with a puzzle each, found by exploring
