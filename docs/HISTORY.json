@@ -8,13 +8,13 @@
     "Supabase (Postgres)",
     "Render"
   ],
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "stats": {
-    "commits": 154,
-    "activeDays": 5,
+    "commits": 156,
+    "activeDays": 6,
     "firstCommit": "2026-12-21",
-    "lastCommit": "2026-12-25",
-    "linesOfCode": 13708,
+    "lastCommit": "2026-12-26",
+    "linesOfCode": 13718,
     "testLines": 3362,
     "regions": 4,
     "routes": 12,
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Ultimates wind up",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Ultimate moves gather over a marked patch of ground before they land."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1901,6 +1909,16 @@
       "hash": "3470306",
       "date": "2026-12-25",
       "subject": "Nine Peaks arts keep their names and follow-ups in co-op"
+    },
+    {
+      "hash": "cd1e447",
+      "date": "2026-12-25",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "0329a7e",
+      "date": "2026-12-26",
+      "subject": "Queue: what went to the live game on 2026-12-26"
     }
   ]
 }

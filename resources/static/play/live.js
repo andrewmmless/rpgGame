@@ -204,9 +204,19 @@ class LiveFight{
     if(now<ready){if(ready-now<=380&&!this.buffered){this.buffered=true;this.s.time.delayedCall(ready-now+5,()=>{this.buffered=false;if(!this.over)this.tech(i);});}else FX.sfx('deny');return;}
     // close-range techniques step in first, like a strike
     if(TECH_MELEE.test(a.kind||'')&&!this.near()){this.stepIn(()=>this.tech(i));return;}
-    moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);
+    const show=()=>{moveFx(this.s,this.hero,this.foe,a.kind,a.role,a.name);FX.sfx('spell');this.artFx(a);};
+    // an ultimate gathers over a marked patch of ground first; the blow itself is sent at once, so nothing is slower
+    if(a.role==='ultimate'){this.ultCharge(a);this.s.time.delayedCall(320,()=>{if(this.foe&&this.foe.scene)show();});}else show();
     if(/River Cut$/.test(a.name))for(const ms of [130,260])this.s.time.delayedCall(ms,()=>{if(!this.over)moveFx(this.s,this.hero,this.foe,'slash','opener','');});
     this.lastAct=now;this.swingAt=now+700;this.send('ability:'+a.id);
+  }
+  ultCharge(a){
+    const col=MOVE_COL[a.kind]||0xffd24a,s=this.s,add=Phaser.BlendModes.ADD;
+    const zone=s.add.ellipse(this.foe.x,this.foe.y+46,200,56,col,.2).setStrokeStyle(3,col,.9).setDepth(4).setScale(.4);
+    s.tweens.add({targets:zone,scale:1,duration:300,ease:'Sine.easeOut'});s.tweens.add({targets:zone,alpha:0,delay:520,duration:220,onComplete:()=>zone.destroy()});
+    const ring=s.add.circle(this.hero.x,this.hero.y,90).setStrokeStyle(4,col,.9).setDepth(46).setBlendMode(add);
+    s.tweens.add({targets:ring,scale:.15,alpha:.2,duration:300,ease:'Sine.easeIn',onComplete:()=>ring.destroy()});
+    FX.sfx('spell');
   }
   // Class arts from Adept up: crossing arcs, a shockwave ring, chained lightning or a puff of smoke and needles.
   artFx(a){

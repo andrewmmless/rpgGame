@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Ultimate wind-up and marked zone
+- **By:** Claude Code
+- Solo fights: an ultimate shows a closing ring on the hero and a marked patch under the foe, then the move. The command is
+  sent at once, so timing and damage are unchanged.
+- **Checked:** the mark seen in a browser. Not seen with a real high-level hero; co-op has no wind-up.
+
 ## 2026-12-25 · Nine Peaks arts in co-op
 - **By:** Claude Code
 - Co-op buttons show the art and move names; a class art adds its tier's follow-up hits. Tier helpers (floating sword,

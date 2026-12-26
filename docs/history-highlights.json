@@ -1069,6 +1069,14 @@
         "combat"
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons."
+    },
+    {
+      "title": "Ultimates wind up",
+      "commit": "HEAD",
+      "tags": [
+        "combat"
+      ],
+      "text": "Ultimate moves gather over a marked patch of ground before they land."
     }
   ],
   "next": [
