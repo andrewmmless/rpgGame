@@ -3,8 +3,8 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"Build and plan for game development"** (Andrew, 2026-12-26; Claude, `claude/tender-dirac-ym8amr`; still being built by
-  this chat). Andrew: "when you get there you can build the wilds".
+- **"Build and plan for game development"** (Andrew, 2026-12-26; Claude, `claude/tender-dirac-ym8amr`). Everything that needs no
+  art, real phone or decision is built and live since 2026-12-26 15:19 UTC (bc18d24). Next: Andrew's answers, then art. Andrew: "when you get there you can build the wilds".
   Andrew, same chat: "Continuously build and be optimal and get everything done and run bug checks in code"; separate
   Sonnet agents do the test runs and bug checks while the main chat builds.
   - **Works:** kingdoms mostly as data; the bigger continent (1292 x 399); the Wilds hidden behind `/play/?wilds`: four
@@ -12,11 +12,11 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   - **The Wilds is built, waiting on art** (`docs/art-packs/PART-12.md` section D; point the stand-ins in `art.js`,
     `route.js`, `terrain.js` `PG.WILD`, `world-art.js` `SCENERY`, `wilds.js` at it). Unhide only when it looks right.
     Not seen on screen: a Great Hunt win.
-  - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
+  - (3) townsfolk, life and crafts, (4) combat, classes and balance, (5) map, Academy and small items: built.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
 - **A bigger continent** (Andrew, 2026-12-26). Ground, wayside spots and quick travel (map and waystones) are in. Left: a few
   more small sights in the emptiest stretches, best done with the new art.
-- **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
+- **Part 12 art, the rest** (started by Codex): terrain is live, not seen on a real phone. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.
 - **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
@@ -161,6 +161,8 @@ open: the city outside the hall (art), and a market between players (rules again
   The cloud browser can't measure it. If it stutters, look at `updateTownLife` and the number of pictures first. To undo, `git revert`
   `5c0227d` (the live version before it was `76766c0`).
 - **Co-op check** on real devices: one player leaves mid-fight.
+- **Decide:** show the Wilds now with borrowed art (recommended: no)? A market between players (recommended: not yet; needs
+  rules against abuse first)?
 - **Decide:** keep the name "The Nine Peaks"? Should the Gate Lands be the shared endgame?
 - **Names to approve** (`docs/NAMES_REWORK.md`): Hearthglen to Emberwick, Ashen Moon to Withered Moon, and enemy renames.
 - **Try one fight on a real phone** (boss bar, move pad, technique bar): the 2026-12-23 layout fixes were only checked in an
