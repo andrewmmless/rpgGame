@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 188,
+    "commits": 189,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Descriptions on phones",
-      "commit": "HEAD",
-      "tags": [
-        "phone"
-      ],
-      "text": "Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1229,6 +1221,15 @@
         "coop"
       ],
       "text": "In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Descriptions on phones",
+      "commit": "710c5da",
+      "tags": [
+        "phone"
+      ],
+      "text": "Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.",
       "date": "2026-12-26"
     }
   ],
@@ -2181,6 +2182,11 @@
       "hash": "f64b37d",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "710c5da",
+      "date": "2026-12-26",
+      "subject": "Show button descriptions on phones"
     }
   ]
 }
