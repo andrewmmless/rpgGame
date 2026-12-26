@@ -1194,6 +1194,16 @@
         "fix"
       ],
       "text": "Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate."
+    },
+    {
+      "title": "Co-op works with the phone held sideways",
+      "commit": "HEAD",
+      "tags": [
+        "mobile",
+        "co-op",
+        "fix"
+      ],
+      "text": "The dungeon lobby shows its Start button again, and every fight button fits on screen."
     }
   ],
   "next": [

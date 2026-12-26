@@ -101,10 +101,12 @@ const Handheld={
     const on=this.on(),d=this.deck,root=document.documentElement,was=root.classList.contains('handheld');
     // any full-screen overlay drawn by the game (help) needs the whole canvas
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
-    const sheet=!covered&&this.sideways()&&!!u&&(!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
+    // the co-op lobby and its end screens have buttons of their own, which the floating walk controls cannot show
+    const party=!!u&&!u.hud.techOn&&u.entries.length>0&&this.world()?.sys.settings.key==='dungeon';
+    const sheet=!covered&&this.sideways()&&!!u&&(party||!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
     const wide=!covered&&!sheet&&!!u&&this.overlay();
     // choosing a hero and watching the opening: the picture matters, so the sheet stands beside it instead of over it
-    const side=sheet&&(!!this.story()||u.scene.manager.getScenes(true).some(s=>s.sys.settings.key==='create'));
+    const side=sheet&&(party||!!this.story()||u.scene.manager.getScenes(true).some(s=>s.sys.settings.key==='create'));
     if(side!==root.classList.contains('deck-side')){root.classList.toggle('deck-side',side);setTimeout(()=>{const s=window.__wf.scale;s.getParentBounds();s.refresh();},0);}
     d.hidden=(!on||covered)&&!sheet&&!wide;root.classList.toggle('deck-wide',wide);root.classList.toggle('handheld',this.portrait());root.classList.toggle('deck-on',!d.hidden&&!sheet&&!wide);root.classList.toggle('deck-sheet',sheet);
     const map=u&&u.scene.manager.getScenes(true).find(s=>s.sys.settings.key==='map');

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Co-op on a sideways phone
+- **By:** Claude Code
+- The lobby, choice and end screens had no buttons (a host could not start). They now sit beside the picture.
+- Six fight buttons were cut off at both ends; they share the space now.
+- **Checked:** two emulated phones from hosting to the first fight and a knockdown. Later dungeon rooms not walked.
+
 ## 2026-12-26 · Phone, tablet and sign-in screen fixes
 - **By:** Claude Code
 - Every tap on a phone's HTML button also pressed whatever Phaser had drawn under it (`input.windowEvents` off now).
