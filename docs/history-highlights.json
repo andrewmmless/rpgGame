@@ -1089,7 +1089,7 @@
     },
     {
       "title": "Ability training and more, back on the game screen",
-      "commit": "HEAD",
+      "commit": "ff9632a",
       "tags": [
         "world",
         "combat"

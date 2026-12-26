@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 162,
+    "commits": 163,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,15 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Ability training and more, back on the game screen",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "combat"
-      ],
-      "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1147,6 +1138,16 @@
         "combat"
       ],
       "text": "Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Ability training and more, back on the game screen",
+      "commit": "ff9632a",
+      "tags": [
+        "world",
+        "combat"
+      ],
+      "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials.",
       "date": "2026-12-26"
     }
   ],
@@ -1969,6 +1970,11 @@
       "hash": "5324635",
       "date": "2026-12-26",
       "subject": "Queue: second batch for the live game on 2026-12-26"
+    },
+    {
+      "hash": "ff9632a",
+      "date": "2026-12-26",
+      "subject": "Ability training, catch-up XP, road choices and material sales on the game screen"
     }
   ]
 }
