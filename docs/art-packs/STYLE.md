@@ -57,7 +57,8 @@ Paths below are relative to [the art directory](../../resources/static/play/art/
 | Nine Peaks street | ninepeaks/bldg-herb-shop.png | Visible roof plane and right wall, dark eaves, separate slate highlights, stepped stone base |
 | Nine Peaks room | ninepeaks/int-peaks-herbshop.png | Hanging stock, lateral sunlight, quiet floor around the entrance |
 | Cindergard | ninepeaks/bldg-cind-lodge.png and ninepeaks/int-cind-lodge.png | Pale masonry, strong blue cloth, warm firelight, carved oak |
-| Hero identity | ninepeaks/hero-saber.png | Hair knot, red ties, robe layers and weapon silhouette |
+| New swordsman identity | `docs/art-packs/references/hero-saber-official.png` (repository path, not art-directory relative) | Andrew's exact approved outlined-pixel reference: match costume, face, hair, one red accent and saber in every new frame |
+| Existing hero identity (before animation test) | ninepeaks/hero-saber.png | Hair knot, red ties, robe layers and weapon silhouette |
 | Mounted motion | anim/hero-priest-ride-gallop4.png | Four equal cells, rightward travel, horse and rider moving together |
 | Map symbols | ui/ui-town-icons-peaks.png | Shape, spacing and contrast at small size |
 

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Official swordsman reference and opt-in game preview
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Saved Andrew's exact confirmed 1024 × 1536 PNG in `docs/art-packs/references/hero-saber-official.png`, with identical runtime copy in `resources/static/play/art/reference/hero-saber-official.png`. `/play/index.html?hero-preview=saber` opts the local Nine Peaks swordsman's standing pose into the new art; the old animations, other classes, and default play are unchanged. Updated style and animation brief reference paths.
+- **Checked:** exact PNG Git blob hash matches the download; `node --check` on art.js, `scripts/version_scripts.py` on staged script/index, and `tests/hero_reference_preview_test.cjs` pass (default, opt-in idle/side stance and scale, old attack, other classes/homeland, other player, missing image fallback). Local game server did not become reachable; actual browser and phone view remain unchecked. No Render deploy.
+- **Next:** generate or save the missing walk/attack originals; run the real game-size phone comparison in portrait and landscape before any further art.
+
 ## 2026-12-26 · One-command art startup
 - **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
 - Added the `Wayfarer art` startup command to `AGENTS.md`; queue and animation brief now direct the AI to generate missing sheets itself, save originals, skip existing test sheets, and validate them at phone size before further art.

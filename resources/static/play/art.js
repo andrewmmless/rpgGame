@@ -2,6 +2,10 @@
 // Images load lazily: a scene asks for what it shows, and anything missing falls back to the old tile art.
 // Part of the 2D client: plain scripts loaded in order by index.html, sharing globals.
 
+// Opt-in, local-only standing reference; existing gameplay textures are never replaced.
+const SABER_REFERENCE_PREVIEW=new URLSearchParams(location.search).get('hero-preview')==='saber';
+const SABER_REFERENCE_ART='hero-saber-official-reference';
+if(SABER_REFERENCE_PREVIEW)ART_FILES[SABER_REFERENCE_ART]={src:'/play/art/reference/hero-saber-official.png?v=0a843e576e',w:1024,h:1536};
 const artKey=n=>'art:'+n;
 const artOk=n=>!!(typeof ART_FILES!=='undefined'&&ART_FILES[n]);
 const artReady=(scene,n)=>artOk(n)&&scene.textures.exists(artKey(n));
@@ -72,10 +76,12 @@ function heroArtName(type,walk,home){
   return 'hero-'+b+(walk?'-walk':'');
 }
 const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4',cast:'hero-'+b+'-cast4',heavy:'hero-'+b+'-heavy4',ult:'hero-'+b+'-ult6'};};
+// Never apply the local preview to an explicitly named other player's homeland.
+const heroReferenceName=(type,home)=>SABER_REFERENCE_PREVIEW&&!home&&heroArtName(type,false,home)==='hero-saber'?SABER_REFERENCE_ART:null;
 /* home: another player's homeland; without it the hero is drawn in yours. */
-const heroArtAll=(type,home)=>[heroArtName(type,false,home),heroArtName(type,true,home),...Object.values(heroAnim(type,home))];
+const heroArtAll=(type,home)=>[heroArtName(type,false,home),heroArtName(type,true,home),...Object.values(heroAnim(type,home)),heroReferenceName(type,home)].filter(Boolean);
 /* What a scene needs before it can show the hero: standing, walking, striking, dodging and getting hit. The big cast, heavy and ultimate strips load after the scene starts. */
-const heroArtCore=type=>{const A=heroAnim(type);return [heroArtName(type),heroArtName(type,true),A.walk,A.attack,A.dodge,A.hurt];};
+const heroArtCore=type=>{const A=heroAnim(type);return [heroArtName(type),heroArtName(type,true),A.walk,A.attack,A.dodge,A.hurt,heroReferenceName(type)].filter(Boolean);};
 /* Call in preload: these load in the background once the scene is up (effects, big strips), so they never delay the first frame. Code that uses them already checks artReady. */
 function artLater(scene,names){const want=[].concat(names).filter(n=>n&&artOk(n));if(!want.length)return;scene.events.once('create',()=>scene.time.delayedCall(50,()=>artLoad(scene,want)));}
 // Show one picture (or one frame of a strip) with the feet on the same spot. h: body height on screen; foot: feet below y.
@@ -90,14 +96,15 @@ function artPose(img,n,frame,h,foot){
 const HERO_PLAY={cast:[[0,80],[1,90],[2,120],[3,100]],heavy:[[0,110],[1,100],[2,140],[3,120]],ult:[[0,110],[1,110],[2,120],[3,130],[4,150],[5,110]],attack:[[0,70],[1,70],[2,110],[3,90]],dodge:[[0,70],[1,80],[2,80],[3,90]],hurt:[[0,110],[1,150]],death:[[0,140],[1,160],[2,220],[3,0]]};
 function heroArt(scene,x,y,size,type,feet,home){
   /* feet: 0 puts the feet at y (default: y is half a size above the feet) */
-  const idle=heroArtName(type,false,home),walk=heroArtName(type,true,home),A=heroAnim(type,home),h=size*1.6,foot=feet===undefined?size/2:feet;
+  const reference=heroReferenceName(type,home),preview=reference&&artReady(scene,reference);
+  const idle=preview?reference:heroArtName(type,false,home),walk=heroArtName(type,true,home),A=heroAnim(type,home),h=size*1.6,foot=feet===undefined?size/2:feet;
   if(!artReady(scene,idle))return null;
   const img=scene.add.image(x,y,artKey(idle));artPose(img,idle,0,h,foot);
   const has=k=>artReady(scene,A[k]);
   const flip=Phaser.GameObjects.Image.prototype.setFlipX;
   img.setFlipX=function(v){flip.call(this,v);if(this.artCx!==undefined)this.setOrigin(v?1-this.artCx:this.artCx,this.originY);return this;};
   img.artH=h;img.artIdle=idle;img.artWalk=artReady(scene,walk)?walk:null;img.stance='front';
-  img.rest=()=>{if(img.stance==='side'&&has('walk'))artPose(img,A.walk,1,h,foot);else artPose(img,img.artIdle,0,h,foot);img.setAngle(0);};
+  img.rest=()=>{if(!preview&&img.stance==='side'&&has('walk'))artPose(img,A.walk,1,h,foot);else artPose(img,img.artIdle,0,h,foot);img.setAngle(0);};
   img.play=(k,done)=>{
     const key=k==='death'?'hurt':k,steps=HERO_PLAY[k];if(!has(key)||!steps){done&&done();return;}
     img.playing=k;let i=0;

@@ -1,6 +1,6 @@
 # Outlined-pixel hero animation test
 
-**Reference:** `references/hero-saber-official.png` (Andrew's selected original character; save the exact reference before generating). Keep the current in-game assets unchanged. Save the returned original sheets as `references/hero-saber-walk4-test.png` and `references/hero-saber-attack4-test.png`. These are test sources, not live asset replacements.
+**Reference:** `references/hero-saber-official.png` (Andrew's confirmed original PNG, 1024 × 1536; SHA-256 `abdfa8ded7f221d94784164e251a7e7c6c866b4c39c1a7144f706a2ad120f669`). The identical runtime copy is at `resources/static/play/art/reference/hero-saber-official.png`. Use `/play/index.html?hero-preview=saber` on the art-test branch to preview the local Nine Peaks swordsman's standing pose at actual game size. Normal gameplay is unchanged; existing animation strips still play during movement or attacks. Keep the current in-game assets unchanged. Save the returned original sheets as `references/hero-saber-walk4-test.png` and `references/hero-saber-attack4-test.png`. These are test sources, not live asset replacements.
 
 Use the following prompt directly in the image-generation tool with the official reference attached when Andrew says "Wayfarer art" (see `AGENTS.md`). No separate art chat or manual prompt copy is required. Generate one missing sheet at a time, save each original immediately, and resume on "next". If Andrew supplies a sheet instead, save it and skip generation.
 
