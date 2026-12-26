@@ -24,8 +24,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
   Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
 
-**Waiting on Andrew (art):** the outlined pixel hero's 4-frame walk and 4-frame attack from ChatGPT, to test at real size
-(direction in `DECISIONS.md`).
+**Waiting on Andrew (art):** see the outlined-pixel hero animation test below; the style choice is settled.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -80,7 +79,7 @@ the designs until the night of 2026-12-26, so everything that needs no new art c
 5. **Cindergard catch-up** (tasks 19 to 23): the four class mechanics and growing class arts.
 6. **Crafts** (Overgeared style, true to each homeland), then **life:** fishing, rare gathering, cooking discoveries.
 7. **Class rhythms, three weapon types, foe families** (end of `docs/COMBAT.md`), boss phases, co-op; balance pass.
-8. **Art from Andrew as it arrives:** style test first, then Part 12 F and I, then Part 13. Wilds art (12 D) last.
+8. **Art from Andrew as it arrives:** outlined-pixel hero phone animation test first, then Part 12 F and I (with A), then Part 13. Wilds art (12 D) last.
 9. **People, places, small life things:** routines, stories without errands, property, storage, bags, decorating.
 10. **Replayable fights and more to own:** Second Circuit, Tower twists (boon choice done), named treasures, secret realms, pets, sect,
     festivals, board game (done: Watchfires), seasons. (Also done: pets with stand-in art, six hidden places as the first secret realms, squires and disciples, the Academy's Teachers' Court and Party Board; these last two wait for the next push to `rework`.)
@@ -142,15 +141,12 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Art style test first** (ChatGPT, from about 6 pm on 2026-12-26). Claude recommends switching to clean hand-painted 2D
-  with thin ink outlines if the test holds up: one hero with walk and attack frames, one enemy, one backdrop. Switch if the
-  hero stays the same across frames and Andrew likes it more; then rewrite `docs/art-packs/STYLE.md` and redo the art.
-  Otherwise keep pixel art and run Part 12 F, I, A, D. No Wilds art before this is decided. Not Pokemon style.
+- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Waiting for Andrew to supply the chosen hero's four-frame walk and four-frame attack generated from the reference. Test both at real gameplay size on a phone before any more art. Keep existing assets. Not Pokémon style. After passing, run Part 12 F, I, A, and D in the established order (Wilds last).
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
   section 11 of `docs/NEW_AREAS.md`.
-- **Wilds art:** run Part 12 section D in ChatGPT (Andrew: can from about 6 pm on 2026-12-26). Needed from task 44 only.
+- **Wilds art:** after the phone animation test passes, run Part 12 section D in ChatGPT (Andrew: can from about 6 pm on 2026-12-26). Needed from task 44 only.
 - **Handheld mode:** play it upright on your phone and say what feels too small or in the way (sent live 2026-12-25).
 - **Look at the live site on your phone** (sent 2026-12-25): green theme, brighter towns, and the co-op return to town.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).

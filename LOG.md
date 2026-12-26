@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Outlined pixel art direction
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Updated `docs/art-packs/STYLE.md`, the copied blocks in Parts 11 and 12, and Part 13's settled direction. Reconciled older decision and queue notes. Retained existing art, formats, palettes and generation/export rules.
+- **Checked:** the copied style blocks match exactly; no game or asset changes. The reference-based walk/attack prompt is supplied to Andrew. Phone-size animation validation is pending the returned frames; no deployment.
+
 ## 2026-12-26 · Equipment and guild room on phones
 - **By:** Claude Code
 - Neither screen was in the phone layout: tiny painted page, no real buttons. Both use it now; on a phone Equipment lists

@@ -10,8 +10,8 @@ Lasting choices and why, newest first.
   pieces go live as they arrive, most-seen first, one screen or area at a time.
 - **2026-12-25: A sandbox life sim, not a quest list.** Andrew hates quests and likes sandboxes, but needs enough direction
   to know what to do. New content is things to do at will (outside fighting too) with a light guide, not side-quest chains or grind.
-- **2026-12-25: Art style is under test** (not decided). Claude recommends clean hand-painted 2D if a one-hero test holds
-  up; pixel art stays until then. See `QUEUE.md`.
+- **2026-12-25: Art style comparison** (settled 2026-12-26). Clean hand-painted 2D was compared with outlined pixel art;
+  Andrew chose outlined pixel art. See the 2026-12-26 art direction decision below; only the phone-size animation test remains.
 - **2026-12-25: Non-stop, no-asking work only when Andrew says so in that chat.** While it is on, keep working and push without
   asking, and plans waiting only for an OK are approved.
   Anything that could lose saves, change the database, break login or delete data still waits for him.
