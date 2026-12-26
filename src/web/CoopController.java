@@ -67,7 +67,7 @@ public class CoopController {
             if(won&&social.infirmary(party)){Player healed=member.player();healed.heal(Math.max(1,healed.getMaxHealth()*15/100));member.store(healed);party.say("The guild infirmary tends "+healed.getName()+" after victory.");}
             game.returnFromCoop(party.homeHealth(member),member.restoredResource(),used,party.xpReward(),party.coinReward(),reward,won);
             int bonus=won&&route!=null?game.completeCoopStory(route.index()):0;
-            if(won)party.rewards.add(new CoopDungeon.Reward(member.original.player().name(),party.xpReward()+bonus,party.coinReward(),reward,stored.inventory().size()>=30?reward.value():0));
+            if(won)party.rewards.add(new CoopDungeon.Reward(member.original.player().name(),party.xpReward()+bonus,party.coinReward(),reward,stored.inventory().size()>=Bags.size(stored.claimed())?reward.value():0));
             jdbc.update("UPDATE hearthglen.rpg_saves SET payload=?,version=version+1 WHERE username=?",json.writeValueAsString(game.snapshot()),member.username);games.scores(member.username,game,null);
             if(won)party.say(member.original.player().name()+" found "+reward.name()+" ("+reward.rarity().name().toLowerCase(Locale.ROOT)+").");
         }
