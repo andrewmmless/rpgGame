@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 176,
+    "commits": 177,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Six hidden places",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1201,6 +1193,15 @@
         "world"
       ],
       "text": "Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Six hidden places",
+      "commit": "4522a4b",
+      "tags": [
+        "world"
+      ],
+      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.",
       "date": "2026-12-26"
     }
   ],
@@ -2093,6 +2094,11 @@
       "hash": "0a10b84",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "4522a4b",
+      "date": "2026-12-26",
+      "subject": "Six hidden places with a puzzle each, found by exploring"
     }
   ]
 }
