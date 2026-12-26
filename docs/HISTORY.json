@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 529,
+    "commits": 532,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
@@ -1176,6 +1176,15 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "No more freeze on the way back to the map",
+      "commit": "126c17f",
+      "tags": [
+        "fix"
+      ],
+      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.",
+      "date": "2026-12-26"
     },
     {
       "title": "Ultimates wind up",
@@ -3993,6 +4002,21 @@
       "hash": "3b514cc",
       "date": "2026-12-26",
       "subject": "Equipment and guild room work on phones; art direction recorded"
+    },
+    {
+      "hash": "a73a032",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "297e9ee",
+      "date": "2026-12-26",
+      "subject": "Queue: phone co-op and equipment fixes go to the live game"
+    },
+    {
+      "hash": "126c17f",
+      "date": "2026-12-26",
+      "subject": "Fix the freeze on returning to the map"
     }
   ]
 }

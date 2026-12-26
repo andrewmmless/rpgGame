@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 529
+- commits: 532
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
@@ -142,6 +142,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Quicker first load. Animals and passers-by now load just after you arrive, so the world appears sooner.
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
+- **2026-12-26**: No more freeze on the way back to the map. Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.
 - **2026-12-26**: Ultimates wind up. Ultimate moves gather over a marked patch of ground before they land.
 - **2026-12-26**: The Endless Tower is back. Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.
 - **2026-12-26**: Ability training and more, back on the game screen. Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials.
@@ -172,6 +173,9 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `126c17f` 2026-12-26 Fix the freeze on returning to the map
+- `297e9ee` 2026-12-26 Queue: phone co-op and equipment fixes go to the live game
+- `a73a032` 2026-12-26 History: hash [skip render]
 - `3b514cc` 2026-12-26 Equipment and guild room work on phones; art direction recorded
 - `dc7a977` 2026-12-26 History: hash [skip render]
 - `2f303e0` 2026-12-26 Co-op on a sideways phone: lobby buttons reachable, fight buttons all fit
