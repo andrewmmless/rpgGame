@@ -207,7 +207,7 @@ async function workPlay(scene,{start,done:finishAction,value,say,cue,wait}){
   const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();finish();}};
   const tap=()=>{if(performance.now()-t0>150)finish();};
   window.addEventListener('keydown',key,true);scene.input.on('pointerdown',tap);
-  function cleanup(){window.removeEventListener('keydown',key,true);scene.input.off('pointerdown',tap);clearTimeout(cueT);clearTimeout(late);if(!t.active){scene._gp=null;return;}sway.stop();scene.time.delayedCall(250,()=>{[box,t,hint,bob].forEach(o=>o.destroy());scene._gp=null;});}
+  function cleanup(){window.removeEventListener('keydown',key,true);scene.input.off('pointerdown',tap);clearTimeout(cueT);clearTimeout(late);scene._gp=null;if(!t.active)return;sway.stop();scene.time.delayedCall(250,()=>[box,t,hint,bob].forEach(o=>o.destroy()));}
   scene._gp=true;return over;
 }
 async function sact(scene,action,value,msg){
