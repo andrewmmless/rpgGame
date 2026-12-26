@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Phone screen sweep and three fixes
+- **By:** Claude Code
+- The welcome panel returned after every trip if closed; "Back" from Adventure tools screens went to the main menu; Nine
+  Peaks heroes were offered Cindergard practice duels with Cedric.
+- **Checked:** emulated phone, Nine Peaks hero: guild and shared house, Stats, Adventure tools, Build, herb shop; no console
+  errors. Full test run. Duel button change not seen in the browser. No `rework` push.
+
 ## 2026-12-26 · Saber walk and attack test
 - **By:** Codex (branch `art/outlined-pixel-hero-test`)
 - Saved alternating walk and saber attack originals. Open `docs/art-packs/references/saber-preview.html` for the isolated loop.

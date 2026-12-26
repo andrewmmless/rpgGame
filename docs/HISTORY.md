@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 529
+- commits: 545
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14376
+- linesOfCode: 14382
 - testLines: 3830
 - regions: 4
 - routes: 12
@@ -19,6 +19,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 ## Highlights
 
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
+- ****: Menu fixes on phones. Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
 - **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
@@ -172,6 +173,22 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `1221df0` 2026-12-26 Bring in the saber walk and attack preview [skip render]
+- `7cb0d31` 2026-12-26 Record the test chat's queue note as merged [skip render]
+- `fc7d6ef` 2026-12-26 Merge the art branch, tidy the queue, keep scripts LF [skip render]
+- `140ced1` 2026-12-26 Complete isolated saber walk and attack phone preview
+- `cf37c68` 2026-12-26 Save first saber walk draft for animation review
+- `71dee17` 2026-12-26 Queue: what the test chat left open [skip render]
+- `5d5dc85` 2026-12-26 Handoff: open items after the long build [skip render]
+- `867eae8` 2026-12-26 Art: one order for all the parts [skip render]
+- `76c8981` 2026-12-26 Art: leave the style rules to ChatGPT's update [skip render]
+- `6b5d695` 2026-12-26 Art lists: chosen pixel style, Part 14 [skip render]
+- `0655fd5` 2026-12-26 Save official swordsman reference and opt-in game preview
+- `6ed0c09` 2026-12-26 Make Wayfarer art resumable from a single command
+- `f55d56b` 2026-12-26 Save hero animation test prompt and next steps
+- `af5d797` 2026-12-26 Set outlined pixel art direction and gate hero animation testing
+- `297e9ee` 2026-12-26 Queue: phone co-op and equipment fixes go to the live game
+- `a73a032` 2026-12-26 History: hash [skip render]
 - `3b514cc` 2026-12-26 Equipment and guild room work on phones; art direction recorded
 - `dc7a977` 2026-12-26 History: hash [skip render]
 - `2f303e0` 2026-12-26 Co-op on a sideways phone: lobby buttons reachable, fight buttons all fit

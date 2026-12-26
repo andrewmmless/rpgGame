@@ -403,22 +403,19 @@ class MapScene extends Phaser.Scene{
       return;
     }
     this.openNow();
+    try{localStorage.setItem(key,'1');}catch(e){} // once shown it stays seen, also when it is just closed
     const peaks=inPeaks(); // Nine Peaks disciples start at Cloud Gate, not in Cindergard
     $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. '+(TouchPad.supported()?'Tap your quest tracker for the Journal.':'Click your quest tracker for the Journal. Press J to hide or show it.')+'</p>'+
       BTN('start-story',peaks?'Start training':'Start the story',{desc:peaks?'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.':'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
       BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});
-    const begin=fn=>()=>{
-      try{localStorage.setItem(key,'1');}catch(e){}
-      fn();
-    };
-    $('start-join').onclick=begin(()=>openCoopMenu(this,true));
-    $('start-host').onclick=begin(()=>openCoopMenu(this));
-    $('start-story').onclick=begin(()=>{
+    $('start-join').onclick=()=>openCoopMenu(this,true);
+    $('start-host').onclick=()=>openCoopMenu(this);
+    $('start-story').onclick=()=>{
       if(peaks){flash('Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.');this.game.events.emit('uiClose');return;}
       this.registry.set('guideToCaptain',true);
       if(OPEN_CAPITAL){const keep=this.doors.find(d=>d.cap&&d.svc==='barracks');if(keep)this.waypoint={x:keep.x,y:keep.y+30,label:'The Ember Keep'};flash('Walk into the keep and speak to Captain Elin to begin.');}else this.enterCapital();
-    });
+    };
   }
   queueTips(){
     this.time.delayedCall(1800,()=>tipOnce(this,'move',TouchPad.supported()?'Walk with the arrows. A talks to people and opens places.':'Walk with WASD or click the ground. Enter talks to people and opens places.',{x:CW/2,y:120,fixed:true}));

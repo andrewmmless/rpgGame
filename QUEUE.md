@@ -3,10 +3,9 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-Nothing right now.
+Nothing right now. Andrew moved to a cloud chat on 2026-12-26; non-stop mode stays off unless said again there.
 
-**Art:** hero walk/attack test made and checked in an emulated phone. Next to make: Part 12 F1, F2, F3 and F7
-(`docs/art-packs/ORDER.md`).
+**Next:** merge the Part 12 terrain art (under "Waiting on Andrew"), then faster load into the game.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -123,11 +122,13 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - Wide fight backdrops; today they repeat as mirrored copies.
 - A home to furnish (section G).
 
-## Phone screen sweep, paused 2026-12-26
-Checked on emulated phones: sign-in to first fight, journal, map, equipment, co-op lobby and first fight. Not yet opened:
-Guild, Stats, Adventure tools, Hero & settings, the guild room, building interiors, later dungeon rooms.
+## Phone screen sweep, left to open
+Later co-op dungeon rooms; selling five materials and waystation Rescue/Scout (not yet seen in a browser). Academy still
+open: walk-in city, Training Yard, Great Library, Market.
 
 ## Waiting on Andrew
+- **Part 12 terrain art, next step:** pushed by ChatGPT (`a3d200c` on `art/outlined-pixel-hero-test`), not yet merged.
+  Merge it, check it against "not over-Chinese", look at it in the game on a phone, run the tests, push to `main`.
 - **Saber hero animation:** open `docs/art-packs/references/saber-preview.html` and decide whether it goes into the game. The
   walk has a high step, and it is untried on a real phone. The live hero is unchanged.
 - **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op. Also not

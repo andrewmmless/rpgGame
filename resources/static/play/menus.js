@@ -216,9 +216,10 @@ async function sact(scene,action,value,msg){
 }
 function showScreen(scene,name,arg){
   scene.screenRefresh=()=>showScreen(scene,name,arg);
+  if(!$('panel').innerHTML)scene.hubSection='main'; // opened from the world, not from a menu list
   const R=SCREENS[name](scene,arg);$('panel').innerHTML=R.html;
   (R.binds||[]).forEach(([id,fn])=>{const el=$(id);if(el)el.onclick=fn;});
-  const back=$('s-back');if(back&&!back.onclick)back.onclick=()=>{scene.screenRefresh=null;hub(scene);};
+  const back=$('s-back');if(back&&!back.onclick)back.onclick=()=>{scene.screenRefresh=null;hub(scene,scene.hubSection||'main');};
 }
 function openCoopMenu(scene,joinOnly=false){
   scene.openNow();
@@ -259,7 +260,7 @@ function openCoopMenu(scene,joinOnly=false){
 }
 
 function hub(scene,section='main'){
-  scene.openNow&&scene.openNow();scene.screenRefresh=null;
+  scene.openNow&&scene.openNow();scene.screenRefresh=null;scene.hubSection=section;
   const pl=game.player,town=game.mode==='TOWN';
   const heading={main:'Menu',adventure:'Adventure tools',pastimes:'Pastimes'}[section]||'Hero & settings';
   const options={
@@ -270,7 +271,8 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      (!inPeaks()||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
+      BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     pastimes:()=> BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
@@ -306,7 +308,7 @@ function hub(scene,section='main'){
       p.innerHTML='<h2>Your heroes</h2><p>Four slots, each with its own story. Pick one to play, or an empty slot to start a new hero.</p>'+v.slots.map(s=>`<button id="ch${s.slot}" ${s.active?'disabled':''}>${s.empty?'New hero · slot '+(s.slot+1):esc(s.name)+' · '+esc(String(s.type).toLowerCase())+' Lv '+s.level+(s.active?' (playing)':'')}</button> `).join('')+(v.slots.some(s=>!s.empty)?'<button id="ch-del" style="background:#6a2a22">Delete a hero…</button> ':'')+'<button id="ch-x" style="background:#2c3d31">Back</button>';
       if($('ch-del'))$('ch-del').onclick=()=>deleteHeroes(scene,v);
       v.slots.forEach(s=>{const el=$('ch'+s.slot);if(el&&!s.active)el.onclick=async()=>{p.querySelectorAll('button').forEach(b=>b.disabled=true);try{await rawPost('/api/characters/select',{slot:s.slot,generation:v.generation});location.reload();}catch(e){flash(e.message);hub(scene);}};});
-      $('ch-x').onclick=()=>hub(scene);
+      $('ch-x').onclick=()=>hub(scene,'settings');
     }catch(e){flash(e.message);}
   });
   on('h-diff',async()=>{const o=['story','standard','heroic'],cur=game.difficulty||'standard',n=o[(o.indexOf(cur)+1)%3];try{game=await api('/api/command',{version:game.version,action:'difficulty',value:n});flash('Difficulty: '+n);}catch(e){flash(e.message);}hub(scene,'settings');});on('h-beast',()=>showScreen(scene,'bestiary'));on('h-town',()=>{scene.open=false;run(scene,'town');});on('h-map',()=>{$('panel').innerHTML='';scene.openWorldMap();});on('h-pack',()=>{scene.open=false;if(scene.city)scene.openPack();else{scene.registry.set('packFrom',scene.sys.settings.key);scene.scene.start('pack');}});on('h-journal',()=>showScreen(scene,'journal'));on('h-build',()=>showScreen(scene,'build'));

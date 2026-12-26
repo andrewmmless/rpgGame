@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 529,
+    "commits": 545,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14376,
+    "linesOfCode": 14382,
     "testLines": 3830,
     "regions": 4,
     "routes": 12,
@@ -29,6 +29,15 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
+    },
+    {
+      "title": "Menu fixes on phones",
+      "commit": "HEAD",
+      "tags": [
+        "mobile",
+        "fix"
+      ],
+      "text": "Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival."
     },
     {
       "title": "Console game becomes a web RPG",
@@ -3993,6 +4002,86 @@
       "hash": "3b514cc",
       "date": "2026-12-26",
       "subject": "Equipment and guild room work on phones; art direction recorded"
+    },
+    {
+      "hash": "a73a032",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "297e9ee",
+      "date": "2026-12-26",
+      "subject": "Queue: phone co-op and equipment fixes go to the live game"
+    },
+    {
+      "hash": "af5d797",
+      "date": "2026-12-26",
+      "subject": "Set outlined pixel art direction and gate hero animation testing"
+    },
+    {
+      "hash": "f55d56b",
+      "date": "2026-12-26",
+      "subject": "Save hero animation test prompt and next steps"
+    },
+    {
+      "hash": "6ed0c09",
+      "date": "2026-12-26",
+      "subject": "Make Wayfarer art resumable from a single command"
+    },
+    {
+      "hash": "0655fd5",
+      "date": "2026-12-26",
+      "subject": "Save official swordsman reference and opt-in game preview"
+    },
+    {
+      "hash": "6b5d695",
+      "date": "2026-12-26",
+      "subject": "Art lists: chosen pixel style, Part 14 [skip render]"
+    },
+    {
+      "hash": "76c8981",
+      "date": "2026-12-26",
+      "subject": "Art: leave the style rules to ChatGPT's update [skip render]"
+    },
+    {
+      "hash": "867eae8",
+      "date": "2026-12-26",
+      "subject": "Art: one order for all the parts [skip render]"
+    },
+    {
+      "hash": "5d5dc85",
+      "date": "2026-12-26",
+      "subject": "Handoff: open items after the long build [skip render]"
+    },
+    {
+      "hash": "71dee17",
+      "date": "2026-12-26",
+      "subject": "Queue: what the test chat left open [skip render]"
+    },
+    {
+      "hash": "cf37c68",
+      "date": "2026-12-26",
+      "subject": "Save first saber walk draft for animation review"
+    },
+    {
+      "hash": "140ced1",
+      "date": "2026-12-26",
+      "subject": "Complete isolated saber walk and attack phone preview"
+    },
+    {
+      "hash": "fc7d6ef",
+      "date": "2026-12-26",
+      "subject": "Merge the art branch, tidy the queue, keep scripts LF [skip render]"
+    },
+    {
+      "hash": "7cb0d31",
+      "date": "2026-12-26",
+      "subject": "Record the test chat's queue note as merged [skip render]"
+    },
+    {
+      "hash": "1221df0",
+      "date": "2026-12-26",
+      "subject": "Bring in the saber walk and attack preview [skip render]"
     }
   ]
 }
