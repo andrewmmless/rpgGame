@@ -22,7 +22,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Fourth push 2026-12-26, over the limit because phones were broken (menu taps also pressed hidden buttons): that fix,
   no stretched picture, tablet sign-in, minimap; plus squires and disciples, Academy and Party Board, Pastimes menu,
   class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
-  Waiting for the next push to `rework` (2026-12-27): co-op lobby and fight buttons on a sideways phone (upright works live); Equipment and guild room on phones.
+  Fifth push 2026-12-26, asked for by Andrew: co-op lobby and fight buttons on a sideways phone, Equipment and guild room on phones.
 
 **Waiting on Andrew (art):** the outlined pixel hero's 4-frame walk and 4-frame attack from ChatGPT, to test at real size
 (direction in `DECISIONS.md`).
