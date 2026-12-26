@@ -18,7 +18,8 @@ Nothing right now. Andrew closed a chat on 2026-12-26 to start a new one; non-st
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.
-- **Not yet deployed:** terrain art and the 2026-12-26 phone fixes are on `main`; `rework` has not been pushed since.
+- **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
+  `main`, not on `rework`.
 - **Next:** check the terrain on a phone-sized screen, then task 41.
 
 ### What Andrew wants (said 2026-12-25)
