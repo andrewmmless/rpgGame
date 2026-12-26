@@ -141,7 +141,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - A home to furnish (section G).
 
 ## Waiting on Andrew
-- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Waiting for Andrew to supply the chosen hero's four-frame walk and four-frame attack generated from the reference. Test both at real gameplay size on a phone before any more art. Keep existing assets. Not Pokémon style. After passing, run Part 12 F, I, A, and D in the established order (Wilds last).
+- **Outlined-pixel hero animation test first** (ChatGPT, `art/outlined-pixel-hero-test`). Style settled 2026-12-26; `docs/art-packs/STYLE.md` and copied blocks updated. Waiting for Andrew to supply the chosen hero's four-frame walk and four-frame attack generated from the reference. Test both at real gameplay size on a phone before any more art. Keep existing assets. Not Pokémon style. After passing, run Part 12 F, I, A, and D in the established order (Wilds last). Prompt: `docs/art-packs/HERO-ANIMATION-TEST.md`. Save the chosen reference at `docs/art-packs/references/hero-saber-official.png` and the returned raw walk and attack sheets alongside it (see prompt for exact names); do not replace live sprites. Check against actual gameplay size in both phone orientations before generating more.
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:

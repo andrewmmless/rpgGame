@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Hero animation test handoff
+- **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
+- Saved the exact animation prompt with the full style block in `docs/art-packs/HERO-ANIMATION-TEST.md`; queue records reference and raw-sheet paths plus phone-size testing gate.
+- **Open:** confirm and save the selected official reference; receive both original animation sheets, then test in an isolated game-size phone preview. No live art changed or deployment.
+
 ## 2026-12-26 · Outlined pixel art direction
 - **By:** ChatGPT (branch `art/outlined-pixel-hero-test`)
 - Updated `docs/art-packs/STYLE.md`, the copied blocks in Parts 11 and 12, and Part 13's settled direction. Reconciled older decision and queue notes. Retained existing art, formats, palettes and generation/export rules.
