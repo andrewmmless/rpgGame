@@ -17,7 +17,7 @@ final class WildArts {
     static final List<String> BEASTS=List.of("wolf","hawk","bear");
     static final List<String> AGES=List.of("pup","young","grown","elder");
     static final int EVERY=3,TRACK_NEEDED=3,STORM_NEEDED=3;
-    static final double WOLF=.45,OTHER=.3,PACK=1.3,AGE_STEP=.15,LUNGE=.2,SPOT=.5,THORNS=.2,STORM=1.0;
+    static final double WOLF=.45,OTHER=.3,PACK=1.3,AGE_STEP=.15,LUNGE=.2,SPOT=.5,THORNS=.12,STORM=1.0;
     static final List<String> ORDERS=List.of("attack","guard","fetch");
     static final int GUARD_REST=8;static final double BUSY=.5;
     static final int BEAR_HEAL_PERCENT=2,STORM_HEAL_PERCENT=4;

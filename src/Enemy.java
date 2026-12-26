@@ -47,8 +47,13 @@ public class Enemy extends Character {
             case "Stone Golem", "Skeleton Knight", "Ancient Guardian", "Rot Treant", "Root Horror", "Rime Bear" -> round%3==0?Move.GUARD:Move.ATTACK;
             case "Wraith", "Shadow Knight" -> round%3==1?Move.DRAIN:Move.ATTACK;
             case "Orc Grunt", "Cave Troll", "Wyvern", "Tower Shade", "Steppe Boar", "Bull Moose", "Blighted Boar" -> round%3==0?Move.CHARGE:round%3==1?Move.HEAVY:Move.ATTACK;
-            // past the first region, plain foes mix in a two-hit combo (in real time each hit is dodged on its own)
-            default -> level>=8&&round%4==2?Move.FRENZY:Move.ATTACK;
+            case "Jade Water Serpent", "Marsh Toad", "Venom Moth Swarm", "Cliff Spider" -> level>=6&&round%3==0?Move.POISON:level>=8&&round%6==2?Move.FRENZY:Move.ATTACK;
+            // everyone else fights like their family, so each region leans on the tells of the foes that live there
+            default -> level<6?Move.ATTACK:switch(Families.of(name)){
+                case "armoured" -> round%4==0?Move.CHARGE:round%4==1?Move.HEAVY:Move.ATTACK; // gathers, then one big blow
+                case "caster" -> round%5==0?Move.CHARGE:round%5==1?Move.HEAVY:round%5==3?Move.DRAIN:Move.ATTACK; // interrupt it, or it feeds on you
+                default -> level>=8&&round%4==2?Move.FRENZY:Move.ATTACK; // a two-hit combo (in real time each hit is dodged on its own)
+            };
         };
     }
     public String intent(int round) {
@@ -99,7 +104,7 @@ public class Enemy extends Character {
             applyStatus(new StatusEffect("guard",StatusEffect.Kind.GUARD,0,2));
             events.add(name+" guards. Use this opening to recover or prepare.");return;
         }
-        if(next==Move.RECOVER){int before=health;heal(Math.max(4,maxHealth/(signature?11:8)));events.add(name+" recovered "+(health-before)+" health.");return;}
+        if(next==Move.RECOVER){int before=health;heal(Math.max(4,maxHealth/(signature?16:8)));events.add(name+" recovered "+(health-before)+" health.");return;}
         if(next==Move.SAP){if(target.hasStatus(StatusEffect.Kind.GUARD))events.add("Your guard blocks the resource siphon.");else{int lost=Math.min(8,target.getResource());target.spendResource(lost);events.add(name+" drained "+lost+" resource.");}}
         boolean enraged=boss&&health*2<=maxHealth;
         if(enraged&&!enragedAnnounced){enragedAnnounced=true;events.add(name+" roars and fights harder!");}

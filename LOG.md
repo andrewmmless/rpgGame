@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Combat: each region leans on its own foes and tells
+- **By:** Claude Code
+- Every ordinary foe now has a family. From level 6, armoured foes gather and then land one big blow, casters wind up
+  something to interrupt or feed on you, swift foes strike twice, and river and marsh foes poison. Before this most Nine
+  Peaks foes only swung.
+- Two weak spots found by testing more fights per check: a Warden could mash through the White Lynx (5 of 8 tries, now 0),
+  because thorns paid for being hit (20% down to 12%); and the Lich Acolyte dragged on for a Cleric (heals less now).
+- **Checked:** full tests, with the mash check on eight different fights and twice the pacing seeds. Not played by hand.
+
 ## 2026-12-26 · Combat: partners break a foe and finish it together
 - **By:** Claude Code
 - Co-op foes have a break bar both partners fill, by dodging, parrying (a late strike against a quick blow at one partner),

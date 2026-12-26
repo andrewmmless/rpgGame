@@ -11,9 +11,9 @@ final class Families {
     /** fitting -> the family it bites. */
     static final Map<String,String> BITES=Map.of("keen","swift","heavy","armoured","needle","caster");
     private static final List<Map.Entry<String,List<String>>> WORDS=List.of(
-        Map.entry("armoured",List.of("golem","knight","guard","sentinel","troll","boar","bear","tusk","lion","puppet","chieftain","castellan","overseer","sir ","ser ")),
-        Map.entry("caster",List.of("cultist","acolyte","spirit","elemental","ghost","monk","shade","queen","crone","widow","abbot","disciple","envoy","sovereign","caster","thrall")),
-        Map.entry("swift",List.of("wolf","bat","spider","hound","ape","tiger","harpy","hawk","roc","serpent","bandit","scout","pirate","assassin","fox","moth","wyvern","thief","toad","packleader","grunt","harpooner","archer","rat")));
+        Map.entry("armoured",List.of("golem","knight","guard","sentinel","troll","boar","bear","tusk","lion","puppet","chieftain","castellan","overseer","sir ","ser ","gargoyle","skeleton","moose","treant","horror")),
+        Map.entry("caster",List.of("cultist","acolyte","spirit","elemental","ghost","monk","shade","queen","crone","widow","abbot","disciple","envoy","sovereign","caster","thrall","wraith","sprite","wisp","shaman","elite")),
+        Map.entry("swift",List.of("wolf","bat","spider","hound","ape","tiger","harpy","hawk","roc","serpent","bandit","scout","pirate","assassin","fox","moth","wyvern","thief","toad","packleader","grunt","harpooner","archer","rat","goblin","raider","stormhawk","viper","poacher","trapper","crawler")));
     /** The family a foe's name puts it in, or "" for none. Whole words, so "Roc" does not catch "Rock". */
     static String of(String name){
         String n=" "+name.toLowerCase(Locale.ROOT)+" ";

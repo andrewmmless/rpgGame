@@ -29,7 +29,7 @@ public final class BossPattern {
             // quick: two swipes, a crouch into a pounce; hurt, it barely pauses
             case "lynx" -> desperate
                 ? switch(Math.floorMod(round,4)){case 0->Enemy.Move.FRENZY;case 1->Enemy.Move.HEAVY;case 2->Enemy.Move.FRENZY;default->Enemy.Move.DRAIN;}
-                : switch(Math.floorMod(round,4)){case 0->Enemy.Move.FRENZY;case 1->Enemy.Move.GUARD;case 2->Enemy.Move.CHARGE;default->Enemy.Move.HEAVY;};
+                : switch(Math.floorMod(round,4)){case 0,1->Enemy.Move.FRENZY;case 2->Enemy.Move.CHARGE;default->Enemy.Move.HEAVY;};
             // armoured coil, poison breath, crushing fall; hurt, it feeds on you
             case "rootwyrm" -> desperate
                 ? switch(Math.floorMod(round,4)){case 0->Enemy.Move.DRAIN;case 1->Enemy.Move.CHARGE;case 2->Enemy.Move.HEAVY;default->Enemy.Move.FRENZY;}

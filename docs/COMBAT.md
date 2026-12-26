@@ -80,5 +80,6 @@ Same buttons, no big move lists. Three things differ:
   placed marks or traps, bursts from stealth), per homeland.
 - **Three weapon types:** cut, crush, pierce. Each is better against one foe family (swift, armoured, caster) and breaks its
   bar faster. The wrong type still works (no penalty). Crafted and found weapons come in these types.
-- **Areas:** each region leans on its own mix of foe families and tells, on top of its dodge rule.
+- **Areas** (built 2026-12-26): foes fight like their family (`Enemy.move`), so each region leans on the tells of the foes
+  that live there, on top of its dodge rule. A new foe name must fit a family; `FamiliesTest` checks.
 

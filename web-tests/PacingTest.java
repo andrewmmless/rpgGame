@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Pacing bands from the difficulty pass: careful play at each route's minimum level with route gear.
  *  Fights should last several turns, bosses should be long but finite, careful play should usually win and mashing should not. */
 class PacingTest {
-    static final int SEEDS=12;
+    static final int SEEDS=24;
     static String act(GameSession g,Player p,boolean smart,boolean windup){
         if(!smart)return "combat:ATTACK";
         if(p.getHealth()<p.getMaxHealth()*.40&&p.getPotions()>0)return "combat:POTION";

@@ -106,8 +106,9 @@ class WildsTest {
                     if(clears&&!Boolean.TRUE.equals(NinePeaksTest.asc(g).get("meditated")))g.command("meditate","");
                     // the great beasts of the later regions: swinging alone must not beat them, even with the skilled hero's gear
                     if(clears&&runs==1&&(route==29||route==32||route==35)){
-                        GameSession copy=SectLifeTest.with(g);copy.useClock(()->bot.now);run(bot,copy,at,0,r);
-                        assertFalse(at.complete(flags(copy),copy.snapshot().cleared()),type+" mashed through "+at.name());
+                        int won=0;for(int i=0;i<8;i++){GameSession copy=GameSession.restore(g.snapshot(),new Random(31L*i+route));copy.useClock(()->bot.now);run(bot,copy,at,0,r);if(at.complete(flags(copy),copy.snapshot().cleared()))won++;}
+                        System.out.println("mashing "+type+" "+at.name()+" "+won+"/8");
+                        assertTrue(won<=2,type+" mashed through "+at.name()+" "+won+" times in 8");
                     }
                     run(bot,g,at,skill,r);
                 }
