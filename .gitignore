@@ -8,3 +8,4 @@ saves-v4/
 *.class
 .env
 .idea/workspace.xml
+__pycache__/

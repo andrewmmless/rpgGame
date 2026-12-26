@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 546,
+    "commits": 551,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14382,
+    "linesOfCode": 14387,
     "testLines": 3830,
     "regions": 4,
     "routes": 12,
@@ -1346,6 +1346,16 @@
         "fix"
       ],
       "text": "Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Softer roads and stone streets",
+      "commit": "4dabb5f",
+      "tags": [
+        "world",
+        "art"
+      ],
+      "text": "Roads are painted as soft worn paths, towns are paved in new cobble and flagstone, and the ground scatter is quieter.",
       "date": "2026-12-26"
     }
   ],
@@ -4085,9 +4095,34 @@
       "subject": "Bring in the saber walk and attack preview [skip render]"
     },
     {
+      "hash": "cefb9cf",
+      "date": "2026-12-26",
+      "subject": "Queue remaining Part 12 artwork"
+    },
+    {
+      "hash": "a3d200c",
+      "date": "2026-12-26",
+      "subject": "Save Part 12 terrain artwork and preview results"
+    },
+    {
       "hash": "4af69e2",
       "date": "2026-12-26",
       "subject": "Fix phone menu Back, welcome panel and Nine Peaks duel button; hand off to a cloud chat [skip render]"
+    },
+    {
+      "hash": "6d03521",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "4dabb5f",
+      "date": "2026-12-26",
+      "subject": "Merge the Part 12 terrain art and use it on the map"
+    },
+    {
+      "hash": "0f842fd",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }

@@ -6,11 +6,11 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 546
+- commits: 551
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14382
+- linesOfCode: 14387
 - testLines: 3830
 - regions: 4
 - routes: 12
@@ -160,6 +160,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: Co-op works with the phone held sideways. The dungeon lobby shows its Start button again, and every fight button fits on screen.
 - **2026-12-26**: Equipment works on phones. The equipment page has readable details and real buttons for every piece, on a phone held either way.
 - **2026-12-26**: Menu fixes on phones. Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival.
+- **2026-12-26**: Softer roads and stone streets. Roads are painted as soft worn paths, towns are paved in new cobble and flagstone, and the ground scatter is quieter.
 
 ## Up next
 
@@ -173,7 +174,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0f842fd` 2026-12-26 History: hash [skip render]
+- `4dabb5f` 2026-12-26 Merge the Part 12 terrain art and use it on the map
+- `6d03521` 2026-12-26 History: hash [skip render]
 - `4af69e2` 2026-12-26 Fix phone menu Back, welcome panel and Nine Peaks duel button; hand off to a cloud chat [skip render]
+- `a3d200c` 2026-12-26 Save Part 12 terrain artwork and preview results
+- `cefb9cf` 2026-12-26 Queue remaining Part 12 artwork
 - `1221df0` 2026-12-26 Bring in the saber walk and attack preview [skip render]
 - `7cb0d31` 2026-12-26 Record the test chat's queue note as merged [skip render]
 - `fc7d6ef` 2026-12-26 Merge the art branch, tidy the queue, keep scripts LF [skip render]
