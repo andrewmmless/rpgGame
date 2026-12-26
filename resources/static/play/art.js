@@ -21,6 +21,28 @@ function artLoad(scene,names,done){
   for(const n of left())artQueue(scene,n);
   scene.load.start();
 }
+// your dog or cat: it trots a few steps behind the hero and waits when you stop. feet: from the hero's centre to the ground.
+function petFollower(scene,hero,feet=24){
+  let sp=null,shade=null,kind='',t=0,face=1;
+  const drop=()=>{sp?.destroy();shade?.destroy();sp=shade=null;kind='';};
+  const step=(time,dt)=>{
+    const want=game?.pet?.active||'';
+    if(want!==kind){drop();kind=want;if(want)artLoad(scene,['pet-'+want],()=>{if(kind!==want||sp||!hero.active)return;
+      const h=want==='dog'?34:28,s=h/ART_FILES['pet-'+want].h;
+      shade=scene.add.ellipse(hero.x-30,hero.y+feet,h*.8,7,0x000000,.3).setDepth(9);
+      sp=scene.add.image(hero.x-30,hero.y+feet,artKey('pet-'+want)).setOrigin(.5,1).setScale(s).setDepth(9.8);});}
+    if(!sp||!hero.active)return;
+    const gx=hero.x-face*30,gy=hero.y+feet-2,dx=gx-shade.x,dy=gy-shade.y,d=Math.hypot(dx,dy);
+    if(d>420){shade.setPosition(gx,gy);}                       // fast travel: come along at once
+    else if(d>6){const v=Math.min(d,Math.max(.09,d*.004)*dt);shade.x+=dx/d*v;shade.y+=dy/d*v;t+=dt;
+      if(Math.abs(dx)>4)sp.setFlipX(dx<0);}
+    else t=0;
+    const moved=hero.x-(step.lastX??hero.x);if(Math.abs(moved)>.3)face=Math.sign(moved);step.lastX=hero.x;
+    sp.setPosition(shade.x,shade.y-(t?Math.abs(Math.sin(t/90))*5:0)).setDepth(shade.y>hero.y+feet?10.2:9.8).setVisible(hero.visible);shade.setVisible(hero.visible);
+  };
+  scene.events.on('update',step);
+  scene.events.once('shutdown',()=>{scene.events.off('update',step);drop();});
+}
 // size an art image to a display height, keeping its shape
 function artFit(img,n,h,maxW){const f=ART_FILES[n];let w=h*f.w/f.h;if(maxW&&w>maxW){h=h*maxW/w;w=maxW;}img.setDisplaySize(w,h);return img;}
 

@@ -232,7 +232,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -248,6 +248,7 @@ function hub(scene,section='main'){
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
+  on('h-pet',()=>showScreen(scene,'pet'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
@@ -517,6 +518,16 @@ const SCREENS={
     const bd=(game.bonds||[]).find(x=>x.id===id)||{told:[]};
     const h='<h2>'+esc(bd.name||'')+'</h2>'+bd.told.map(l=>'<p>'+esc(l)+'</p>').join('')+(bd.told.length<5?'<p><small>There is more, when you know each other better.</small></p>':'');
     return {html:h+BTN('t-back','‹ Back'),binds:[['t-back',()=>showScreen(scene,'kitchen')]]};
+  },
+  /** A companion for the road. Company only. */
+  pet(scene){
+    const p=game.pet||{owned:[],active:'',price:150},binds=[];
+    let h='<h2>A companion</h2><p>Company on the road. They never affect a fight.</p>';
+    for(const k of ['dog','cat']){const mine=p.owned.includes(k),on=p.active===k;
+      h+=BTN('p-'+k,on?'Your '+k+' is with you':mine?'Call your '+k:'Take in a '+k+' · '+p.price+' coins',{dis:on||(!mine&&game.player.coins<p.price),desc:k==='dog'?'Bounds along at your heel.':'Follows you, in its own time.'});
+      binds.push(['p-'+k,()=>sact(scene,'pet',k,()=>(game.log||[]).slice(-1)[0]||'Done.')]);}
+    if(p.active){h+=BTN('p-none','Leave them at home');binds.push(['p-none',()=>sact(scene,'pet','none',()=>(game.log||[]).slice(-1)[0]||'Done.')]);}
+    return {html:h+BTN('s-back','‹ Back'),binds};
   },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];

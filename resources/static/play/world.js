@@ -175,6 +175,7 @@ class MapScene extends Phaser.Scene{
     // hero
     this.hshadow=this.add.ellipse(cap.x,cap.y+58,36,12,0x000000,.38).setDepth(9);this.hero=heroImg(this,cap.x,cap.y+34,52).setDepth(10);{const rs=this.game.registry.get('resume');if(rs&&rs.k==='map'){this.hero.setPosition(rs.x,rs.y);this.game.registry.remove('resume');}else if(inPeaks()){const cg=this.wn.find(n=>n.vid==='cloudgate');if(cg)this.hero.setPosition(cg.x,cg.y+170);}}this.at=null;this.near=undefined;this.target=null;this.armed=new Set();this.leaving=false;
     this.walk.place(this.hero);
+    petFollower(this,this.hero);
     this.horse=this.add.graphics().setDepth(9.5).setVisible(false);
     this.horse.fillStyle(0x302632).fillRect(-25,1,49,18).fillRect(12,-16,14,25);
     this.horse.fillStyle(0x99623c).fillRect(-22,2,42,14).fillRect(14,-12,12,21).fillRect(22,-9,12,10);

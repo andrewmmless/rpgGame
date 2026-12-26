@@ -1127,6 +1127,14 @@
         "world"
       ],
       "text": "The server starts about three times faster, so the first visit after nobody has played for a while waits far less."
+    },
+    {
+      "title": "A dog or cat at your heel",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight."
     }
   ],
   "next": [

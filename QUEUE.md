@@ -115,8 +115,9 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - **Top art tier comes fast** (found 2026-12-25): a Nine Peaks hero reaches Supreme after about 60 uses, within one walk of
   the roads. Slowing it would lower some saved heroes' tiers, so it waits for Andrew. Suggested: keep earned tiers and make
   only new stars cost twice as much.
-- **Pets need art** (found 2026-12-26): the dog and cat pictures have scenery baked in, so they can't follow the hero.
-  Ask ChatGPT for both on a see-through background, walking and sitting, four frames each.
+- **Remake later, stand-in art in use** (Andrew 2026-12-26: "implement replacement art now just remake the rest later"):
+  dog and cat that follow you are one still pose each. Ask ChatGPT for both on a see-through background, walking and
+  sitting, four frames each.
 - **The server sleeps when idle** (Render free plan). A free outside pinger could keep it awake, but it would use most of
   the month's 750 free hours, shared with any other free service. Waiting on Andrew; recommended: leave it, start-up is now
   much shorter.

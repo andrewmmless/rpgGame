@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Dog or cat follows you
+- **By:** Claude Code
+- `Pets` (150 coins once each, free to swap, no combat effect), menu in Adventure tools, `petFollower` in `art.js` for the
+  world map and town scenes. Art is a stand-in: one still pose each, hand-cut from `life-dog`/`life-cat`.
+- **Checked:** `PetsTest`; both seen following on an emulated phone (pet switched on in the browser, not bought there).
+
 ## 2026-12-26 · Server starts about three times faster
 - **By:** Claude Code
 - Render's logs showed 61-65 s from process start to ready, on a free plan that sleeps when idle. The Docker image now

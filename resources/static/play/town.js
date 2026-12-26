@@ -37,7 +37,7 @@ class TownScene extends Phaser.Scene{
       this.wander(s);
     }
     this.townExtras();
-    this.hero=heroImg(this,...spawn,54).setDepth(10);this.leaving=false;
+    this.hero=heroImg(this,...spawn,54).setDepth(10);this.leaving=false;petFollower(this,this.hero,26);
     if(this.registry.get('waystoneArrival')===id){
       this.registry.remove('waystoneArrival');
       const stone=this.places.find(place=>place.id==='waystone');

@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 173,
+    "commits": 174,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 13926,
-    "testLines": 3455,
+    "linesOfCode": 13986,
+    "testLines": 3475,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "A dog or cat at your heel",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2061,6 +2069,11 @@
       "hash": "82d8340",
       "date": "2026-12-26",
       "subject": "Server starts about three times faster after sleeping"
+    },
+    {
+      "hash": "1d8f672",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }
