@@ -6,9 +6,9 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 99
-- activeDays: 2
-- firstCommit: 2026-12-25
+- commits: 519
+- activeDays: 14
+- firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
 - linesOfCode: 14331
 - testLines: 3799
@@ -18,80 +18,18 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Highlights
 
-- ****: Towns in full colour. Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.
-- ****: A green look for a wider world. Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.
-- ****: Cleaner towns and co-op that shows both kingdoms. Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.
-- ****: Techniques that fire when you press them. Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase.
-- ****: Finishers that hit harder. Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back.
-- ****: Enemies that fight from range. Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them.
-- ****: Two-hit combos and a working hotbar. Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too.
-- ****: Enemies with rhythm, staggers and directional dodges. Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment.
-- ****: Bigger towns, a city-sized capital, quicker strikes. The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.
-- ****: Townsfolk bonds. Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake.
-- ****: Hands-on gathering. Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before.
-- ****: Cooking at the inn. Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.
-- ****: Hits land at once, soft roads. A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.
-- ****: Part 11 art and faster loading. The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once.
-- ****: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
-- ****: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
-- ****: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
-- ****: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
-- ****: Smoother map, phone polish, fairer fights. The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.
-- ****: Nine Peaks welcome fixed. New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard.
-- ****: Road fights fixed. After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.
-- ****: Sect life in the Nine Peaks. Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist.
-- ****: A title screen for the whole world. The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches.
-- ****: Cloud Gate grows into a real town. Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints.
-- ****: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
-- ****: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
-- ****: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
-- ****: 2D Phaser client. In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box.
-- ****: Full in-world menus. Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas.
-- ****: Exploration overworld. Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets.
-- ****: Fullscreen, help panel, wide-screen canvas. F for fullscreen, in-game How to Play, and a canvas that matches the window shape.
-- ****: Shared map presence. Guild mates appear as walking heroes with name tags in the overworld and town.
-- ****: Action box redesign. Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows.
-- ****: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
-- ****: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
-- ****: Every route plays differently. Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side.
-- ****: Four bosses, four fights. The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.
-- ****: An ending worth the climb. Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.
-- ****: The towns remember. Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square.
-- ****: Bounties and rematches. After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day.
-- ****: Promotions with real powers. Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack.
-- ****: A real first fifteen minutes. New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.
-- ****: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
-- ****: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
-- ****: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
-- ****: The Nine Peaks: a second homeland. New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.
-- ****: Real-time fights in the Nine Peaks (prototype). Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.
-- ****: Walk into villages. Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step.
-- ****: Painted art in both homelands. Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons.
-- ****: Animated heroes, foes and effects. Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley.
-- ****: Every fight is real-time. Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock.
-- ****: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
-- ****: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
-- ****: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
-- ****: Charms and a natal weapon. A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom.
-- ****: Faith, Rites and origins. Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it).
-- ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
-- ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
-- ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
-- ****: Clearer fights and menus. The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.
-- ****: Cindergard and Cloud Gate are real towns. Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.
-- ****: Stats for every hero. A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.
-- ****: Quicker fights and shops. The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.
-- ****: Play it like a handheld. Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.
-- ****: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
-- ****: The Cloud-Cutting Sword. The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.
-- ****: Arts for every Nine Peaks class. The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.
-- ****: Nine Peaks move names. Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.
-- ****: Heaven's Ladder. Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen.
-- ****: Read your foe. Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.
-- ****: What's worth doing. The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander.
-- ****: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
-- ****: Descriptions on phones. Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.
+- **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
+- **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
+- **2026-09-15**: Two-player co-op dungeons. Shared expeditions, four-room contract dungeons, duo combos and boss jump-dodges.
+- **2026-12-15**: 2D Phaser client. In-canvas title, sign-in and character creation, walkable town and overworld, side-on dungeon rooms and a Pokemon-style dialogue box.
+- **2026-12-15**: Full in-world menus. Equipment, journal, build, forge, rival bouts, adventurers board and guild hall inside the game canvas.
+- **2026-12-15**: Exploration overworld. Scrolling 4x world with fog of war, minimap, 12 lore discoveries, roaming monsters and day and night. Town with six villagers and five secrets.
+- **2026-12-15**: Fullscreen, help panel, wide-screen canvas. F for fullscreen, in-game How to Play, and a canvas that matches the window shape.
+- **2026-12-15**: Shared map presence. Guild mates appear as walking heroes with name tags in the overworld and town.
+- **2026-12-15**: Action box redesign. Dark gold panels, card buttons with number badges, keycap hints, colour grading and hero shadows.
+- **2026-12-15**: Sign-in fixes. Shortcut keys no longer steal typing in password fields; clearer account errors.
+- **2026-12-15**: One shared world, stay signed in, world map. Everyone online is visible (guildmates highlighted). Stay-signed-in for 30 days. World map (M or minimap) with waypoints and fast travel only to visited places. Denser menus, fullscreen refit, clearer errors.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -120,6 +58,66 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-16**: Cover your partner at Rootbound Gate. Pair Protect with Sever the roots to cut a second root in the same round. The dungeon also shows when mixed-class combos are ready.
 - **2026-12-16**: Bridgewatch in the Mist. Choose separate targets in a new two-player dungeon. Defeat the Mistbinder to stop its healing, earn a Waybond weapon that supports your partner, and display the Banner of Bridgewatch in your guild house.
 - **2026-12-17**: A wider kingdom and a quieter guild home. Explore a wider kingdom with a toggleable quest tracker. Invite friends directly from the guild menu, grow flowers together, and earn weekly supplies by clearing different contracts.
+- **2026-12-20**: Every route plays differently. Each of the twelve story routes now has its own mechanic: a wagon convoy, signal fires, blighted ground, failing lamps, a collapsing shaft, war drums, a colonnade to hold, rising water, ritual braziers, thin air, a siege in waves and the company fighting at your side.
+- **2026-12-20**: Four bosses, four fights. The Alpha Wolf calls its pack, the Orc Chieftain throws away its shield and goes berserk, the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air where plain attacks cannot reach.
+- **2026-12-20**: An ending worth the climb. Reporting the last chapter walks you into the court of Cindergard past everyone you helped, names you Dragonbane, then rolls the credits. Replay it from the journal.
+- **2026-12-20**: The towns remember. Finished side stories, cleared regions and your choice about Cedric's sealed order change what people say in Cindergard and the villages. Rescued watchmen, miners and spirits now walk the streets, and Cedric waits in the market square.
+- **2026-12-20**: Bounties and rematches. After Ashwing, the capital Noticeboard posts eight named bounties and rematches with the four region bosses, scaled to your level, with gear and trophies for the first win and five hunts a day.
+- **2026-12-20**: Promotions with real powers. Each promotion now grants a lasting power: more health, stronger potions, better Defend recovery and, as Dragonbane, more attack. The quest tracker also points you to the forge when your gear falls behind or a better item sits in your pack.
+- **2026-12-20**: A real first fifteen minutes. New heroes meet Captain Elin at the King's Gate at dusk, then fight a stray wolf while Elin explains each step: attack, read the wind-up, defend, use an ability. Losing costs nothing.
+- **2026-12-20**: Cleaner, easier-to-read screens. Route instructions sit on a dark card so they read over any background, story banners end on a full sentence, the corner buttons move above an open menu, and the fight health bars no longer touch the bottom panel.
+- **2026-12-20**: Kingdom story moved into a data file. Cindergard's routes, chapters, side stories, scenes and bounties now load from one data file, so the next kingdom can be written as data instead of code.
+- **2026-12-20**: Ready for more than one kingdom. Kingdoms are listed in a data file and chained together: routes, regions, loot names and boss trophies come from each kingdom's file, and Saltreach's harbourmaster will offer ships once a second kingdom exists. A trial kingdom played through eight routes at levels 61 to 100 before being removed.
+- **2026-12-21**: Cindergard techniques get Sacred Flame names. Cindergard's moves now draw on the Sacred Flame: Flame Edge, Oath Shield, Ember Bolt, Pale Flame, Divine Judgement, Ash Veil and more. Nine Peaks heroes keep their names, and no class has two moves with the same name any more.
+- **2026-12-21**: Co-op dungeons get painted. Co-op dungeon rooms now show the region's painted backdrop and painted heroes and foes, even after a page reload. The room track no longer hides under the hero frame, and fights no longer lose their timing to the background refresh.
+- **2026-12-21**: A calmer, cozier look in fights. Effects glow instead of glare, the bar over enemies is a slim line, Flow shows as painted beads, and a new art guide sets the look for the next art pack.
+- **2026-12-21**: Smoother map, phone polish, fairer fights. The world map paints ground in one pass per patch and hides scenery that is off screen, so walking no longer stutters. Phones get touch hints, a Skip button in the opening, a Charge button in fights and a slimmer header. A boss's spirit shield no longer refills after a pause, and Nine Peaks disciples now take their first lesson at Cloud Gate.
+- **2026-12-21**: Nine Peaks welcome fixed. New Nine Peaks disciples are now welcomed to Cloud Gate and pointed to Elder Haneul, not sent to Captain Elin in Cindergard.
+- **2026-12-21**: Road fights fixed. After winning a road fight you can walk on again (the finished fight no longer locks the hero), dodging no longer teleports you, and the creature standing on the road is now the enemy you actually fight.
+- **2026-12-21**: Sect life in the Nine Peaks. Disciples now serve their sect: missions on the valley roads earn merit, the sect treasury trades merit for spirit pills and manuals, and the Training Yard runs a five-round tournament ladder whose champion learns the Heaven-Splitting Fist.
+- **2026-12-21**: A title screen for the whole world. The title screen now shows both lands across the sea: the holy city of Cindergard and the Nine Peaks. It reads 'One world. Many kingdoms.' instead of a single Cindergard adventure, and the top bar matches.
+- **2026-12-21**: Cloud Gate grows into a real town. Cloud Gate is now as big as Cindergard's capital: seven wards (Gate Square, Sect Stair, Herb Terraces, Training Yard, Teahouse Row, Lotus Pond, Porters' Lane), a grand sect pavilion, a busy crowd, five new townsfolk and more hidden glints.
+- **2026-12-21**: The Nine Peaks: a second homeland. New heroes now choose a homeland. The Nine Peaks starts at Cloud Gate, a mountain village, with three routes up to the Black Wind Bandit King. Levels stop at realm walls every ten stages; you gather Insight from fights and meditation, then defeat your own Heart Demon, without potions, to break through. Sects and martial manuals add techniques that improve with use.
+- **2026-12-21**: Real-time fights in the Nine Peaks (prototype). Nine Peaks fights now happen on the road itself, in real time. The enemy strikes on a clock while a red ring closes on you. Dodge as it closes, and a last-moment dodge opens a counter. Swing between strikes and fire techniques from the hotbar with 1 to 9. The server keeps the clock, so timing is fair. Tested: dodging wins the Heart Demon 12 times out of 12, button-mashing 3.
+- **2026-12-21**: Walk into villages. Villages work like the capital: walk onto one on the map, or click it, to go in, and walk out through its gate to leave. A short fade replaces the Enter-then-Confirm step.
+- **2026-12-21**: Painted art in both homelands. Fights, road fights, the opening, towns, the title screen and the class picker now use painted backdrops, heroes, enemies, bosses, buildings and townsfolk. Your hero switches to a walking pose as it moves, villages show on the world map, and fight buttons carry skill icons.
+- **2026-12-21**: Animated heroes, foes and effects. Heroes and many enemies now animate when they walk, wind up, strike, dodge and get hit. Road fights show painted warning rings, damage numbers and dodge effects, and elites glow. Roads and towns have painted ground, dialogue shows portraits, and four new creatures roam Cloudfoot Valley.
+- **2026-12-21**: Every fight is real-time. Cindergard roads, guardians, the opening fight, rival duels, the tower and bounties now play in real time on the road, like the Nine Peaks. Road hazards tick with each enemy strike: press E to escort the wagons, light the signal fires and so on, and dodge to brace against falling rock.
+- **2026-12-21**: Real-time co-op dungeon. Co-op dungeons are real-time too. The boss strikes on a clock while you and your partner swing, dodge the closing rings, guard or cover each other, and work the task between blows. Mend, potions, Rally, ledges and class combos all still work.
+- **2026-12-21**: Captain Elin's keep moved off the street. In Cindergard's Guild Quarter, Captain Elin's keep no longer sits across the end of a street. It now stands beside the Dungeon Lodge.
+- **2026-12-21**: Smoother running and readable dialogue. Your hero no longer flickers between sizes while walking or running in towns, and steps quicken when you run. Dialogue panels show a small portrait beside the speaker's name, so long lines like the Sect Hall's stay on screen.
+- **2026-12-21**: Charms and a natal weapon. A third gear slot holds charms with small unique effects: Jade talisman, Sword-spirit pendant, Cloudglass bead for the Nine Peaks; Holy symbol, Prayer beads, Saint's relic for Cindergard. At level 10 your weapon bonds to you, grows with your level and floats beside you. Co-op victories can give a charm of your own kingdom.
+- **2026-12-21**: Faith, Rites and origins. Cindergard heroes earn Faith from victories and can spend it on the Rite of Mending from the Path screen. Everyone picks one origin (hardy, keen or swift) for a small permanent gift. New class techniques open at levels 25 and 45, and a soft aura shows your realm or rank (V toggles it).
+- **2026-12-21**: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
+- **2026-12-21**: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
+- **2026-12-21**: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
+- **2026-12-22**: Techniques that fire when you press them. Press a technique a moment early and it fires as soon as it is ready instead of being ignored. Close-range techniques dash you in first, and you recover from a technique sooner. Low health pulses the screen red, and bosses announce their desperate phase.
+- **2026-12-22**: Finishers that hit harder. Strikes are a little quicker, and every third strike in a chain is a finisher that deals extra damage. Pause too long and the chain starts over. Big hits now knock you back.
+- **2026-12-22**: Enemies that fight from range. Archers, scouts, cultists, spirits and ghosts now keep their distance and fire a bolt that reaches you as the blow lands. Dodge it the same way, or dash in and stay on them.
+- **2026-12-22**: Two-hit combos and a working hotbar. Tougher regular enemies now throw two-hit combos: dodge the first swing, then dodge again. The technique bar loads every icon at once (no more empty boxes) and flashes gold when a technique is ready. The limekilns and the eel weir on the map are painted too.
+- **2026-12-22**: Enemies with rhythm, staggers and directional dodges. Enemy attacks now have their own timing: quick jabs come sooner with a short orange warning, heavy blows come later with a long red one. Land three strikes between two enemy blows and a regular foe staggers, giving you more time. Hold a direction while dodging to roll that way, even past the enemy, and a perfect dodge slows time for a moment.
+- **2026-12-22**: Bigger towns, a city-sized capital, quicker strikes. The capital is drawn at walk-in size and surrounded by districts of shops, taverns and terraces; every village has a ring of homes around it. Town streets are painted cobbles and flagstones instead of flat colour. The Crown Orchard and the other wayside sites use painted trees and landmarks. In fights, Space always reaches the enemy (you dash in from anywhere), strikes chain into a three-hit combo with a heavy finisher, and the technique bar is readable.
+- **2026-12-22**: Townsfolk bonds. Share a cooked dish with the innkeeper, the smith or a friend in your capital (Mara, Iven and Nell; Granny Sook, Merchant Dal and Senior Sister Yeon). Their favourite dish counts double. At three hearts they do you a small kindness (cheaper ingredients, gear or potions); at five they give you a keepsake.
+- **2026-12-22**: Hands-on gathering. Fishing, mining and chopping are now hands-on: cast or line up your swing, wait for the cue, then press. Acting on the cue brings home one extra material. Miss it and you still gather as before.
+- **2026-12-22**: Cooking at the inn. Every inn has a kitchen. Cook a stew, a grilled fish or a tea from your own catch and forage (or buy the ingredients for a few coins; the first dish is on the house), then eat one before you set out. A meal lasts your next outing: a little healing after each win, slightly harder strikes, or a wider dodge window. Nine Peaks inns cook their own dishes.
+- **2026-12-22**: Hits land at once, soft roads. A strike flashes and knocks the foe the moment you swing, instead of after the server replies. On the world map, roads are painted as worn paths with soft edges instead of square steps, and biomes blend over three tiles.
+- **2026-12-22**: Part 11 art and faster loading. The calm Part 11 ground, scatter, shore edges, icons, HUD and effects are in. The first screen now loads only what it needs: effects and big animation strips arrive after it shows, game scripts are cached between visits, and the map asks for all its ground sheets at once.
+- **2026-12-22**: Big towns and calmer ground on the map. Villages on the area map are back to walk-in size: twice as big, with houses as large as inside the town. The painted ground is quieter, with smaller and plainer patches and far fewer scattered bits. Nine Peaks heroes now see their classes as Swordsman, Taoist, Monk and Assassin, each with a small class gift: Sword Intent, Iron Body and Vanish.
+- **2026-12-23**: Clearer fights and menus. The Vigil now faces you with a mirror figure. Boss bars, phone controls and the technique bar no longer cover each other, every technique has an icon, and saving a four-technique loadout works from the default set.
+- **2026-12-24**: Cindergard and Cloud Gate are real towns. Both towns now have walls, towers and gates, streets lined with buildings, a market square, training and smithy yards, gardens, and people working and walking about. You can walk behind buildings, which fade so you never lose sight of your hero.
+- **2026-12-24**: Stats for every hero. A new Stats screen in the menu shows time played, fights won, your best win streak, biggest hit, perfect dodges, coins earned and more.
+- **2026-12-25**: Towns in full colour. Towns are no longer covered by the exploration fog, so they show at full brightness from your first visit. Nights are softer and Nine Peaks stone is warmer.
+- **2026-12-25**: A green look for a wider world. Menus and dialogs are now muted pine green on dark, with soft white text, instead of Cindergard orange. Story text on parchment is easier to read.
+- **2026-12-25**: Cleaner towns and co-op that shows both kingdoms. Partners and other players now wear their own kingdom's look. Town paving lost its grid lines and hard edges, the Eel Weir is a timber dock, the low-health pulse is easier to see, and the world appears a little sooner.
+- **2026-12-25**: Quicker fights and shops. The server answers each strike and purchase with a third of the database work. Duels no longer show road signs, and co-op help on phones names the on-screen buttons.
+- **2026-12-25**: Play it like a handheld. Hold your phone upright and the game sits on top with real buttons below: move pad, strike, dodge, techniques and readable menus. The walking map is closer, and it appears faster.
+- **2026-12-25**: The Taoist seals. Nine Peaks Taoists now leave paper talismans with their techniques. They burst when the foe attacks, after a moment, or at once with a strike.
+- **2026-12-25**: The Cloud-Cutting Sword. The Nine Peaks Swordsman's first technique now changes as you master it: a second arc, a piercing line, a floating sword, then a ring of blades.
+- **2026-12-25**: Arts for every Nine Peaks class. The Monk's Iron Palm, the Taoist's Thunder Talisman and the Assassin's Shadow Step now grow with mastery too: a golden bell, a talisman array, a shadow double and more.
+- **2026-12-25**: Nine Peaks move names. Nine Peaks techniques now have their own names, from Flowing River Cut to the Heaven-Splitting Sword. Some do more: Spirit Ward stops a blow and Venom Blossom bursts.
+- **2026-12-25**: Heaven's Ladder. Champions of the Training Yard can keep climbing from level 40: endless ranks, each harder, with your best shown on the Stats screen.
+- **2026-12-25**: Read your foe. Parry quick blows, break a foe's guard and finish it. Fights happen in real places, and walking picks up into a jog.
+- **2026-12-25**: What's worth doing. The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander.
 - **2026-12-25**: Cindergard class abilities. Holy Knights swear an oath, Flamebinders shatter embers, Priests store light, Inquisitors stack marks and burn them. No new buttons.
 - **2026-12-25**: Crafting, a Deeds book and new dishes. Strike on the glow at the forge for a finer piece and rise as a maker. A Deeds book records what you have done, and two new dishes come to you from what you gather.
 - **2026-12-25**: Trades teach too. Gathering, cooking something new and crafting now give a little XP.
@@ -154,6 +152,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-26**: A dog or cat at your heel. Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.
 - **2026-12-26**: Six hidden places. Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.
 - **2026-12-26**: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
+- **2026-12-26**: Co-op ultimates wind up. In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone.
+- **2026-12-26**: Descriptions on phones. Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked.
 - **2026-12-26**: The Academy opens. Clear your home region and a visiting master will teach you one technique from another homeland. The Party Board there finds a co-op partner from any kingdom.
 
 ## Up next
@@ -168,7 +168,15 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `55ef795` 2026-12-26 Merge the builder's latest work into the Academy
 - `3453353` 2026-12-26 Merge the builder's followers and Pastimes menu into the Academy
+- `1dae2e5` 2026-12-26 History: hash [skip render]
+- `710c5da` 2026-12-26 Show button descriptions on phones
+- `f64b37d` 2026-12-26 History: hash [skip render]
+- `ebb1aad` 2026-12-26 Co-op ultimates wind up like solo ones
+- `e3eec24` 2026-12-26 Log: measured live start-up [skip render]
+- `6f8da81` 2026-12-26 Merge branch 'tmp-rework' into claude/funny-heisenberg-1rb16p
+- `dd5378d` 2026-12-26 Queue: third batch for the live game on 2026-12-26
 - `1b605b9` 2026-12-26 History: hash [skip render]
 - `29004a0` 2026-12-26 The Academy: the Party Board, plus its log and history entries
 - `d8d092a` 2026-12-26 Group the pastimes in the menu; say why followers are locked
@@ -267,3 +275,415 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - `eba38eb` 2026-12-25 Cindergard class abilities
 - `c7af007` 2026-12-25 Cindergard class abilities: oath, kindling, sanctity, marks (full suite still running)
 - `5f1a804` 2026-12-25 Render builds skip tests; run them before pushing to rework [skip render]
+- `bb221a2` 2026-12-25 Rule: Render build minutes [skip render]
+- `41815a5` 2026-12-25 History: hash
+- `ceb4d34` 2026-12-25 What's worth doing
+- `64e5ca7` 2026-12-25 Decision: push tested work and report errors
+- `19bd03f` 2026-12-25 History: hash
+- `54fcf45` 2026-12-25 Read your foe: history entry
+- `9303b3b` 2026-12-25 Queue: gameplay before graphics
+- `b7b899f` 2026-12-25 Log: fight scenes, prompts and jog
+- `5e6a60e` 2026-12-25 Queue: order around the art arriving tomorrow night
+- `334f1af` 2026-12-25 Parry, break and finisher; fight scenes with depth; jog; Emberwick and the King's Forest; sandbox plan
+- `0e4a9b6` 2026-12-25 Close chat: save today's guidelines; non-stop work only when asked
+- `88c304e` 2026-12-25 Decisions: the art style is under test
+- `e00bc31` 2026-12-25 Queue: test the hand-painted style before any new art
+- `24a0c15` 2026-12-25 Decisions: put the art style entry in its place
+- `33ae93c` 2026-12-25 Decision: keep the painted pixel art style
+- `dc625cd` 2026-12-25 Queue: note the failing test in the combat draft
+- `5d35e70` 2026-12-25 Queue: hand off to a new chat
+- `336b7f2` 2026-12-25 History: name the commit
+- `78abb74` 2026-12-25 Heaven's Ladder; plans for combat, long play and things to do
+- `da64f28` 2026-12-25 Tests: every side story and hidden cave can be finished
+- `f4df185` 2026-12-25 Tests: bots walk all twelve Nine Peaks routes
+- `00d7a95` 2026-12-25 History: name the commit
+- `2041f6e` 2026-12-25 Nine Peaks: named moves and ultimates
+- `23b78d4` 2026-12-25 History: name the commit
+- `d073d81` 2026-12-25 Nine Peaks: class arts for the Monk, Taoist and Assassin
+- `d621268` 2026-12-25 History: name the commit
+- `e61b700` 2026-12-25 Nine Peaks: the Swordsman's class art changes with each mastery tier
+- `b02d2d8` 2026-12-25 History: name the commit
+- `d44807f` 2026-12-25 Taoist Seals: talismans that burst on the foe's blow, on time or with a strike
+- `99c411a` 2026-12-25 Handheld: sign-in, hero creation and full screens
+- `c6b976e` 2026-12-25 History: name the commit
+- `65e4449` 2026-12-25 Handheld mode on upright phones; faster map start
+- `ebfc17e` 2026-12-25 Plan: the long build, 50 tasks in order
+- `bb8a072` 2026-12-25 Close chat: queue handoff
+- `c81f381` 2026-12-25 Queue: where the run through the list stands
+- `724b963` 2026-12-25 History: name the commit
+- `c32f012` 2026-12-25 Towns start clear of fog; softer night and edges
+- `87b2715` 2026-12-25 History: name the commit
+- `9d1a836` 2026-12-25 Green theme
+- `92efa67` 2026-12-25 History: name the commit
+- `60d7b72` 2026-12-25 Fix queued snags, first load-time step, and plans for the map and third kingdom
+- `1cf31bd` 2026-12-25 Notes: combine the earlier planning chat's notes
+- `2f42cb7` 2026-12-25 Queue: speed pass is live, checks left for Andrew
+- `8f4b5f1` 2026-12-25 Notes: close the stats and speed chat
+- `a597370` 2026-12-25 Notes: history entry for the speed pass
+- `b96045c` 2026-12-25 Fewer database trips per command; no road signs in duels; touch wording in co-op help
+- `904a8e0` 2026-12-24 Notes: history entry for the stats screen
+- `ee514b4` 2026-12-24 Stats screen: time played and fight records per hero
+- `43bf894` 2026-12-24 Queue: note the unmerged planning-chat branch
+- `455eae6` 2026-12-24 Notes: close the town chat, save open questions
+- `8cd7a1c` 2026-12-24 Notes: history entry for the new towns
+- `5c0227d` 2026-12-24 Rebuild the capital and Cloud Gate as real towns
+- `35776da` 2026-12-23 Notes: save the earlier planning chat (open decisions, may-be-done items, lasting choices)
+- `3f80b24` 2026-12-24 Merge the push-without-asking rule
+- `468de3c` 2026-12-24 Notes: update the standard section from the brain's template
+- `76766c0` 2026-12-23 Notes: browser-check fixes sent live
+- `734e5ba` 2026-12-23 Allow pushing tested work without asking
+- `b4f322f` 2026-12-23 Notes: organize the repo, merge the capital doc and drop finished art prompts
+- `036e586` 2026-12-23 History: link the fight and menu fixes
+- `ed4c396` 2026-12-23 Fix overlaps and missing art found in browser checks
+- `0c6059a` 2026-12-23 Notes: combine the two chats' notes and queue the browser checks
+- `5fb3e5c` 2026-12-23 Notes: save the last details from the combat-rework chat
+- `127ba90` 2026-12-23 Notes: save the 2026-12-21 checklist chat (open requests, decisions, log)
+- `b7e79f8` 2026-12-23 Queue: save open questions before closing the chat
+- `5d98f90` 2026-12-23 Replace the archived browser scripts with a short guide
+- `ab06c61` 2026-12-23 Notes: match the brain's standards
+- `1cf5595` 2026-12-23 Notes: import the previous chat's handoff
+- `2c008b3` 2026-12-23 Clean up project notes: one place for each fact
+- `1d5aebc` 2026-12-23 Merge branch 'claude/amazing-cannon-q0p743' of https://github.com/andrewmmless/rpgGame into claude/amazing-cannon-q0p743
+- `f60e122` 2026-12-23 Add the session's Playwright test scripts as an archive (tools/)
+- `75b4d69` 2026-12-23 Decisions: combat and progression preferences
+- `e1c5988` 2026-12-23 Log: note where the standard files were pushed
+- `c240bdd` 2026-12-23 Standard project files: queue, log, decisions and shared AI rules
+- `94b09a9` 2026-12-22 Hints: 'as the ring closes' everywhere
+- `c05a7c1` 2026-12-22 Co-op fights: buffered presses, instant hit flash and combo arcs, directional dodge
+- `3cfcf4c` 2026-12-22 History: commit hash for the techniques entry
+- `6dc6e3f` 2026-12-22 Combat: techniques buffer and dash in, shorter cast lock, danger cues
+- `0652a39` 2026-12-22 History: commit hash for the finisher entry
+- `0a8cb7c` 2026-12-22 Combat: chained swings with a real finisher, quicker swings, knockback
+- `b9d2463` 2026-12-22 History: commit hash for the ranged foes entry
+- `91c7086` 2026-12-22 Combat: ranged foes keep their distance and fire bolts
+- `b3b4dce` 2026-12-22 History: commit hash for the combos entry
+- `a53c672` 2026-12-22 Combat: two-hit combos, hotbar icons load at once, painted kiln and weir
+- `f14ccdb` 2026-12-22 History: commit hash for the combat rhythm entry
+- `0d79971` 2026-12-22 Combat: enemy attack rhythm, staggers, directional dodges
+- `b7d62ff` 2026-12-22 History: commit hash for the towns and strikes entry
+- `e979f1e` 2026-12-22 Big towns, city-sized capital, painted paving and sites; strikes always reach
+- `7022080` 2026-12-22 History: set the commit hash for the bonds entry
+- `cfa1e69` 2026-12-22 Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake
+- `3c41e8d` 2026-12-22 Townsfolk bonds: share a dish, hearts bring a kindness and a keepsake
+- `143450e` 2026-12-22 Hands-on gathering: cast, wait for the cue, act on it for one extra material
+- `bf513e9` 2026-12-22 Cooking: every inn has a kitchen; one meal lasts the next outing
+- `6ecb46b` 2026-12-22 Part 12: redesign list from the Part 11 play-test (roads, borders, town ground, wide backdrops, lighter HUD, map markers, quieter scatter)
+- `633fe15` 2026-12-22 Handoff notes for Part 11, loading and soft roads; history hash
+- `5ca8bf5` 2026-12-22 World map: roads painted as soft worn paths, biomes blend over three tiles
+- `794239c` 2026-12-22 Hits land on screen at once: flash, small knock and sparks on the swing
+- `d7a4d13` 2026-12-22 History: set the commit hash for the loading entry
+- `06eb754` 2026-12-22 Faster first screen: effects and big hero strips load after the scene shows
+- `d2a1739` 2026-12-22 Faster return visits: game scripts cached for a year under a content hash
+- `6db1f70` 2026-12-22 Part 11 art wired in: calm ground, scatter objects, shore, restyled icons, HUD and effects
+- `58200cf` 2026-12-22 Merge remote-tracking branch 'origin/claude/amazing-cannon-q0p743' into claude/amazing-cannon-q0p743
+- `2d82133` 2026-12-22 Combat feel: no dropped strikes
+- `deae201` 2026-12-21 Restyle Wayfarer Part 11 art and terrain
+- `c252cae` 2026-12-22 History: real hash
+- `6f11814` 2026-12-22 History: big towns, calmer ground, Nine Peaks classes
+- `dd42249` 2026-12-22 Overworld towns at walk-in size again; calmer ground
+- `6897797` 2026-12-21 Nine Peaks class mechanics: Sword Intent, Vanish, Iron Body
+- `b3775c2` 2026-12-21 Each kingdom names its classes: Swordsman, Taoist, Monk, Assassin in the Nine Peaks
+- `fe1cb88` 2026-12-21 Handoff 2: items 6, 11 and 14 closed; shore redo asked in Part 11
+- `48d5532` 2026-12-21 Co-op: a partner who stays is never punished when the other leaves mid-fight
+- `31fbdc3` 2026-12-21 Ground sheets: 5.85 MB to 1.48 MB
+- `d894f95` 2026-12-21 History: real hash for the Sacred Flame names
+- `91640ca` 2026-12-21 History: Sacred Flame technique names
+- `4646856` 2026-12-21 Plan: classes per kingdom, the Academy, the Wilds; art Part 12
+- `8a9e219` 2026-12-21 Cindergard techniques renamed around the Sacred Flame
+- `4c943f1` 2026-12-21 Names: Cindergard techniques built around the Sacred Flame
+- `12bd7e3` 2026-12-21 Names: full Cindergard technique rework
+- `338148f` 2026-12-21 Name rework proposal per kingdom
+- `ca069be` 2026-12-21 Nine Peaks classes: four, plain names, automatic move-over
+- `d62594b` 2026-12-21 Design draft: three Nine Peaks classes
+- `677faaf` 2026-12-21 Plan: the Academy is a shared city
+- `4bea498` 2026-12-21 Plan: per-kingdom classes, Nine Peaks then the Wilds
+- `1f441a7` 2026-12-21 Handoff: co-op art, technique sims, title loading
+- `f3e7488` 2026-12-21 Co-op fights: painted Flow pips under your hero, as in solo fights
+- `e21042f` 2026-12-21 Title screen draws before the hero's fight strips load
+- `768c1dc` 2026-12-21 Sim: evolved and taught techniques and the boss spirit shield stay sidegrades
+- `0aa168a` 2026-12-21 History: real hash for painted co-op dungeons
+- `e0c987b` 2026-12-21 History: painted co-op dungeons
+- `a005396` 2026-12-21 Co-op: painted heroes between fights and on the rescue screen
+- `c07f767` 2026-12-21 Co-op dungeon: painted region backdrop and art, steady strike clock, room track clear of the hero frame
+- `d40a6fd` 2026-12-21 Rites balance sim (sidegrades confirmed); Path screen hints at least 13 px on phones; handoff status
+- `9dab475` 2026-12-21 Origin choice works again: the hero's origin gets its own view key (the homeland overwrote it); Nine Peaks heroes keep their picture on the creation screen
+- `4c000c5` 2026-12-21 History: real hash for the cozy-look entry
+- `c1eab5e` 2026-12-21 Handoff: house style pass, status of every open item, history entry
+- `7524aa1` 2026-12-21 Path screen: no 'Origin: undefined' for heroes without an origin; shorter Teacher line so it fits the Build panel
+- `bc923e0` 2026-12-21 Pages only from a boss's first defeat; realm aura sheet cut into its 6 rings; source PNGs left out of the jar
+- `588b4ee` 2026-12-21 House style: beautiful but cozy. Softer effects, quiet foe bar, painted Flow pips, Part 11 style guide and rework list
+- `d5738ea` 2026-12-21 Ground: stagger blocks and favour calm cells (no visible lattice); soft two-tile borders between regions; Part 11 ground brief
+- `722a86c` 2026-12-21 Fix art blocked by the CSP, versioned art caching
+- `f4827a7` 2026-12-21 Handoff for the next Opus pass: all open problems
+- `d29159a` 2026-12-21 Part 10 A-E wired: technique and ultimate effects, hero cast/heavy/ult strips, hit effects, natal companion
+- `4409547` 2026-12-21 Part 10: painted ground, decals and scenery wired in; A-E registered; handoff
+- `eae7151` 2026-12-21 Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy
+- `f7471f6` 2026-12-21 Wire Part 10 ground, decals and scenery
+- `f20b733` 2026-12-21 Part 10 A–E: technique, ultimate, hero and weapon strips with art handoff
+- `2a1ef04` 2026-12-21 Merge branch 'claude/keen-edison-zck6zy' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy
+- `960944e` 2026-12-21 Faith rites of Blessing and Valour, preload townsfolk art, handoff
+- `2af0918` 2026-12-21 Part 10 F–H: seamless ground, scatter, shore, crossings and regional scenery
+- `8537c09` 2026-12-21 Faster loading: cache art and engine for a day, gzip text files, loading screen
+- `e8c679a` 2026-12-21 PART-10: exact sizes, batch order, bridge note
+- `6ff576e` 2026-12-21 MASTER_PLAN: Done/Now/Next match what is built
+- `4b8a578` 2026-12-21 History: real hash for the tidy pass
+- `0f0c2f1` 2026-12-21 Tidy pass docs and two small dedupes
+- `04aa499` 2026-12-21 First fights fit the homeland; touch Charge button and touch fight hints; aura switch in Settings; Part 10 map scenery brief
+- `0db8f2b` 2026-12-21 Phone and touch polish: touch hints, a Skip button in the opening, compact header sideways, a turn-sideways hint
+- `297132c` 2026-12-21 Faster world map: batch each ground chunk into one draw, cull off-screen props, skip idle work
+- `d507eb1` 2026-12-21 Fight state: an idle boss keeps its broken shield, Flow and used ultimate; every new fight starts clean; co-op Flow resets per fight
+- `9f73438` 2026-12-21 Mastery evolutions, teachers and taught techniques, loadout UI, co-op Flow, Opus tidy prompt
+- `dc26a8f` 2026-12-21 Character creation in three steps; fix oversized selected hero
+- `0da3121` 2026-12-21 Charged strike, boss spirit shield, the Vigil trial, path button, docs
+- `fc47ee1` 2026-12-21 Technique mastery, Orders, Flow pips on the hotbar, natal blade stages
+- `d4cab14` 2026-12-21 History: real hash
+- `03afc5a` 2026-12-21 Combat v2 docs, Flow tests, history entry
+- `22d5ff5` 2026-12-21 Combat v2: Flow, ultimates, move kinds and animations; COMBAT_V2 and Part 10 docs
+- `8bc8b60` 2026-12-21 Painted ground for every region with block-scale painting and biome mixing; ideas files
+- `53af7cb` 2026-12-21 Handoff pass 3
+- `1f14859` 2026-12-21 History entries: real hash
+- `4ea9ab2` 2026-12-21 Origins, victory flavour, history entries; Faith test
+- `6785646` 2026-12-21 Area signature rules, Faith and Rite of Mending for Cindergard
+- `ebcf1c0` 2026-12-21 Level-45 techniques, aura toggle, path-aware co-op charms, handoff
+- `7107b45` 2026-12-21 March borders: blend sheet underlay fades into the neighbouring ground
+- `8d757ec` 2026-12-21 World atlas: landmark icons and fog of war; handoff
+- `bba5722` 2026-12-21 Bridge landmark: moves to nearest open cell and stays walkable
+- `a65102d` 2026-12-21 Charm and natal effects, charm icons, natal blade beside hero, horse placement
+- `2fd5ba7` 2026-12-21 Villagers react to realm and rank; three-slot equipment row
+- `ec9630d` 2026-12-21 Late class techniques at level 25; natal weapon excluded from loot test
+- `fa1a4c8` 2026-12-21 Natal weapon: bonds at level 10 and grows with the hero
+- `2e92277` 2026-12-21 Realm and rank aura under the hero on the area map; handoff
+- `8769d22` 2026-12-21 Charm slot: boss drops, equip, backpack slot, test
+- `7f058b8` 2026-12-21 Mount badge, grazing horse and trough; handoff notes
+- `5d86def` 2026-12-21 Painted ground for the March from the Part 8 tile sheets
+- `63dae0c` 2026-12-21 Handoff and master plan: art integration status; natal treasure plus path items
+- `3563070` 2026-12-21 World map uses the painted continent with fitted markers; generated map stays as fallback
+- `f8b67b6` 2026-12-21 Wire Part 8/9 buildings, interiors, landmarks and ferry art into villages, with fallbacks
+- `157df49` 2026-12-21 Register Part 8 and 9 art: clean and slice new sprites and strips, write the manifest (114 new images)
+- `c073982` 2026-12-21 Master plan: one ordered list; goals file points to it
+- `add4bb6` 2026-12-21 Merge branch 'claude/amazing-cannon-q0p743' of https://github.com/andrewmmless/rpgGame into claude/keen-edison-zck6zy
+- `daf00af` 2026-12-21 Complete Part 8 mounted heroes, continent, towns and terrain art with integration notes
+- `ecec8fe` 2026-12-21 Design review: verdicts on the inspiration notes and phases; mastery rank names on the Path screen
+- `474e81f` 2026-12-21 World map atlas with natural coastline, mountains, river and borders; area map now zooms to the kingdom you are in
+- `2c8ee63` 2026-12-21 Delete heroes from the hero list with a two-step confirm
+- `bdc557c` 2026-12-21 Path screen: fix text helper so Meditate, Break Through and Close respond
+- `02b2750` 2026-12-21 Goals file: current state, queue, and per-area checks and balances; Path screen meditate and break through buttons
+- `1de76b2` 2026-12-21 Nine Peaks realms use cultivation names with Layer display and Combat Power; adaptation doc for the cultivation spec
+- `9e01045` 2026-12-21 Complete Wayfarer Part 9 art and document visual standards and integration
+- `b11d171` 2026-12-21 Touch pad: drawn arrows with a center hub so the four directions match
+- `1c3a15e` 2026-12-21 Cindergard order ranks with rank-up rewards, touch controls for phones, stable remember-me key
+- `39b79a6` 2026-12-21 Power system doc: design north star and inspiration table
+- `f78df36` 2026-12-21 Power system doc: path-aware co-op loot and per-region signature rules
+- `c42454c` 2026-12-21 Cultivation path screen, HUD experience bar, data-driven realm resource, power system design doc
+- `6c1cec2` 2026-12-21 Handoff notes for the next session
+- `4006299` 2026-12-21 History: record welcome fix hash
+- `89c426e` 2026-12-21 Welcome Nine Peaks disciples to Cloud Gate on first run
+- `fccae24` 2026-12-21 Bigger map villages: walled districts with side lanes, a north avenue and twelve more enterable buildings
+- `ce73914` 2026-12-21 Gull Harbour village and the 30-coin ferry between it and Saltreach (server command and tests; map visuals not yet seen)
+- `11e4679` 2026-12-21 Nine Peaks hidden caves: four guardian caves behind cleared routes, each with a new manual
+- `a1036ea` 2026-12-21 Nine Peaks side stories: nine requests across the Jade River Gorges, Sect Peaks and Heaven's Ridge, given by named villagers on the map
+- `e6034ed` 2026-12-20 Nine Peaks regions 2-4: Jade River Gorges, Sect Peaks, Heaven's Ridge with nine routes, bosses, weaknesses, backdrops and enemy art; region gates on the map
+- `e8a091d` 2026-12-20 Nine Peaks heroes start on the continent map; Cloud Gate gate opens the mountain roads; wild March creatures
+- `aaa47b1` 2026-12-20 Continent: Reedwater, Bellrest and Skyrest villages, 17 landmarks across the March and regions, region entry banners
+- `b7015fc` 2026-12-20 Continent v1: world widened east with the neutral March and Nine Peaks regions, Cloud Gate on the open map
+- `1fd7b15` 2026-12-20 Add Wayfarer Parts 8-9 priority town artwork
+- `b64f79b` 2026-12-20 Part 9 count
+- `524cb2c` 2026-12-20 Part 9: unique buildings, interiors, icons and props for every town place; single grass tile for town ground
+- `71f9993` 2026-12-20 Part 9 image count
+- `eb6005f` 2026-12-20 Trim Part 8 to what is used, add Part 9; capital folk/waystone placement and softer town leaves
+- `9323252` 2026-12-20 Capital townsfolk and waystones on the open map; Part 8 gap interiors
+- `c862eac` 2026-12-20 Open the Cindergard capital: walk in through the gate, buildings host the town services
+- `542ec17` 2026-12-20 Open-world villages: building interiors host inn, shop and elder services
+- `cbcdb74` 2026-12-20 Dress overworld villages with Part 7 props and animated townsfolk
+- `96cd919` 2026-12-20 Walk into buildings: overworld village doors open painted interiors
+- `10a986a` 2026-12-20 Draw painted houses in overworld villages and the capital, drop the village card
+- `0e05131` 2026-12-20 Register Part 7 art and add continent plan
+- `b70dac1` 2026-12-20 Add HUD technique bar for real-time fights
+- `e0bfa33` 2026-12-20 Add game-style HUD (hero frame, enemy bar), register Part 2-6 art, write Part 8 art pack
+- `acec18c` 2026-12-20 Complete Wayfarer Parts 4-6 artwork
+- `050c132` 2026-12-20 Add Nine Peaks art (enemies, bosses, backgrounds, buildings, NPCs, tiles) and play regression test
+- `a6d387c` 2026-12-20 Fix running pose, dodge/move conflict, flee effects, bestiary, co-op overwrite, save loss
+- `5fe2d30` 2026-12-20 Add Part 3 artwork
+- `1e135e3` 2026-12-21 Add CLAUDE.md: where a local session picks up
+- `4d137c0` 2026-12-21 Seed the road foe once per trip so fights stay varied
+- `ee5aee2` 2026-12-21 History: record road fight fix commit
+- `8d1145e` 2026-12-21 Fix frozen hero after road wins, fight teleporting, and road foe markers; add Part 7 art
+- `a81093e` 2026-12-21 Part 3 art: add the game HUD pieces
+- `6aeddac` 2026-12-21 Plan the full Nine Peaks island and its art packs (Parts 3-6)
+- `f26f0a0` 2026-12-21 History: record sect life commit
+- `8acdd63` 2026-12-21 Nine Peaks sect life: missions, merit, treasury, pills, ladder
+- `556e0ff` 2026-12-21 History: record title screen commit
+- `9cf5cf6` 2026-12-21 Neutral title screen covering the whole world
+- `91299d7` 2026-12-21 History: record Cloud Gate commit
+- `f5457d4` 2026-12-21 Expand Cloud Gate to the scale of the capital
+- `cba4407` 2026-12-21 Record commit hash in history
+- `5848bfc` 2026-12-21 Fix hero size flicker while moving and keep dialogue text on screen
+- `25d2c4b` 2026-12-21 Fix history hashes for the co-op and Elin commits
+- `364cc29` 2026-12-21 Record commit hashes in history
+- `1813325` 2026-12-21 Move Captain Elin's keep off the Guild Quarter street
+- `153dc89` 2026-12-21 Make the co-op dungeon real-time
+- `150352d` 2026-12-21 Record real-time commit hash in history
+- `875e673` 2026-12-21 Make every fight real-time, with route hazards on the clock
+- `4e79153` 2026-12-21 Record Part 2 art commit hash in history
+- `fe63a0a` 2026-12-21 Wire in Part 2 art: animations, tiles, portraits, effects, UI and new foes
+- `e4a80cc` 2026-12-20 Add Part 2 artwork
+- `430672b` 2026-12-21 History: link the painted-art entry
+- `2f7836b` 2026-12-21 Title key art, class picker portraits, map settlement art and dock icons
+- `f55f547` 2026-12-21 Painted buildings, gates and townsfolk in every town
+- `6b4951c` 2026-12-21 Wire in the painted art: fights, roads, openings, heroes and enemies
+- `2a5a81f` 2026-12-20 Add Wayfarer artwork and integration handoff
+- `46e173d` 2026-12-21 Art Part 2: only add art files, pull before pushing, never force-push
+- `7fa8763` 2026-12-21 Art handoff Part 2: animation, tiles, portraits, sects, UI and combat effects
+- `aa24aa5` 2026-12-21 History: real-time combat and walk-in villages
+- `1e76aa0` 2026-12-21 Walk into villages and out through their gates
+- `4a0635b` 2026-12-21 Real-time combat prototype for the Nine Peaks
+- `c5ca657` 2026-12-21 Art handoff: one ready-to-paste ChatGPT file per pack
+- `195810f` 2026-12-21 Nine Peaks slice: homeland picker, Cloud Gate hub, realm UI, cave floor, art handoff
+- `107a2e2` 2026-12-20 Nine Peaks server: homelands, Cloudfoot Valley, realms and the Heart Demon
+- `90b2a5c` 2026-12-20 Add the world plan: holy Cindergard, a cultivation kingdom, starting anywhere
+- `579938e` 2026-12-20 Make the game hold more than one kingdom
+- `0ad7411` 2026-12-20 Split the 2D client into scene files and a Cindergard content file
+- `28f2489` 2026-12-20 Move Cindergard story content into resources/kingdoms/cindergard.json
+- `3eab661` 2026-12-20 Polish interface: readable route HUD card, whole-sentence banners, corner buttons above menus, fight bars clear of dock
+- `5198cc2` 2026-12-20 Add the opening scene at the King's Gate and a guided first fight
+- `1eec876` 2026-12-20 Give promotions real powers and nudge gear upgrades
+- `dffc6e7` 2026-12-20 Add post-game bounties and boss rematches
+- `cf8e073` 2026-12-20 Show the player's choices in the towns
+- `56c72aa` 2026-12-20 Give each region boss its own fight and add the court ending
+- `5e77b4d` 2026-12-20 Give every story route its own mechanic
+- `c1daaf2` 2026-12-20 Difficulty pass: longer fights, fairer bosses, pacing test
+- `90293cc` 2026-12-20 Polish chapter UI: keep Elin's report beside the sealed-order choice
+- `e307894` 2026-12-20 Add Chapters III and IV and close the Cindergard campaign
+- `29ceb1e` 2026-12-20 Add Chapter II: Under the Mountain
+- `2438360` 2026-12-20 Finish Chapter I: Woods side stories, chapter checklist and epilogue
+- `3257af7` 2026-12-17 Build distinct kingdom terrain and settlement exteriors
+- `2b87089` 2026-12-17 Add explorable countryside landmarks
+- `ac4e0f4` 2026-12-17 Expand Wayfarer overworld and simplify game menus
+- `d937dfd` 2026-12-17 Show quest directions in towns and fix empty hero slots
+- `6582df9` 2026-12-16 Release Bridgewatch co-op contract and split targeting
+- `0b4308c` 2026-12-16 Complete Rootbound co-op rewards and victory recovery
+- `19672f4` 2026-12-16 Build a walk-through royal gate and polish co-op and guild access
+- `4f1cca3` 2026-12-16 Make co-op parties accessible from the main menu
+- `553fb83` 2026-12-16 Guide the opening expedition through Hearthglen
+- `907365f` 2026-12-16 Expand kingdom roads, travel and pixel art
+- `7e6f7df` 2026-12-16 Expand walkable towns and fix gate entrances
+- `2bab49b` 2026-12-16 Collision for buildings, trees, boulders and gate towers in town and villages with sliding movement
+- `b8e1526` 2026-12-16 Add art asset list with prompts; handoff notes on art and consistent collision
+- `27c5c97` 2026-12-16 New gatehouse (towers, banners, open arch) for Cindergard and villages; cave mouth on the overworld replaces the grey slab
+- `0ea8b73` 2026-12-16 Capital blueprint doc and handoff pointer
+- `2bc2063` 2026-12-16 Resting auto-closes the panel with a result message instead of a lone Close button
+- `29a50ef` 2026-12-16 Handoff: continuous seamless world direction
+- `beca917` 2026-12-16 Handoff: dynamic equipping menu plan
+- `e6214ec` 2026-12-16 Handoff: better item system plan
+- `2e8a900` 2026-12-16 Kingdom map: real-world feel principles
+- `56308ed` 2026-12-16 Add kingdom map design doc and handoff pointer
+- `60b0e9e` 2026-12-16 Handoff: towns full of buildings and homes
+- `cd5576c` 2026-12-16 Handoff: standard services everywhere, specialty towns
+- `1d6864a` 2026-12-16 Handoff: bigger towns, much larger world, transportation
+- `a3ec239` 2026-12-16 Restore multi-character slots in the 2D client, move top bar script out of inline (CSP), centre player name, update handoff
+- `f196737` 2026-12-16 Map prompts keep their target while still in the wider leave range (no edge flicker)
+- `9cf99c4` 2026-12-16 Update handoff with end-of-session status
+- `f7325c0` 2026-12-16 Fix POST retry double-submit risk and fit long dock text
+- `af19202` 2026-12-16 Add bugs and improvements list, history entry
+- `ac7184f` 2026-12-16 Enable walkable villages, reposition markers, expose game handle for debugging
+- `7e017bb` 2026-12-16 Add handoff document for continuing development
+- `f85398e` 2026-12-16 Larger dock text and more characterful townsfolk lines
+- `6ddfddd` 2026-12-16 Village nodes on the overworld and a data-driven village scene (entry disabled until tested), pack back button
+- `a636c72` 2026-12-16 Mage and Rogue vitals, keep guardian levels, update rally test
+- `11d4508` 2026-12-16 Tune Mage and Rogue vitals, guardian level scales with the player
+- `9981e01` 2026-12-16 Solo balance harness, harder standard difficulty ramp, boss enrage at half health
+- `3350205` 2026-12-16 Welcome-back recap with next objective on load
+- `737ba37` 2026-12-16 Q quick-drink potion outside fights, with test
+- `51f36fc` 2026-12-16 Remove enemy telegraph bar and the ward objective step, retry network blips
+- `1d2529b` 2026-12-16 New top bar: brand, signed-in chip and Settings menu (sound, full screen, help, sign out); sticky overworld targets
+- `9eef923` 2026-12-16 Sticky town interaction targets with Tab switching, villagers avoid doors, Safari fullscreen, cached gradients to cut lag, pack back button returns to origin
+- `1438a2d` 2026-12-16 Combat button descriptions, clearer cave backdrop
+- `e7324d9` 2026-12-16 Fix stuck menu after route end (stale panel), add Return to camp at waystation, clear cleared gate, tidy menu labels
+- `edc5748` 2026-12-16 Layered fight backdrops, one-press site objective with Return to camp, shorter dock text
+- `dc44792` 2026-12-16 Ignore held-key repeats so fights no longer auto-swing
+- `656fffe` 2026-12-16 Fix stuck text-only dialogues, overlapping panel titles, fullscreen sizing; show co-op partner; reduce lag
+- `872d721` 2026-12-16 Invite nearby players to a dungeon party from the shared map
+- `477828b` 2026-12-16 Co-op balance: early-route threat curve and regression tests for careful and mashing pairs
+- `7a8e372` 2026-12-16 Day and night cycle on the overworld
+- `1a757e0` 2026-12-16 Elite enemies (tougher, better rewards, saved across reloads), intro Enter fix
+- `f8160ae` 2026-12-16 First-run story intro and one-time teaching tips
+- `28c220a` 2026-12-16 Creature journal, restore fix for weaknesses and difficulty, combat HUD layout, roadmap and history updates
+- `297dd7d` 2026-12-16 Enemy weaknesses and resistances (shown in combat), roaming road events with choices (daily cap), tree collision
+- `9a149b7` 2026-12-16 Difficulty modes (Story / Standard / Heroic) with server-side scaling and a menu toggle
+- `ce2f9b7` 2026-12-16 Walkable expedition roads replace the slideshow trail: visible encounters, waystation, boss gate, in-world objectives; combat action animations
+- `3ea942e` 2026-12-16 World bible: identity, history, cast, regions, factions, magic, tone
+- `20e6d7b` 2026-12-15 Baseline roadmap (11 milestones), realm expansion moved post-launch
+- `6bd26a4` 2026-12-15 Plan: realm and side expansion beyond Cindergard
+- `da3f243` 2026-12-15 Game plan, class balance pass (bot-measured), quest tracker with compass, region banners, defeat tips, classic links removed, history export for the website
+- `e20d532` 2026-12-15 One shared world (everyone online visible), stay-signed-in, world map (M / minimap) with waypoints and visited-only fast travel, denser choice menus, fullscreen refit, clearer errors
+- `f302e09` 2026-12-15 Fix sign-in: shortcut keys no longer steal typing (h, f, ?), clearer account errors, native key handling
+- `6ec14a9` 2026-12-15 Redesign action and dialogue boxes (dark gold panels, card buttons, number badges, keycap chips), colour grading, hero shadows, wider fog reveal
+- `6f5ddeb` 2026-12-15 Shared map: guild mates appear as walking heroes with name tags in the overworld and town (presence service)
+- `f9849f2` 2026-12-15 Wide-screen canvas that matches the window shape, side scenery, smoother sign-in (type immediately, Enter/Tab, paste, caret)
+- `4c255db` 2026-12-15 Fullscreen button and F key, in-game How to Play panel (? / H), clearer controls strip
+- `e5511c7` 2026-12-15 Town: six talkable villagers with rotating dialogue, five hidden secrets, dusk lighting with glowing lanterns, footstep dust
+- `db8bee6` 2026-12-15 Exploration overworld: 4x scrolling world with fog of war, minimap, hidden discoveries with lore, roaming chasing monsters, day/night, footstep dust
+- `e5f69fd` 2026-12-15 Guild hall screens in the in-game menu: create/join, treasury, house, projects, guestbook, settings
+- `ba14e87` 2026-12-15 In-canvas menu hub: journal and quests, build, forge crafting, gathering trips, rival bouts, adventurers board
+- `912f145` 2026-12-15 2D is now the default: in-game title/login, account and hero creation; classic UI at /?classic=1
+- `c364570` 2026-12-15 In-canvas Pokemon-style dialogue box and menu: panels mirror into the game, interact with Enter, Esc/Menu button opens the main menu
+- `085d91b` 2026-12-15 Boss jump dodges: telegraphed heavy blows and sweeps in the boss room can be jumped; timed jump reported by the client, ledge no longer stops heavy hits
+- `73473b2` 2026-12-15 Side-on rooms: red target marker and sweep warning strip; ledges moved clear of the party
+- `ec3aca0` 2026-12-15 Make position matter in side-on dungeons: ledge dodges single hits and hazard damage, cannot disarm, weaker attacks; partner must stay on the ground
+- `c60102c` 2026-12-15 Side-on Terraria-style dungeon rooms: ground, platforms, walk/jump hero, lunge attacks, rising hazards
+- `d40485f` 2026-12-15 Pixel-art gear icons, better ruins and spire, coloured hazard shapes; verified two-player four-room dungeon in 2D
+- `fcf40c3` 2026-12-15 Replace flat SVG art with Kenney CC0 pixel art; walkable pixel-art town and overworld
+- `995c493` 2026-12-15 Rebuild contract dungeons as four rooms: guard, vault-or-shrine, hazard, boss task
+- `49b399d` 2026-12-15 Add polish: synthesised sound and music, particles, screen shake, vignette, wandering villagers, victory/defeat animations, level-up banner
+- `3f8f302` 2026-12-15 Add 2D equipment screen: equip, improve, protect, sell, open chests
+- `e1cc4b3` 2026-12-15 Add walkable 2D town: inn, forge, apothecary, noticeboard, Captain Elin and gate
+- `de716ad` 2026-12-15 Add 2D combat scene and objective handling; full expedition playable in /play
+- `83c0d40` 2026-12-15 Add self-ping keepalive (DB query + own /health every 10 min) for free-tier hosting
+- `5589452` 2026-12-15 Add 2D expedition trail scene to /play; combat still opens in classic UI
+- `637b3ef` 2026-12-15 Link 2D map from classic header; show expedition resume on map
+- `52a50e8` 2026-12-15 Add original SVG map art, hero sprite and drifting clouds to /play
+- `4f1b104` 2026-12-15 Add Phaser 2D Cindergard map prototype at /play
+- `170a053` 2026-09-16 Polish shared chapter and add level-synced dungeon contracts
+- `3345db9` 2026-09-16 Render building icons inline and verify campaign playthrough
+- `40443c3` 2026-09-16 Add Cedric rival duels and fix quest screen after company acceptance
+- `1352f38` 2026-09-15 Add profession tools collections and building icons
+- `384f350` 2026-09-15 Add confirmed character deletion and resident requests
+- `1847d28` 2026-09-15 Deepen story choices boss counters rewards and campaign progression
+- `fc2c02e` 2026-09-15 Add boss phases mission approaches guild projects and Crownward gear
+- `b829db1` 2026-09-15 Add lightweight enemy artwork and clearer combat arenas
+- `1f9d77f` 2026-09-15 Polish Forge browsing and equipment feedback
+- `e4627c7` 2026-09-15 Add regional boss trophies and legendary crafting goals
+- `6755017` 2026-09-15 Add character builds specialisations loadouts and co-op combinations
+- `4d8c18a` 2026-09-15 Add lightweight class-specific weapon and armour artwork
+- `d9701d5` 2026-09-15 Improve enemy tactics combat feedback and guild leadership transfer
+- `075362f` 2026-09-15 Add solo objectives material crafting and meaningful death penalties
+- `92aee5d` 2026-09-15 Add shared story objectives capital gathering sites and eight-member guilds
+- `a510443` 2026-09-15 Make the main quest prominent with readable dialogue and direct progression
+- `c0a2602` 2026-09-15 Apply crimson and ember theme throughout the interface
+- `e2a5faf` 2026-09-15 Add crimson kingdom presentation dark mode and world service buildings
+- `7c22a2b` 2026-09-15 Add twelve story routes through level sixty and illustrated kingdom map
+- `cc19339` 2026-09-15 Fix Focus defend expectation after resource recovery rebalance
+- `a2c1115` 2026-09-15 Center adventure on Cindergard and story-gated region routes
+- `729ee93` 2026-09-15 Apply Cindergard naming and milestone rank titles
+- `bc0749f` 2026-09-15 Tune recovery and combat difficulty and improve bulk selling
+- `eee5e1b` 2026-09-15 Add four character slots and preserve development plan
+- `043993b` 2026-09-15 Add private guild housing, bond rewards and regional loot tiers
+- `157b7a2` 2026-09-15 Add partner rescue, protected equipment and development handoff
+- `bfae4fc` 2026-09-15 Improve co-op invites, reward summaries and equipment management
+- `7101462` 2026-09-14 Add persistent two-player co-op dungeon with atomic rewards
+- `15aca4c` 2026-09-14 Add town shops, equipment and chest UI, weapon attributes and isolated developer lab
+- `ef4a398` 2026-09-14 Changed
+- `10d7a64` 2026-09-14 Remove web save imports and verify leaderboard tamper protection
+- `a040b96` 2026-09-14 Rename game branding to Wayfarer
+- `ea44377` 2026-09-14 Build browser RPG campaign, autosaves, and player leaderboard
+- `b79870f` 2026-09-14 Optimized
+- `0a141d0` 2026-09-14 Optimized
+- `449f489` 2026-08-24 Add leveling system and rebalance enemies into areas
+- `ab99374` 2026-08-24 VIBE CODED added Save Data
+- `402c9b8` 2026-08-24 VIBE CODED after learning OOP to not go back Split all into different classes and categorized Added 3 new classes Added 2 new mobs Added Special attacks MORE...
+- `2749082` 2026-08-24 ept the main game and game loop in Main.java
+- `426c99a` 2026-08-24 Created Attack.java for games attack methods Moved stabAttack, killAttack, normalAttack, and koSlash into Attack.
+- `ad3901d` 2026-08-24 Created Character.java for character information
+- `0719b9a` 2026-08-24 refactor: organize warrior game and add sword upgrades
+- `4198f4f` 2026-08-24 Add shop system and expand combat
+- `e853f82` 2026-08-24 Initial commit

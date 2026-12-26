@@ -5,6 +5,8 @@ Edit docs/history-highlights.json to add or change story entries; everything els
 import json,subprocess,os,datetime
 def sh(*a): return subprocess.run(a,capture_output=True,text=True).stdout.strip()
 root=sh('git','rev-parse','--show-toplevel');os.chdir(root)
+if sh('git','rev-parse','--is-shallow-repository').strip()=='true':
+    raise SystemExit('This is a partial (shallow) clone, so history would be lost. Run: git fetch --unshallow')
 hl=json.load(open('docs/history-highlights.json'))
 def loc(paths,exts):
     n=0

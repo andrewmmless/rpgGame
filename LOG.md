@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · History restored
+- **By:** Claude Code
+- A 24 December run in a partial (shallow) clone had dropped about 300 lines from `docs/HISTORY.md`. Rebuilt from full git
+  history; `update_history.py` now refuses to run on a partial clone (`git fetch --unshallow` first).
+
 ## 2026-12-26 · The Academy: Teachers' Court and Party Board
 - **By:** Claude Code (second chat)
 - Opens when the home region is cleared, under Adventure tools, Pastimes. A visiting master teaches one taught technique from the other
