@@ -191,7 +191,7 @@ public final class GameSession {
                 require(path.area()==target&&path.unlocked(claimed,cleared),"Complete the preceding story route first.");
                 require(!player.isDead(),"Rest before departing.");
                 claimed.removeIf(f->f.startsWith("route:active:"));claimed.add("route:active:"+index);claimed.remove(Circuit.ON);Cooking.setOut(claimed);
-                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);claimed.removeIf(f->f.startsWith("foe:seed:"));claimed.add("foe:seed:"+random.nextInt(1_000_000));claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
+                claimed.removeIf(f->f.startsWith("mission:"));claimed.remove("asc:meditated");SectLife.onDepart(claimed);WildHunt.depart(claimed);claimed.removeIf(f->f.startsWith("foe:seed:"));claimed.add("foe:seed:"+random.nextInt(1_000_000));claimed.add("mission:enabled");claimed.add("mission:ledger");setMissionValue("integrity",100);
                 area=target;room=0;towerFloor=0;mode=Mode.TRAIL;
                 say(path.complete(claimed,cleared)?"Patrol: "+path.name()+". Keep the route safe and gather equipment.":path.captain()+": "+path.opening());
             }
@@ -238,6 +238,15 @@ public final class GameSession {
             case "fit" -> {inTown();say(Families.refit(value,claimed));}
             case "works" -> {inTown();say(VillageWorks.build(value,player,claimed));tradeXp(VillageWorks.xp(claimed,value));}
             case "beast" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(WildArts.choose(value,claimed));}
+            case "track" -> {inTown();say(WildHunt.start(value,claimed,cleared,random));}
+            case "sign" -> {
+                inTown();List<String> lines=new ArrayList<>();Enemy found=WildHunt.choose(value,player,claimed,random,lines);lines.forEach(this::say);
+                if(found!=null){
+                    claimed.removeIf(f->f.startsWith("route:active:")||f.startsWith("mission:"));claimed.remove("elite:active");
+                    enemy=found;applyDifficulty(enemy);WildHunt.tire(enemy,claimed);towerFloor=0;room=0;area=WildHunt.area(claimed);
+                    combat=newFight();mode=Mode.COMBAT;say("The trail ends. "+enemy.getName()+" (level "+enemy.getLevel()+") turns to face you.");
+                }
+            }
             case "oath" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(CinderArts.swear(value,player.getPlayerClass(),claimed));}
             case "fight_style" -> {
                 require("plain".equals(value)||"full".equals(value),"Choose plain or full fights.");require(mode!=Mode.COMBAT,"Not in the middle of a fight.");
@@ -440,6 +449,8 @@ public final class GameSession {
             case VICTORY -> {
                 afterVictory(enemy.isBoss());
                 Relics.victory(claimed,player,enemy).forEach(this::say);
+                boolean calmed=calmedNow;calmedNow=false;
+                if(WildHunt.fighting(claimed)){kills++;WildHunt.win(claimed).forEach(this::say);if(!calmed)drop(false);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(PostGame.active(claimed)!=null){kills++;PostGame.win(player,inventory,claimed,random).forEach(this::say);mode=Mode.TOWN;enemy=null;combat=null;return;}
                 if(hz!=null&&hz==RouteHazard.SIEGE&&!enemy.isBoss()&&RouteHazard.value(claimed,"wave",1)<3){
                     int wave=RouteHazard.value(claimed,"wave",1)+1;RouteHazard.set(claimed,"wave",wave);kills++;
@@ -447,15 +458,15 @@ public final class GameSession {
                     say("Wave "+wave+" of 3: "+enemy.getName()+" climbs the barricade.");return;
                 }
                 if(hz==RouteHazard.LAMPS&&!enemy.isBoss()&&RouteHazard.value(claimed,"lamp",6)>0){int miners=RouteHazard.value(claimed,"miners",0)+1;RouteHazard.set(claimed,"miners",miners);say("A trapped miner follows your lamp out. Miners rescued: "+miners+".");}
-                kills++;{String map=Treasure.find(claimed,kills);if(map!=null)say(map);}Cooking.afterVictory(player,claimed).ifPresent(this::say);Crew.afterVictory(claimed).ifPresent(this::say);drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
+                kills++;{String map=Treasure.find(claimed,kills);if(map!=null)say(map);}Cooking.afterVictory(player,claimed).ifPresent(this::say);Crew.afterVictory(claimed).ifPresent(this::say);if(!calmed)drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
                 if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
                 finishRoom();
                 combat=null;
             }
             case DEFEAT -> {
-                PostGame.abandon(claimed);applyDeathPenalty();mode=Mode.DEFEAT;combat=null;
+                PostGame.abandon(claimed);WildHunt.abandon(claimed);applyDeathPenalty();mode=Mode.DEFEAT;combat=null;
             }
-            case FLED -> { PostGame.abandon(claimed);mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
+            case FLED -> { PostGame.abandon(claimed);WildHunt.abandon(claimed);mode=Mode.TOWN;combat=null;towerFloor=0;say("The expedition ends. Rest at the inn before trying again."); }
             default -> { }
         }
     }
@@ -555,9 +566,11 @@ public final class GameSession {
             claimed.add("rt:work");RealTime.set(claimed,"swing",now+RealTime.ABILITY_LOCK);
             if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
             return;
+        }else if(value.equals("calm")){WildHunt.begin(claimed,enemy);say("You lower your weapon and hold out a hand. Let its blows miss.");return;
         }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
         else require(value.equals("tick")||value.equals("dodge"),"Unknown action.");
         if(r==null)return;
+        if(enemy.getHealth()<before&&!enemy.isDead()&&WildHunt.stop(claimed))say("It flinches from the blow. The calm is broken.");
         soak(before,value.equals("charge")||(value.startsWith("ability:")&&!Moves.of(value.substring(8)).role().equals("opener")));
         if(enemy.getHealth()<before){RealTime.set(claimed,"dmg",RealTime.get(claimed,"dmg")+before-enemy.getHealth());struck(before-enemy.getHealth());}
         r.events().forEach(this::say);
@@ -616,6 +629,16 @@ public final class GameSession {
     }
     /** A Wilds hero's companion, and whatever else the Wilds sets off. */
     private void companion(){WildArts.struck(claimed,player).forEach(this::wild);}
+    /** Set while a calmed beast's victory is being settled: it leaves nothing to loot. Never saved; it lives inside one command. */
+    private boolean calmedNow;
+    private void spooked(){if(WildHunt.stop(claimed))say("It lashes out. The calm is broken.");}
+    /** The beast stops fighting and goes. It counts as a win, without loot and with extra Kinship. */
+    private void calm(){
+        Ascension.addInsight(claimed,WildHunt.CALM_KINSHIP);say(enemy.getName()+" lowers its head, breathes out and walks away. +"+WildHunt.CALM_KINSHIP+" "+Ascension.resource(claimed)+".");
+        List<String> events=new ArrayList<>();CombatResult.Outcome o=combat.settle(true,events);calmedNow=true;HeroStats.add(claimed,"calmed",1);
+        CombatResult won=new CombatResult(true,o,events,player.getHealth(),enemy.getHealth());events.forEach(this::say);
+        afterResult(won,CombatAction.ATTACK,hazard(),false,true,null);calmedNow=false;
+    }
     private void wild(WildArts.Burst b){if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");}
     /** Talismans set off by a plain strike: part of that blow. */
     private void strikeSeals(){
@@ -661,7 +684,7 @@ public final class GameSession {
             if(parried){say("Parry!");claimed.add("rt:open");if(BreakSystem.add(claimed,enemy,BreakSystem.PARRIED)){say("Broken! "+enemy.getName()+" drops. Strike now!");strike+=BreakSystem.DOWN;}}
             if(blade>=0){boolean bell=player.getPlayerClass()==PlayerClass.CLERIC;say(bell?"The Golden Bell takes the blow.":player.getPlayerClass()==PlayerClass.MAGE?"The Spirit Ward takes the blow.":"A blade of the Sword Ring takes the blow.");if(spiritStrike(blade,bell?"The bell rings back for ":"The blade flies home for "))return true;}
             if(planned==Enemy.Move.FRENZY&&!claimed.remove("rt:follow")&&!enemy.hasStatus(StatusEffect.Kind.STUN)){ // first blow of the combo
-                int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
+                int hp=player.getHealth();last=combat.enemyFirstSwing(evaded||blocked);hurt(hp);if(player.getHealth()<hp)spooked();CinderArts.foeBlow(claimed,player,player.getHealth()<hp);if(evaded)HeroStats.add(claimed,"dodges",1);sayBlow(last,blocked);
                 if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
                 claimed.add("rt:follow");RealTime.set(claimed,"dodge",0);strike+=RealTime.FOLLOW;continue;
             }
@@ -669,10 +692,11 @@ public final class GameSession {
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
             int hp=player.getHealth();
             last=combat.enemyBeat(evaded||blocked,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
-            RealTime.set(claimed,"dmg",0);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);int barbs=WildArts.thorns(claimed,player,player.getHealth()<hp);
+            RealTime.set(claimed,"dmg",0);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);boolean struckYou=player.getHealth()<hp;if(struckYou)spooked();int barbs=WildArts.thorns(claimed,player,struckYou);
             if(evaded&&CombatEngine.damaging(planned)){HeroStats.add(claimed,"dodges",1);if(d>=strike-RealTime.PERFECT)HeroStats.add(claimed,"perfect",1);}
             sayBlow(last,blocked);
             if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
+            if(CombatEngine.damaging(planned)&&(evaded||blocked)&&!struckYou&&!enemy.hasStatus(StatusEffect.Kind.STUN)&&WildHunt.missed(claimed)){calm();return true;}
             if(barbs>0&&spiritStrike(barbs,"Your thorns bite back for "))return true;
             if(hz!=null){
                 // A dodge counts as bracing for the hazard (rockfall, the company's wounds).
@@ -729,10 +753,8 @@ public final class GameSession {
         return "";
     }
     private int openedChests() { return (int)claimed.stream().filter(id->id.startsWith("chest:")).count(); }
-    /** Ashwing is down, or every region of some kingdom is: clearing more never closes it again. */
-    private boolean towerOpen(){
-        return cleared.contains(Area.DRAGONS_SPIRE.name())||KingdomData.ALL.stream().anyMatch(k->{List<Area> all=Area.of(k.id());return all.size()==4&&all.stream().allMatch(a->cleared.contains(a.name()));});
-    }
+    /** Four regions cleared, of any kingdoms. Clearing more, or having climbed before, never closes it again. */
+    private boolean towerOpen(){return cleared.size()>=4||towerBest>0;}
     private int availableChests() { return Math.max(0,(kills>=3?1:0)+cleared.size()+towerBest-openedChests()); }
     private Equipment item(String id) { return inventory.stream().filter(i->i.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Item not found.")); }
     private void drop(boolean boss) {
@@ -821,6 +843,15 @@ public final class GameSession {
         }
         return game;
     }
+    /** The real-time fight alone: the part of the view that changes every moment. */
+    Map<String,Object> fightView(){
+        if(!actionFight())return null;
+        Map<String,Object> fight=RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area);
+        if(WildArts.on(claimed)){fight.put("canCalm",WildHunt.canCalm(claimed,enemy)&&!WildHunt.calming(claimed));fight.put("calming",WildHunt.calming(claimed));}
+        return fight;
+    }
+    /** The road's hazard in the current fight, or null when there is none. */
+    Map<String,Object> hazardNow(){return missionActive()&&mode==Mode.COMBAT&&combat!=null&&!rivalActive()?hazardView(hazard()):null;}
     public Map<String,Object> view() {
         Map<String,Object> view=new LinkedHashMap<>();
         view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
@@ -837,7 +868,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hazardView(hz));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("companion",WildArts.view(claimed));view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
+        view.put("companion",WildArts.view(claimed));view.put("tracking",WildHunt.view(claimed,cleared));view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("relics",Relics.view(claimed));view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().filter(r->!Kingdoms.hiddenFrom(r.area().getKingdom(),claimed)).map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);
@@ -850,7 +881,7 @@ public final class GameSession {
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"flowCost",Moves.flowCost(a,claimed),"stars",Moves.stars(claimed,a.id()),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
         {view.put("teachings",MasteryArts.taughtFor(player.getPlayerClass(),Kingdoms.origin(claimed).id()).stream().map(a->Map.<String,Object>of("id",a.id(),"name",a.name(),"known",MasteryArts.known(claimed,a.id()),"price",MasteryArts.price(player.getLevel()),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"cost",a.cost())).toList());view.put("teachLevel",MasteryArts.TEACH_LEVEL);}
         view.put("artTier",Kingdoms.from(claimed,"ninepeaks")?ArtTiers.tier(claimed,player.getPlayerClass()):0);
-        if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area));
+        if(actionFight())view.put("action",fightView());
         view.put("nextEnemy",nextFoe());
         if(mode==Mode.COMBAT)view.put("enemy",Map.ofEntries(Map.entry("family",Families.of(enemy.getName())),Map.entry("name",enemy.getName()),Map.entry("elite",enemy.isElite()),Map.entry("level",enemy.getLevel()),Map.entry("health",enemy.getHealth()),Map.entry("maxHealth",enemy.getMaxHealth()),Map.entry("boss",enemy.isBoss()),Map.entry("intent",enemy.intent(combat.getRound())),Map.entry("advice",enemy.advice(combat.getRound())),Map.entry("statuses",enemy.getStatuses()),Map.entry("phase",enemy.phase()),Map.entry("lesson",BossPattern.lesson(enemy.getName())),Map.entry("airborne",enemy.airborne()),Map.entry("pack",enemy.statusPotency("pack")),Map.entry("boneShield",enemy.statusPotency("bone_shield")),Map.entry("weak",Weakness.weakTo(enemy)),Map.entry("resists",Weakness.resists(enemy))));
         return view;

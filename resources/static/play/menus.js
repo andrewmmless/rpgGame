@@ -282,7 +282,7 @@ function hub(scene,section='main'){
       BTN('h-adventure','Adventure tools')+BTN('h-settings','Hero & settings'),
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
-      BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
+      (game.tracking?BTN('h-track','Tracking',{dis:!town}):'')+BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
       ((game.kingdom||'cindergard')==='cindergard'||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
       BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     pastimes:()=> BTN('h-wf','Watchfires (board game)',{dis:!town})+(game.companion?BTN('h-companion','Companion · '+game.companion.beast,{dis:!town}):BTN('h-pet','Dog or cat',{dis:!town}))+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
@@ -301,7 +301,7 @@ function hub(scene,section='main'){
   on('h-works',()=>showScreen(scene,'works'));
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
-  on('h-companion',()=>companionMenu(scene));
+  on('h-companion',()=>companionMenu(scene));on('h-track',()=>showScreen(scene,'tracking'));
   on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
   on('h-places',()=>showScreen(scene,'places'));
   on('h-crew',()=>showScreen(scene,'crew'));
@@ -365,6 +365,18 @@ function guideTo(scene,quest){
 /** On a phone the drawn path and help screens shrink to a few pixels, so these plain versions are shown instead. */
 function onPhone(){return typeof Handheld!=='undefined'&&(Handheld.portrait()||Handheld.sideways());}
 const SCREENS={
+  /** The Wilds: read three signs, find a rare beast. Once per trip. */
+  tracking(scene){
+    const t=game.tracking||{},town=game.mode==='TOWN',binds=[];let h='<h2>Tracking</h2>';
+    if(t.clue){
+      h+='<p>'+esc(t.at)+' · sign '+(t.read+1)+' of '+t.of+'\n'+esc(t.clue)+'</p>';
+      t.choices.forEach((c,i)=>{h+=BTN('tk'+i,c,{dis:!town});binds.push(['tk'+i,()=>sact(scene,'sign',String(i),()=>(game.log||[]).slice(-1)[0]||'')]);});
+    }else{
+      h+='<p>'+(t.spent?'The tracks are cold. Walk a road, then look again.':'Read the signs and find a rare beast. Good reading finds it tired.')+'</p>';
+      (t.regions||[]).filter(r=>r.open).forEach(r=>{h+=BTN('tr-'+r.id,r.name+(r.beast?' · ✓ '+r.beast:''),{dis:!town||t.spent});binds.push(['tr-'+r.id,()=>sact(scene,'track',r.id,'')]);});
+    }
+    return {html:h+BTN('s-back','‹ Back'),binds};
+  },
   /** Named treasures: how far off each one is, and which you carry. */
   relics(scene){
     const binds=[],lines=[];let h='';
@@ -762,7 +774,8 @@ const SCREENS={
 
 // ---------- Shared world: guild mates walk beside you in the overworld and the town ----------
 function installPresence(scene,key){
-  const ghosts=new Map(),world=key==='map',
+  // heights are shared from the old northern edge: a Wilds hero's map has an extra band above it
+  const ghosts=new Map(),world=key==='map',north=world?SPREAD.north*48:0,
     note=scene.add.text(12,world?32:12,'',{fontFamily:'Georgia',fontSize:'15px',color:'#bfe9ff',stroke:'#000',strokeThickness:4}).setDepth(60);
   note.setScrollFactor(0).setDepth(960);
   scene.ghosts=ghosts;
@@ -770,11 +783,11 @@ function installPresence(scene,key){
   const tick=async()=>{
     if(busy||stopped||document.hidden||!scene.scene.isActive()||!scene.hero)return;busy=true;
     try{
-      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y),cls:String(game.player.type||'WARRIOR').toUpperCase(),home:game.origin,flip:!!scene.hero.flipX,name:game.player.name});
+      const r=await api('/api/presence',{scene:key,x:Math.round(scene.hero.x),y:Math.round(scene.hero.y-north),cls:String(game.player.type||'WARRIOR').toUpperCase(),home:game.origin,flip:!!scene.hero.flipX,name:game.player.name});
       if(stopped||!scene.scene.isActive()){busy=false;return;}
       const now=new Set();
       r.others.filter(o=>o.scene===key).forEach(o=>{
-        now.add(o.id);let g=ghosts.get(o.id);
+        now.add(o.id);o.y+=north;let g=ghosts.get(o.id);if(world&&o.y<0)o.y=0;
         if(!g){
           const sp=heroImg(scene,o.x,o.y,world?52:54,o.cls,o.home).setDepth(world?32:11),
             lb=scene.add.text(o.x,o.y-42,o.name,{fontFamily:'Georgia',fontSize:'14px',color:o.friend?'#ffe08a':'#bfe9ff',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(world?33:12);

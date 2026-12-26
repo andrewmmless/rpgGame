@@ -241,8 +241,8 @@ class MapScene extends Phaser.Scene{
       for(const n of this.wn.filter(n=>n.kind==='capital'||n.kind==='village')){const plan=townPlan(n),base=Math.floor(n.y/S)*S,hw=plan?plan.hw:(n.kind==='capital'?680:367)*VILLAGE_SCALE,dep=plan?plan.dep-plan.oy:(n.kind==='capital'?980:475)*VILLAGE_SCALE,foot=plan?plan.oy:75;
         clear.fillRect((n.x-hw-240)/FOG_SCALE,(base-dep-360)/FOG_SCALE,(hw*2+480)/FOG_SCALE,(dep+foot+600)/FOG_SCALE);}
       this.fog.erase(clear);clear.destroy();}
-    this.seen=new Set(ls('fog-v4',null)||ls('fog-v3',[]).map(k=>{const [x,y]=k.split(',').map(Number); // v3: the smaller world
-      return Math.floor(mapX(x*64+32)/64)+','+Math.floor((mapY(y*64+32)-SPREAD.north*48)/64);}));this.cell=null;
+    this.seen=new Set(ls('fog-v4',null)||ls('fog-v3',[]).flatMap(k=>{const [x,y]=k.split(',').map(Number),out=[]; // v3: the smaller world, so one old cell covers several
+      for(let cx=Math.floor(x*SPREAD.x);cx<(x+1)*SPREAD.x;cx++)for(let cy=Math.floor(y*SPREAD.y);cy<(y+1)*SPREAD.y;cy++)out.push(cx+','+cy);return out;}));this.cell=null;
     this.eraseFog=(x,y)=>this.fog.erase(brush,x/FOG_SCALE-FOG_RADIUS,y/FOG_SCALE-FOG_RADIUS);
     const capital=this.wn[0];
     for(const [dx,dy] of [[0,0],[-125,15],[125,15],[0,125],[0,240]])this.eraseFog(capital.x+dx,capital.y+dy);

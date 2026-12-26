@@ -213,7 +213,7 @@ function drawTownPlan(scene,node,base){
   scene.add.circle(X+sx,Y+sy-14,34,0x9ad7ff,.2).setDepth(3.1);stand(stone,sx,sy,110);solid(sx-26,sy-20,52,18);
   doors.push({id:'stone:'+(cap?'capital':node.vid),kind:'stone',x:X+sx,y:Y+sy,sid:cap?'capital':node.vid,label:'Touch the waystone'});
   if(plan.road){const [rx,ry]=plan.road;stand('bldg-gate',rx,ry,170);solid(rx-80,ry-20,40,18);solid(rx+40,ry-20,40,18);
-    doors.push({id:'road:'+node.vid,kind:'road',x:X+rx,y:Y+ry-20,area:'CLOUDFOOT_VALLEY',title:'Cloudfoot Valley',blurb:'',label:'Take the roads: Cloudfoot Valley'});}
+    doors.push({id:'road:'+node.vid,kind:'road',x:X+rx,y:Y+ry-20,area:'CLOUDFOOT_VALLEY',title:'Cloudfoot Valley',blurb:'Mist on the stair, wind in the bamboo, drums in the pass.',label:'Take the roads: Cloudfoot Valley'});}
 
   // people walking the streets: they only move while the camera is near them
   const walkers=scene.walkers||(scene.walkers=[]),rnd=new Phaser.Math.RandomDataGenerator(['walkers-'+node.id]),{x:wx,y:wy}=plan.walks;

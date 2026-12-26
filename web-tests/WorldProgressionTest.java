@@ -32,4 +32,13 @@ class WorldProgressionTest {
         assertTrue(opened.unlocked(Area.STONEFANG_CAVES));assertFalse(opened.unlocked(Area.FORGOTTEN_RUINS));
         opened.command("adventure","STONEFANG_CAVES");assertEquals(Area.STONEFANG_CAVES,opened.snapshot().area());
     }
+
+    @Test void anyFourRegionsOpenTheTowerAndMoreNeverCloseIt(){
+        GameSave s=new GameSession(PlayerClass.WARRIOR.create("Tower"),new Random(1)).snapshot();
+        for(var e:Map.of(Set.of("WHISPERING_WOODS","STONEFANG_CAVES","FORGOTTEN_RUINS"),false,Set.of("CLOUDFOOT_VALLEY","WHISPERING_WOODS","STONEFANG_CAVES","FORGOTTEN_RUINS"),true,
+                Set.of("CLOUDFOOT_VALLEY","WHISPERING_WOODS","STONEFANG_CAVES","FORGOTTEN_RUINS","DRAGONS_SPIRE"),true).entrySet()){
+            GameSession g=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),0,0,e.getKey(),s.claimed(),s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+            assertEquals(e.getValue(),((Map<?,?>)g.view().get("tower")).get("open"),e.getKey().toString());
+        }
+    }
 }

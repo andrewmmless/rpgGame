@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RealTimeFightTest {
     long now=1_000_000;
     GameSession disciple(PlayerClass type,int seed){GameSession g=NinePeaksTest.disciple(type,seed);g.useClock(()->now);return g;}
-    @SuppressWarnings("unchecked") static Map<String,Object> act(GameSession g){return (Map<String,Object>)g.view().get("action");}
+    @SuppressWarnings("unchecked") static Map<String,Object> act(GameSession g){return g.fightView();}
     static long ms(Map<String,Object> a,String k){return ((Number)a.get(k)).longValue();}
     static boolean tryAct(GameSession g,String v){try{g.command("act",v);return true;}catch(IllegalArgumentException|IllegalStateException e){return false;}}
 

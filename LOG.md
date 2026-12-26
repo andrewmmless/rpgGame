@@ -18,6 +18,15 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   `tests/play_regression_test.cjs` passes again (stale stubs).
 - **Checked:** emulated phone screens; client tests. The Great Hunt itself only by the server test.
 
+## 2026-12-26 · The Wilds: tracking and calming; bug check of the day's work; tests 20 times faster
+- **By:** Claude Code (bug check by a separate agent)
+- **Tracking:** once per trip, read three signs and find a rare beast, one per region (`WildHunt.java`). **Calming:** a worn
+  beast leaves in peace if two of its blows miss while you hold back: extra Kinship, no loot. Screens for both.
+- **Fixed before going live:** other players shown at the wrong place on the bigger map; heroes with four regions from
+  mixed kingdoms would have lost the Endless Tower; the explored share dropped for old saves; Cloud Gate's road line.
+- **Tests:** bots read only the fight, not the whole view; the suite runs in about a minute in three processes.
+- **Checked:** full suite, `WildHuntTest`.
+
 ## 2026-12-26 · The Wilds: plains, taiga and Heartwood (tasks 46 to 48, first pass)
 - **By:** Claude Code
 - Three regions, routes 27 to 35, the Thunder Elk, White Lynx and Rootwyrm with their own patterns. Still hidden; all art

@@ -25,7 +25,7 @@ final class HeroStats {
     }
     static Map<String,Object> view(Set<String> flags){
         Map<String,Object> v=new LinkedHashMap<>();
-        for(String n:List.of("since","millis","won","lost","fled","streak","beststreak","bosses","elites","damage","biggest","taken",
+        for(String n:List.of("since","millis","won","lost","fled","streak","beststreak","bosses","elites","calmed","damage","biggest","taken",
                 "dodges","perfect","counters","staggers","charged","techniques","potions","earned","spent","loot","legendary",
                 "expeditions","coop","gathered","cooked","crafted","treasure","works","heaven"))v.put(n,get(flags,n));
         String favourite="";long most=0;

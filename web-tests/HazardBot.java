@@ -4,7 +4,7 @@ final class HazardBot {
     private HazardBot(){}
     @SuppressWarnings("unchecked")
     static String choice(GameSession g,Player p){
-        Map<String,Object> v=g.view();Map<String,Object> h=(Map<String,Object>)v.get("hazard");
+        Map<String,Object> h=g.hazardNow();
         if(h==null||!Boolean.TRUE.equals(h.get("active")))return null;
         Set<String> f=g.snapshot().claimed();int round=g.snapshot().battle()==null?0:g.snapshot().battle().round();
         boolean act=!String.valueOf(h.get("action")).isEmpty();String obj=act?"combat:OBJECTIVE":null;

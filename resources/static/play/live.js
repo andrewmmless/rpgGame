@@ -245,10 +245,11 @@ class LiveFight{
     p.innerHTML='<h2>'+esc(game.enemy.name)+'</h2><p>'+(TouchPad.supported()?'⚔ strike · CHARGE charged strike · DODGE as the ring closes · tap a technique below':'Space strike · C charged strike · Shift dodge as the ring closes (red diamond: heavy, dodge it; strike just before a quick blow to parry)'+(this.abil.length?' · '+(this.abil.length>1?'1–'+this.abil.length:'1')+' technique'+(this.abil.length>1?'s':''):''))+'</p>'+
       (game.missionObjective?`<button id="lf-o" title="${esc(game.missionObjective.help||'')}">${esc(game.missionObjective.action)} (E)</button>`:'')+
       this.abil.map((a,i)=>`<button data-co-key="${i+1}" id="lf-${i}">${esc(a.name)}</button>`).join('')+
-      (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>';
+      (this.trial?'':`<button data-co-key="${this.abil.length+1}" id="lf-p">Potion</button>`)+'<button id="lf-f">Flee</button>'+(game.companion&&!this.trial?'<button id="lf-k" title="A worn-down beast can be calmed: stop striking and let two blows miss." disabled>Calm</button>':'');
     this.abil.forEach((a,i)=>{$('lf-'+i).onclick=()=>this.tech(i);});
     const pb=$('lf-p');if(pb)pb.onclick=()=>{if(performance.now()>=this.potionAt)this.send('potion');};
     $('lf-f').onclick=()=>this.send('flee');const ob=$('lf-o');if(ob)ob.onclick=()=>this.work();
+    const kb=$('lf-k');if(kb)kb.onclick=()=>{FX.sfx('click');this.send('calm');};
     this.refreshPanel();
   }
   refreshPanel(){
@@ -256,7 +257,8 @@ class LiveFight{
     this.abil.forEach((a,i)=>{const el=$('lf-'+i);if(!el)return;const left=Math.max(0,(this.cd[a.id]||0)-now);
       const fl=game.action?.flow||0,pips='◆'.repeat(a.flowCost||0),label=a.name+(left>0?' · '+(left/1000).toFixed(1)+'s':' · '+a.cost+' '+pips);if(el.textContent!==label)el.textContent=label;
       const dis=left>0||game.player.resource<a.cost||fl<(a.flowCost||0)||(a.role==='ultimate'&&!!game.action?.ultUsed);if(el.disabled!==dis)el.disabled=dis;});
-    const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';const rl=game.action?.rule;const t2=t||(rl?rl:'');if(this.hz.text!==t2)this.hz.setText(t2).setVisible(!!t2);
+    const hz=game.hazard,t=hz&&hz.active&&hz.status?(game.routeHazard?.title||hz.title)+'\n'+hz.status+(game.missionObjective?'\nE: '+game.missionObjective.action+(game.action?.working?' (working…)':''):''):'';const rl=game.action?.rule;const t2=game.action?.calming?'Calming it: do not strike. Let its blows miss.':t||(rl?rl:'');if(this.hz.text!==t2)this.hz.setText(t2).setVisible(!!t2);
+    const kb=$('lf-k');if(kb){const dis=!game.action?.canCalm;if(kb.disabled!==dis)kb.disabled=dis;}
     const ob=$('lf-o');if(ob){const dis=!!game.action?.working||now<this.swingAt-40;if(ob.disabled!==dis)ob.disabled=dis;}
     const pb=$('lf-p');if(pb){const label='Potion ('+game.player.potions+')';if(pb.textContent!==label)pb.textContent=label;const dis=!game.player.potions||game.player.health>=game.player.maxHealth;if(pb.disabled!==dis)pb.disabled=dis;}
   }

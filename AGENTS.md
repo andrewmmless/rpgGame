@@ -87,7 +87,7 @@ Before calling an area or feature done, it needs all of these:
 
 ## Commands
 - Build: `./mvnw -q package -DskipTests`
-- Tests: `./mvnw -q test`. This takes about 5 minutes. For failures, run `grep -l "<failure\|<error " target/surefire-reports/*.xml`.
+- Tests: `./mvnw -q test -DforkCount=3 -DreuseForks=true`. This takes about a minute. For failures, run `grep -l "<failure\|<error " target/surefire-reports/*.xml`.
 - Run locally:
   ```bash
   java -jar target/rpg-game-4.1.0.jar --server.port=18080 --spring.web.resources.static-locations=file:resources/static/

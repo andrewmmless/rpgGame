@@ -3,16 +3,20 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **"Build and plan for game development"** (Andrew, 2026-12-26; Claude, `claude/tender-dirac-ym8amr`; handed off, free for
-  the next chat). Andrew: "when you get there you can build the wilds". Non-stop needs saying again in the new chat.
+- **"Build and plan for game development"** (Andrew, 2026-12-26; Claude, `claude/tender-dirac-ym8amr`; still being built by
+  this chat). Andrew: "when you get there you can build the wilds".
+  Andrew, same chat: "Continuously build and be optimal and get everything done and run bug checks in code"; separate
+  Sonnet agents do the test runs and bug checks while the main chat builds.
   - **Works:** kingdoms mostly as data; the bigger continent (1292 x 399); the Wilds hidden behind `/play/?wilds`: four
     regions, twelve roads, four great beasts, companion, Great Hunt, Elderlodge. `WildsTest` covers all four classes.
-  - **Left on the Wilds:** look at routes 27 to 35 and the twelve-road gate list on a phone screen (never seen); class moves
-    and ultimates of their own; companion commands and tricks; tracking and calming; the Great Hunt from the screens;
+  - **Left on the Wilds:** look at routes 27 to 35 and the twelve-road gate list on a phone screen (never seen); companion
+    commands and tricks; painted ultimates; the Great Hunt from the screens;
     co-op; real art (`docs/art-packs/PART-12.md` section D, then point the stand-ins in `art.js`, `route.js`, `wilds.js`
     at it). Unhide only when it looks right.
   - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
+- **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). After the Wilds' tracking and calming: what is
+  left of "Read, Break, Finish" in `docs/COMBAT.md`, then balance and polish. Same chat.
 - **A bigger continent** (Andrew, 2026-12-26). Ground is bigger. Left: steps 3 and 4 in `docs/KINGDOM_MAP.md`, "A bigger
   continent" (fill the new room; travel).
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
@@ -93,7 +97,7 @@ story and cave tests, Heaven's Ladder.
 
 ### Notes for a cloud session
 - `./mvnw` cannot download here. Use `mvn`, with `~/.m2/settings.xml` mirroring central to `https://repo1.maven.org/maven2`.
-- The full suite takes about 5 minutes. `docs/BROWSER_CHECKS.md` has the browser helper; software rendering needs long waits.
+- The full suite takes about a minute with `-DforkCount=3 -DreuseForks=true`. `docs/BROWSER_CHECKS.md` has the browser helper; software rendering needs long waits.
 
 ## Road to the third kingdom (stages in `docs/NEW_AREAS.md`; Andrew asked 2026-12-25, Andrew said "do everything in the order you think", 2026-12-25)
 1. Feel good now: the load time, theme and Nine Peaks items below.

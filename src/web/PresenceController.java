@@ -7,6 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @RestController
 @RequestMapping("/api/presence")
 public class PresenceController {
+    /** The world map in pixels: WORLD_COLS and WORLD_ROWS of core.js at 48 a tile, and the Wilds' band north of row 0. */
+    static final double MAP_X=1292*48,MAP_Y=399*48,MAP_NORTH=124*48;
+    static double clamp(double v,double low,double high){return Math.max(low,Math.min(high,v));}
     public record Ping(String scene,double x,double y,String cls,Boolean flip,String name,String home) {}
     record Seen(String name,String scene,double x,double y,String cls,boolean flip,String home,long at) {}
     record Mates(Set<String> names,long until) {}
@@ -44,7 +47,7 @@ public class PresenceController {
         String user=principal.getName();long now=System.currentTimeMillis();
         String scene=p.scene();
         if(scene!=null&&SCENES.contains(scene)&&Double.isFinite(p.x())&&Double.isFinite(p.y()))
-            seen.put(user,new Seen(clean(p.name(),user),scene,Math.max(0,Math.min("map".equals(scene)?17280:6720,p.x())),Math.max(0,Math.min("map".equals(scene)?13680:4800,p.y())),
+            seen.put(user,new Seen(clean(p.name(),user),scene,clamp(p.x(),0,"map".equals(scene)?MAP_X:6720),clamp(p.y(),"map".equals(scene)?-MAP_NORTH:0,"map".equals(scene)?MAP_Y:4800),
                 CLASSES.contains(p.cls())?p.cls():"WARRIOR",Boolean.TRUE.equals(p.flip()),p.home()!=null&&HOMES.contains(p.home())?p.home():"cindergard",now));
         else seen.remove(user);
         seen.values().removeIf(s->now-s.at()>30000);
