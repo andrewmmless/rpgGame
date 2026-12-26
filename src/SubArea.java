@@ -12,6 +12,7 @@ public record SubArea(int index,Area area,String name,int minLevel,int maxLevel,
     public boolean unlocked(Set<String> flags,Set<String> cleared){
         if(complete(flags,cleared))return true;
         KingdomData.Kingdom k=KingdomData.of(area);
+        if(Kingdoms.hiddenFrom(k.id(),flags))return false;
         boolean first=ALL.stream().filter(r->r.area().getKingdom().equals(k.id())).mapToInt(SubArea::index).min().orElse(index)==index;
         if(first)return Kingdoms.unlocked(k,flags,cleared);
         if(get(index-1).area().getKingdom().equals(k.id())&&get(index-1).complete(flags,cleared))return true;

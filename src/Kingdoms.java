@@ -14,6 +14,8 @@ public final class Kingdoms {
             .filter(id->KingdomData.ALL.stream().anyMatch(k->k.id().equals(id))).findFirst()
             .map(KingdomData::kingdom).orElse(null);
     }
+    /** A hidden kingdom does not exist for anyone who was not born in it: no roads, regions or map entry. */
+    static boolean hiddenFrom(String id,Set<String> flags){return KingdomData.kingdom(id).hidden()&&!id.equals(origin(flags).id());}
     public static KingdomData.Kingdom origin(Set<String> flags){
         KingdomData.Kingdom k=fromFlag(flags,ORIGIN);return k==null?KingdomData.ALL.get(0):k;
     }
@@ -53,7 +55,7 @@ public final class Kingdoms {
     public static List<Map<String,Object>> view(Set<String> flags,Set<String> cleared){
         String here=current(flags).id();List<Map<String,Object>> out=new ArrayList<>();
         for(KingdomData.Kingdom k:KingdomData.ALL){
-            if(k.hidden()&&!k.id().equals(origin(flags).id()))continue;
+            if(hiddenFrom(k.id(),flags))continue;
             boolean open=unlocked(k,flags,cleared);
             Map<String,Object> m=new LinkedHashMap<>();
             m.put("id",k.id());m.put("name",k.name());m.put("current",k.id().equals(here));m.put("home",k.id().equals(origin(flags).id()));

@@ -19,6 +19,15 @@ class WildsTest {
         assertTrue(Kingdoms.view(flags(wild),Set.of()).stream().anyMatch(k->k.get("id").equals("wilds")&&Boolean.TRUE.equals(k.get("home"))));
     }
 
+    @Test void itsRoadsAndRegionsAreInvisibleToOtherHomelands(){
+        GameSession knight=new GameSession(PlayerClass.WARRIOR.create("K"),new Random(1));
+        String seen=String.valueOf(knight.view().get("routes"))+knight.view().get("regions");
+        assertFalse(seen.contains("MOSSFALL_WOOD"),seen);
+        assertThrows(IllegalArgumentException.class,()->knight.command("adventure","MOSSFALL_WOOD:24"));
+        GameSession wild=hunter(PlayerClass.ROGUE,2);
+        assertTrue(String.valueOf(wild.view().get("routes")).contains("MOSSFALL_WOOD"));
+    }
+
     @Test void theCompanionCanBeChosenAndGrowsWithTheSeasons(){
         GameSession g=hunter(PlayerClass.MAGE,3);
         assertEquals("wolf",WildArts.beast(flags(g)));
