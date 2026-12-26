@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Button descriptions on phones
+- **By:** Claude Code
+- Found while opening all 30 menus on an emulated phone: descriptions were never shown there. `handheld.js` now has a
+  "Details" button that lays each description under its button. Everything else fit, upright and sideways.
+- **Checked:** Deeds and Village works seen with Details on, upright. Not on a real phone.
+
 ## 2026-12-26 · Co-op ultimates wind up
 - **By:** Claude Code
 - An ultimate in a two-player dungeon shows the same ring and marked ground as a solo fight before it lands.

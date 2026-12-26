@@ -482,7 +482,7 @@ const SCREENS={
   },
   bestiary(scene){
     const b=beastLoad(),seen=BEAST_ALL.filter(n=>b[n]),extra=Object.keys(b).filter(n=>!BEAST_ALL.includes(n)&&b[n].seen);
-    let h=`<h2>Creature journal</h2><p>Discovered ${seen.length+extra.length} of ${BEAST_ALL.length}. Highlight one to read what it fears.</p>`;
+    let h=`<h2>Creature journal</h2><p>Discovered ${seen.length+extra.length} of ${BEAST_ALL.length}. ${onPhone()?'Tap Details':'Highlight one'} to read what each fears.</p>`;
     [...seen,...extra].forEach((n,i)=>{const o=b[n];h+=BTN('b'+i,(o.boss?'☠ ':'')+n+(o.level?' · Lv '+o.level:''),{desc:(o.weak.length?'Weak to: '+o.weak.join(', ')+'. ':'No known weakness. ')+(o.resists.length?'Resists: '+o.resists.join(', ')+'. ':'')+'Met '+o.seen+'x, defeated '+(o.kills||0)+'x.'});});
     if(!seen.length&&!extra.length)h+='<p>You have not met any creatures yet.</p>';
     h+=BTN('s-back','‹ Back');return {html:h,binds:[]};
@@ -490,13 +490,13 @@ const SCREENS={
   chapter(scene,num){
     const ch=(num&&(game.chapters||[]).find(c=>c.number===num))||game.chapter,binds=[['s-back',()=>showScreen(scene,'journal')]];
     if(!ch)return {html:BTN('s-back','‹ Back'),binds};
-    let h='<h2>Chapter '+ch.number+' · '+esc(ch.title)+'</h2><p>'+esc(ch.complete?'Complete. Highlight the epilogue to read how '+ch.region+' remembers you.':ch.region+': '+ch.done+' of '+ch.total+' done. ◆ steps finish the chapter; ◇ stories change its ending. Reward: '+ch.reward+'.')+'</p>';
+    let h='<h2>Chapter '+ch.number+' · '+esc(ch.title)+'</h2><p>'+esc(ch.complete?'Complete. '+(onPhone()?'Tap Details':'Highlight the epilogue')+' to read how '+ch.region+' remembers you.':ch.region+': '+ch.done+' of '+ch.total+' done. ◆ steps finish the chapter; ◇ stories change its ending. Reward: '+ch.reward+'.')+'</p>';
     if(ch.complete)(ch.epilogueParts||[{title:'Epilogue',text:ch.epilogue}]).forEach((e,i)=>{h+=BTN('ch-epi'+i,'Epilogue · '+e.title,{desc:e.text});});
     ch.steps.forEach((st,i)=>{h+=BTN('ch'+i,(st.done?'✓ ':st.required?'◆ ':'◇ ')+st.label,{dis:true,desc:st.done?'Done.':st.required?'Required to finish the chapter.':'Optional story.'});});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },
   story(scene){
-    const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>Highlight a chapter to read it.</p>';
+    const arch=game.storyArchive||[];let h='<h2>Your story so far</h2><p>'+(onPhone()?'Tap Details to read each chapter.':'Highlight a chapter to read it.')+'</p>';
     arch.forEach((s,i)=>{h+=BTN('st'+i,s.name,{desc:s.text});});
     h+=BTN('s-back','‹ Back');return {html:h,binds:[['s-back',()=>showScreen(scene,'journal')]]};
   },

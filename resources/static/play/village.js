@@ -50,7 +50,7 @@ class VillageScene extends TownScene{
       (L.tasks||[]).forEach((x,i)=>{html+=b('t-task'+i,esc(x.name)+' · '+x.merit+' merit, '+x.coins+' coins',!!t||!x.open||!town,false).replace('<button ','<button data-desc="'+esc(x.open?x.text:'Clear the road before it first.')+'" ');binds.push(['t-task'+i,()=>this.act('sect_task',x.id,'Mission accepted: '+x.name+'.')]);});
       html+=b('t-back','← Sect Hall',false,false);binds.push(['t-back',()=>this.showPanel('velder')]);}
     else if(id==='vtreasury'){const L=C.life||{};
-      html=head('Sect treasury','Steward Oh','Merit, not coin. Merit: '+(L.merit||0)+'. Highlight an item to read it.');
+      html=head('Sect treasury','Steward Oh','Merit, not coin. Merit: '+(L.merit||0)+'. '+(onPhone()?'Tap Details to read each.':'Highlight an item to read it.'));
       (L.wares||[]).forEach((x,i)=>{html+=b('t-w'+i,esc(x.name)+' · '+x.merit+(x.owned?' · ✓':''),x.owned||(L.merit||0)<x.merit||!town,false).replace('<button ','<button data-desc="'+esc(x.text)+'" ');binds.push(['t-w'+i,()=>this.act('treasury',x.id,x.name+'.')]);});
       html+=b('t-back','← Sect Hall',false,false);binds.push(['t-back',()=>this.showPanel('velder')]);}
     else if(id==='vyard'){const D=(C.life||{}).ladder||{};

@@ -1160,6 +1160,14 @@
         "coop"
       ],
       "text": "In two-player dungeons your ultimate now gathers and marks the ground before it lands, as it does alone."
+    },
+    {
+      "title": "Descriptions on phones",
+      "commit": "HEAD",
+      "tags": [
+        "phone"
+      ],
+      "text": "Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked."
     }
   ],
   "next": [

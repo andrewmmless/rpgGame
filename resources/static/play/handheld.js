@@ -44,7 +44,7 @@ const Handheld={
   },
   build(){
     const d=this.deck=document.createElement('div');d.id='deck';d.hidden=true;
-    d.innerHTML='<div id="deck-menu"><h2></h2><p></p><div class="list"></div></div>'
+    d.innerHTML='<div id="deck-menu"><button type="button" class="info" hidden aria-pressed="false">Details</button><h2></h2><p></p><div class="list"></div></div>'
       +'<div id="deck-play"><div class="stat"><div class="who"><b></b><span></span></div>'
       +['hp','rs','xp','foe'].map(k=>'<div class="bar '+k+'"><i></i><em></em></div>').join('')+'<div class="goal"></div></div><div class="hint"></div><div class="techs"></div>'
       +'<div class="pad"><div class="cross">'+[['UP','▲'],['LEFT','◀'],['RIGHT','▶'],['DOWN','▼']].map(([k,t])=>'<button data-dir="'+k+'" aria-label="'+k.toLowerCase()+'">'+t+'</button>').join('')+'</div>'
@@ -54,13 +54,15 @@ const Handheld={
     for(const b of d.querySelectorAll('[data-dir]')){const set=v=>{const p=window.__touchPad;if(p)p.dir[b.dataset.dir]=v;};
       b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(1);});
       for(const up of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(up,()=>set(0));}
+    // a phone has no hover: this lays each button's description under it
+    d.querySelector('#deck-menu .info').addEventListener('click',()=>{this.details=!this.details;this.tick();});
     for(const b of d.querySelectorAll('[data-act]'))b.addEventListener('pointerdown',e=>{e.preventDefault();const u=this.ui();if(!u)return;
       if(b.dataset.act==='help')u.showHelp();else if(b.dataset.act==='map')openAtlas(u);else u.game.events.emit(b.dataset.act);});
     d.addEventListener('contextmenu',e=>e.preventDefault());
   },
   /** Rebuild one list of buttons only when its content changes, so a press is never lost to a redraw. */
   fill(box,items){
-    const sig=items.map(i=>i.label+'|'+i.off+(i.input?'|field':'')).join('~');
+    const sig=items.map(i=>i.label+'|'+i.off+(i.input?'|field':'')+(i.more||'')).join('~');
     if(box.dataset.sig===sig){ // same buttons: a redraw may still have replaced the game's own fields, so point at the new ones
       const boxes=box.querySelectorAll('input');items.filter(i=>i.input).forEach((i,n)=>{const f=boxes[n];if(f&&f.game!==i.input){f.game=i.input;i.input.value=f.value;}});return;}
     box.dataset.sig=sig;box.textContent='';
@@ -69,7 +71,8 @@ const Handheld={
         const f=document.createElement('input'),el=i.input;f.type=el.type;f.value=el.value;f.placeholder=i.label;f.setAttribute('aria-label',i.label);
         if(el.maxLength>0)f.maxLength=el.maxLength;f.autocapitalize='off';f.autocomplete=el.type==='password'?'current-password':el.id==='a-user'?'username':'off';
         f.game=el;f.addEventListener('input',()=>{f.game.value=f.value;});box.appendChild(f);continue;}
-      const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);box.appendChild(b);}
+      const b=document.createElement('button');b.textContent=i.label;b.disabled=i.off;b.addEventListener('click',i.go);
+      if(i.more){const s=document.createElement('small');s.textContent=i.more;b.appendChild(s);}box.appendChild(b);}
   },
   /** The hero, the foe and what to do next, in thumb-phone type. Writes only what changed. */
   status(box){
@@ -110,7 +113,7 @@ const Handheld={
     const tale=this.story();
     if(tale){const t=tale.deckStory(),m=d.querySelector('#deck-menu');m.hidden=false;d.querySelector('#deck-play').hidden=true;
       const h=m.querySelector('h2'),p=m.querySelector('p');if(h.textContent!==t.who)h.textContent=t.who;if(p.textContent!==t.line)p.textContent=t.line;
-      m.classList.add('tale');this.fill(m.querySelector('.list'),t.buttons.map(([label,go])=>({label,off:false,go})));return;}
+      m.classList.add('tale');m.classList.remove('details');m.querySelector('.info').hidden=true;this.fill(m.querySelector('.list'),t.buttons.map(([label,go])=>({label,off:false,go})));return;}
     d.querySelector('#deck-menu').classList.remove('tale');
     // a menu opened mid-fight is a menu, not a row of techniques
     const fight=!!u.hud.techOn&&!this.world()?.open,menu=!wide&&!fight&&u.entries.length>0;
@@ -120,8 +123,10 @@ const Handheld={
       const h=m.querySelector('h2'),p=m.querySelector('p');
       if(h.textContent!==(u.title||''))h.textContent=u.title||'';
       if(p.textContent!==(u.body||''))p.textContent=u.body||'';
-      const list=m.querySelector('.list');
-      this.fill(list,u.entries.map((e,i)=>e.type==='field'?{label:e.label,off:false,input:e.el}:{label:e.label,off:!!e.disabled,go:()=>u.choose(i)}));
+      const list=m.querySelector('.list'),info=m.querySelector('.info'),any=u.entries.some(e=>e.desc),more=any&&!!this.details;
+      info.hidden=!any;info.setAttribute('aria-pressed',String(more));m.classList.toggle('details',more);
+      const words=more?'Hide details':'Details';if(info.textContent!==words)info.textContent=words;
+      this.fill(list,u.entries.map((e,i)=>e.type==='field'?{label:e.label,off:false,input:e.el}:{label:e.label,off:!!e.disabled,more:more?e.desc:'',go:()=>u.choose(i)}));
       return;
     }
     this.status(play.querySelector('.stat'));

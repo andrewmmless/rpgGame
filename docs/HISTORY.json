@@ -10,11 +10,11 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 187,
+    "commits": 188,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14202,
+    "linesOfCode": 14207,
     "testLines": 3717,
     "regions": 4,
     "routes": 12,
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Descriptions on phones",
+      "commit": "HEAD",
+      "tags": [
+        "phone"
+      ],
+      "text": "Phone menus have a Details button that shows what each button does, what creatures fear and why something is locked."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2168,6 +2176,11 @@
       "hash": "ebb1aad",
       "date": "2026-12-26",
       "subject": "Co-op ultimates wind up like solo ones"
+    },
+    {
+      "hash": "f64b37d",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }
