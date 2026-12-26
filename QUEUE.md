@@ -9,7 +9,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - **Done:** task 41's server half and the client's kingdom table (`KINGDOM_UI`). Town plans, world art and sect screens
     still ask "is this the Nine Peaks"; each gets its Wilds version as the Wilds is built (that also proves task 42).
-  - **Next:** load the world in pieces (bigger continent, step 1), then Wilds classes and companion (43, 44).
+  - **Done:** bigger continent step 1 (the world loads in pieces).
+  - **Next:** Wilds classes and companion (43, 44), then grow the map and lay the Wilds on it.
 - **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
   `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
@@ -17,6 +18,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   lanterns, red and gold.
 - **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
   for the rework: the welcome panel is see-through over the map; far-road fog has a hard edge.
+- **Area map unusable on a phone** (found 2026-12-26): its own button panel covers the map, so places can't be tapped.
 - **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
   `main`, not on `rework`.
 

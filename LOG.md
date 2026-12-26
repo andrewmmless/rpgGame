@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The world loads in pieces (bigger continent, step 1)
+- **By:** Claude Code
+- The base ground is painted in 32-tile pieces around the camera (`GroundPieces`) over a small whole-world picture, and
+  the fog is half as fine, so a much bigger map fits a phone. It looks the same.
+- **Checked:** emulated phone, both kingdoms: map start about 0.77 s to 0.55 s in software rendering; same view before and
+  after; desktop area map and the March. Not on a real phone.
+
 ## 2026-12-26 · Kingdom words moved into data (task 41, server)
 - **By:** Claude Code
 - Followers, charms, natal prefix, dish names, townsfolk and their stories, villages, board opponents, move names and the

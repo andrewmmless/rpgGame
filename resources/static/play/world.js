@@ -22,7 +22,7 @@ class MapScene extends Phaser.Scene{
     this.walk = new WalkSpace(20, 40, WW-20, WH-20);
     this.nearGhost = null;
     const rnd=new Phaser.Math.RandomDataGenerator(['kingdom']);
-    this.add.rectangle(WW/2,WH/2,WW,WH,0x6aa05a);
+    this.add.rectangle(WW/2,WH/2,WW,WH,0x6aa05a).setDepth(-.3);
     const cap=wn[0],cx=Math.round(cap.x/S),cy=Math.round(cap.y/S);
     // Keep a clear royal avenue, with branches that turn toward their destinations.
     const road=new Set();
@@ -71,11 +71,6 @@ class MapScene extends Phaser.Scene{
     // villages are big districts now: keep trees, pools and wild events out of their whole footprint (pixel coordinates)
     const townZone=(px,py)=>wn.some(n=>n.kind==='village'&&Math.abs(px-n.x)<700*VILLAGE_SCALE&&py>n.y-800*VILLAGE_SCALE&&py<n.y+140*VILLAGE_SCALE);
     const inSite=(x,y)=>sites.some(site=>Math.abs(x-site.tx)<=3&&y>=site.ty-4&&y<=site.ty+2);
-    const ground=this.textures.createCanvas('world-ground',COLS*WORLD_TILE_PIXELS,ROWS*WORLD_TILE_PIXELS);
-    const ctx=ground.getContext(),sheet=this.textures.get('kt').getSourceImage();
-    ctx.imageSmoothingEnabled=false;
-    ctx.scale(WORLD_TILE_PIXELS/16,WORLD_TILE_PIXELS/16);
-    const paint=(x,y,f)=>ctx.drawImage(sheet,f%12*16,Math.floor(f/12)*16,16,16,x*16,y*16,16,16);
     const pools=[[.12,.12,9,5],[.22,.30,13,7],[.30,.64,18,9],[.12,.82,21,9],
       [.57,.19,17,8],[.68,.35,11,7],[.80,.21,14,8],[.81,.68,20,9],
       [.55,.82,18,10],[.88,.87,15,8],[.16,.57,12,7],[.38,.26,15,9]]
@@ -92,14 +87,23 @@ class MapScene extends Phaser.Scene{
         this.walk.add(x*S,y*S,S,S);
       }
     }
+    const sheet=this.textures.get('kt').getSourceImage();
     // PaintedGround draws over almost every tile, so those only get a flat colour here (it shows while their sheets load);
     // the detailed code ground is painted where it stays visible: town grounds, and the faded edges of the March.
     const unpainted=(x,y)=>inEstate(x,y)&&!estates.some(n=>townPlan(n)&&inTownPlan(n,baseOf(n),(x+.5)*S,(y+.5)*S,200));
     const faded=x=>x>=PG.X0&&x<PG.X1&&Math.min(x-PG.X0+1,PG.X1-x)<PG.FADE;
-    const flat=(x,y,colour)=>{ctx.fillStyle=colour;ctx.fillRect(x*16,y*16,16,16);};
-    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=rnd.frac();
-      const covered=y>=1&&!faded(x)&&!unpainted(x,y);
-      if(Math.abs(cx-x)<=6 && y>=cy-2 && y<=cy+8){
+    const plaza=(x,y)=>Math.abs(cx-x)<=6&&y>=cy-2&&y<=cy+8;
+    // Every cell's random draw is taken once, in map order, so a piece looks the same whenever it is painted
+    // (and the scenery seeded after this does not move).
+    const luck=new Float32Array(COLS*ROWS),roadStamp=new Uint8Array(COLS*ROWS);
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const i=y*COLS+x,key=x+','+y;luck[i]=rnd.frac();
+      if(!plaza(x,y)&&!water.has(key)&&road.has(key))roadStamp[i]=rnd.frac()<.2?39+rnd.between(0,3):25;}
+    const flatColour=(x,y)=>plaza(x,y)?'#b4aa99':water.has(x+','+y)?'#306971':road.has(x+','+y)?'#a98a5e':kingdomBiome(x,y,COLS,ROWS).ground[1];
+    const paintCell=(ctx,x,y)=>{
+      const covered=y>=1&&!faded(x)&&!unpainted(x,y),i=y*COLS+x;
+      const paint=f=>ctx.drawImage(sheet,f%12*16,Math.floor(f/12)*16,16,16,x*16,y*16,16,16);
+      const flat=colour=>{ctx.fillStyle=colour;ctx.fillRect(x*16,y*16,16,16);};
+      if(plaza(x,y)){
         ctx.fillStyle='#78767c';ctx.fillRect(x*16,y*16,16,16);
         for(let row=0;row<4;row++){
           ctx.fillStyle=(x+y+row)%2?'#b4aa99':'#c9c0ad';
@@ -107,7 +111,7 @@ class MapScene extends Phaser.Scene{
           ctx.fillRect(x*16+8,y*16+row*4,7,3);
         }
       }else if(water.has(x+','+y)){
-        if(covered){flat(x,y,'#306971');continue;}
+        if(covered){flat('#306971');return;}
         const u=x*16,v=y*16;
         ctx.fillStyle='#306971';ctx.fillRect(u,v,16,16);
         ctx.fillStyle='#58a099';ctx.fillRect(u+2,v+4,8,1);ctx.fillRect(u+8,v+11,6,1);
@@ -117,26 +121,22 @@ class MapScene extends Phaser.Scene{
         if(!water.has((x-1)+','+y))ctx.fillRect(u,v,2,16);
         if(!water.has((x+1)+','+y))ctx.fillRect(u+14,v,2,16);
       }else if(road.has(x+','+y)){
-        const tile=rnd.frac()<.2?39+rnd.between(0,3):25; // drawn either way, so the scenery seeded after this does not move
-        if(covered){flat(x,y,'#a98a5e');continue;}
-        paint(x,y,tile);
+        if(covered){flat('#a98a5e');return;}
+        paint(roadStamp[i]);
         if(mainRoadSet.has(x+','+y)&&kingdomBiome(x,y,COLS,ROWS)===KINGDOM_BIOMES[2])
           paintCrownRoad(ctx,x,y);
       }else {
         const biome=kingdomBiome(x,y,COLS,ROWS);
-        if(covered){flat(x,y,biome.ground[1]);continue;}
-        paintKingdomGround(ctx,x,y,r,biome);
+        if(covered){flat(biome.ground[1]);return;}
+        paintKingdomGround(ctx,x,y,luck[i],biome);
         const roadside=[-1,1].some(d=>road.has((x+d)+','+y)||road.has(x+','+(y+d)));
         if(roadside && (x*11+y*7)%63===0 && !wn.some(n=>Math.hypot(n.x-x*S,n.y-y*S)<155)){
           roadFurniture(ctx,x,y,(x+y)%2?'marker':'sign');
         }
       }
-    }
-    for(const [x,y] of trailheads)roadFurniture(ctx,x,y,'sign');
-    ground.refresh();
-    ground.setFilter(Phaser.Textures.FilterMode.NEAREST);
-    this.add.image(0,0,'world-ground').setOrigin(0).setScale(S/WORLD_TILE_PIXELS);
-    this.events.once('shutdown',()=>this.textures.remove('world-ground'));
+    };
+    this.ground=new GroundPieces(this,COLS,ROWS,S,paintCell,flatColour,(ctx)=>{for(const [x,y] of trailheads)roadFurniture(ctx,x,y,'sign');});
+    this.events.once('shutdown',()=>this.ground.destroy());
     this.paintedGround=new PaintedGround(this,(x,y)=>road.has(x+','+y)&&!walled(x,y),unpainted,S,(x,y)=>kingdomBiome(x,y,COLS,ROWS),(x,y)=>water.has(x+','+y));
     // Cluster backdrops near wooded ridges and keep the royal roads open. There are thousands, so they sit in a coarse grid and only the cells near the camera are drawn (cullProps).
     this.propCells=new Map();this.propShown=new Set();this.propAt='';
@@ -216,7 +216,7 @@ class MapScene extends Phaser.Scene{
     if(!this.textures.exists(brush)){
       const canvas=this.textures.createCanvas(brush,FOG_RADIUS*2,FOG_RADIUS*2);
       const ctx=canvas.getContext();
-      const fade=ctx.createRadialGradient(FOG_RADIUS,FOG_RADIUS,4,FOG_RADIUS,FOG_RADIUS,FOG_RADIUS);
+      const fade=ctx.createRadialGradient(FOG_RADIUS,FOG_RADIUS,2,FOG_RADIUS,FOG_RADIUS,FOG_RADIUS);
       fade.addColorStop(0,'rgba(255,255,255,1)');
       fade.addColorStop(.35,'rgba(255,255,255,.95)');
       fade.addColorStop(.7,'rgba(255,255,255,.45)');
@@ -459,7 +459,7 @@ class MapScene extends Phaser.Scene{
     backdrop.fillStyle(0x12101b,.96).fillRect(0,0,CW,H);
     backdrop.fillStyle(0x362738).fillRect(ox-7,oy-7,mw+14,mh+14);
     c.add(backdrop);
-    {const gi=this.add.image(ox,oy,'world-ground').setOrigin(0).setScale(sc*48/WORLD_TILE_PIXELS).setAlpha(.76).setCrop(B[0]*WORLD_TILE_PIXELS,0,(B[1]-B[0])*WORLD_TILE_PIXELS,WORLD_ROWS*WORLD_TILE_PIXELS);gi.setPosition(ox-B[0]*WORLD_TILE_PIXELS*gi.scaleX,oy);c.add(gi);}
+    {const gi=this.add.image(ox,oy,'world-ground').setOrigin(0).setScale(sc*48/WORLD_OVERVIEW_PIXELS).setAlpha(.76).setCrop(B[0]*WORLD_OVERVIEW_PIXELS,0,(B[1]-B[0])*WORLD_OVERVIEW_PIXELS,WORLD_ROWS*WORLD_OVERVIEW_PIXELS);gi.setPosition(ox-B[0]*WORLD_OVERVIEW_PIXELS*gi.scaleX,oy);c.add(gi);}
     c.add(g);
     g.lineStyle(2,0xe6ba72,.95).strokeRect(ox-4,oy-4,mw+8,mh+8);
     const T=(x,y,s,o={})=>{const tx=this.add.text(x,y,s,{fontFamily:'Georgia',fontSize:'15px',color:'#f3e6d3',stroke:'#000',strokeThickness:4,...o}).setOrigin(.5);c.add(tx);return tx;};
@@ -546,7 +546,7 @@ class MapScene extends Phaser.Scene{
     this.propShown=want;
   }
   update(time,dt){
-    if(this.paintedGround)this.paintedGround.update();
+    if(this.paintedGround){this.ground.update();this.paintedGround.update();}
     if(this.propCells)this.cullProps();
     updateTownLife(this,time,dt);
     if(this.dusk&&time>(this.duskT||0)){this.duskT=time+1500;const ph=((Date.now()/1000)%480)/480,s=Math.sin(ph*6.2832-1.2),k=Phaser.Math.Clamp((.45-s)/1.1,0,1),warm=Phaser.Math.Clamp(1-Math.abs(s-.1)*4,0,1);const c=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(20,24,90),new Phaser.Display.Color(200,90,40),100,Math.round(warm*100));this.dusk.setFillStyle(Phaser.Display.Color.GetColor(c.r,c.g,c.b),Math.max(0,k*.17-.03+(warm*.05)));this.todName=k>.7?'Night':warm>.5?(s>0?'Evening':'Dawn'):'Day';}

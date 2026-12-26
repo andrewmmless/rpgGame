@@ -172,3 +172,46 @@ class PaintedGround{
   }
   destroy(){if(this.brush){for(const k in this.brush)this.brush[k].forEach(b=>b.destroy());this.brush=null;}if(this.wash){this.wash.destroy();this.wash=null;}for(const rt of this.chunks.values())rt&&rt.destroy();this.chunks.clear();for(const n in this.stamp)this.stamp[n].destroy();this.stamp={};this.ok=false;}
 }
+
+/** The world's base ground, painted in square pieces around the camera instead of one picture for the whole map (which
+ *  grows too big for a phone as the continent grows). A small whole-world picture lies underneath and serves the area map. */
+class GroundPieces {
+  static SIZE=32; // tiles to a piece
+  constructor(scene,cols,rows,tile,paintCell,flatColour,paintOver){
+    Object.assign(this,{s:scene,cols,rows,tile,paintCell,paintOver,pieces:new Map()});
+    const P=WORLD_OVERVIEW_PIXELS;
+    const all=scene.textures.createCanvas('world-ground',cols*P,rows*P),ctx=all.getContext();
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){ctx.fillStyle=flatColour(x,y);ctx.fillRect(x*P,y*P,P,P);}
+    all.refresh();
+    scene.add.image(0,0,'world-ground').setOrigin(0).setScale(tile/P).setDepth(-.2);
+  }
+  make(cx,cy){
+    const n=GroundPieces.SIZE,px=WORLD_TILE_PIXELS,key='ground-piece:'+cx+','+cy;
+    const w=Math.min(n,this.cols-cx*n),h=Math.min(n,this.rows-cy*n);
+    if(this.s.textures.exists(key))this.s.textures.remove(key);
+    const canvas=this.s.textures.createCanvas(key,w*px,h*px),ctx=canvas.getContext();
+    ctx.imageSmoothingEnabled=false;ctx.scale(px/16,px/16);ctx.translate(-cx*n*16,-cy*n*16);
+    // two tiles past each edge, so a sign or stone that starts next door is not cut off
+    for(let y=Math.max(0,cy*n-2);y<Math.min(this.rows,cy*n+h+2);y++)
+      for(let x=Math.max(0,cx*n-2);x<Math.min(this.cols,cx*n+w+2);x++)this.paintCell(ctx,x,y);
+    this.paintOver(ctx);
+    canvas.refresh();canvas.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    return this.s.add.image(cx*n*this.tile,cy*n*this.tile,key).setOrigin(0).setScale(this.tile/px).setDepth(-.1);
+  }
+  update(){
+    const cam=this.s.cameras.main,size=GroundPieces.SIZE*this.tile,hw=cam.width/2/cam.zoom,hh=cam.height/2/cam.zoom,mx=cam.scrollX+cam.width/2,my=cam.scrollY+cam.height/2;
+    const clamp=(v,max)=>Math.max(0,Math.min(max,v));
+    const x0=clamp(Math.floor((mx-hw)/size),Math.ceil(this.cols/GroundPieces.SIZE)-1),x1=clamp(Math.floor((mx+hw)/size),Math.ceil(this.cols/GroundPieces.SIZE)-1);
+    const y0=clamp(Math.floor((my-hh)/size),Math.ceil(this.rows/GroundPieces.SIZE)-1),y1=clamp(Math.floor((my+hh)/size),Math.ceil(this.rows/GroundPieces.SIZE)-1);
+    // everything in view is painted at once; one piece past the edge is painted a piece per frame, ahead of the hero
+    let ahead=1;
+    for(let cy=Math.max(0,y0-1);cy<=Math.min(Math.ceil(this.rows/GroundPieces.SIZE)-1,y1+1);cy++)
+      for(let cx=Math.max(0,x0-1);cx<=Math.min(Math.ceil(this.cols/GroundPieces.SIZE)-1,x1+1);cx++){
+        const k=cx+','+cy;if(this.pieces.has(k))continue;
+        if(cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1||ahead-->0)this.pieces.set(k,this.make(cx,cy));
+      }
+    for(const [k,image] of this.pieces){const [cx,cy]=k.split(',').map(Number);
+      if(cx<x0-2||cx>x1+2||cy<y0-2||cy>y1+2){const key=image.texture.key;image.destroy();this.s.textures.remove(key);this.pieces.delete(k);}}
+  }
+  destroy(){for(const image of this.pieces.values()){const key=image.texture?.key;image.destroy();if(key)this.s.textures.remove(key);}this.pieces.clear();this.s.textures.remove('world-ground');}
+}
