@@ -29,6 +29,9 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
             case "Sword-spirit pendant" -> "Sword spirit: +2 attack.";
             case "Cloudglass bead" -> "Cloud luck: a 20% chance of a potion after a victory.";
             case "Holy symbol" -> "Blessing: heal 5% of your health after each victory.";
+            case "Elk-bone charm" -> "Old strength: heal 5% of your health after each victory.";
+            case "Amber fang" -> "Trader's luck: bonus coins after each victory.";
+            case "Owl-feather knot" -> "Keen eye: a 20% chance of a potion after a victory.";
             case "Prayer beads" -> "Offering: bonus coins after each victory.";
             case "Saint's relic" -> "Relic light: heal 3% after a victory, 10% after a boss.";
             default -> "A charm.";};

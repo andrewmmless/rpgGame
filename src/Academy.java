@@ -11,7 +11,7 @@ final class Academy {
     /** The teachings of every other homeland for this class. */
     static List<Ability> offered(PlayerClass type,Set<String> flags){return others(flags).stream().flatMap(k->MasteryArts.taughtFor(type,k.id()).stream()).toList();}
     private static List<KingdomData.Kingdom> others(Set<String> flags){
-        String home=Kingdoms.origin(flags).id();return KingdomData.ALL.stream().filter(k->!k.id().equals(home)).toList();
+        String home=Kingdoms.origin(flags).id();return KingdomData.open().stream().filter(k->!k.id().equals(home)).toList();
     }
     static String chosen(PlayerClass type,Set<String> flags){
         return offered(type,flags).stream().map(Ability::id).filter(id->MasteryArts.known(flags,id)).findFirst().orElse("");

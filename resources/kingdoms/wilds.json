@@ -1,0 +1,248 @@
+{
+  "id": "wilds",
+  "kingdom": "The Wilds",
+  "about": "The third kingdom, built in stages and hidden from players until it looks right. Mossfall Wood is its first region.",
+  "unlockedBy": null,
+  "hidden": true,
+  "harbour": "A forest road leads north from Elderlodge.",
+  "hub": "Elderlodge",
+  "words": {
+    "follower": "tracker",
+    "followers": [
+      "Cub Aldo",
+      "Sister Brin",
+      "Young Pell"
+    ],
+    "natal": "Beast-bound",
+    "charms": [
+      "Elk-bone charm",
+      "Amber fang",
+      "Owl-feather knot"
+    ],
+    "pageText": "a hunter's marked bark",
+    "boardTag": "w",
+    "boardOpponents": [
+      "Little Tansy of the fire hall",
+      "Fletcher Orrin",
+      "Old Hunter Harrow"
+    ],
+    "master": "Tracker Rook of the Wilds",
+    "dishes": {
+      "HEARTY": "Root stew",
+      "KEEN": "Smoked river fish",
+      "CALM": "Pine-needle tea",
+      "PILGRIM": "Trail cakes",
+      "DEEP": "Marsh broth"
+    },
+    "townsfolk": {
+      "INN": {
+        "name": "Hearthkeeper Maud",
+        "role": "keeper of the fire hall",
+        "lines": [
+          "Maud tastes it and grunts. ‘You did not burn it. Sit, the fire is for everyone.’",
+          "‘Your bowl stays on the second shelf now. Nobody else gets that shelf.’",
+          "Maud takes a wooden spoon from her belt. ‘My mother carved it. Stir with it and nothing catches.’"
+        ],
+        "tales": [
+          "‘This fire has not gone out in forty winters. I slept beside it the first year alone.’",
+          "‘People think I feed them because I am kind. I feed them so somebody comes back.’"
+        ]
+      },
+      "SHOP": {
+        "name": "Tanner Bro",
+        "role": "tanner",
+        "lines": [
+          "Bro wipes his hands on his apron. ‘Smells better than my vats. That is not hard.’",
+          "‘For you, the good hide, the one without the arrow hole.’",
+          "Bro hands you a braided leather cord. ‘First thing I ever made that held.’"
+        ],
+        "tales": [
+          "‘I used to set snares. Sold to the Iron Snare for one winter. I still count the feet.’",
+          "‘Every hide I take now was a clean death. I ask. If they cannot say, I send them away.’"
+        ]
+      },
+      "FRIEND": {
+        "name": "Herbalist Fen",
+        "role": "herbalist",
+        "lines": [
+          "Fen sips and closes their eyes. ‘Too hot. Otherwise, good.’",
+          "‘Come to the drying loft. Do not touch the blue ones.’",
+          "Fen presses a little bag into your hand. ‘Seeds. Plant them where you want to come home to.’"
+        ],
+        "tales": [
+          "‘The Rot took my garden before anyone had a name for it. I thought I had overwatered.’",
+          "‘I am not certain I can cure it. I am certain I will not stop trying. Sit with me a while.’"
+        ]
+      }
+    },
+    "villages": [
+      {
+        "id": "ferncamp",
+        "name": "Fern Camp",
+        "works": [
+          "Restring the rope bridge",
+          "Roof the smoke house",
+          "Raise the lookout"
+        ]
+      }
+    ],
+    "moveNames": {
+      "ko_slash": "Cleaving Root",
+      "shield_bash": "Stag Charge",
+      "second_wind": "Second Breath",
+      "execution": "Felling Blow",
+      "evo_rending": "Splitting Root",
+      "evo_slam": "Trampling Charge",
+      "evo_rally": "Sap's Return",
+      "evo_headsman": "Great Felling",
+      "signature_bulwark": "Oak Stance",
+      "realm_sundering": "Ironwood Break",
+      "fireball": "Spirit Bolt",
+      "frostbolt": "Frost Howl",
+      "arcane_focus": "Deep Listening",
+      "meteor": "Storm Call",
+      "evo_glacier": "Winter Howl",
+      "evo_stillmind": "Still Water",
+      "evo_shower": "Wild Storm",
+      "trained_barrier": "Hide Ward",
+      "realm_starfall": "Sky Fall",
+      "prayer": "Kind Rain",
+      "renew": "Green Blessing",
+      "judgement": "Thunder Word",
+      "evo_lance": "Lightning Spear",
+      "evo_grace": "Spring Rain",
+      "trained_radiance": "Totem Drum",
+      "realm_judgement": "Sky's Verdict",
+      "backstab": "Flank Shot",
+      "pocket_sand": "Dust Kick",
+      "venom": "Nightshade Arrow",
+      "deathmark": "Kill Shot",
+      "evo_fangs": "Twin Arrows",
+      "evo_powder": "Blinding Dust",
+      "evo_blackvenom": "Black Nightshade",
+      "evo_reaper": "Final Arrow",
+      "trained_smoke": "Leaf Cover",
+      "signature_ambush": "Hamstring Cut",
+      "realm_mountain": "Falling Oak",
+      "realm_ruin": "Spirit Stampede",
+      "realm_dawn": "Ancestors' Storm",
+      "realm_unseen": "Unseen Hunt",
+      "realm_deathblossom": "Hunter's Moon"
+    }
+  },
+  "ascension": {
+    "word": "season",
+    "tiers": [
+      "Sprout",
+      "Bloom",
+      "Summer",
+      "Harvest",
+      "Old Growth",
+      "Evergreen"
+    ],
+    "trial": "Great Hunt",
+    "foe": "The Pale Stag",
+    "step": "Ring",
+    "wall": "The wood goes quiet around you. Gather Kinship, then face the Great Hunt from the fire hall.",
+    "win": "The Pale Stag lowers its head and walks on. The next Season opens to you.",
+    "loss": "The Pale Stag leaves you in the bracken. You lose some Kinship, but the hunt will come again.",
+    "resource": "Kinship",
+    "gather": "Win hunts (+1), face down great beasts (+3), sit by the fire (+3 once per trip)."
+  },
+  "regions": [
+    {
+      "area": "MOSSFALL_WOOD",
+      "subtitle": "Deep green wood, lodges and cold streams",
+      "story": "A Rot has crept out of the Heartwood. Beasts that never troubled the lodges now come to the fires, and the poachers of the Iron Snare sell the sick ones over the border.",
+      "boss": "Old Mossback",
+      "quest": "Learn what woke Old Mossback and keep the lodges fed.",
+      "enemies": [
+        "Blighted Boar",
+        "Thorn Sprite",
+        "Rot Spider",
+        "Bramble Wolf",
+        "Iron Snare Poacher"
+      ],
+      "gearPrefix": "Mossfall",
+      "gatheringArea": "",
+      "bossMaterial": "Mossback claw"
+    }
+  ],
+  "routes": [
+    {
+      "index": 24,
+      "area": "MOSSFALL_WOOD",
+      "name": "The Moss Path",
+      "minLevel": 1,
+      "maxLevel": 5,
+      "captain": "Lodge Mother Wren",
+      "mission": "Bring the winter stores up to Elderlodge",
+      "opening": "‘The sleds are loaded and the beasts are not themselves this year. Walk with the haulers. Bring all of them home.’",
+      "ending": "The last sled scrapes into the lodge yard. Wren counts the haulers twice before she counts the sacks.",
+      "guardian": "Rot-Tusk",
+      "hazard": "CONVOY",
+      "hazardText": {
+        "title": "Store sleds",
+        "rule": "Sick beasts go for the sleds. Each round you do not Escort costs 6 sled strength; Escort restores 15. At 0 the haulers cut loose and run.",
+        "action": "Guard the sleds"
+      }
+    },
+    {
+      "index": 25,
+      "area": "MOSSFALL_WOOD",
+      "name": "Snareline Creek",
+      "minLevel": 6,
+      "maxLevel": 10,
+      "captain": "Tracker Rook",
+      "mission": "Follow the snare line and wake the watch fires",
+      "opening": "‘Wire on every bend, and it is not ours. Light the watch fires as you go. I want them to know they are seen.’",
+      "ending": "Fires burn the length of the creek. Rook coils the last wire. ‘Iron Snare. They will move deeper now.’",
+      "guardian": "Snare Captain Vole",
+      "hazard": "SIGNAL_FIRES",
+      "hazardText": {
+        "title": "Watch fires",
+        "rule": "Search twice in a fight to wake the watch fires. Once they burn, the lodge archers hit your foe every round.",
+        "action": "Wake a watch fire"
+      }
+    },
+    {
+      "index": 26,
+      "area": "MOSSFALL_WOOD",
+      "name": "Mossback's Hollow",
+      "minLevel": 11,
+      "maxLevel": 15,
+      "captain": "Tracker Rook",
+      "mission": "Find what turned the old bear",
+      "opening": "‘Mossback slept under that hill before my grandfather walked. Something woke him wrong. The ground there burns.’",
+      "ending": "The black sap runs out of the hollow and the old bear sleeps again, breathing slow. Fen scrapes a sample and says nothing for a long time.",
+      "guardian": "Old Mossback",
+      "hazard": "BLIGHT",
+      "hazardText": {
+        "title": "Rotten ground",
+        "rule": "The hollow burns you for 2% of your maximum health each round. Clearing the sap stops it for three rounds.",
+        "action": "Clear the sap"
+      }
+    }
+  ],
+  "chapters": [],
+  "sideStories": [],
+  "beats": [
+    {
+      "route": 24,
+      "waystation": "The haulers stop at a stream to rest their shoulders. One of them says a beast that is sick still remembers being well.",
+      "guardian": "A boar with black sap on its tusks stands across the path."
+    },
+    {
+      "route": 25,
+      "waystation": "A fox sits in a cut snare, too tired to bite. You work the wire loose and it looks at you once before it goes.",
+      "guardian": "A man in iron-studded leathers steps out, a coil of wire over his shoulder."
+    },
+    {
+      "route": 26,
+      "waystation": "The moss here is grey at the edges. Rook will not let anyone drink from the pool.",
+      "guardian": "The hill stands up. Old Mossback opens one black eye."
+    }
+  ],
+  "bounties": [],
+  "bosses": []
+}

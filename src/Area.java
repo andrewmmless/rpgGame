@@ -19,7 +19,9 @@ public enum Area {
     CLOUDFOOT_VALLEY("ninepeaks", "Cloudfoot Valley", 1, 15),
     JADE_RIVER_GORGES("ninepeaks", "Jade River Gorges", 16, 30),
     SECT_PEAKS("ninepeaks", "The Sect Peaks", 31, 45),
-    HEAVENS_RIDGE("ninepeaks", "Heaven's Ridge", 46, 60);
+    HEAVENS_RIDGE("ninepeaks", "Heaven's Ridge", 46, 60),
+    // The Wilds: Mossfall Wood so far; the plains, the taiga and the Heartwood follow.
+    MOSSFALL_WOOD("wilds", "Mossfall Wood", 1, 15);
 
     private final String kingdom;
 

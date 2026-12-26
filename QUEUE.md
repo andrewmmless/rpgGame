@@ -10,7 +10,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   - **Done:** task 41's server half and the client's kingdom table (`KINGDOM_UI`). Town plans, world art and sect screens
     still ask "is this the Nine Peaks"; each gets its Wilds version as the Wilds is built (that also proves task 42).
   - **Done:** bigger continent step 1 (the world loads in pieces).
-  - **Next:** Wilds classes and companion (43, 44), then grow the map and lay the Wilds on it.
+  - **Done:** Wilds server side for Mossfall Wood, classes and companion (43, 44; hidden).
+  - **Next:** grow the map, lay the Wilds on it, then its client and stand-in art (45).
 - **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
   `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4

@@ -27,7 +27,7 @@ class MasteryArtsTest {
     }
     @Test void taughtTechniquesAreOptionalPaidSidegradesKeptOutOfTheDefaultLoadout(){
         for(PlayerClass c:PlayerClass.values()){
-            assertEquals(4,MasteryArts.allTaught(c).size());assertEquals(2,MasteryArts.taughtFor(c,"ninepeaks").size());assertEquals(2,MasteryArts.taughtFor(c,"cindergard").size());
+            assertEquals(6,MasteryArts.allTaught(c).size());assertEquals(2,MasteryArts.taughtFor(c,"ninepeaks").size());assertEquals(2,MasteryArts.taughtFor(c,"cindergard").size());
             Player p=c.create("T");p.setLevel(12);p.setCoins(5000);Set<String> f=new HashSet<>();
             Ability a=MasteryArts.taughtFor(c,"ninepeaks").get(0);
             assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,a.id(),"cindergard"),"the other kingdom's teacher won't teach it");

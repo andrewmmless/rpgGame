@@ -17,6 +17,7 @@ public final class Ascension {
     public static final int BONUS_PER_TIER=4;
 
     public static KingdomData.Ascension of(Set<String> flags){return Kingdoms.origin(flags).ascension();}
+    public static String resource(Set<String> flags){KingdomData.Ascension a=of(flags);return a==null||a.resource()==null?"Insight":a.resource();}
     public static boolean active(Set<String> flags){return of(flags)!=null;}
 
     static int value(Set<String> flags,String key){String p="asc:"+key+":";return flags.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).max().orElse(0);}
@@ -45,7 +46,7 @@ public final class Ascension {
         CoopDungeon.require(!flags.contains("asc:meditated"),"You have already meditated since your last expedition. Head out, then come back.");
         flags.add("asc:meditated");addInsight(flags,INSIGHT_PER_MEDITATION);
         p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
-        return "You sit with your breath until the world goes quiet. +"+INSIGHT_PER_MEDITATION+" Insight. Health and resource restored.";
+        return "You sit with your breath until the world goes quiet. +"+INSIGHT_PER_MEDITATION+" "+resource(flags)+". Health and resource restored.";
     }
 
     /** Starts the trial. The caller puts the session into combat with the returned enemy. */
@@ -53,13 +54,13 @@ public final class Ascension {
         KingdomData.Ascension a=of(flags);
         CoopDungeon.require(a!=null,"Your homeland has no breakthrough trial.");
         CoopDungeon.require(atWall(p,flags),"You have not reached a wall yet. Keep training until stage 10 of your "+a.word()+".");
-        CoopDungeon.require(insight(flags)>=need(flags),"You need "+need(flags)+" Insight to face your "+a.trial()+" (you have "+insight(flags)+").");
+        CoopDungeon.require(insight(flags)>=need(flags),"You need "+need(flags)+" "+resource(flags)+" to face your "+a.trial()+" (you have "+insight(flags)+").");
         CoopDungeon.require(!p.isDead(),"Rest first.");
         p.setHealth(p.getMaxHealth());p.setResource(p.getMaxResource());
         flags.add("asc:duel");
         boolean first=broken(flags)==0;double hp=(first?FIRST_HEALTH:LATER_HEALTH)*SectLife.trialHealth(flags),atk=first?FIRST_ATTACK:LATER_ATTACK;
         int level=p.getLevel();
-        return new Enemy(a.trial(),level,(int)(p.getMaxHealth()*hp),(int)(p.getAttackPower()*atk),4+level,0,0,0,0).asBoss();
+        return new Enemy(a.foeName(),level,(int)(p.getMaxHealth()*hp),(int)(p.getAttackPower()*atk),4+level,0,0,0,0).asBoss();
     }
 
     /** Ends the trial. Returns the lines to show. */
@@ -72,14 +73,14 @@ public final class Ascension {
         }else{
             int lost=(int)Math.ceil(insight(flags)*0.3);set(flags,"insight",insight(flags)-lost);
             p.setHealth(Math.max(1,p.getMaxHealth()/2));
-            out.add(a.loss());out.add("Lost "+lost+" Insight. No other penalty.");
+            out.add(a.loss());out.add("Lost "+lost+" "+resource(flags)+". No other penalty.");
         }
         return out;
     }
 
     public static String tierName(Set<String> flags,int level){
         KingdomData.Ascension a=of(flags);if(a==null)return "";
-        int st=stage(flags,level);return a.tiers().get(tier(flags))+" — Layer "+Math.min(9,st)+(st>=10?" · Peak":"");
+        int st=stage(flags,level);return a.tiers().get(tier(flags))+" — "+a.stepName()+" "+Math.min(9,st)+(st>=10?" · Peak":"");
     }
 
     public static Map<String,Object> view(Player p,Set<String> flags){

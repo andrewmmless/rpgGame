@@ -3,11 +3,11 @@
  *  the Lich Acolyte hides behind a bone shield, and Ashwing takes to the air. */
 public final class BossPattern {
     private BossPattern() {}
-    public static boolean regional(String name){return name.equals("Ironbound Chieftain")||name.equals("Lantern Lich")||name.contains("Alpha Wolf")||name.contains("Orc Chieftain")||name.contains("Lich Acolyte")||name.contains("Ashwing");}
+    public static boolean regional(String name){return name.equals("Ironbound Chieftain")||name.equals("Lantern Lich")||name.contains("Alpha Wolf")||name.contains("Orc Chieftain")||name.contains("Lich Acolyte")||name.contains("Ashwing")||name.contains("Old Mossback");}
     /** Solo story bosses with their own fight; co-op bosses keep the shared cycle. */
     /** A stand-in name that keeps the boss's shared-cycle special without its signature fight. */
     public static String shared(String name){return name.contains("Wolf")?"Wolf":name.contains("Chieftain")?"Chieftain":name.contains("Lich")?"Lich":"Boss";}
-    public static String signature(String name){return name.contains("Alpha Wolf")?"wolf":name.contains("Orc Chieftain")?"chieftain":name.contains("Lich Acolyte")?"lich":name.contains("Ashwing")?"ashwing":"";}
+    public static String signature(String name){return name.contains("Alpha Wolf")?"wolf":name.contains("Orc Chieftain")?"chieftain":name.contains("Lich Acolyte")?"lich":name.contains("Ashwing")?"ashwing":name.contains("Old Mossback")?"mossback":"";}
     public static Enemy.Move move(String name,int round,boolean desperate){
         return switch(signature(name)){
             // pounce, howl for a packmate, wind-up, heavy maul
@@ -18,6 +18,10 @@ public final class BossPattern {
                 : switch(Math.floorMod(round,4)){case 0->Enemy.Move.GUARD;case 1->Enemy.Move.CHARGE;case 2->Enemy.Move.HEAVY;default->Enemy.Move.ATTACK;};
             // ritual, strike, wind-up, heavy; drains once desperate
             case "lich" -> switch(Math.floorMod(round,4)){case 0->Enemy.Move.RECOVER;case 1->Enemy.Move.ATTACK;case 2->Enemy.Move.CHARGE;default->desperate?Enemy.Move.DRAIN:Enemy.Move.HEAVY;};
+            // curls into its mossy hide, rears up, mauls, then swipes twice; once hurt the Rot drives it
+            case "mossback" -> desperate
+                ? switch(Math.floorMod(round,4)){case 0->Enemy.Move.FRENZY;case 1->Enemy.Move.HEAVY;case 2->Enemy.Move.DRAIN;default->Enemy.Move.HEAVY;}
+                : switch(Math.floorMod(round,4)){case 0->Enemy.Move.GUARD;case 1->Enemy.Move.HEAVY;case 2->Enemy.Move.FRENZY;default->Enemy.Move.HEAVY;};
             // claw, take off, dive from the sky, breathe in, fire
             case "ashwing" -> switch(Math.floorMod(round,5)){case 0->Enemy.Move.ATTACK;case 1->Enemy.Move.TAKEOFF;case 2->Enemy.Move.DIVE;case 3->Enemy.Move.CHARGE;default->Enemy.Move.HEAVY;};
             default -> {Enemy.Move special=name.contains("Wolf")?Enemy.Move.POISON:name.contains("Chieftain")?Enemy.Move.GUARD:name.contains("Lich")?Enemy.Move.RECOVER:Enemy.Move.SAP;
@@ -30,6 +34,7 @@ public final class BossPattern {
         case "chieftain" -> "The Chieftain hides behind a shield wall. Strike as it raises the wall to crack it. At half health it throws the shield away, swings twice and takes more damage.";
         case "lich" -> "The Lich heals with a soul ritual: break it with a damaging ability. At half health a bone shield absorbs the next two hits.";
         case "ashwing" -> "Ashwing takes to the air. Plain attacks cannot reach it there and abilities do half damage. Defend against the dive that follows.";
+        case "mossback" -> "Old Mossback rears before every mauling and swipes twice. Dodge both, and strike after. Hurt, the Rot lets it feed on you.";
         default -> "";
     };}
 }

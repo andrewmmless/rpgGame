@@ -56,6 +56,15 @@ public final class MasteryArts {
         teach(PlayerClass.CLERIC,"ninepeaks",Ability.strike("taught_diamond","Diamond Fist",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"bash","finisher");
         teach(PlayerClass.ROGUE,"ninepeaks",Ability.strike("taught_needle","Thousand Needles",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"blades","opener");
         teach(PlayerClass.ROGUE,"ninepeaks",Ability.strike("taught_shadow","Shadow Step Kill",24,4,2.7,DamageType.PHYSICAL,null),"slash","finisher");
+        // Wilds teachings (old hunters and lodge elders)
+        teach(PlayerClass.WARRIOR,"wilds",Ability.strike("taught_bough","Breaking Bough",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,"wilds",Ability.strike("taught_bearfall","Bear's Fall",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
+        teach(PlayerClass.MAGE,"wilds",Ability.strike("taught_pack","Pack Call",18,3,1.6,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        teach(PlayerClass.MAGE,"wilds",Ability.strike("taught_talons","Hawk's Stoop",24,4,2.6,DamageType.PHYSICAL,null),"sky","finisher");
+        teach(PlayerClass.CLERIC,"wilds",heal("taught_sap","Sap and Moss",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,"wilds",Ability.strike("taught_gale","Gale Drum",22,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"pillar","finisher");
+        teach(PlayerClass.ROGUE,"wilds",Ability.strike("taught_barbs","Barbed Shaft",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"blades","opener");
+        teach(PlayerClass.ROGUE,"wilds",Ability.strike("taught_longshot","Long Shot",24,4,2.7,DamageType.PHYSICAL,null),"blades","finisher");
     }
     // ---- evolutions
     public static List<Ability> evolutions(PlayerClass c){List<Ability> out=new ArrayList<>();for(Evo e:EVOS)if(classOf(e.parent())==c)out.add(e.art());return out;}

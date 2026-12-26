@@ -228,6 +228,7 @@ public final class GameSession {
             case "dig" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(Treasure.dig(value,player,claimed));}
             case "fit" -> {inTown();say(Families.refit(value,claimed));}
             case "works" -> {inTown();say(VillageWorks.build(value,player,claimed));tradeXp(VillageWorks.xp(claimed,value));}
+            case "beast" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(WildArts.choose(value,claimed));}
             case "oath" -> {require(mode!=Mode.COMBAT,"Not in the middle of a fight.");say(CinderArts.swear(value,player.getPlayerClass(),claimed));}
             case "fight_style" -> {
                 require("plain".equals(value)||"full".equals(value),"Choose plain or full fights.");require(mode!=Mode.COMBAT,"Not in the middle of a fight.");
@@ -487,7 +488,7 @@ public final class GameSession {
             if(enemy.getHealth()<before)RealTime.addFlow(claimed,counter?2:1);
             if(enemy.getHealth()<before&&enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
             follow(false,before-enemy.getHealth());
-            if(enemy.getHealth()<before)strikeSeals();
+            if(enemy.getHealth()<before){strikeSeals();companion();}
         }else if(value.equals("charge")){
             require(now+RealTime.SLACK>=RealTime.get(claimed,"swing"),"Too fast.");
             require(RealTime.flow(claimed)>=1,"A charged strike needs 1 Flow.");
@@ -503,7 +504,7 @@ public final class GameSession {
             say(finisher>0?"Finisher!":"Charged strike!");
             if(finisher==0&&enemy.getHealth()<before){interrupt();fillBreak(fitted(BreakSystem.CHARGED));}
             follow(false,before-enemy.getHealth());
-            if(enemy.getHealth()<before)strikeSeals();
+            if(enemy.getHealth()<before){strikeSeals();companion();}
             if(enemy.getHealth()>0&&RealTime.landHit(claimed,enemy)){say("Staggered! "+enemy.getName()+" reels back.");HeroStats.add(claimed,"staggers",1);}
         }else if(value.startsWith("ability:")){
             String id=value.substring(8);
@@ -526,6 +527,7 @@ public final class GameSession {
             namedMove(id,struckFor);
             if(struckFor>0)CinderArts.struck(claimed);
             cinder(CinderArts.technique(claimed,player.getPlayerClass(),Moves.of(id),struckFor));
+            WildArts.technique(claimed,player,struckFor).ifPresent(this::wild);
             if(struckFor>0){interrupt();fillBreak(BreakSystem.fromTechnique(enemy));}
             String star=Cultivation.onUse(id,claimed);if(star!=null)say(star);
         }else if(value.equals("potion")){
@@ -603,6 +605,9 @@ public final class GameSession {
     private void cinder(Optional<CinderArts.Burst> burst){
         burst.ifPresent(b->{if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");});
     }
+    /** A Wilds hero's companion, and whatever else the Wilds sets off. */
+    private void companion(){WildArts.struck(claimed,player).forEach(this::wild);}
+    private void wild(WildArts.Burst b){if(!enemy.isDead())say(b.line()+enemy.receiveDamage(b.damage(),DamageType.TRUE)+".");}
     /** Talismans set off by a plain strike: part of that blow. */
     private void strikeSeals(){
         int n=RealTime.seals(claimed),damage=RealTime.burstSeals(claimed);
@@ -655,10 +660,11 @@ public final class GameSession {
             if(hz!=null){hz.beforeRound(claimed,enemy,work);enemy.hazardScale(hz.enemyScale(claimed,enemy.isBoss()));}
             int hp=player.getHealth();
             last=combat.enemyBeat(evaded||blocked,claimed.remove("rt:abhit"),(int)RealTime.get(claimed,"dmg"));
-            RealTime.set(claimed,"dmg",0);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);
+            RealTime.set(claimed,"dmg",0);hurt(hp);CinderArts.foeBlow(claimed,player,player.getHealth()<hp);int barbs=WildArts.thorns(claimed,player,player.getHealth()<hp);
             if(evaded&&CombatEngine.damaging(planned)){HeroStats.add(claimed,"dodges",1);if(d>=strike-RealTime.PERFECT)HeroStats.add(claimed,"perfect",1);}
             sayBlow(last,blocked);
             if(last.outcome()!=CombatResult.Outcome.ACTIVE){afterResult(last,CombatAction.ATTACK,hz,false,true,null);return true;}
+            if(barbs>0&&spiritStrike(barbs,"Your thorns bite back for "))return true;
             if(hz!=null){
                 // A dodge counts as bracing for the hazard (rockfall, the company's wounds).
                 CombatEngine fight=combat;afterResult(last,evaded?CombatAction.DEFEND:CombatAction.ATTACK,hz,work,true,planned);
@@ -736,9 +742,9 @@ public final class GameSession {
         Equipment c=wornCharm();if(c==null)return;
         switch(c.name()){
             case "Jade talisman" -> {if(boss)Ascension.addInsight(claimed,1);}
-            case "Cloudglass bead" -> {if(random.nextInt(100)<20){player.setPotions(player.getPotions()+1);say("Your bead glints: you find a potion.");}}
-            case "Holy symbol" -> player.heal(Math.max(1,player.getMaxHealth()*5/100));
-            case "Prayer beads" -> {int coins=1+player.getLevel()/4;player.addCoins(coins);}
+            case "Cloudglass bead","Owl-feather knot" -> {if(random.nextInt(100)<20){player.setPotions(player.getPotions()+1);say("Your bead glints: you find a potion.");}}
+            case "Holy symbol","Elk-bone charm" -> player.heal(Math.max(1,player.getMaxHealth()*5/100));
+            case "Prayer beads","Amber fang" -> {int coins=1+player.getLevel()/4;player.addCoins(coins);}
             case "Saint's relic" -> player.heal(Math.max(1,player.getMaxHealth()*(boss?10:3)/100));
             default -> {}
         }
@@ -818,7 +824,7 @@ public final class GameSession {
             if(mode==Mode.COMBAT&&combat!=null&&!rivalActive()){view.put("hazard",hz.view(claimed,enemy.isBoss(),combat.getRound()));
                 if(hz.hasAction()&&hz.active(enemy.isBoss()))view.put("missionObjective",Map.of("title",hzText("title",hz.title),"action",hzText("action",hz.action),"progress",missionValue("work",0),"integrity",RouteHazard.value(claimed,"integrity",100),"escort",hz==RouteHazard.CONVOY,"help",hzText("rule",hz.rule)));}}
         view.put("story",StoryPath.view(claimed,cleared));view.put("storyDecision",StoryConsequences.view(claimed,cleared));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
-        view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
+        view.put("companion",WildArts.view(claimed));view.put("ridingHorsePrice",RIDING_HORSE_PRICE);view.put("heroOrigin",Objects.toString(Ranks.origin(claimed),"")); /* "origin" is the homeland */view.put("ranks",Ranks.view(player,claimed));view.put("postGame",PostGame.view(player,claimed,cleared));view.put("kingdom",Kingdoms.current(claimed).id());view.put("origin",Kingdoms.origin(claimed).id());view.put("ascension",Ascension.view(player,claimed));view.put("cultivation",Cultivation.view(player,claimed,cleared));view.put("kingdoms",Kingdoms.view(claimed,cleared));view.put("promotions",WorldNames.promotionView(player.getPlayerClass(),cleared));view.put("gearAdvice",gearAdvice());view.put("tutorial",claimed.contains("tutorial:active"));
         view.put("relics",Relics.view(claimed));view.put("circuit",Circuit.view(claimed,cleared));view.put("routes",SubArea.ALL.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"index",r.index(),"area",r.area(),"name",r.name(),"minLevel",r.minLevel(),"maxLevel",r.maxLevel(),"mission",r.mission(),"unlocked",r.unlocked(claimed,cleared),"complete",r.complete(claimed,cleared))).toList());
         if(route()!=null){Chapters.Beat beat=Chapters.beat(route().index());view.put("route",Map.of("name",route().name(),"mission",route().mission(),"opening",route().opening(),"ending",StoryConsequences.ending(route().index(),route().ending(),claimed),"guardian",route().guardian(),"waystation",beat==null?"":beat.waystation(),"guardianScene",beat==null?"":beat.guardian()));}
         List<Map<String,Object>> archive=new ArrayList<>(SubArea.ALL.stream().filter(r->r.complete(claimed,cleared)).map(r->Map.<String,Object>of("name",r.name(),"text",StoryConsequences.ending(r.index(),r.ending(),claimed))).toList());archive.addAll(Chapters.archive(claimed));view.put("storyArchive",archive);

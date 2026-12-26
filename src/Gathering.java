@@ -22,7 +22,7 @@ public enum Gathering {
     static boolean roadOpen(int road,Set<String> flags,Set<String> cleared){
         if(SubArea.get(road).unlocked(flags,cleared))return true;
         int own=road+Kingdoms.origin(flags).routes().get(0).index();
-        return own!=road&&SubArea.get(own).unlocked(flags,cleared);
+        return own!=road&&own<SubArea.ALL.size()&&SubArea.get(own).area().getKingdom().equals(Kingdoms.origin(flags).id())&&SubArea.get(own).unlocked(flags,cleared);
     }
     private boolean open(int tier,Set<String> flags,Set<String> cleared){return roadOpen(route+tier,flags,cleared)&&level(flags)>=1+tier*3;}
     public Map<String,Object> view(Set<String> flags,Set<String> cleared){

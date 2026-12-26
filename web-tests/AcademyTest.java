@@ -16,7 +16,7 @@ class AcademyTest {
     @Test void eachHomelandLearnsOneFromTheOther(){
         for(String home:List.of("cindergard","ninepeaks"))for(PlayerClass type:PlayerClass.values()){
             GameSession g=hero(type,home,20,5000,true);List<String> ids=offered(g);assertEquals(2,ids.size(),home+" "+type);
-            assertEquals(KingdomData.ALL.stream().filter(k->!k.id().equals(home)).flatMap(k->MasteryArts.taughtFor(type,k.id()).stream()).map(Ability::id).toList(),ids,"the other homeland's");
+            assertEquals(KingdomData.open().stream().filter(k->!k.id().equals(home)).flatMap(k->MasteryArts.taughtFor(type,k.id()).stream()).map(Ability::id).toList(),ids,"the other homeland's");
             int coins=g.snapshot().player().coins();
             g.command("academy_learn",ids.get(0));
             assertEquals(coins-MasteryArts.price(20),g.snapshot().player().coins());

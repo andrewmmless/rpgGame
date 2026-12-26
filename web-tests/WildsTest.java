@@ -1,0 +1,102 @@
+import org.junit.jupiter.api.Test;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The Wilds: hidden from others, its own companion and words, and Mossfall Wood walked by every class. */
+class WildsTest {
+    static GameSession hunter(PlayerClass type,long seed){
+        GameSession g=new GameSession(type.create("Ash"),new Random(seed));g.chooseHomeland("wilds");return g;
+    }
+    private static Set<String> flags(GameSession g){return NinePeaksTest.flags(g);}
+
+    @Test void othersAreNotToldAboutIt(){
+        GameSession knight=new GameSession(PlayerClass.WARRIOR.create("K"),new Random(1));
+        assertFalse(Kingdoms.view(flags(knight),Set.of()).stream().anyMatch(k->k.get("id").equals("wilds")));
+        assertThrows(IllegalArgumentException.class,()->knight.command("travel","wilds"));
+        assertThrows(IllegalArgumentException.class,()->knight.command("beast","hawk"),"only the Wilds raise companions");
+        assertNull(WildArts.view(flags(knight)));
+        GameSession wild=hunter(PlayerClass.ROGUE,2);
+        assertTrue(Kingdoms.view(flags(wild),Set.of()).stream().anyMatch(k->k.get("id").equals("wilds")&&Boolean.TRUE.equals(k.get("home"))));
+    }
+
+    @Test void theCompanionCanBeChosenAndGrowsWithTheSeasons(){
+        GameSession g=hunter(PlayerClass.MAGE,3);
+        assertEquals("wolf",WildArts.beast(flags(g)));
+        g.command("beast","hawk");assertEquals("hawk",WildArts.beast(flags(g)));
+        assertThrows(IllegalArgumentException.class,()->g.command("beast","hawk"));
+        assertThrows(IllegalArgumentException.class,()->g.command("beast","fox"));
+        Set<String> f=new HashSet<>(flags(g));assertEquals(0,WildArts.age(f));
+        Ascension.set(f,"broken",2);assertEquals(2,WildArts.age(f));
+        Ascension.set(f,"broken",5);assertEquals(3,WildArts.age(f));
+    }
+
+    @Test void everyThirdStrikeBringsTheCompanionIn(){
+        Set<String> f=new HashSet<>(Set.of("origin:wilds"));Player p=PlayerClass.WARRIOR.create("W");
+        assertTrue(WildArts.struck(f,p).isEmpty());assertTrue(WildArts.struck(f,p).isEmpty());
+        assertEquals(1,WildArts.struck(f,p).size());
+        assertEquals(0,WildArts.thorns(f,p,false));assertTrue(WildArts.thorns(f,p,true)>0);
+    }
+
+    @Test void theWordsAreItsOwn(){
+        Set<String> f=Set.of("origin:wilds");
+        assertEquals("tracker",Kingdoms.words(f).follower());
+        assertEquals("Root stew",Cooking.HEARTY.name(f));
+        assertEquals("Hearthkeeper Maud",Bonds.INN.name(f));
+        assertEquals("Kinship",Ascension.resource(f));
+        assertEquals("Spirit Bolt",MoveNames.of("fireball","Fireball",f));
+    }
+
+    @Test void skilledPlayersClearMossfallWood(){walk(.8,true);}
+    @Test void standingStillAndSwingingDoesNotClearIt(){walk(0,false);}
+
+    @Test void theGreatHuntOpensTheNextSeason(){
+        for(PlayerClass type:PlayerClass.values()){
+            int careful=0,mashed=0;
+            for(int seed=0;seed<10;seed++){
+                if(hunt(type,seed,true))careful++;if(hunt(type,seed,false))mashed++;
+            }
+            System.out.println("great hunt "+type+": careful "+careful+"/10, mashing "+mashed+"/10");
+            assertTrue(careful>=8,type+" careful "+careful);assertTrue(mashed<=2,type+" mashing "+mashed);
+        }
+    }
+    /** A level 10 hero with just enough Kinship faces the Pale Stag. */
+    private boolean hunt(PlayerClass type,int seed,boolean careful){
+        RealTimeFightTest bot=new RealTimeFightTest();GameSession start=hunter(type,100+seed);start.player().setLevel(10);
+        GameSession g=SectLifeTest.with(start,"asc:insight:25");g.useClock(()->bot.now);
+        g.command("breakthrough","");assertEquals("The Pale Stag",((Map<?,?>)g.view().get("enemy")).get("name"));
+        if(careful)bot.fight(g,.8,new Random(seed));else mash(bot,g);
+        return Ascension.broken(flags(g))==1;
+    }
+    private static void mash(RealTimeFightTest bot,GameSession g){
+        for(int i=0;i<20000&&g.snapshot().mode().equals("COMBAT");i++){RealTimeFightTest.tryAct(g,"swing");bot.now+=RealTime.SWING;}
+    }
+    /** A bot walks the three roads; with skill 0 it only presses strike and should not get past the region. */
+    private void walk(double skill,boolean clears){
+        List<String> stuck=new ArrayList<>();
+        for(PlayerClass type:PlayerClass.values()){
+            RealTimeFightTest bot=new RealTimeFightTest();
+            GameSession g=hunter(type,20+type.ordinal());Random r=new Random(type.ordinal());g.useClock(()->bot.now);
+            g.command("tutorial","");bot.fight(g,.8,r);
+            StringBuilder line=new StringBuilder("wilds "+type+" skill "+skill+":");
+            for(int route=24;route<=26;route++){
+                SubArea at=SubArea.get(route);int runs=0,deaths=0;
+                while(!at.complete(flags(g),g.snapshot().cleared())&&runs<25){
+                    runs++;
+                    if(g.snapshot().mode().equals("DEFEAT")){deaths++;g.command("recover","");}
+                    if(!g.snapshot().mode().equals("TOWN"))g.command("town","");
+                    g.command("rest","");
+                    g.command("adventure",at.area().name()+":"+route);
+                    for(int s=0;s<300;s++){String m=g.snapshot().mode();
+                        if(m.equals("COMPLETE")||m.equals("DEFEAT")||m.equals("TOWN"))break;
+                        switch(m){case "TRAIL"->g.command("continue","");case "OBJECTIVE"->g.command("objective","");case "SHRINE"->g.command("spring","");default->{if(skill>0)bot.fight(g,skill,r);else mash(bot,g);}}
+                    }
+                }
+                line.append(" [").append(route).append(' ').append(runs).append('/').append(deaths).append(" L").append(g.player().getLevel()).append(']');
+                if(!at.complete(flags(g),g.snapshot().cleared())){stuck.add(type+" stuck on "+at.name()+" at level "+g.player().getLevel());break;}
+            }
+            System.out.println(line);
+        }
+        if(clears)assertTrue(stuck.isEmpty(),stuck.toString());
+        else assertEquals(PlayerClass.values().length,stuck.size(),"every class should stall: "+stuck);
+    }
+}

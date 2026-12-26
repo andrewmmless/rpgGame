@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The Wilds: server side of Mossfall Wood, classes and companion (tasks 43, 44)
+- **By:** Claude Code
+- `resources/kingdoms/wilds.json` marked `"hidden": true`: Mossfall Wood (routes 24 to 26, Old Mossback with its own
+  pattern), Kinship, Seasons, the Great Hunt (the Pale Stag), words and townsfolk, two taught moves a class. Players are
+  not offered it; only `/api/character` with `homeland:"wilds"` reaches it.
+- `WildArts.java`: wolf, hawk or bear that joins every third strike and grows with the Season; Warden thorns, Hunter weak
+  spots, Shaman storm, Beastmaster lunges. No client, art or map for it yet.
+- **Checked:** `WildsTest`: all four classes clear the three roads and win the Great Hunt 10/10 playing carefully;
+  swinging without dodging stops at Old Mossback and wins 0/10 hunts.
+
 ## 2026-12-26 · The world loads in pieces (bigger continent, step 1)
 - **By:** Claude Code
 - The base ground is painted in 32-tile pieces around the camera (`GroundPieces`) over a small whole-world picture, and
