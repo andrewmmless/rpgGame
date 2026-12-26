@@ -293,7 +293,7 @@ function hub(scene,section='main'){
       (game.tracking?BTN('h-track','Tracking',{dis:!town}):'')+BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
       ((game.kingdom||'cindergard')==='cindergard'||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
       BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
-    pastimes:()=> BTN('h-home',homeOwned()?'Go home · '+game.home.town:'A home of your own',{dis:!town,desc:homeOwned()?'':'Any empty house in a town is for sale. Walk in and have a look.'})+BTN('h-wf','Watchfires (board game)',{dis:!town})+(game.companion?BTN('h-companion','Companion · '+game.companion.beast,{dis:!town}):BTN('h-pet','Dog or cat',{dis:!town}))+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
+    pastimes:()=> BTN('h-fest',(game.festival?.on?'':'Next: ')+(game.festival?.name||'Festivals'),{desc:festivalLine()})+BTN('h-home',homeOwned()?'Go home · '+game.home.town:'A home of your own',{dis:!town,desc:homeOwned()?'':'Any empty house in a town is for sale. Walk in and have a look.'})+BTN('h-wf','Watchfires (board game)',{dis:!town})+(game.companion?BTN('h-companion','Companion · '+game.companion.beast,{dis:!town}):BTN('h-pet','Dog or cat',{dis:!town}))+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -312,7 +312,7 @@ function hub(scene,section='main'){
   on('h-companion',()=>companionMenu(scene));on('h-track',()=>showScreen(scene,'tracking'));
   on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
   on('h-places',()=>showScreen(scene,'places'));
-  on('h-crew',()=>showScreen(scene,'crew'));on('h-home',()=>goHome(scene));
+  on('h-crew',()=>showScreen(scene,'crew'));on('h-home',()=>goHome(scene));on('h-fest',()=>showScreen(scene,'festival'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
@@ -372,7 +372,21 @@ function guideTo(scene,quest){
 }
 /** On a phone the drawn path and help screens shrink to a few pixels, so these plain versions are shown instead. */
 function onPhone(){return typeof Handheld!=='undefined'&&(Handheld.portrait()||Handheld.sideways());}
+/** "ends in 2 days" and the like, for the festival button. */
+function festivalLine(){
+  const f=game.festival;if(!f)return '';const n=f.hours>36?Math.round(f.hours/24)+' days':f.hours>1?f.hours+' hours':'an hour';
+  return f.on?f.done?'You have done your part. Ends in '+n+'.':'On now, for '+n+' more.':'Begins in '+n+'.';
+}
 const SCREENS={
+  festival(scene){
+    const f=game.festival,town=game.mode==='TOWN',binds=[];let h='<h2>'+esc(f.name)+'</h2><p>'+esc(f.text)+'\n'+festivalLine()+'</p>';
+    if(f.on&&!f.done){
+      h+='<p>'+f.tasks.map(t=>(t.have>=t.need?'✓ ':'· ')+esc(t.text)+(f.joined?' ('+t.have+'/'+t.need+')':'')).join('\n')+'</p>';
+      if(!f.joined){h+=BTN('fe-join','Join in',{desc:'Three small things, no hurry. A keepsake for your home at the end.'});binds.push(['fe-join',()=>sact(scene,'festival_join','')]);}
+      else{h+=BTN('fe-claim','Hand in your list',{dis:!town||f.tasks.some(t=>t.have<t.need)});binds.push(['fe-claim',()=>sact(scene,'festival_claim','')]);}
+    }
+    return {html:h+BTN('s-back','‹ Back'),binds};
+  },
   /** The Wilds: read three signs, find a rare beast. Once per trip. */
   tracking(scene){
     const t=game.tracking||{},town=game.mode==='TOWN',binds=[];let h='<h2>Tracking</h2>';

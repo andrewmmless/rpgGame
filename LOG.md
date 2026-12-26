@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Weekend festivals
+- **By:** Claude Code
+- One of four festivals is on every Friday to Sunday (UTC), named for each homeland: Harvest Fair, Riders' Day, Lantern Night,
+  Makers' Fair. Join under Menu, Pastimes: three small things you would do anyway, then a keepsake for your home and 60 coins,
+  once per weekend. Each comes back every four weeks, so nothing is lost for good. `src/Festivals.java`.
+- **Not done:** towns look the same during a festival; decorations wait for art.
+- **Checked:** full tests (dates, turns, one payment, real counters); joined and read in an emulated phone.
+
 ## 2026-12-26 · Visit a friend's home; seven fixes from the bug check
 - **By:** Claude Code (bug check by a separate agent)
 - Walk up to another player on the map and look in at their home, if they have opened their door (home panel, off by default).

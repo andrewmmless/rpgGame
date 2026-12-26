@@ -178,6 +178,8 @@ public final class GameSession {
             case "home_fetch" -> {inTown();say(Homes.fetch(item(value),inventory.size()-Homes.storedCount(claimed),claimed));}
             case "race_start" -> {inTown();Races.start(value,claimed,clock.getAsLong());}
             case "race_finish" -> {inTown();say(Races.finish(value,player,claimed,clock.getAsLong()));}
+            case "festival_join" -> say(Festivals.join(claimed,clock.getAsLong()));
+            case "festival_claim" -> {inTown();say(Festivals.claim(player,claimed,clock.getAsLong()));}
             case "letter" -> {inTown();say(Letters.open(value,player,claimed));}
             case "home_door" -> {inTown();say(Homes.door(claimed));}
             case "home_plant" -> {inTown();say(Homes.plant(value,player,claimed));}
@@ -885,6 +887,7 @@ public final class GameSession {
         view.put("recipes",Crafting.view(player,claimed,cleared));view.put("maker",Crafting.makerView(claimed));
         view.put("cooking",Cooking.view(player,claimed));
         claimed.stream().filter(f->f.startsWith("gx:")||f.startsWith("wk:")).findFirst().ifPresent(f->view.put("castBite",Math.max(0,Long.parseLong(f.substring(f.lastIndexOf(':')+1))-clock.getAsLong()))); // a cast in progress: ms until the bite
+        view.put("festival",Festivals.view(claimed,clock.getAsLong()));
         view.put("races",Races.view(claimed));
         view.put("gathering",Arrays.stream(Gathering.values()).map(g->g.view(claimed,cleared)).toList());
         if(missionActive()){RouteHazard hz=hazard();view.put("routeHazard",Map.of("title",hzText("title",hz.title),"rule",hzText("rule",hz.rule),"action",hzText("action",hz.action)));
