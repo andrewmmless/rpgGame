@@ -13,8 +13,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   full-size menus on a sideways phone, foe families and weapon fittings, less XP from outgrown foes, village works, readable path and help screens on a phone, Second Circuit, named treasures, Tower floor twists. Forging, digging,
   oath and fitting are tested through the server, not played by hand. Live already: parry and
   break combat, fight scenes, jog, Journal directions. Phone screens and sign-in were rebuilt the same day; check them on a real phone.
-  On `main` but not `rework`: co-op phone panel, faster first load. Next push to `rework`: from 2026-12-26, after a full test
-  run; the newest commit in that push must not say skip render.
+  Pushed to `rework` 2026-12-26 00:05 UTC: co-op phone panel, faster first load, Cindergard class abilities and Nine Peaks arts
+  in two-player dungeons, no keyboard hints on phones. None of it is played by hand on a real phone.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
