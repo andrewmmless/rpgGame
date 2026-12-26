@@ -362,7 +362,7 @@ const oathNow=()=>((game.claimed||[]).find(f=>f.startsWith('oath:'))||'oath:firs
 /** Walk the hero toward a quest or horizon, in a town or on the world map. */
 function guideTo(scene,quest){
   if(scene.city){scene.guideQuest(quest);return;}
-  const node=scene.wn.find(n=>n.id===quest.node);if(!node)return;
+  const node=scene.wn.concat(scene.camps||[]).find(n=>n.id===quest.node);if(!node)return;
   scene.waypoint={x:node.x,y:node.y+45,label:node.label};
   const door=(scene.doors||[]).find(d=>quest.place==='vgate'?d.id==='road:'+node.vid:d.kind==='door'&&d.town===node.label&&d.svc===quest.place); // go right to the person's door when the town has one
   scene.target=door?{x:door.x,y:door.y+30}:{x:node.x,y:node.y+45};if(door)scene.waypoint={x:door.x,y:door.y+30,label:node.label};

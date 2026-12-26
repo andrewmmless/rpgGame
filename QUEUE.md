@@ -9,9 +9,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Sonnet agents do the test runs and bug checks while the main chat builds.
   - **Works:** kingdoms mostly as data; the bigger continent (1292 x 399); the Wilds hidden behind `/play/?wilds`: four
     regions, twelve roads, four great beasts, companion, Great Hunt, Elderlodge. `WildsTest` covers all four classes.
-  - **Left on the Wilds before art:** co-op with a Wilds hero; walkable ground and small lodge camps for the plains, taiga and
-    Heartwood (their roads are only a list at the gate). Then art (`docs/art-packs/PART-12.md` section D; point the
-    stand-ins in `art.js`, `route.js`, `wilds.js` at it). Unhide only when it looks right.
+  - **The Wilds is built, waiting on art** (`docs/art-packs/PART-12.md` section D; point the stand-ins in `art.js`,
+    `route.js`, `terrain.js` `PG.WILD`, `world-art.js` `SCENERY`, `wilds.js` at it). Unhide only when it looks right.
+    Not seen on screen: a Great Hunt win.
   - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
 - **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). After the Wilds' tracking and calming: what is

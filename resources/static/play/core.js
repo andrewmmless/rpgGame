@@ -104,7 +104,8 @@ function wildsQuest(){
   if(a?.ready)return at('Face the '+a.trial+' from the Lodge House','velder','You have '+a.insight+'/'+a.need+' '+a.resource+'.');
   if(a?.atWall)return at('Gather '+a.resource+' to break through','vinn',a.insight+'/'+a.need+'. '+a.gather);
   const route=(game.routes||[]).find(r=>r.kingdom==='wilds'&&r.unlocked&&!r.complete);
-  return route?at(route.name,'vgate',route.mission):at('Mossfall Wood is quiet','vgate','Walk the roads again, or look around the wood.');
+  const camp=route&&WILD_CAMPS.find(c=>c.area===route.area);
+  return camp?{...at(route.name,'vgate',route.mission),node:'V_'+camp.vid}:route?at(route.name,'vgate',route.mission):at('Mossfall Wood is quiet','vgate','Walk the roads again, or look around the wood.');
 }
 function storyQuest(){
   if(inPeaks())return peaksQuest();

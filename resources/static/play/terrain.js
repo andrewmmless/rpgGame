@@ -17,6 +17,7 @@ const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,P
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
   EAST:[v2('march','tiles-neutral-plain'),v2('cloudfoot','tiles-cloudfoot'),v2('jade-gorge','tiles-jade-river'),v2('sect-stone','tiles-blend-sect-ridge'),v2('ridge','tiles-cloudsea-ridge')],
   ROAD_CIND:v3road('cind-dirt','tiles-road-cind-dirt'),ROAD_PEAKS:v3road('peaks-gravel','tiles-road-peaks-gravel'),ROAD_MARCH:v3road('march','tiles-highway-dirt'),WATER:v2('water','tiles-ford')};
+PG.WILD=[PG.EAST[0],PG.CIND[0],PG.EAST[4],PG.CIND[6]]; // borrowed until the Wilds has its own ground
 PG.SHEETS=[...PG.CIND,...PG.EAST,PG.ROAD_CIND,PG.ROAD_PEAKS,PG.ROAD_MARCH,PG.WATER];
 class PaintedGround{
   /** road(x,y): road tile. skip(x,y): keep the code ground (water, estates, town floors). biomeOf(x,y): the biome object. */
@@ -25,19 +26,19 @@ class PaintedGround{
     scene.events.once('shutdown',()=>this.destroy());
   }
   hash(x,y){let h=(x*73856093)^(y*19349663);h=(h^(h>>>13))*1274126177|0;return h>>>0;}
-  inZone(x){return x>=PG.X0&&x<PG.X1;}
+  inZone(x,y){return x>=PG.X0&&x<PG.X1&&y>=SPREAD.north;} // the March stops where the Wilds begin
   fillSheet(x,y){
     const b=this.biomeOf(x,y);let i=KINGDOM_BIOMES.indexOf(b);if(i>=0)return PG.CIND[i];
-    i=EAST_BIOMES.indexOf(b);return i<0?PG.CIND[0]:PG.EAST[i]; // the Wilds borrows the King's Forest
+    i=EAST_BIOMES.indexOf(b);return i<0?PG.WILD[Math.max(0,WILD_BIOMES.indexOf(b))]:PG.EAST[i];
   }
-  roadSheet(x){return this.inZone(x)?PG.ROAD_MARCH:x<PG.X0?PG.ROAD_CIND:PG.ROAD_PEAKS;}
+  roadSheet(x,y){return this.inZone(x,y)?PG.ROAD_MARCH:x<PG.X0||y<SPREAD.north?PG.ROAD_CIND:PG.ROAD_PEAKS;}
   /** The sheet and cell for one tile. Only the March road uses edge cells; other roads are fills with a flip. */
   cellFor(x,y){
     const h=this.hash(x,y)%4;
     if(this.water(x,y))return [PG.WATER,-1];
     if(!this.road(x,y)){const sh=this.shoreCell(x,y);return sh>=0?[PG.SHORE,sh]:[this.fillSheet(x,y),-1];}
-    if(!this.inZone(x))return [this.roadSheet(x),-1];
-    const R=(dx,dy)=>this.road(x+dx,y+dy)||!this.inZone(x+dx),t=!R(0,-1),b=!R(0,1),l=!R(-1,0),r=!R(1,0);let f;
+    if(!this.inZone(x,y))return [this.roadSheet(x,y),-1];
+    const R=(dx,dy)=>this.road(x+dx,y+dy)||!this.inZone(x+dx,y),t=!R(0,-1),b=!R(0,1),l=!R(-1,0),r=!R(1,0);let f;
     if(t&&l)f=8;else if(t&&r)f=9;else if(b&&l)f=10;else if(b&&r)f=11;
     else if(t)f=4;else if(b)f=5;else if(l)f=6;else if(r)f=7;
     else if(!R(-1,-1))f=12;else if(!R(1,-1))f=13;else if(!R(-1,1))f=14;else if(!R(1,1))f=15;else f=-1;
@@ -121,20 +122,20 @@ class PaintedGround{
       out.push(sc.make.image({key,add:false}).setOrigin(.5));}
     (this.brush||(this.brush={}))[name]=out;return out;
   }
-  softRoad(x,y){return (!this.inZone(x)||/^ground-v3-road-/.test(PG.ROAD_MARCH))&&this.road(x,y)&&!this.water(x,y);}
+  softRoad(x,y){return (!this.inZone(x,y)||/^ground-v3-road-/.test(PG.ROAD_MARCH))&&this.road(x,y)&&!this.water(x,y);}
   make(cx,cy){
     const n=PG.CH,tiles=[],need=new Set();
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){
       const x=cx*n+i,y=cy*n+j;if(x<0||x>=WORLD_COLS||y<1||this.skip(x,y))continue;
-      const soft=this.softRoad(x,y),[sheet,f]=soft?[this.fillSheet(x,y),-1]:this.cellFor(x,y);need.add(sheet);if(soft)need.add(this.roadSheet(x)); // soft roads: ground underneath, brushed road on top
+      const soft=this.softRoad(x,y),[sheet,f]=soft?[this.fillSheet(x,y),-1]:this.cellFor(x,y);need.add(sheet);if(soft)need.add(this.roadSheet(x,y)); // soft roads: ground underneath, brushed road on top
       // the March blends into the kingdom beside it: that ground goes underneath and the March fades in over it
       let under=null,k=1;
-      if(this.inZone(x)){const d=Math.min(x-PG.X0+1,PG.X1-x);k=Math.max(0,Math.min(1,d/PG.FADE));
+      if(this.inZone(x,y)){const d=Math.min(x-PG.X0+1,PG.X1-x);k=Math.max(0,Math.min(1,d/PG.FADE));
         if(k<1&&sheet===PG.EAST[0]){under=this.fillSheet(x-PG.X0<PG.X1-x?PG.X0-1:PG.X1,y);need.add(under);}}
       // a tile beside a different biome gets a ragged mix of the neighbour's ground
       // Near a biome border the neighbour's ground fades in over two tiles (strong next to the border, faint one tile further), so borders read as a soft band, not hard squares.
       let mix=null,ma=0;
-      if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x)){
+      if(!this.road(x,y)&&!this.water(x,y)&&!this.inZone(x,y)){
         search:for(const d of [1,2,3])for(const [dx,dy] of PG.AROUND){const o=this.fillSheet(x+dx*d,y+dy*d);if(o!==sheet){mix=o;ma=(d===1?.48:d===2?.26:.1)*(.8+.4*((this.hash(x*3+dx,y*5+dy)&7)/7));need.add(o);break search;}}}
       tiles.push([i,j,x,y,sheet,f,under,k,mix,ma,soft]);}
     if(!tiles.length)return null;
@@ -152,7 +153,7 @@ class PaintedGround{
     }
     // roads last, with a one-tile margin so a brush from the next chunk's road spills in here too
     for(let j=-1;j<=n;j++)for(let i=-1;i<=n;i++){const x=cx*n+i,y=cy*n+j;if(x<0||x>=WORLD_COLS||y<1||!this.softRoad(x,y))continue;
-      const rs=this.roadSheet(x);if(!this.have(rs))continue;const h=this.hash(x*7,y*13),b=this.brushes(rs)[h&3];
+      const rs=this.roadSheet(x,y);if(!this.have(rs))continue;const h=this.hash(x*7,y*13),b=this.brushes(rs)[h&3];
       rt.batchDraw(b.setScale(PG.PX*1.9/96).setFlip(!!(h&4),!!(h&8)),i*PG.PX+PG.PX/2+((h>>4)%9)-4,j*PG.PX+PG.PX/2+((h>>8)%9)-4);}
     rt.endDraw();
     // a soft neutral wash takes the edge off the painted detail, so towns, people and paths stand out from the ground

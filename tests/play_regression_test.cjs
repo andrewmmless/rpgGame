@@ -69,3 +69,9 @@ test('coming back to the map never reuses pictures the last visit destroyed',()=
   assert.ok(lazy.includes('aura')&&lazy.includes('rideImg')&&lazy.includes('natalArt'));
   for(const name of lazy)assert.ok(src.includes('this.'+name+'=null'),name+' must be reset when the scene starts');
 });
+test('each camp in the Wilds serves one region, and the next hunt points to it',()=>{
+  const run=client(['kingdoms/wilds'],{KINGDOM_UI:{},VILLAGES:{}}),camps=run('WILD_CAMPS');
+  assert.deepEqual([...camps].map(c=>c.area),['WINDSEA_PLAINS','WHITEPINE_TAIGA','HEARTWOOD']);
+  for(const c of camps){assert.ok(c.lines.length>=2&&c.keeper&&c.blurb);assert.ok(c.from==='elderlodge'||[...camps].some(o=>o.vid===c.from));}
+  const ids=[...run('WILD_LANDMARKS')].map(l=>l[0]);assert.equal(new Set(ids).size,ids.length);
+});

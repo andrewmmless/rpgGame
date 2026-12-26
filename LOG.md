@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The Wilds: ground, camps and co-op
+- **By:** Claude Code
+- The northern land is four regions with roads: Windsea Plains, Mossfall Wood, Whitepine Taiga, the Heartwood. Three small
+  camps (Longgrass, Snowline, Last Fire) each have a keeper, a waystone, fast travel and their region's roads; Elderlodge's
+  gate now lists Mossfall only. Twelve sights to find. The area map shows the Wilds by itself. All with borrowed pictures.
+- In co-op a Wilds hero's companion and class mechanic now work.
+- **Checked:** every camp, door and sight is reachable on foot; Cindergard and Nine Peaks maps unchanged; full suite passes.
+
 ## 2026-12-26 · The Wilds: Elderlodge and Mossfall Wood with stand-in art (task 45, first pass)
 - **By:** Claude Code
 - Hidden: the homeland card shows only on `/play/?wilds`. A Wilds hero's map gets a northern band (`openNorth`) with
