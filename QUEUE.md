@@ -15,6 +15,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   break combat, fight scenes, jog, Journal directions. Phone screens and sign-in were rebuilt the same day; check them on a real phone.
   Pushed to `rework` 2026-12-26 00:05 UTC: co-op phone panel, faster first load, Cindergard class abilities and Nine Peaks arts
   in two-player dungeons, no keyboard hints on phones. None of it is played by hand on a real phone.
+  Second push 2026-12-26: Endless Tower button with a boon for each floor, ultimate wind-up, tap hints on phones.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
