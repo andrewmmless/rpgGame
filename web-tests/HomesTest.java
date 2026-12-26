@@ -60,5 +60,16 @@ class HomesTest {
         GameSession g=hero(900);GameSave s=g.snapshot();
         g=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),Set.of("WHISPERING_WOODS"),s.claimed(),s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
         g.command("home_buy",DOOR);assertTrue(home(g).get("catalog").toString().contains("trophy-0"));
+        // and a home bought before this was noted down: the next visit puts it right
+        s=g.snapshot();Set<String> f=new HashSet<>(s.claimed());f.removeIf(x->x.startsWith("home:beat:"));
+        g=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),s.cleared(),f,s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+        assertTrue(home(g).get("catalog").toString().contains("trophy-0"));assertTrue(home(g).get("letters").toString().contains("They sing about it"));
+    }
+    @Test void visitorsSeeTheRoomOnlyWhenTheDoorIsOpen(){
+        GameSession g=hero(9000);assertThrows(RuntimeException.class,()->g.command("home_door",""));g.command("home_buy",DOOR);
+        assertThrows(RuntimeException.class,()->Homes.visit(g.snapshot()));
+        g.command("home_door","");g.command("home_furnish","crate");g.command("home_place","crate:40:50:0");
+        Map<String,Object> v=Homes.visit(g.snapshot());assertEquals(Set.of("int","town","placed","catalog","name"),v.keySet());
+        assertEquals(1,((List<?>)v.get("placed")).size());g.command("home_door","");assertThrows(RuntimeException.class,()->Homes.visit(g.snapshot()));
     }
 }

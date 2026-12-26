@@ -179,6 +179,7 @@ public final class GameSession {
             case "race_start" -> {inTown();Races.start(value,claimed,clock.getAsLong());}
             case "race_finish" -> {inTown();say(Races.finish(value,player,claimed,clock.getAsLong()));}
             case "letter" -> {inTown();say(Letters.open(value,player,claimed));}
+            case "home_door" -> {inTown();say(Homes.door(claimed));}
             case "home_plant" -> {inTown();say(Homes.plant(value,player,claimed));}
             case "home_harvest" -> {inTown();say(Homes.harvest(value,player,claimed));tradeXp(8);}
             case "bag_upgrade" -> {inTown();say(Bags.upgrade(claimed,player));}
@@ -854,7 +855,7 @@ public final class GameSession {
         p.setLevel(pd.level());p.configureBuild(save.claimed(),save.cleared());p.setXp(pd.xp());p.setHealth(pd.health());p.setResource(pd.resource());p.setCoins(pd.coins());p.setPotions(pd.potions());p.setSwordDamage(pd.swordDamage());
         GameSession game=new GameSession(p,random);
         game.mode=Mode.valueOf(save.mode());game.area=save.area();game.room=save.room();game.kills=save.kills();game.deaths=save.deaths();
-        game.towerBest=save.towerBest();game.towerFloor=save.towerFloor();game.cleared.addAll(save.cleared());game.claimed.addAll(save.claimed());
+        game.towerBest=save.towerBest();game.towerFloor=save.towerFloor();game.cleared.addAll(save.cleared());game.claimed.addAll(save.claimed());if(Homes.size(game.claimed)>0)Homes.remember(game.claimed,game.cleared);
         game.inventory.addAll(save.inventory());game.equipped.putAll(save.equipped());game.applyEquipment();game.log.clear();game.log.addAll(save.log());
         if(game.mode==Mode.COMBAT) {
             GameSave.BattleData b=Objects.requireNonNull(save.battle());int xp=Balance.enemyXp(b.level())*(b.boss()?2:1);

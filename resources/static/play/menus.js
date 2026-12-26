@@ -185,9 +185,11 @@ function gatherPlay(scene,id,tier){
 }
 /** At the anvil: the same timing as gathering. A strike on the cue makes a finer piece; a miss still makes the piece. */
 function temperPlay(scene,id){return workPlay(scene,{start:'temper',done:'craft',value:id,say:'The piece is finished.',cue:'The metal glows. Strike!',wait:'You work the heat…'});}
+/** Resolves true once the work is done, false when it could not start. */
 async function workPlay(scene,{start,done:finishAction,value,say,cue,wait}){
-  if(scene._gp)return;
-  try{game=await api('/api/command',{version:game.version,action:start,value});}catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return;}
+  if(scene._gp)return false;
+  try{game=await api('/api/command',{version:game.version,action:start,value});}catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');return false;}
+  let ended;const over=new Promise(f=>{ended=f;});
   const bite=game.castBite||1200,cam=scene.cameras.main,cx=cam.width/2,cy=cam.height*.42,D=900;
   const box=scene.add.rectangle(cx,cy,340,118,0x1a1410,.86).setStrokeStyle(2,0xd9b46a,.9).setScrollFactor(0).setDepth(D);
   const t=scene.add.text(cx,cy-30,wait,{fontFamily:'Georgia,serif',fontSize:'20px',color:'#f3e6c8'}).setOrigin(.5).setScrollFactor(0).setDepth(D+1);
@@ -197,15 +199,16 @@ async function workPlay(scene,{start,done:finishAction,value,say,cue,wait}){
   FX.sfx('step');const t0=performance.now();let done=false,cued=false;
   const cueT=setTimeout(()=>{if(done||!t.active)return;cued=true;t.setText(cue).setColor('#ffd24a');bob.setFillStyle(0xffd24a);sway.stop();
     scene.tweens.add({targets:bob,scale:1.5,duration:90,yoyo:true,repeat:2});cam.shake(90,.003);FX.sfx('hit');},bite); // wall clock, like the server: Phaser timers stretch when frames drop
-  const finish=async()=>{if(done)return;done=true;cleanup();
-    if(!cued){t.setText('');}
-    await sact(scene,finishAction,value,()=>(game.log||[]).slice(-1)[0]||say);};
+  const finish=async()=>{if(done)return;done=true;
+    if(!t.active){cleanup();try{game=await api('/api/command',{version:game.version,action:finishAction,value});flash((game.log||[]).slice(-1)[0]||say);}catch(e){}ended(true);return;} // left the place meanwhile: the work still counts
+    cleanup();if(!cued){t.setText('');}
+    await sact(scene,finishAction,value,()=>(game.log||[]).slice(-1)[0]||say);ended(true);};
   const late=setTimeout(finish,bite+1400);
   const key=e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();finish();}};
   const tap=()=>{if(performance.now()-t0>150)finish();};
   window.addEventListener('keydown',key,true);scene.input.on('pointerdown',tap);
-  function cleanup(){window.removeEventListener('keydown',key,true);scene.input.off('pointerdown',tap);clearTimeout(cueT);clearTimeout(late);sway.stop();scene.time.delayedCall(250,()=>{[box,t,hint,bob].forEach(o=>o.destroy());scene._gp=null;});}
-  scene._gp=true;
+  function cleanup(){window.removeEventListener('keydown',key,true);scene.input.off('pointerdown',tap);clearTimeout(cueT);clearTimeout(late);if(!t.active){scene._gp=null;return;}sway.stop();scene.time.delayedCall(250,()=>{[box,t,hint,bob].forEach(o=>o.destroy());scene._gp=null;});}
+  scene._gp=true;return over;
 }
 async function sact(scene,action,value,msg){
   try{game=await api('/api/command',{version:game.version,action,value:value??''});if(msg)flash(typeof msg==='function'?msg():msg);FX.sfx(/craft|upgrade|claim|gather|survey/.test(action)?'level':'coin');}

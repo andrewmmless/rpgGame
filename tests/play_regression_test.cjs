@@ -36,6 +36,7 @@ test('a fight shows a fitting few techniques and never hides what makes a hero t
   const peaks=[T('ko','finisher',1,true),...own.slice(1),T('sect_x','defence',1),T('art_1','opener',1),T('art_2','opener',1)];
   assert.equal(show(peaks),'ko d e f sect_x art_2 u','the class art and the sect technique stay');
   assert.match(show(peaks.map(a=>a.id==='art_1'?{...a,front:true}:a)),/sect_x|art_1/);assert.ok(!show(peaks.map(a=>a.id==='art_1'?{...a,front:true}:a)).includes('art_2'),'the chosen manual art wins');
+  assert.ok(show(peaks.map(a=>a.id==='art_1'?{...a,front:true}:a),'game.abilities,4').includes('art_1'),'in co-op too');
   assert.equal(show(peaks,'game.abilities,4').split(' ').length,5);assert.match(show(peaks,'game.abilities,4'),/ko .*sect_x u/);
 });
 test('dodge and held movement never write horizontal position together',()=>{

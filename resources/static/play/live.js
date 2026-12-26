@@ -25,7 +25,7 @@ function fightTechniques(list=game.abilities,room=6){
   if(rest.length<=4)return rest.concat(ult);
   const learned=a=>/^(sect|art)_/.test(a.id),own=rest.filter(a=>!learned(a)),taught=rest.filter(learned);
   const newest=own.map((a,i)=>[a,i]).sort((x,y)=>(y[0].unlockLevel||0)-(x[0].unlockLevel||0)||y[1]-x[1]).map(x=>x[0]);
-  const extra=new Set([...taught.filter(a=>/^sect_/.test(a.id)),...taught.filter(a=>!/^sect_/.test(a.id)).reverse().sort((a,b)=>(b.front?1:0)-(a.front?1:0))].slice(0,Math.max(room>4?0:1,room-Math.min(4,own.length))));
+  const extra=new Set([...taught.filter(a=>a.front),...taught.filter(a=>/^sect_/.test(a.id)),...taught.filter(a=>!/^sect_/.test(a.id)&&!a.front).reverse()].slice(0,Math.max(room>4?0:1,room-Math.min(4,own.length))));
   const slots=Math.min(4,room-extra.size),keep=new Set(own.length<=slots?own:own.filter(a=>a.art).slice(-1));
   for(const roles of [['opener'],['finisher'],['recovery','defence']]){const a=newest.find(a=>roles.includes(a.role));if(a&&keep.size<slots&&![...keep].some(k=>roles.includes(k.role)))keep.add(a);}
   for(const a of newest)if(keep.size<slots)keep.add(a);

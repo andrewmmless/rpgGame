@@ -61,6 +61,8 @@ public class GameRepository {
     public Map<String,Object> load(String user) {
         return transactions.execute(status->{SocialStore.lock(jdbc);Account a=account(user);return a.row()==null?Map.of("needsCharacter",true,"generation",a.generation()):response(a,decode(a.row().payload()),a.row().version());});
     }
+    /** The room of another player, for a visitor: read only, and refused unless they opened their door. */
+    public Map<String,Object> visitHome(String user) {Row r=row(user);if(r==null)throw new IllegalArgumentException("Nobody answers the door.");return Homes.visit(decode(r.payload()).snapshot());}
     public Map<String,Object> create(String user,String name,String className,long generation) {return create(user,name,className,generation,null);}
     public Map<String,Object> create(String user,String name,String className,long generation,String homeland) {
         if(name==null || !name.matches("[\\p{L}\\p{N} _-]{1,40}") || name.isBlank())throw new IllegalArgumentException("Use 1–40 letters, numbers, spaces, underscores or dashes for your character name.");

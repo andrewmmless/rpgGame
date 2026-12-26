@@ -24,10 +24,19 @@ function goHome(scene){
   scene.registry.set('door',{id:h.door,int:h.int,name:'Your home',town:h.town,from:{k:'map',x:scene.hero.x,y:scene.hero.y}});
   scene.cameras.main.fadeOut(180,0,0,0);scene.time.delayedCall(190,()=>scene.scene.start('interior'));
 }
+/** Look in on a player you met on the map. */
+async function visitHome(scene,gid,name){
+  try{
+    const v=await api('/api/visit/'+encodeURIComponent(gid));scene.game.events.emit('uiClose');
+    scene.registry.set('door',{id:'visit',visit:v,int:v.int,name:(v.name||name)+'’s home',town:v.town,from:{k:'map',x:scene.hero.x,y:scene.hero.y}});
+    scene.cameras.main.fadeOut(180,0,0,0);scene.time.delayedCall(190,()=>scene.scene.start('interior'));
+  }catch(e){flash(e.message);FX.sfx('deny');}
+}
 /** Runs a room as your home, or offers an empty house for sale. */
 class HomeRoom{
   constructor(s){
-    this.s=s;this.mine=homeIs(s.d);this.props=[];this.carry=null;
+    this.s=s;this.mine=homeIs(s.d);this.props=[];this.carry=null;this.guest=s.d.visit||null;
+    if(this.guest){this.draw();petFollower(s,s.hero,24);return;}
     if(!this.mine){s.counters.push({svc:'home-sale',x:W/2,y:s.floor.y0+16,who:homeOwned()?'Move in':'For sale',verb:'Look over the house'});return;}
     const y=s.floor.y0+10,sign=(x,svc,who,verb)=>s.counters.push({svc,x,y,who,verb});
     sign(W/2,'home-main','Your home','Furnish your home');sign(150,'home-chest','Chest','Open the chest');sign(W-150,'home-garden','Garden','Tend the garden');
@@ -36,9 +45,10 @@ class HomeRoom{
     this.draw();petFollower(s,s.hero,24);
   }
   fixture(art,x,y,h){artLoad(this.s,[art],()=>{artFit(this.s.add.image(x,y,artKey(art)).setOrigin(.5,1),art,h,150).setDepth(3);});}
+  home(){return this.guest||game.home||{};}
   at(p){const f=this.s.floor;return {x:f.x0+(f.x1-f.x0)*p.x/100,y:f.y0+(f.y1-f.y0)*p.y/100+22};}
   sprite(id,x,y,turned){
-    const s=this.s,c=s.add.container(x,y),a=HOME_ART[id],cat=(game.home.catalog||[]).find(q=>q.id===id)||{};
+    const s=this.s,c=s.add.container(x,y),a=HOME_ART[id],cat=(this.home().catalog||[]).find(q=>q.id===id)||{};
     c.add(s.add.ellipse(0,-2,a?a[1]*.8:46,12,0x000000,.3));
     if(a)artLoad(s,[a[0]],()=>{if(c.active)c.add(artFit(s.add.image(0,0,artKey(a[0])).setOrigin(.5,1).setFlipX(!!turned),a[0],a[1],230));});
     else{ // a trophy: the beaten guardian, small and in bronze, on a stand
@@ -47,7 +57,7 @@ class HomeRoom{
     c.setDepth(5+y/1000);return c;
   }
   draw(){for(const p of this.props)p.c.destroy();
-    this.props=(game.home.placed||[]).map(p=>{const q=this.at(p);return {...p,px:q.x,py:q.y,c:this.sprite(p.id,q.x,q.y,p.turned)};});}
+    this.props=(this.home().placed||[]).map(p=>{const q=this.at(p);return {...p,px:q.x,py:q.y,c:this.sprite(p.id,q.x,q.y,p.turned)};});}
   name(id){return ((game.home.catalog||[]).find(c=>c.id===id)||{}).name||'it';}
   near(){if(!this.mine)return null;const h=this.s.hero;let best=null,bd=62;for(const p of this.props){const d=Math.hypot(h.x-p.px,(h.y+24-p.py)*1.4);if(d<bd){bd=d;best=p;}}return best;}
   hint(){if(this.carry)return 'Put down the '+this.name(this.carry.id).toLowerCase();const p=this.near();return p?'Pick up the '+this.name(p.id).toLowerCase():'';}
@@ -91,6 +101,7 @@ class HomeRoom{
       if((h.placed||[]).length)b('Put everything away',false,async()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);for(const q of h.placed)if(!await this.send('home_away',q.n))break;this.draw();this.panel(svc);});
       html+='<p>The carpenter sells:</p>';shop.forEach(c=>b(c.name+' · '+c.price,pl.coins<c.price,again('home_furnish',c.id)));
       if(((h.letters||{}).kept||[]).length)b('Old letters',false,()=>{this.reading=null;s.near='home-post';this.panel('home-post');});
+      b(h.open?'Close your door to visitors':'Open your door to visitors',false,again('home_door',''),'Players who meet you on the map may look in. They see the room, nothing else.');
       if(h.next)b('Build on · '+h.next+' coins',pl.coins<h.next,again('home_grow',''),'Room for more pieces, a bigger chest and another garden bed.');
     }else if(svc==='home-post'){
       const l=h.letters||{},one=this.reading||(l.waiting||[])[0];

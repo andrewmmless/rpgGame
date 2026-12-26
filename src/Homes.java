@@ -111,10 +111,20 @@ final class Homes {
     }
     private static long left(Set<String> flags,String[] bed){return Math.max(0,Long.parseLong(bed[1])+FIGHTS-season(flags));}
 
+    // ---------- Visitors ----------
+    static String door(Set<String> flags){owner(flags);if(flags.remove("home:open"))return "You close your door to visitors.";flags.add("home:open");return "Your door is open. Anyone who meets you on the road may look in.";}
+    /** Only what stands in the room: nothing about the hero, their gear or their purse. */
+    static Map<String,Object> visit(GameSave save){
+        Set<String> flags=save.claimed();CoopDungeon.require(size(flags)>0&&flags.contains("home:open"),"Their door is closed.");
+        Map<String,Object> all=view(flags),v=new LinkedHashMap<>();for(String k:List.of("int","town","placed"))v.put(k,all.get(k));
+        v.put("catalog",CATALOG.stream().filter(x->out(flags,x.id())>0).map(x->Map.of("id",x.id(),"name",x.name(),"boss",x.region()<0?"":KingdomData.regions().get(x.region()).boss())).toList());
+        v.put("name",save.player().name());return v;
+    }
+
     static Map<String,Object> view(Set<String> flags){
         Map<String,Object> v=new LinkedHashMap<>();int s=size(flags);v.put("size",s);v.put("price",s==0?PRICE[0]:MOVE);
         if(s==0)return v;
-        String[] at=value(flags,"home:at:").orElse("||Home").split("\\|",-1);v.put("door",at[0]);v.put("int",at[1]);v.put("town",at[2]);
+        String[] at=value(flags,"home:at:").orElse("||Home").split("\\|",-1);v.put("door",at[0]);v.put("int",at[1]);v.put("town",at[2]);v.put("open",flags.contains("home:open"));
         v.put("next",s<PRICE.length?PRICE[s]:0);v.put("pieces",PIECES[s-1]);v.put("chestSize",CHEST[s-1]);
         String here=Kingdoms.current(flags).id();
         v.put("catalog",CATALOG.stream().filter(x->owned(flags,x)>0||x.region()<0).map(x->Map.of("id",x.id(),"name",x.name(),"price",x.price(),"owned",owned(flags,x),"out",out(flags,x.id()),"sold",x.region()<0&&(x.kingdom().isEmpty()||x.kingdom().equals(here))&&owned(flags,x)<COPIES,"boss",x.region()<0?"":KingdomData.regions().get(x.region()).boss())).toList());

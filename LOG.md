@@ -2,6 +2,15 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Visit a friend's home; seven fixes from the bug check
+- **By:** Claude Code (bug check by a separate agent)
+- Walk up to another player on the map and look in at their home, if they have opened their door (home panel, off by default).
+  A visitor sees the room and its furniture only: no gear, coins or account name. `src/web/VisitController.java`.
+- Fixed: homeowners with old saves get their trophies and letters; the hero stands still while gathering by the road, and the
+  work counts even if you leave; a refused cast no longer uses up the spot; the chosen manual art shows in co-op too; tapping to
+  walk keeps the race arrow; towns passed in a race unlock fast travel.
+- **Checked:** full tests; in two browsers a closed door refused and an open one let a phone visitor in and out again.
+
 ## 2026-12-26 · Road races
 - **By:** Claude Code
 - Six timed races between towns, from a noticeboard by the road outside each start. Follow the arrow from town to town; bronze,

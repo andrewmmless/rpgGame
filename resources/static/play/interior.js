@@ -53,7 +53,7 @@ class InteriorScene extends Phaser.Scene{
     this.counters=[];
     if(this.svc)this.counters.push({svc:this.svc,x:W/2,y:this.floor.y0+16,who:d.cap?CAPITAL_WHO[this.svc]:this.V[SERVICE_KEY[this.svc]].who});
     if(d.cap&&this.svc==='barracks'){this.counters[0].x=W*.58;this.counters.push({svc:'board',x:W*.3,y:this.floor.y0+16,who:'The noticeboard'});}
-    this.home=homeIs(d)||homeForSale(d)?new HomeRoom(this):null;
+    this.home=d.visit||homeIs(d)||homeForSale(d)?new HomeRoom(this):null;
     this.counters.forEach(c=>{
       c.glow=this.add.ellipse(c.x,c.y+8,90,22,0xffe08a,.35).setDepth(2);this.tweens.add({targets:c.glow,alpha:.12,yoyo:true,repeat:-1,duration:700});
       this.add.text(c.x,c.y-34,'✦ '+c.who,{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);});
@@ -80,7 +80,7 @@ class InteriorScene extends Phaser.Scene{
       if(!H0?.blocked(nx,ny,ox,oy)){this.hero.x=nx;this.hero.y=ny;}else if(!H0.blocked(nx,oy,ox,oy))this.hero.x=nx;else if(!H0.blocked(ox,ny,ox,oy))this.hero.y=ny; // slide along furniture
       if(dx)this.hero.setFlipX(dx<0);}
     this.hshadow.setPosition(this.hero.x,this.hero.y+22);
-    if(this.home?.mine){this.home.step();const dp=5+(this.hero.y+24)/1000;this.hero.setDepth(dp);this.hshadow.setDepth(4.9);}
+    if(this.home?.mine||this.home?.guest){this.home.step();const dp=5+(this.hero.y+24)/1000;this.hero.setDepth(dp);this.hshadow.setDepth(4.9);}
     const nc=this.nearCounter(),near=(this.home?.near()?.n??'')+(nc?nc.svc:'')+(this.nearDoor()?this.atDoor()?'|in':'|door':'');if(near!==this._near){this._near=near;this.refreshHint();}
   }
 }

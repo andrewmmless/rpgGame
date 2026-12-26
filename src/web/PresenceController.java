@@ -73,12 +73,14 @@ public class PresenceController {
         if(pending!=null)synchronized(pending){pending.removeIf(i->now-i.at()>INVITE_TTL);for(Invite i:pending)mine.add(Map.of("from",i.fromName(),"code",i.code(),"label",i.label()));}
         return Map.of("others",others,"online",online,"invites",mine);
     }
+    /** The account behind an id from the "others" list, while they are still about. */
+    String online(String id){long now=System.currentTimeMillis();return seen.entrySet().stream().filter(e->id(e.getKey()).equals(id)&&now-e.getValue().at()<=TTL*2).map(Map.Entry::getKey).findFirst().orElseThrow(()->new IllegalArgumentException("That adventurer is no longer nearby."));}
     @PostMapping("/invite")
     public Map<String,Object> invite(Principal principal,@RequestBody InviteBody body){
         String user=principal.getName();long now=System.currentTimeMillis();
         if(body.to()==null||body.code()==null||!body.code().matches("[a-z0-9]{4,16}"))throw new IllegalArgumentException("That invite is not valid.");
         String label=clean(body.label(),"a dungeon contract");
-        String target=seen.entrySet().stream().filter(e->id(e.getKey()).equals(body.to())&&now-e.getValue().at()<=TTL*2).map(Map.Entry::getKey).findFirst().orElseThrow(()->new IllegalArgumentException("That adventurer is no longer nearby."));
+        String target=online(body.to());
         if(target.equals(user))throw new IllegalArgumentException("You cannot invite yourself.");
         Seen me=seen.get(user);
         List<Invite> list=invites.computeIfAbsent(target,k->Collections.synchronizedList(new ArrayList<>()));

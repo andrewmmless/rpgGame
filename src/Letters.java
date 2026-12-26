@@ -9,7 +9,7 @@ final class Letters {
     private Letters(){}
     /** from: whose hand it is (Bonds). gift: a furniture id, "coins:n", a dish name, or "". */
     record Letter(String id,Bonds from,String title,String text,String gift,Predicate<Set<String>> when){}
-    private static boolean road(Set<String> f,int nth){return f.contains(SubArea.get(Kingdoms.origin(f).routes().get(0).index()+nth).key());}
+    private static boolean road(Set<String> f,int nth){int i=Kingdoms.origin(f).routes().get(0).index()+nth;return f.contains(SubArea.get(i).key())||f.contains("home:beat:"+i/3);}
     private static long stat(Set<String> f,String name){return HeroStats.get(f,name);}
     static final List<Letter> ALL=List.of(
         new Letter("key",Bonds.INN,"So you have a door of your own","I heard about the house before you had the key in the lock. Every empty room wants something growing in it. Put these by the window.","flowerpots",f->Homes.size(f)>0),

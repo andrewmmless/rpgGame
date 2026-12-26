@@ -44,7 +44,8 @@ async function workWayside(scene,o){
   const tier=waysideTier(o.trade);
   if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}
   if(tier==null){flash({FISHING:'You have not learned to fish yet. Clear more roads first.',MINING:'You have no use for ore yet. Clear more roads first.',FORAGING:'You cannot gather here yet.'}[o.trade]);FX.sfx('deny');return;}
-  const before=game.version;await gatherPlay(scene,o.trade,tier);
-  if(game.version===before)return; // refused: too tired, or the bag of that material is full
+  scene.openNow();scene.target=null; // stand still and be left alone while you work
+  const worked=await gatherPlay(scene,o.trade,tier);if(scene.sys.isActive()&&!$('panel').innerHTML)scene.game.events.emit('uiClose');
+  if(!worked||!scene.sys.isActive())return; // refused: too tired, or no more room for that material
   o.spent=true;o.parts.forEach(p=>p.destroy?p.destroy():p.stop&&p.stop());scene.wayside=scene.wayside.filter(q=>q!==o);
 }

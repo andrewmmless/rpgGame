@@ -210,7 +210,7 @@ class MapScene extends Phaser.Scene{
     this.keys=this.input.keyboard.addKeys({up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',w:'W',a:'A',s:'S',d:'D',ride:'SHIFT'});
     this.input.on('pointerdown',p=>{if(this.open||p.y>H||(p.x>CW-150&&p.y<110))return;
       if(questsVisible&&this.trackT?.getBounds().contains(p.x,p.y)){this.game.events.emit('uiJournal');return;}
-      this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};this.waypoint=null;
+      this.target={x:Phaser.Math.Clamp(p.worldX,20,WW-20),y:Phaser.Math.Clamp(p.worldY,40,WH-20)};if(!this.race)this.waypoint=null;
       this.clickVillage=(this.wn.find(n=>n.kind==='village'&&Math.hypot(p.worldX-n.x,p.worldY-(n.y+30))<70)||{}).id;});
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
@@ -644,11 +644,11 @@ class MapScene extends Phaser.Scene{
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
     for(const o of (this.racePosts||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<74&&dist<bd){bd=dist;best=o;}}
-    if(this.race){best=null;raceTick(this);}
+    if(this.race){if(best&&/^(capital|village)$/.test(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();}best=null;raceTick(this);}
     for(const o of (this.race?[]:this.wayside||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<62&&dist<bd){bd=dist;best=o;}}
     for(const o of (this.race?[]:this.doors||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-(o.y+30));if(dist<58&&dist<bd){bd=dist;best=o;}}
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
-    if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
+    if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Meet '+g.name};}
     if(!this.race&&!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
     if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='wayside'&&best.kind!=='racepost'&&best.kind!=='player'&&!NO_FAST_TRAVEL.has(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     for(const c of this.camps)if(!this.visited.has(c.id)&&Math.hypot(this.hero.x-c.x,this.hero.y-c.y)<220){this.visited.add(c.id);this.saveExplore();flash('Fast travel unlocked: '+c.label);FX.sfx('level');}
@@ -771,7 +771,8 @@ class MapScene extends Phaser.Scene{
     if(n.place){if(!this.found.has(n.id)){this.found.add(n.id);this.markFound(n);n.label=n.title;FX.burst(this,n.x,n.y+30,0x9fd8ff,26,240);this.reveal(true);this.saveExplore();}this.open=false;openPlace(n.place);return;}
     if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='player'){
       this.registry.set('closable',true);const cs=(game.dungeonContracts||[]);
-      p.innerHTML=`<h2>Invite ${esc(n.gname)}</h2><p>Choose a two-player dungeon. They will get an invitation and join your party when they accept.</p>`+cs.map((c,i)=>`<button id="iv${i}" ${c.unlocked?'':'disabled'}>${esc(c.name)} (Lv ${c.minLevel}–${c.maxLevel})${c.unlocked?'':' · locked'}</button>`).join('');
+      p.innerHTML=`<h2>${esc(n.gname)}</h2><p>Choose a two-player dungeon. They will get an invitation and join your party when they accept.</p>`+cs.map((c,i)=>`<button id="iv${i}" ${c.unlocked?'':'disabled'}>${esc(c.name)} (Lv ${c.minLevel}–${c.maxLevel})${c.unlocked?'':' · locked'}</button>`).join('')+'<button id="iv-home">Look in at their home</button>';
+      $('iv-home').onclick=()=>visitHome(scene,n.gid,n.gname);
       cs.forEach((c,i)=>{const el=$('iv'+i);if(el&&c.unlocked)el.onclick=async()=>{
         p.querySelectorAll('button').forEach(x=>x.disabled=true);
         try{party=await api('/api/coop/create',{dungeon:c.id});await api('/api/presence/invite',{to:n.gid,code:party.id,label:c.name});game=await api('/api/game');flash('Invitation sent to '+n.gname+'.');scene.scene.start('dungeon');}
