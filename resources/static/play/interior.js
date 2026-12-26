@@ -57,7 +57,7 @@ class InteriorScene extends Phaser.Scene{
     this.counters.forEach(c=>{
       c.glow=this.add.ellipse(c.x,c.y+8,90,22,0xffe08a,.35).setDepth(2);this.tweens.add({targets:c.glow,alpha:.12,yoyo:true,repeat:-1,duration:700});
       this.add.text(c.x,c.y-34,'✦ '+c.who,{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);});
-    setupInteract(this,()=>{const c=this.nearCounter();if(this.home?.carry){this.home.use();return;}if(c?.svc.startsWith('home-')){this.openNow();this.near=c.svc;this.home.panel(c.svc);}else if(this.home?.near()&&!this.atDoor()){this.home.use();}else if(c){this.openNow();this.near=c.svc;this.showPanel(c.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
+    setupInteract(this,()=>{const c=this.nearCounter();if(this.home?.carry){this.home.use();return;}if(c?.svc.startsWith('home-')){this.openNow();this.near=c.svc;this.home.reading=null;this.home.panel(c.svc);}else if(this.home?.near()&&!this.atDoor()){this.home.use();}else if(c){this.openNow();this.near=c.svc;this.showPanel(c.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
     this.refreshHint=()=>this.registry.set('hint',this.home?.carry?this.home.hint():this.nearCounter()?this.nearCounter().verb||'Talk to '+this.nearCounter().who:this.home?.hint()&&!this.atDoor()?this.home.hint():this.nearDoor()?'Leave':'');
     cam.fadeIn(250,0,0,0);
     this.registry.set('noNav',true);

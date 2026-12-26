@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Letters at home
+- **By:** Claude Code
+- Twelve letters reach a hero who owns a home, from the innkeeper, the smith and the friend of their homeland. Each comes once,
+  because of something done (first road, first harvest, a pet, a hundred wins, the last boss), never on a timer. Each encloses a
+  dish, a few coins or a piece of furniture. Old letters can be reread. `src/Letters.java`.
+- **Checked:** full tests (every letter opens for every homeland); one letter opened in an emulated phone, no console errors.
+
 ## 2026-12-26 · Combat plan finished: choose your manual art
 - **By:** Claude Code
 - A hero with several manuals picks which art is always ready in a fight (Hero & settings, Build & skills). That was the last

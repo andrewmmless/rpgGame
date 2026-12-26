@@ -176,6 +176,7 @@ public final class GameSession {
             case "home_away" -> {inTown();Homes.putAway(value,claimed);}
             case "home_store" -> {inTown();Equipment item=item(value);say(Homes.store(item,equipped.containsValue(item.id()),claimed));}
             case "home_fetch" -> {inTown();say(Homes.fetch(item(value),inventory.size()-Homes.storedCount(claimed),claimed));}
+            case "letter" -> {inTown();say(Letters.open(value,player,claimed));}
             case "home_plant" -> {inTown();say(Homes.plant(value,player,claimed));}
             case "home_harvest" -> {inTown();say(Homes.harvest(value,player,claimed));tradeXp(8);}
             case "bag_upgrade" -> {inTown();say(Bags.upgrade(claimed,player));}

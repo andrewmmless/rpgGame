@@ -31,6 +31,7 @@ class HomeRoom{
     if(!this.mine){s.counters.push({svc:'home-sale',x:W/2,y:s.floor.y0+16,who:homeOwned()?'Move in':'For sale',verb:'Look over the house'});return;}
     const y=s.floor.y0+10,sign=(x,svc,who,verb)=>s.counters.push({svc,x,y,who,verb});
     sign(W/2,'home-main','Your home','Furnish your home');sign(150,'home-chest','Chest','Open the chest');sign(W-150,'home-garden','Garden','Tend the garden');
+    const post=((game.home.letters||{}).waiting||[]).length;if(post)sign(W*.7,'home-post',post>1?post+' letters':'A letter','Read your letters');
     this.fixture('prop-crates',150,y+14,58);this.fixture((game.homeland||game.kingdom)==='ninepeaks'?'border-garden-peaks':'border-flowerbed-cind',W-150,y+16,44);
     this.draw();petFollower(s,s.hero,24);
   }
@@ -89,7 +90,15 @@ class HomeRoom{
       mine.forEach(c=>b('Place: '+c.name+(c.owned-c.out>1?' ('+(c.owned-c.out)+')':''),out>=h.pieces,()=>{close();this.take(c.id,null);}));
       if((h.placed||[]).length)b('Put everything away',false,async()=>{p.querySelectorAll('button').forEach(x=>x.disabled=true);for(const q of h.placed)if(!await this.send('home_away',q.n))break;this.draw();this.panel(svc);});
       html+='<p>The carpenter sells:</p>';shop.forEach(c=>b(c.name+' · '+c.price,pl.coins<c.price,again('home_furnish',c.id)));
+      if(((h.letters||{}).kept||[]).length)b('Old letters',false,()=>{this.reading=null;s.near='home-post';this.panel('home-post');});
       if(h.next)b('Build on · '+h.next+' coins',pl.coins<h.next,again('home_grow',''),'Room for more pieces, a bigger chest and another garden bed.');
+    }else if(svc==='home-post'){
+      const l=h.letters||{},one=this.reading||(l.waiting||[])[0];
+      if(this.reading)html='<h2>'+esc(one.title)+'</h2><p>'+esc(one.text)+'\n\n— '+esc(one.from)+'</p>';
+      else html='<h2>Letters</h2><p>'+((l.waiting||[]).length?'New post on the mat.':'Nothing new. The old ones are in the drawer.')+'</p>';
+      if(this.reading)b('Back to the letters',false,()=>{this.reading=null;this.panel(svc);});
+      else{(l.waiting||[]).forEach(q=>b('From '+q.from,false,async()=>{if(await this.send('letter',q.id)){this.reading=q;flash((game.log||[]).slice(-1)[0]);FX.sfx('level');}this.panel(svc);}));
+        (l.kept||[]).forEach(q=>b(q.title,false,()=>{this.reading=q;this.panel(svc);}));}
     }else if(svc==='home-chest'){
       const chest=h.chest||[],bag=game.inventory.filter(r=>!r.equipped&&r.item.id!=='natal'),row=r=>r.item.name+' +'+r.item.power+' · '+prettyName(r.item.rarity);
       html='<h2>Chest</h2><p>'+chest.length+' of '+h.chestSize+' in the chest · '+game.inventory.length+' of '+bagRoom()+' in your bag</p>';

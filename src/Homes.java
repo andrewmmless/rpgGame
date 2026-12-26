@@ -66,6 +66,8 @@ final class Homes {
         CoopDungeon.require(p.spendCoins(x.price()),x.name()+" costs "+x.price()+" coins.");
         put(flags,"home:own:"+x.id()+":",owned(flags,x)+1);return x.name()+" delivered to your home.";
     }
+    /** A piece that came as a present; it may go past the number the carpenter would sell you. */
+    static String gift(Set<String> flags,String id){Piece x=piece(id);put(flags,"home:own:"+x.id()+":",owned(flags,x)+1);return x.name().toLowerCase(Locale.ROOT);}
     /** "id:x:y:turned" puts a piece down; "n:x:y:turned" with a number moves the piece already standing there. x and y are 0 to 100. */
     static String place(String v,Set<String> flags){
         owner(flags);String[] a=v==null?new String[0]:v.split(":");CoopDungeon.require(a.length==4&&a[1].matches("\\d{1,3}")&&a[2].matches("\\d{1,3}")&&a[3].matches("[01]"),"Choose a spot.");
@@ -105,7 +107,7 @@ final class Homes {
         CoopDungeon.require(left(flags,a)==0,"Not ripe yet.");String got;
         if(c==Crop.HERBS){CoopDungeon.require(p.getPotions()<=97,"Make room in your potion pouch.");p.setPotions(p.getPotions()+2);got="two potions";}
         else{Cooking dish=c==Crop.ROOTS?Cooking.HEARTY:Cooking.CALM;CoopDungeon.require(Cooking.dishes(flags,dish)<Cooking.MAX_DISHES,"You carry enough of that dish already.");Cooking.give(flags,dish);got="a dish of "+dish.name(flags);}
-        flags.removeIf(f->f.startsWith("home:bed:"+bed+":"));return c.label+" gathered: "+got+".";
+        flags.removeIf(f->f.startsWith("home:bed:"+bed+":"));flags.add("home:grew");return c.label+" gathered: "+got+".";
     }
     private static long left(Set<String> flags,String[] bed){return Math.max(0,Long.parseLong(bed[1])+FIGHTS-season(flags));}
 
@@ -119,7 +121,7 @@ final class Homes {
         v.put("placed",placed(flags).stream().map(a->Map.of("n",Integer.parseInt(a[0]),"id",a[1],"x",Integer.parseInt(a[2]),"y",Integer.parseInt(a[3]),"turned",a[4].equals("1"))).toList());
         List<Map<String,Object>> beds=new ArrayList<>();
         for(int i=0;i<BEDS[s-1];i++){Optional<String> b=value(flags,"home:bed:"+i+":");beds.add(b.isEmpty()?Map.of("n",i,"crop",""):Map.of("n",i,"crop",Crop.valueOf(b.get().split(":")[0]).label,"left",left(flags,b.get().split(":"))));}
-        v.put("beds",beds);v.put("crops",Arrays.stream(Crop.values()).map(c->Map.of("id",c.name(),"name",c.label,"price",c.price,"gives",c==Crop.HERBS?"two potions":"a dish of "+(c==Crop.ROOTS?Cooking.HEARTY:Cooking.CALM).name(flags))).toList());
+        v.put("letters",Letters.view(flags));v.put("beds",beds);v.put("crops",Arrays.stream(Crop.values()).map(c->Map.of("id",c.name(),"name",c.label,"price",c.price,"gives",c==Crop.HERBS?"two potions":"a dish of "+(c==Crop.ROOTS?Cooking.HEARTY:Cooking.CALM).name(flags))).toList());
         return v;
     }
 }
