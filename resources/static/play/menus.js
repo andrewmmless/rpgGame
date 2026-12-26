@@ -310,7 +310,7 @@ function hub(scene,section='main'){
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
   on('h-companion',()=>companionMenu(scene));on('h-track',()=>showScreen(scene,'tracking'));
-  on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
+  on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>enterAcademy(scene));
   on('h-places',()=>showScreen(scene,'places'));
   on('h-crew',()=>showScreen(scene,'crew'));on('h-home',()=>goHome(scene));on('h-fest',()=>showScreen(scene,'festival'));
   on('h-tower',()=>showScreen(scene,'tower'));

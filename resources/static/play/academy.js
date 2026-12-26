@@ -1,4 +1,19 @@
 // The Academy's menu screen. The rules are the server's (src/Academy.java).
+/** Where things stand in the Academy's hall: place across the room, screen, sign, prompt. */
+const ACADEMY_HALL=[[.14,'academy','Teachers’ Court','Speak to the visiting masters'],[.38,'partyboard','Party Board','Read the Party Board'],[.62,'library','Great Library','Open the records'],[.86,'rival','Training yard','Go out to the yard']];
+/** Walk into the hall, once its gates are open to you; until then the screen says why not. */
+function enterAcademy(scene){
+  if(!(game.academy||{}).open||game.mode!=='TOWN'||scene.sys.settings.key!=='map'){showScreen(scene,'academy');return;}
+  scene.game.events.emit('uiClose');
+  scene.registry.set('door',{id:'academy',academy:true,int:game.kingdom==='ninepeaks'?'int-peaks-library':'int-cind-library',name:'the great hall',town:'The Academy',from:{k:'map',x:scene.hero.x,y:scene.hero.y}});
+  scene.cameras.main.fadeOut(180,0,0,0);scene.time.delayedCall(190,()=>scene.scene.start('interior'));
+}
+/** The Great Library: every record the game keeps, in one place. */
+SCREENS.library=function(scene){
+  const st=(game.deeds||[]),marks=st.reduce((n,d)=>n+d.mark,0),to=(id,label,desc,screen)=>{binds.push([id,()=>showScreen(scene,screen)]);return BTN(id,label,{desc});},binds=[];
+  return {html:'<h2>The Great Library</h2><p>What is known, and what has been done. You have '+marks+' marks in the Deeds book.</p>'+
+    to('li-beast','Creature journal','Every foe you have met, and what it does.','bestiary')+to('li-deeds','Deeds book','Your own marks.','deeds')+to('li-board','Adventurers','Everyone’s best, from every kingdom.','board')+BTN('s-back','‹ Back'),binds};
+};
 SCREENS.academy=function(scene){
   const a=game.academy||{},town=game.mode==='TOWN',binds=[];
   let h='<h2>The Academy · Teachers’ Court</h2>';

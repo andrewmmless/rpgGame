@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · The Academy's hall
+- **By:** Claude Code
+- Menu, Pastimes, The Academy now leads into a hall you walk about in (once your home region is cleared): the visiting masters,
+  the Party Board, the Great Library (creature journal, deeds, adventurers) and the way out to the training yard. It borrows the
+  library rooms. Left: the city outside (needs art) and a player market (needs its own rules against abuse first).
+- **Checked:** closed and open gates, all four corners and a trip to the yard, in an emulated phone for both homelands.
+
 ## 2026-12-26 · Training yard
 - **By:** Claude Code
 - Menu, Adventure tools, Training yard, for every hero from level 1: a wooden post that swings but never hurts, or a sparring
