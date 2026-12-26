@@ -24,11 +24,17 @@ final class RealTime {
     /** Swings within COMBO_WINDOW of each other chain; every third is a finisher that hits FINISHER times as hard.
      *  Base damage is set so a steady chain deals what the old even swings did: (1+1+1.6)/3 x .15 per 450 ms. */
     static final long COMBO_WINDOW=1100;static final double FINISHER=1.6;
-    /** Count this swing into the chain; returns its place (1, 2 or 3). */
-    static int chain(Set<String> flags,long now){
-        long last=get(flags,"lastSwing");int c=last>0&&now-last<=COMBO_WINDOW?(int)get(flags,"combo")%3+1:1;
+    /** Each class strikes to its own beat, the last blow of the chain the big one. Every chain averages the same per swing,
+     *  so none is stronger while it holds: a Mage lands the big one often, a Rogue saves a bigger one for five in a row. */
+    static double[] rhythm(PlayerClass type){
+        return switch(type){case WARRIOR->new double[]{.9,.9,1.8};case MAGE->new double[]{.95,1.45};case CLERIC->new double[]{1,1,FINISHER};case ROGUE->new double[]{1,1,1,1,2};};
+    }
+    /** Count this swing into the chain; returns its place (1 to length). */
+    static int chain(Set<String> flags,long now,int length){
+        long last=get(flags,"lastSwing");int c=last>0&&now-last<=COMBO_WINDOW?(int)get(flags,"combo")%length+1:1;
         set(flags,"combo",c);set(flags,"lastSwing",now);return c;
     }
+    static int chain(Set<String> flags,long now){return chain(flags,now,3);}
 
     /** One signature rule per region: how forgiving the dodge window is, and how hard a counter hits. */
     record Rule(long window,double counter,String text){}

@@ -376,6 +376,7 @@ const SCREENS={
   help(){
     const rows=[['Move','Hold the arrows. Walk on and you break into a jog.'],['A','Talk, enter, dig or look closer when a name shows.'],
       ['Fights','⚔ strikes. Dodge as the ring closes. Hold back for the big red blow. Strike just before a quick one to parry.'],
+      ['Your beat',({WARRIOR:'Every third strike in a row is a heavy one.',MAGE:'Every second strike in a row hits harder.',CLERIC:'Every third strike in a row hits harder.',ROGUE:'Five quick strikes in a row, and the fifth cuts deep.'})[game.player.type]],
       ['Menu','Journal shows what is worth doing. Map moves you about.']];
     return {html:'<h2>How to play</h2><p>'+rows.map(([a,b])=>a+': '+b).join('\n')+'</p>'+BTN('s-back','‹ Back'),binds:[]};
   },

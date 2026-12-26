@@ -13,6 +13,8 @@ const learn={count(k){try{return +(JSON.parse(localStorage.getItem('wf-learn')||
   knows(k){return this.count(k)>=LEARNED;}};
 const FOE_BAR=92; // width of the slim health bar over the foe
 const TECH_MELEE=/^(slash|bash|blades|stealth|poison)$/;
+/** Blows in each class's chain (RealTime.rhythm on the server); the last is the big one. */
+const CHAIN={WARRIOR:3,MAGE:2,CLERIC:3,ROGUE:5};
 class LiveFight{
   constructor(s){
     this.s=s;this.hero=s.hero;this.foe=s.foe;this.busy=false;this.queue=null;this.over=false;this.lunged=0;this.lastSend=0;
@@ -157,8 +159,8 @@ class LiveFight{
     if(!this.near()){this.stepIn(()=>this.strike());return;}
     const dir=this.foe.x>this.hero.x?1:-1;this.hero.setFlipX(dir<0);
     if(!(this.htw&&this.htw.isPlaying()))this.slide(this.hero.x+dir*22,70,true);this.hero.play&&this.hero.play('attack'); // no lunge mid-dodge
-    this.combo=now-(this.lastSwing||0)<=1100?(this.combo||0)%3+1:1;this.lastSwing=now;const fin=this.combo===3;
-    const g=this.s.add.graphics().setDepth(45),up=this.combo===2;g.lineStyle(fin?8:5,this.counter||fin?0xffd24a:0xffffff,.9);g.beginPath();
+    const beat=CHAIN[game.player.type]||3;this.combo=now-(this.lastSwing||0)<=1100?(this.combo||0)%beat+1:1;this.lastSwing=now;const fin=this.combo===beat;
+    const g=this.s.add.graphics().setDepth(45),up=this.combo%2===0;g.lineStyle(fin?8:5,this.counter||fin?0xffd24a:0xffffff,.9);g.beginPath();
     g.arc(this.foe.x-dir*10,this.foe.y-6,fin?60:46,up?(dir>0?.8:-2.3):(dir>0?-2.3:.8),up?(dir>0?2.3:-.8):(dir>0?-.8:2.3));g.strokePath();
     if(fin){this.s.cameras.main.shake(90,.004);}
     this.s.tweens.add({targets:g,alpha:0,duration:180,onComplete:()=>g.destroy()});
