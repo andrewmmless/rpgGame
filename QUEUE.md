@@ -143,7 +143,7 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 
 ## Phone screen sweep, left to open
 Later co-op dungeon rooms; selling five materials and waystation Rescue/Scout (not yet seen in a browser). Academy still
-open: walk-in city, Training Yard, Great Library, Market.
+open: walk-in city, Great Library, Market.
 
 ## Waiting on Andrew
 - **Saber hero animation:** open `docs/art-packs/references/saber-preview.html` and decide whether it goes into the game. The

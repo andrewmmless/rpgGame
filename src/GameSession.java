@@ -43,6 +43,9 @@ public final class GameSession {
     private java.util.function.LongSupplier clock=System::currentTimeMillis;
     void useClock(java.util.function.LongSupplier c){clock=c;}
     private boolean rivalActive(){return claimed.stream().anyMatch(f->f.startsWith("rival:active:"));}
+    /** Practice fights from here on are the training yard: the wooden post, then the sparring partner. */
+    private static final int YARD=300;
+    private boolean yard(){return rivalActive()&&rivalValue("active")>=YARD;}
     private int rivalValue(String key){String prefix="rival:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElseThrow();}
     private boolean missionActive(){return !rivalActive()&&route()!=null&&claimed.contains("mission:enabled");}
     /** Hazard wording; a route may reword its hazard for its kingdom (hazardText in the data file). */
@@ -76,7 +79,14 @@ public final class GameSession {
     private void rewardAdd(String key,int value){if(claimed.contains("mission:ledger")&&value>0)setMissionValue("reward_"+key,missionValue("reward_"+key,0)+value);}
     public void command(String action,String value) {
         Mode before=mode;CombatEngine fight=combat;Enemy foe=enemy;int coins=player.getCoins(),fallen=deaths;
+        Set<String> lessons=yard()?new HashSet<>(claimed):null;
         apply(action,value);
+        if(lessons!=null){ // nothing done in the training yard counts for anything: not mastery, not deeds, not meals
+            Set<String> fightOnly=new HashSet<>(claimed);fightOnly.removeIf(f->!f.startsWith("rt:")&&!f.startsWith("rival:"));lessons.removeIf(f->f.startsWith("rt:")||f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:")||f.startsWith("rival:began:"));
+            claimed.clear();claimed.addAll(lessons);claimed.addAll(fightOnly);player.configureBuild(claimed,cleared);
+            if(yard()&&rivalValue("active")==YARD)player.setHealth(player.getMaxHealth());
+            return;
+        }
         record(action,value==null?"":value,before,fight,foe,coins,deaths>fallen);
     }
     /** Counts a command that was accepted, for the hero's stats. */
@@ -154,6 +164,13 @@ public final class GameSession {
                 inTown();RivalEncounters.Duel duel=RivalEncounters.get(Integer.parseInt(value));require(SubArea.get(duel.route()).complete(claimed,cleared)&&(duel.id()==0||claimed.contains(RivalEncounters.key(duel.id()-1))),"Complete the required story route and previous duel first.");require(!claimed.contains(RivalEncounters.key(duel.id())),"This rival encounter is already complete.");require(!player.isDead(),"Rest before the duel.");
                 practiceFight(duel.id());
                 enemy=RivalEncounters.enemy(duel);area=SubArea.get(duel.route()).area();combat=newFight();mode=Mode.COMBAT;say(duel.opening());say("Practice duel: health, resource and potions are restored afterward. No death penalty; no story gate.");
+            }
+            case "yard" -> {
+                inTown();require(!player.isDead(),"Rest first.");boolean spar=value.equals("spar");require(spar||value.equals("post"),"Choose the post or the partner.");
+                Enemy like=Campaign.encounter(homeArea(),player.getLevel(),false,random,0);
+                practiceFight(YARD+(spar?1:0));claimed.add("rival:began:"+clock.getAsLong()/1000);
+                enemy=new Enemy(spar?"Sparring Partner":"Wooden Post",player.getLevel(),like.getMaxHealth()*(spar?2:60),spar?like.getAttackPower():0,like.getDefence(),0,0,0,0);towerFloor=0;room=0;area=homeArea();combat=newFight();mode=Mode.COMBAT;
+                say(spar?"The partner bows. Real blows, but nothing you lose here stays lost.":"The post creaks round on its pivot. Its arms swing back when you hit it, and do no harm.");
             }
             case "vigil" -> {
                 inTown();require(Ranks.active(claimed),"Your homeland keeps no vigil.");require(player.getLevel()>=Ranks.AT[3],"The Vigil is held for Champions (level "+Ranks.AT[3]+").");require(!claimed.contains("vigil:done"),"You have kept your Vigil.");
@@ -443,9 +460,10 @@ public final class GameSession {
             return;
         }
         if(rivalActive()){
-            if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active"),hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
-                claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
-                if(index==200){if(won){claimed.add("vigil:done");Ranks.addFaith(claimed,10);player.addCoins(300);say("The doubt kneels and fades. Faith +10, 300 coins. Your Rite of Mending now also clears every ailment.");}else say("The candles relight. Rest, and kneel again when you are ready. Nothing was lost.");}
+            if(result.outcome()!=CombatResult.Outcome.ACTIVE){int index=rivalValue("active");String tally=index>=YARD?yardTally():"";int hp=rivalValue("hp"),resource=rivalValue("resource"),potions=rivalValue("potions");boolean won=result.outcome()==CombatResult.Outcome.VICTORY;
+                claimed.removeIf(f->f.startsWith("rival:active:")||f.startsWith("rival:hp:")||f.startsWith("rival:resource:")||f.startsWith("rival:potions:")||f.startsWith("rival:began:"));player.setHealth(hp);player.setResource(resource);player.setPotions(potions);mode=Mode.TOWN;enemy=null;combat=null;
+                if(index>=YARD)say(tally);
+                else if(index==200){if(won){claimed.add("vigil:done");Ranks.addFaith(claimed,10);player.addCoins(300);say("The doubt kneels and fades. Faith +10, 300 coins. Your Rite of Mending now also clears every ailment.");}else say("The candles relight. Rest, and kneel again when you are ready. Nothing was lost.");}
                 else if(index>=100){Caves.Cave cv=Caves.get(index-100);
                     if(won){claimed.add(Caves.key(cv.id()));claimed.add("np:manual:"+cv.manual());int coins=120+cv.id()*160;player.addCoins(coins);say(cv.victory());say("Manual found: "+Cultivation.manual(cv.manual()).name()+". "+Cultivation.manual(cv.manual()).text()+" (+"+coins+" coins)");}
                     else say("The cave pushes you out into the light. Your health, resource and potions are restored; nothing was lost.");
@@ -492,6 +510,8 @@ public final class GameSession {
     private Random foeRandom(){String p="foe:seed:";int seed=claimed.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).findFirst().orElse(0);return new Random(Objects.hash(seed,route().index(),room,kills,deaths));}
     private String nextFoe(){if(mode!=Mode.TRAIL||route()==null||towerFloor!=0||room==2||room>4)return null;try{return route().encounter(room,player.getLevel(),foeRandom()).getName();}catch(RuntimeException e){return null;}}
     /** A practice fight (cave, rival duel, Vigil) remembers health, resource and potions so they are restored afterward, win or lose. */
+    /** What a turn in the yard came to. Read before the fight is cleared away. */
+    private String yardTally(){long s=Math.max(1,clock.getAsLong()/1000-rivalValue("began"));int d=enemy.getMaxHealth()-enemy.getHealth();return "You did "+d+" damage in "+s+" seconds, "+d/s+" a second. You leave the yard as fresh as you came.";}
     private void practiceFight(int id){claimed.add("rival:active:"+id);claimed.add("rival:hp:"+player.getHealth());claimed.add("rival:resource:"+player.getResource());claimed.add("rival:potions:"+player.getPotions());}
     /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
     private CombatEngine newFight(){RealTime.clear(claimed);if(Relics.wearing(claimed,Relics.Relic.NAIL))BreakSystem.add(claimed,enemy,Relics.NAIL);return new CombatEngine(player,enemy,random);}
@@ -585,7 +605,7 @@ public final class GameSession {
             if(StoryConsequences.objective(route().index(),claimed)==MissionObjective.SEAL)player.applyStatus(new StatusEffect("ward_cover",StatusEffect.Kind.GUARD,0,2));
             return;
         }else if(value.equals("calm")){WildHunt.begin(claimed,enemy);say("You lower your weapon and hold out a hand. Let its blows miss.");return;
-        }else if(value.equals("flee"))r=combat.playerMove(CombatAction.FLEE,null,1);
+        }else if(value.equals("flee"))r=yard()?combat.leave():combat.playerMove(CombatAction.FLEE,null,1);
         else require(value.equals("tick")||value.equals("dodge")||value.equals("out"),"Unknown action.");
         if(r==null)return;
         if(enemy.getHealth()<before&&!enemy.isDead()&&WildHunt.stop(claimed))say("It flinches from the blow. The calm is broken.");
@@ -882,7 +902,7 @@ public final class GameSession {
         view.put("difficulty",difficulty());view.put("watchfires",Watchfires.view(claimed));view.put("academy",Academy.view(player,claimed,cleared));view.put("bag",Bags.view(claimed));view.put("pet",Pets.view(claimed));view.put("crew",Crew.view(claimed));view.put("places",HiddenPlaces.view(claimed));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("deathPenalty",Map.of("xpPercent",15+5*penaltyTier(),"coinPercent",10+5*penaltyTier(),"materialPercent",5+5*penaltyTier()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
-        view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("rivalActive",rivalActive());
+        view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("yard",yard());view.put("rivalActive",rivalActive());
         view.put("npcQuests",NpcQuests.view(claimed,cleared));view.put("sideStories",Chapters.sideView(claimed,cleared));view.put("chapter",Chapters.view(claimed,cleared));view.put("chapters",Chapters.all(claimed,cleared));
         view.put("recipes",Crafting.view(player,claimed,cleared));view.put("maker",Crafting.makerView(claimed));
         view.put("cooking",Cooking.view(player,claimed));

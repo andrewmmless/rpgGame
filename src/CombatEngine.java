@@ -86,6 +86,8 @@ public final class CombatEngine {
     /** Moves that hit the player, so a dodge can avoid them. */
     public static boolean damaging(Enemy.Move m){return switch(m){case CHARGE,GUARD,RECOVER,HOWL,TAKEOFF->false;default->true;};}
     /** The player's half of a round only. scale multiplies plain-attack damage (swings are quick and light). */
+    /** Walk away from a practice fight; that always works. */
+    CombatResult leave(){outcome=CombatResult.Outcome.FLED;return result(true,List.of());}
     public CombatResult playerMove(CombatAction action,String abilityId,double scale){
         List<String> events=new ArrayList<>();
         if(outcome!=CombatResult.Outcome.ACTIVE)return result(false,List.of("Encounter is over."));

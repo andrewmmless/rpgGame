@@ -291,7 +291,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       (game.tracking?BTN('h-track','Tracking',{dis:!town}):'')+BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      ((game.kingdom||'cindergard')==='cindergard'||(game.rivals||[]).some(d=>d.unlocked||d.complete)?BTN('h-rival','Practice fights'):'')+ // the duels are with Cedric, a Cindergard man
+      BTN('h-rival','Training yard',{dis:!town})+
       BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     pastimes:()=> BTN('h-fest',(game.festival?.on?'':'Next: ')+(game.festival?.name||'Festivals'),{desc:festivalLine()})+BTN('h-home',homeOwned()?'Go home · '+game.home.town:'A home of your own',{dis:!town,desc:homeOwned()?'':'Any empty house in a town is for sale. Walk in and have a look.'})+BTN('h-wf','Watchfires (board game)',{dis:!town})+(game.companion?BTN('h-companion','Companion · '+game.companion.beast,{dis:!town}):BTN('h-pet','Dog or cat',{dis:!town}))+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
@@ -783,8 +783,10 @@ const SCREENS={
   },
   rival(scene){
     const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
-    let h='<h2>The practice yard · Cedric</h2><p>Optional bouts. Health, resource and potions are restored after a win, loss or escape.</p>';
-    if(!ds.length)h+='<p>Cedric will meet you here after Hollow Reach.</p>';
+    let h='<h2>Training yard</h2><p>Try your moves. Nothing is won or lost here: you leave as you came.</p>'+
+      BTN('y-post','The wooden post',{dis:game.mode!=='TOWN',desc:'It turns and swings its arms, and never hurts you. Leave whenever you like.'})+BTN('y-spar','A sparring partner',{dis:game.mode!=='TOWN',desc:'Someone of your own level who hits back.'});
+    binds.push(['y-post',()=>sact(scene,'yard','post')],['y-spar',()=>sact(scene,'yard','spar')]);
+    if(ds.length)h+='<p>Cedric’s duels, each with a prize the first time:</p>'; // he is a Cindergard man, met after Hollow Reach
     ds.forEach((d,i)=>{h+=BTN('d'+i,(d.complete?'✓ ':'')+d.title+' · Lv '+d.level,{dis:d.complete||game.mode!=='TOWN',desc:d.opening+(d.complete?' (Complete)':' Win for '+d.coins+' coins.')});binds.push(['d'+i,()=>sact(scene,'rival',d.id)]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
   },

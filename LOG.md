@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Training yard
+- **By:** Claude Code
+- Menu, Adventure tools, Training yard, for every hero from level 1: a wooden post that swings but never hurts, or a sparring
+  partner of your own level who hits back. Leaving always works and tells you your damage a second. Nothing counts: health,
+  potions, meals, technique mastery, deeds and festival lists end as they began. Cedric's duels moved onto the same screen.
+- **Checked:** tests for all four classes that the save is the same before and after; played a few seconds in a desktop browser.
+
 ## 2026-12-26 · Weekend festivals
 - **By:** Claude Code
 - One of four festivals is on every Friday to Sunday (UTC), named for each homeland: Harvest Fair, Riders' Day, Lantern Night,
