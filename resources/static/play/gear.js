@@ -257,7 +257,17 @@ class PackScene extends Phaser.Scene{
     if(plain.length>1){const coins=plain.reduce((n,r)=>n+r.value,0);html+=b('p-plain',this.sellPlain?`Confirm: sell ${plain.length} plain pieces · ${coins} coins`:`Sell plain gear (${plain.length})`,!town,!!this.sellPlain);}
     if(bag.next)html+=b('p-bag',`Bigger bag (${bag.next}) · ${bag.price} coins`,!town||p.coins<bag.price);
     html+=b('p-back','← Back');
-    pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
+    // on a phone the painted tiles and details are a few pixels tall: each piece is a real button, and the chosen one is spelled out
+    let head='';
+    if(onPhone()){
+      const list=inv.map(r=>b('p-i-'+r.item.id,`${sel&&r.item.id===sel.item.id?'● ':''}${esc(r.item.name)} +${r.item.power}${r.equipped?' (on)':''}${r.protected?' ★':''}`)).join('');
+      const cur=sel&&game.inventory.find(r=>r.equipped&&r.item.slot===sel.item.slot),d=sel?sel.item.power-(cur?.item.power||0):0;
+      head=`<h2>Equipment</h2><p>${p.coins} coins · ${game.inventory.length}/${bagRoom()} items</p>`+
+        (sel?`<p>${esc(sel.item.name)} · ${prettyName(sel.item.rarity)} ${prettyName(sel.item.slot).toLowerCase()} +${sel.item.power}</p><p>${sel.equipped?'You are using it.':(d>0?'+':'')+d+(cur?' compared with '+esc(cur.item.name):' if you put it on')}</p>`:'<p>Your pack is empty. Find gear on expeditions or buy at the forge.</p>');
+      html+=list;
+    }
+    pan.innerHTML=`${head}<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
+    if(onPhone())for(const r of inv){const el=$('p-i-'+r.item.id);if(el)el.onclick=()=>{this.registry.set('packSel',r.item.id);this.sellConfirm=null;this.scene.restart();};}
     const act=async(action,value,msg)=>{pan.querySelectorAll('button').forEach(x=>x.disabled=true);
       try{game=await api('/api/command',{version:game.version,action,value:value??''});flash(msg);FX.sfx(action==='sell'?'coin':action==='open_chest'?'level':'equip');}
       catch(e){flash(e.message);FX.sfx('deny');if(e.status===409)game=await api('/api/game');}

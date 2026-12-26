@@ -2,7 +2,7 @@
 // The canvas is not redrawn: the deck covers its bottom dock, and menus, technique buttons and the move pad are plain
 // HTML so they stay thumb sized. Part of the 2D client: plain scripts, shared globals.
 const Handheld={
-  SCENES:['map','town','village','route','combat','dungeon','interior'],
+  SCENES:['map','town','village','route','combat','dungeon','interior','pack','guild-room'],
   SIGNUP:['title','create'], // before there is a hero: only the menu shows
   ZOOM:1.6, // the walking map is drawn closer, or people are a few pixels tall
   /** An open phone keyboard shrinks the window. That must not look like turning the phone, or the layout changes under
@@ -102,7 +102,7 @@ const Handheld={
     // any full-screen overlay drawn by the game (help) needs the whole canvas
     const u=this.ui(),covered=!!(u&&(u.help||u.pathLayer||u.atlas));
     // the co-op lobby and its end screens have buttons of their own, which the floating walk controls cannot show
-    const party=!!u&&!u.hud.techOn&&u.entries.length>0&&this.world()?.sys.settings.key==='dungeon';
+    const party=!!u&&!u.hud.techOn&&u.entries.length>0&&['dungeon','pack','guild-room'].includes(this.world()?.sys.settings.key);
     const sheet=!covered&&this.sideways()&&!!u&&(party||!!this.story()||!this.world()?._gp&&!u.hud.techOn&&u.entries.length>0&&(this.signup()||!!this.world()?.open));
     const wide=!covered&&!sheet&&!!u&&this.overlay();
     // choosing a hero and watching the opening: the picture matters, so the sheet stands beside it instead of over it

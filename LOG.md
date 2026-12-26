@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Equipment and guild room on phones
+- **By:** Claude Code
+- Neither screen was in the phone layout: tiny painted page, no real buttons. Both use it now; on a phone Equipment lists
+  each piece as a button with the chosen one's details.
+- **Checked:** emulated iPhone SE and iPhone 13 sideways with stand-in items (choose, Back). Selling and equipping use the
+  same buttons as before. Guild room not opened.
+
 ## 2026-12-26 · Co-op on a sideways phone
 - **By:** Claude Code
 - The lobby, choice and end screens had no buttons (a host could not start). They now sit beside the picture.

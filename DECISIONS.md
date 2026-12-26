@@ -62,6 +62,12 @@ Lasting choices and why, newest first.
 - **2026-12-21: Tried and dropped (ground):** squeezing 128 px sheet cells into 48 px tiles (looked like wallpaper), turning
   ground cells (tips plants and waves sideways), and a third blending layer (washed out the colour). A sheet cut into 16
   cells also showed a visible lattice; Part 11's seamless ground-v3 replaced it.
+## 2026-12-26 · Art direction: outlined pixel art
+- Andrew compared a hand-painted and an outlined pixel hero and chose outlined pixel, refined: slightly chunkier without
+  being chibi; strong silhouettes readable on phones; muted colours with one accent per class; rich painterly-pixel
+  environments; more detailed hand-painted portraits; expressive combat without heavy glow or clutter.
+- Keep existing assets. Before making many new ones, test the new hero's walk and attack at real gameplay size.
+
 ## 2026-12-21: what to take from outside ideas
 Verdicts on the notes in `docs/ideas/`. Unbuilt "yes" and "later" ideas are in `docs/MASTER_PLAN.md`.
 - **Adapt, small:** one physique and a few elements, as a bonus and not a second progression tree. Pills and weapon refinement only. Secret places: fewer, each with one unique reward.

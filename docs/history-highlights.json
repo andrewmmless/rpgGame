@@ -1204,6 +1204,15 @@
         "fix"
       ],
       "text": "The dungeon lobby shows its Start button again, and every fight button fits on screen."
+    },
+    {
+      "title": "Equipment works on phones",
+      "commit": "HEAD",
+      "tags": [
+        "mobile",
+        "fix"
+      ],
+      "text": "The equipment page has readable details and real buttons for every piece, on a phone held either way."
     }
   ],
   "next": [
