@@ -19,23 +19,23 @@ class OpeningScene extends Phaser.Scene{
     g.fillStyle(0x24463c,1).fillRect(W/2-150,288,300,16);g.fillTriangle(W/2-170,292,W/2-150,282,W/2-150,300);g.fillTriangle(W/2+170,292,W/2+150,282,W/2+150,300);
     g.fillStyle(0xb8392a,1).fillRect(W/2-110,318,220,10);g.fillStyle(0xe8d08a,1).fillRect(W/2-34,304,68,14);
   }
-  preload(){kload(this);artNeed(this,[...(inPeaks()?['bg-cloud-gate','npc-elder-haneul','portrait-elder-haneul','portrait-elder-haneul-2']:['bg-crown-district','npc-captain-elin','portrait-captain-elin','portrait-captain-elin-2']),'ui-dialog-box']);}
+  preload(){kload(this);const I=kd().intro;artNeed(this,[I.bg,I.npc,I.portrait,...I.loud,'ui-dialog-box']);}
   create(){
     FX.enter(this,'town',null);$('panel').innerHTML='';this.registry.set('closable',false);
-    const peaks=inPeaks(),g=this.add.graphics(),painted=artCover(this,peaks?'bg-cloud-gate':'bg-crown-district',-OFFX,0,W+OFFX,H);
+    const peaks=inPeaks(),g=this.add.graphics(),painted=artCover(this,kd().intro.bg,-OFFX,0,W+OFFX,H);
     if(painted)this.add.rectangle(W/2,H/2,W+2*OFFX,H,0x000000,.15);
     else if(peaks)this.peaksBackdrop(g);
     else{g.fillGradientStyle(0x2a1a3a,0x2a1a3a,0xc2683a,0xc2683a,1);g.fillRect(-OFFX,0,W+2*OFFX,360);
       g.fillStyle(0x3d4a2e,1).fillRect(-OFFX,360,W+2*OFFX,H-360);g.fillStyle(0x8a7a62,1).fillRect(W/2-60,360,120,H-360);
       for(let i=0;i<18;i++){const x=-OFFX+i*((W+2*OFFX)/18);this.add.triangle(x,360,0,0,40,-90-((i*37)%50),80,0,0x1e2a1a).setOrigin(0,0);}
       this.walk={add(){}};try{royalGate(this,W/2,430);}catch(e){}}
-    const elinArt=painted&&artStand(this,W/2+95,540,peaks?'npc-elder-haneul':'npc-captain-elin',150),elin=elinArt?elinArt.setDepth(6):this.add.image(W/2+70,470,'kd',peaks?86:85).setDisplaySize(52,52).setDepth(6);
-    this.add.text(elin.x,elinArt?elin.y-156:elin.y-36,peaks?'Elder Haneul':'Captain Elin',{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
+    const elinArt=painted&&artStand(this,W/2+95,540,kd().intro.npc,150),elin=elinArt?elinArt.setDepth(6):this.add.image(W/2+70,470,'kd',peaks?86:85).setDisplaySize(52,52).setDepth(6);
+    this.add.text(elin.x,elinArt?elin.y-156:elin.y-36,kd().intro.speaker,{fontFamily:UFONT,fontSize:'14px',color:'#ffe4a0',stroke:'#000',strokeThickness:4}).setOrigin(.5,1).setDepth(7);
     this.hero=heroImg(this,W/2-10,H+30,painted?94:52).setDepth(6);
     this.tweens.add({targets:this.hero,y:painted?465:480,duration:1800,ease:'Sine.easeOut'});
     if(artReady(this,'ui-dialog-box')){ // painted wooden dialogue frame, stretched by its edges; portrait on the left
       this.box=this.add.nineslice(W/2,H-78,artKey('ui-dialog-box'),undefined,820,140,60,60,62,40).setDepth(20);
-      this.por=this.add.image(W/2-392,H-78,artKey(peaks?'portrait-elder-haneul':'portrait-captain-elin')).setDisplaySize(92,92).setOrigin(0,.5).setDepth(21).setVisible(false);
+      this.por=this.add.image(W/2-392,H-78,artKey(kd().intro.portrait)).setDisplaySize(92,92).setOrigin(0,.5).setDepth(21).setVisible(false);
       this.who=this.add.text(W/2-372,H-146,'',{fontFamily:UFONT,fontSize:'15px',fontStyle:'bold',color:'#ffe08a',stroke:'#000',strokeThickness:3}).setOrigin(0,.5).setDepth(22);
     }else this.box=this.add.rectangle(W/2,H-70,780,92,0x0d110f,.92).setStrokeStyle(2,0x8a6a3a).setDepth(20);
     this.say=this.add.text(W/2+(this.por?50:0),H-70,'',{fontFamily:UFONT,fontSize:'19px',color:artReady(this,'ui-dialog-box')?'#2b1d10':'#eef2ea',wordWrap:{width:this.por?640:740},align:'center'}).setOrigin(.5).setDepth(21); // dark ink on the painted parchment
@@ -43,13 +43,7 @@ class OpeningScene extends Phaser.Scene{
     this.add.text(W/2,12,touch?'Tap: continue':'Enter or click: continue   ·   Esc: skip',{fontFamily:UFONT,fontSize:'14px',color:'#e8d8bc',stroke:'#000',strokeThickness:4}).setOrigin(.5,0).setDepth(30);
     if(touch)this.add.text(W-16,10,'Skip ›',{fontFamily:UFONT,fontSize:'18px',fontStyle:'bold',color:'#ffe08a',backgroundColor:'#2b211bcc',padding:{x:12,y:6}}).setOrigin(1,0).setDepth(31).setInteractive({useHandCursor:true}).on('pointerdown',(p,x,y,ev)=>{ev.stopPropagation();this.finish(false);});
     const n=game.player.name||'recruit';
-    this.lines=peaks?['The Nine Peaks. Nine sects on nine mountains, and a valley of people who carry their rice.',
-      'Haneul: ‘You are '+n+'? No talent, they told me. No family name, no manual, no master.’',
-      'Haneul: ‘Good. Talent makes people lazy. Here you climb realm by realm, and every wall you break is your own.’',
-      'Haneul: ‘Before I let you on the Misty Stair, show me how you fight.’']:['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
-      'Elin: ‘You are '+n+'? Captain Elin Ward, frontier company. Welcome to the King\u2019s Gate.’',
-      'Elin: ‘Grain wagons are stranded on Old Timberline. A watch has gone silent. Someone took the ward-stones.’',
-      'Elin: ‘I need people who come back. Before I hand you a commission, show me how you fight.’'];
+    this.lines=kd().intro.lines(n);
     this.i=-1;const next=()=>this.next();
     this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
     this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
@@ -58,15 +52,15 @@ class OpeningScene extends Phaser.Scene{
   /** On an upright phone the lines and buttons sit under the picture, so the tiny canvas copy is hidden. */
   deckStory(){for(const o of this.children.list)if(o.depth>=20&&o.depth<40&&o.visible)o.setVisible(false);
     const line=this.lines[Math.max(0,this.i)]||'',m=/^(\w+): (.*)$/.exec(this.say.text===line||this.i<0?line:this.say.text);
-    const who=m?(inPeaks()?'Elder Haneul':'Captain Elin'):(inPeaks()?'The Nine Peaks':'Cindergard');
+    const who=m?kd().intro.speaker:kd().name;
     return {who,line:m?m[2]:this.say.text||line,buttons:[['Continue',()=>this.next()],['Skip',()=>this.finish(false)]]};}
   next(){if(this.leaving)return;this.i++;if(this.i<this.lines.length){const line=this.lines[this.i],m=/^(\w+): (.*)$/.exec(line);
-      if(this.por){const p=inPeaks()?'portrait-elder-haneul':'portrait-captain-elin',loud=m&&/Good\.|!/.test(m[2]);this.por.setVisible(!!m);if(m)this.por.setTexture(artKey(loud&&artReady(this,p+'-2')?p+'-2':p)).setDisplaySize(92,92);
-        this.who.setText(m?(inPeaks()?'Elder Haneul':'Captain Elin'):(inPeaks()?'The Nine Peaks':'Cindergard'));this.say.setText(m?m[2]:line).setX(W/2+(m?50:0));}
+      if(this.por){const p=kd().intro.portrait,loud=m&&/Good\.|!/.test(m[2]);this.por.setVisible(!!m);if(m)this.por.setTexture(artKey(loud&&artReady(this,p+'-2')?p+'-2':p)).setDisplaySize(92,92);
+        this.who.setText(m?kd().intro.speaker:kd().name);this.say.setText(m?m[2]:line).setX(W/2+(m?50:0));}
       else this.say.setText(line);FX.sfx('click');return;}this.finish(true);}
   async finish(fight){
     if(this.leaving)return;this.leaving=true;try{localStorage.setItem(introKey(),'1');}catch(e){}
-    if(fight){this.say.setText(inPeaks()?'A stray mountain wolf slips out of the mist by the gate…':'A stray wolf slinks out of the trees by the gate…');await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
+    if(fight){this.say.setText(kd().intro.wolf);await sact(this,'tutorial','');if(game.mode==='COMBAT')return;}
     homeScene(this);
   }
 }

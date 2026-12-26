@@ -70,9 +70,8 @@ function artCover(scene,n,x0,y0,x1,y1,opt={}){
 }
 
 // ----- heroes -----
-const HERO_ART={peaks:{WARRIOR:'saber',MAGE:'palm',CLERIC:'monk',ROGUE:'hidden'},cinder:{WARRIOR:'holy-knight',MAGE:'flamebinder',CLERIC:'priest',ROGUE:'inquisitor'}};
 function heroArtName(type,walk,home){
-  const set=HERO_ART[(home?home==='ninepeaks':inPeaks())?'peaks':'cinder'],t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=set[t]||set.WARRIOR;
+  const set=kd(home).heroes,t=String(type||game.player?.type||'WARRIOR').toUpperCase(),b=set[t]||set.WARRIOR;
   return 'hero-'+b+(walk?'-walk':'');
 }
 const heroAnim=(type,home)=>{const b=heroArtName(type,false,home).slice(5);return {walk:'hero-'+b+'-walk4',attack:'hero-'+b+'-attack4',dodge:'hero-'+b+'-dodge4',hurt:'hero-'+b+'-hurt-death4',cast:'hero-'+b+'-cast4',heavy:'hero-'+b+'-heavy4',ult:'hero-'+b+'-ult6'};};

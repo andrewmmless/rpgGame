@@ -7,8 +7,9 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 - Followers, charms, natal prefix, dish names, townsfolk and their stories, villages, board opponents, move names and the
   visiting master now live in each `resources/kingdoms/*.json` under `words`, checked at load. The server no longer
   chooses between "Nine Peaks or else Cindergard" for them, so a third kingdom cannot fall back to Cindergard's. Teachings
-  are keyed by kingdom id. Saves unchanged. Also fixed: a new Nine Peaks hero's first log line no longer says Cindergard.
-- **Checked:** full test run. Terrain checked first on an emulated iPhone, both kingdoms, no console errors.
+  are keyed by kingdom id. Saves unchanged. The new-hero screen, opening scene, welcome panel, class names and hero art
+  now come from a `KINGDOM_UI` entry in each `play/kingdoms/*.js`; the new-hero screen takes any number of homelands. Also fixed: a new Nine Peaks hero's first log line no longer says Cindergard.
+- **Checked:** full test run (server); new-hero screen and opening scene in a browser, desktop and emulated phone. Terrain checked first on an emulated iPhone, both kingdoms, no console errors.
 
 ## 2026-12-26 · Part 12 terrain art in the game
 - **By:** Claude Code (art by Codex, merged from `art/outlined-pixel-hero-test`)

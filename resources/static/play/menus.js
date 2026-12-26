@@ -51,7 +51,7 @@ class TitleScene extends Phaser.Scene{
 // Character creation: pick a name and a class with the four heroes on stage.
 class CreateScene extends Phaser.Scene{
   constructor(){super('create');}
-  preload(){kload(this);artNeed(this,['bg-two-lands',...['WARRIOR','MAGE','CLERIC','ROGUE'].flatMap(k=>[heroArtName(k,false,'cindergard'),heroArtName(k,false,'ninepeaks')])]);}
+  preload(){kload(this);artNeed(this,['bg-two-lands',...['WARRIOR','MAGE','CLERIC','ROGUE'].flatMap(k=>Object.keys(KINGDOM_UI).map(h=>heroArtName(k,false,h)))]);}
   create(){
     FX.enter(this,'town','leaves');
     this.add.rectangle(W/2,H/2,CW,H,0x2a2030);
@@ -61,12 +61,11 @@ class CreateScene extends Phaser.Scene{
     this.classes=[['WARRIOR','Warrior','Sturdy armour. Powerful strikes.'],['MAGE','Mage','Fire, frost, and arcane power.'],['CLERIC','Cleric','Healing light. Holy judgement.'],['ROGUE','Rogue','Swift blades. Poison and escape.']];
     this.cls='WARRIOR';this.nameVal='';this.sprites=[];this.plates=[];this.home='cindergard';
     // Homelands: where you start and which power system grows with you.
-    this.homes=[['cindergard','Cindergard','The Holy Kingdom','Knights, saints and a dragon. Story routes, bosses and gear.',0x8fbf9f],
-                ['ninepeaks','The Nine Peaks','Martial cultivation','Train through realms, break through walls, join a sect, master manuals.',0x7fd6c4]];
-    this.paths={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'}};
-    this.pathText={ninepeaks:{WARRIOR:'Sword qi and flying swords.',MAGE:'Talismans, seals and thunder.',CLERIC:'Iron body, palm and breath.',ROGUE:'Shadow steps, needles and poison.'}};
-    this.homeCards=this.homes.map(([id,name,tag,desc,col],i)=>{const x=W/2+(i?190:-190),y=148;
-      const card=this.add.rectangle(x,y,350,74,0x1a1020,.88).setStrokeStyle(3,col).setInteractive({useHandCursor:true});card.on('pointerdown',()=>this.pickHome(id));
+    this.homes=Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.name,u.card.tag,u.card.desc,u.card.colour]);
+    this.paths=Object.fromEntries(Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.classes]));
+    this.pathText=Object.fromEntries(Object.entries(KINGDOM_UI).map(([id,u])=>[id,u.pathText]));
+    this.homeCards=this.homes.map(([id,name,tag,desc,col],i)=>{const n=this.homes.length,cw=n>2?276:350,x=W/2+(i-(n-1)/2)*(cw+(n>2?14:30)),y=148;
+      const card=this.add.rectangle(x,y,cw,74,0x1a1020,.88).setStrokeStyle(3,col).setInteractive({useHandCursor:true});card.on('pointerdown',()=>this.pickHome(id));
       const t=this.add.text(x,y-14,name,{fontFamily:UFONT,fontSize:'22px',fontStyle:'bold',color:'#fff',stroke:'#000',strokeThickness:4}).setOrigin(.5);
       const sub=this.add.text(x,y+14,tag,{fontFamily:UFONT,fontSize:'15px',color:'#'+col.toString(16),stroke:'#000',strokeThickness:3}).setOrigin(.5);
       return {id,card,t,sub,col};});
@@ -98,7 +97,7 @@ class CreateScene extends Phaser.Scene{
     let h;
     if(st===1)h=`<h2>1 of 3 · Choose a homeland</h2><p>Where you start, and how you grow strong.</p>`+this.homes.map(([id,n])=>`<button id="h-${id}">${id===home?'● ':'○ '}${n}</button>`).join('')+nav(false,true,'Next: class →');
     else if(st===2)h=`<h2>2 of 3 · Choose a class</h2><p>How you fight.</p>`+this.classes.map(([k])=>`<button id="c-${k}">${k===this.cls?'● ':'○ '}${this.paths[home][k]}</button>`).join('')+nav(true,true,'Next: name →');
-    else h=`<h2>3 of 3 · Name your hero</h2><p>${esc(hn||'')} · ${esc(cn||'')}</p><input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+`<div class="row"><button id="c-back">← Back</button><button id="c-go">${home==='ninepeaks'?'Climb to Cloud Gate →':'Enter crown service →'}</button></div>`;
+    else h=`<h2>3 of 3 · Name your hero</h2><p>${esc(hn||'')} · ${esc(cn||'')}</p><input id="c-name" data-label="Hero name" maxlength="40" value="${esc(this.nameVal)}">`+`<div class="row"><button id="c-back">← Back</button><button id="c-go">${kd(home).enter}</button></div>`;
     $('panel').innerHTML=h;
     if(st===1)this.homes.forEach(([id])=>$('h-'+id).onclick=()=>this.pickHome(id));
     if(st===2)this.classes.forEach(([k])=>$('c-'+k).onclick=()=>this.pick(k));

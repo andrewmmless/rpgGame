@@ -404,15 +404,15 @@ class MapScene extends Phaser.Scene{
     }
     this.openNow();
     try{localStorage.setItem(key,'1');}catch(e){} // once shown it stays seen, also when it is just closed
-    const peaks=inPeaks(); // Nine Peaks disciples start at Cloud Gate, not in Cindergard
-    $('panel').innerHTML='<h2>Welcome to '+(peaks?'Cloud Gate':'Cindergard')+'</h2><p>Choose how you want to start. '+(TouchPad.supported()?'Tap your quest tracker for the Journal.':'Click your quest tracker for the Journal. Press J to hide or show it.')+'</p>'+
-      BTN('start-story',peaks?'Start training':'Start the story',{desc:peaks?'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.':'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'})+
+    const home=kd();
+    $('panel').innerHTML='<h2>Welcome to '+home.arrive+'</h2><p>Choose how you want to start. '+(TouchPad.supported()?'Tap your quest tracker for the Journal.':'Click your quest tracker for the Journal. Press J to hide or show it.')+'</p>'+
+      BTN('start-story',home.welcome.label,{desc:home.welcome.desc})+
       BTN('start-join','Join your partner',{desc:'Enter the six-character code from your partner’s lobby.'})+
       BTN('start-host','Host a co-op dungeon',{desc:'Open the contract list. The Rootbound Gate is open to new heroes.'});
     $('start-join').onclick=()=>openCoopMenu(this,true);
     $('start-host').onclick=()=>openCoopMenu(this);
     $('start-story').onclick=()=>{
-      if(peaks){flash('Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.');this.game.events.emit('uiClose');return;}
+      if(home.welcome.go){flash(home.welcome.go);this.game.events.emit('uiClose');return;}
       this.registry.set('guideToCaptain',true);
       if(OPEN_CAPITAL){const keep=this.doors.find(d=>d.cap&&d.svc==='barracks');if(keep)this.waypoint={x:keep.x,y:keep.y+30,label:'The Ember Keep'};flash('Walk into the keep and speak to Captain Elin to begin.');}else this.enterCapital();
     };

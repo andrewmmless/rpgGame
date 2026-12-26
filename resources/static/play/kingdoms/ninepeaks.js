@@ -53,3 +53,20 @@ VILLAGES.bellrest.folk=[['Pilgrim Dao',['A thousand climbs. Nine hundred and nin
 VILLAGES.skyrest.folk=[['Hermit Chang',['Breathe slowly. The air is thin and the tea is thinner.','I have been Ethereal for two hundred years. It mostly means I am good at waiting.']],
   ['The Thunder Drum ghost',['The hawks peck at the drum. It is rude.','A good duel is a conversation with a sword.']],
   ['Ser Aldric',['I was told the Spire was a short ride east. It was not.','The tea is good. The mountain is wrong.']]];
+
+// ---------- How the screens show this kingdom ----------
+KINGDOM_UI.ninepeaks={
+  name:'The Nine Peaks', arrive:'Cloud Gate', enter:'Climb to Cloud Gate →',
+  card:{tag:'Martial cultivation',desc:'Train through realms, break through walls, join a sect, master manuals.',colour:0x7fd6c4},
+  classes:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'},
+  pathText:{WARRIOR:'Sword qi and flying swords.',MAGE:'Talismans, seals and thunder.',CLERIC:'Iron body, palm and breath.',ROGUE:'Shadow steps, needles and poison.'},
+  heroes:{WARRIOR:'saber',MAGE:'palm',CLERIC:'monk',ROGUE:'hidden'},
+  intro:{bg:'bg-cloud-gate',npc:'npc-elder-haneul',portrait:'portrait-elder-haneul',speaker:'Elder Haneul',loud:['portrait-elder-haneul-2'],
+    lines:n=>['The Nine Peaks. Nine sects on nine mountains, and a valley of people who carry their rice.',
+      'Haneul: ‘You are '+n+'? No talent, they told me. No family name, no manual, no master.’',
+      'Haneul: ‘Good. Talent makes people lazy. Here you climb realm by realm, and every wall you break is your own.’',
+      'Haneul: ‘Before I let you on the Misty Stair, show me how you fight.’'],
+    wolf:'A stray mountain wolf slips out of the mist by the gate…'},
+  welcome:{label:'Start training',desc:'Elder Haneul waits at the Sect Hall. The mountain roads leave from the town gate; the Misty Stair is first.',
+    go:'Walk to the Sect Hall in Cloud Gate to meet Elder Haneul, or take the mountain roads at the town gate.'}
+};

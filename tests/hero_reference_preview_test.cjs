@@ -5,7 +5,7 @@ function ctx(search,peaks=true,loaded=true,type='WARRIOR'){
  const files={'hero-saber':{w:150,h:200},'hero-saber-walk':{w:150,h:200},'hero-saber-walk4':{frames:4,fw:204,fh:184,ch:172,cx:.5},'hero-saber-attack4':{frames:4,fw:204,fh:184,ch:172,cx:.5},'hero-holy-knight':{w:150,h:200},'hero-monk':{w:150,h:200}};
  class Image { constructor(x,y,key){this.x=x;this.y=y;this.textureKey=key;this.active=true;this.frame={name:0};} setTexture(key,f=0){this.textureKey=key;this.frame.name=f;return this;}setDisplaySize(w,h){this.displayWidth=w;this.displayHeight=h;return this;}setOrigin(x,y){this.originX=x;this.originY=y;return this;}setScale(s){this.scale=s;return this;}setAngle(a){this.angle=a;return this;}setFlipX(v){this.flipX=v;return this;}once(){return this;} }
  const scene={textures:{exists:k=>k==='art:hero-saber-official-reference'?loaded:!!files[k.slice(4)]},add:{image:(...args)=>new Image(...args)},events:{on(){},off(){}},time:{delayedCall(){}}};
- const c=vm.createContext({URLSearchParams,location:{search},ART_FILES:files,game:{player:{type}},inPeaks:()=>peaks,Phaser:{GameObjects:{Image}},scene});
+ const c=vm.createContext({URLSearchParams,location:{search},ART_FILES:files,game:{player:{type}},inPeaks:()=>peaks,kd:h=>({heroes:(h?h==='ninepeaks':peaks)?{WARRIOR:'saber',MAGE:'palm',CLERIC:'monk',ROGUE:'hidden'}:{WARRIOR:'holy-knight',MAGE:'flamebinder',CLERIC:'priest',ROGUE:'inquisitor'}}),Phaser:{GameObjects:{Image}},scene});
  vm.runInContext(source,c);return {c,files,eval:s=>vm.runInContext(s,c)};
 }
 let x=ctx('');assert(!x.files['hero-saber-official-reference']);assert.equal(x.eval("heroArt(scene,0,0,54).artCur"),'hero-saber');

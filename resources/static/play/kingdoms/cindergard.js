@@ -81,3 +81,18 @@ const VILLAGES={
     folk:[['Sailor Neve',['We sail when the ward flickers. The sea feels the pulse.','I have seen towers on the horizon. Not ours.']],['Net-mender Olo',['The catch is thin and strange: fish with ember eyes.','Do not drink from the east pier.']],['Gull Mother',['She is a gull, but she runs this harbour. Argue and see.','She stole my sandwich.']],['Ship boy Cam',['Someday I will sail past the edge of the map!','Captain says the edge is just fog. I say it is a door.']]],
     secrets:[['A message in a bottle','"Is anyone still there? We saw your lights go out." No signature.'],['An anchor with a name','Carved: "Wayfarer". The chain leads into deep water.'],['The tide chart','Marked in red: the day the sea stopped obeying the moon.']]}
 };
+
+// ---------- How the screens show this kingdom ----------
+KINGDOM_UI.cindergard={
+  name:'Cindergard', arrive:'Cindergard', enter:'Enter Cindergard →',
+  card:{tag:'The Holy Kingdom',desc:'Knights, saints and a dragon. Story routes, bosses and gear.',colour:0x8fbf9f},
+  classes:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'}, pathText:{},
+  heroes:{WARRIOR:'holy-knight',MAGE:'flamebinder',CLERIC:'priest',ROGUE:'inquisitor'},
+  intro:{bg:'bg-crown-district',npc:'npc-captain-elin',portrait:'portrait-captain-elin',speaker:'Captain Elin',loud:['portrait-captain-elin-2'],
+    lines:n=>['Cindergard. The boundary wards are failing, and the roads have gone quiet.',
+      'Elin: ‘You are '+n+'? Captain Elin Ward, frontier company. Welcome to the King\u2019s Gate.’',
+      'Elin: ‘Grain wagons are stranded on Old Timberline. A watch has gone silent. Someone took the ward-stones.’',
+      'Elin: ‘I need people who come back. Before I hand you a commission, show me how you fight.’'],
+    wolf:'A stray wolf slinks out of the trees by the gate…'},
+  welcome:{label:'Start the story',desc:'Enter Cindergard and report to Captain Elin at the barracks for your first commission.'}
+};

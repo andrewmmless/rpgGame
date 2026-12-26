@@ -7,7 +7,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Andrew, same chat: "when you get there you can build the wilds". Order: (1) kingdoms as data (tasks 41, 42 of
   `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48); (3) townsfolk,
   life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
-  - **Now:** task 41. Server words and names per kingdom into `resources/kingdoms/*.json`, then the client's two-way checks.
+  - **Done:** task 41's server half and the client's kingdom table (`KINGDOM_UI`). Town plans, world art and sect screens
+    still ask "is this the Nine Peaks"; each gets its Wilds version as the Wilds is built (that also proves task 42).
+  - **Next:** load the world in pieces (bigger continent, step 1), then Wilds classes and companion (43, 44).
 - **A bigger continent** (Andrew, 2026-12-26: "queue the plan for that and then do when you think we should"). Plan in
   `docs/KINGDOM_MAP.md`, "A bigger continent". Claude's timing: after tasks 41 and 42, before any Wilds ground.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
