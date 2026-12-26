@@ -6,19 +6,19 @@ import java.util.*;
  * gathering, or the cook sells them to you for a few coins, so heroes of every kingdom can cook.
  */
 public enum Cooking {
-    HEARTY("Hearth stew","Ginseng broth","After each fight you win, recover 12% of your health.",new int[][]{{1,0,2},{0,0,2}},18),
-    KEEN("Ember-grilled trout","Pepper-roasted carp","Your strikes hit 8% harder.",new int[][]{{1,1,2},{0,1,1}},30),
-    CALM("Wildleaf tea","Cloud-mist tea","Your dodge window is a little wider.",new int[][]{{0,0,3}},12),
-    PILGRIM("Traveller's pie","Sect dumplings","Each fight you win pays a few extra coins.",new int[][]{{0,1,2},{0,0,1}},24),
-    DEEP("Silverfin soup","Moonfin soup","After each fight you win, recover 15% of your resource.",new int[][]{{1,1,2},{0,1,1}},40);
+    HEARTY("After each fight you win, recover 12% of your health.",new int[][]{{1,0,2},{0,0,2}},18),
+    KEEN("Your strikes hit 8% harder.",new int[][]{{1,1,2},{0,1,1}},30),
+    CALM("Your dodge window is a little wider.",new int[][]{{0,0,3}},12),
+    PILGRIM("Each fight you win pays a few extra coins.",new int[][]{{0,1,2},{0,0,1}},24),
+    DEEP("After each fight you win, recover 15% of your resource.",new int[][]{{1,1,2},{0,1,1}},40);
 
     static final int MAX_DISHES=9;
     static final double HEARTY_HEAL=.12,KEEN_SCALE=1.08;static final long CALM_MS=60;
     /** ingredients: {profession index (0 foraging, 1 fishing), tier, amount} */
-    final String cindName,peaksName,effect;final int[][] ingredients;final int coins;
-    Cooking(String cindName,String peaksName,String effect,int[][] ingredients,int coins){this.cindName=cindName;this.peaksName=peaksName;this.effect=effect;this.ingredients=ingredients;this.coins=coins;}
+    final String effect;final int[][] ingredients;final int coins;
+    Cooking(String effect,int[][] ingredients,int coins){this.effect=effect;this.ingredients=ingredients;this.coins=coins;}
 
-    String name(Set<String> flags){return Kingdoms.from(flags,"ninepeaks")?peaksName:cindName;}
+    String name(Set<String> flags){return Kingdoms.words(flags).dishes().get(name());}
     private static Gathering prof(int i){return i==1?Gathering.FISHING:Gathering.FORAGING;}
     static int dishes(Set<String> flags,Cooking c){String p="dish:"+c.name()+":";return flags.stream().filter(f->f.startsWith(p)).mapToInt(f->Integer.parseInt(f.substring(p.length()))).findFirst().orElse(0);}
     private static void putDishes(Set<String> flags,Cooking c,int n){String p="dish:"+c.name()+":";flags.removeIf(f->f.startsWith(p));if(n>0)flags.add(p+n);}

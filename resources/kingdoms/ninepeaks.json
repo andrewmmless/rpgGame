@@ -591,5 +591,156 @@
   ],
   "bounties": [],
   "bosses": [],
-  "hub": "Cloud Gate"
+  "hub": "Cloud Gate",
+  "words": {
+    "follower": "disciple",
+    "followers": [
+      "Junior Brother Han",
+      "Junior Sister Mei",
+      "Little Bo"
+    ],
+    "natal": "Spirit-bound",
+    "charms": [
+      "Jade talisman",
+      "Sword-spirit pendant",
+      "Cloudglass bead"
+    ],
+    "pageText": "a master's manual",
+    "boardTag": "p",
+    "boardOpponents": [
+      "Little Ren of the inn",
+      "Gatekeeper Shu",
+      "Old Master Yun"
+    ],
+    "master": "Master Seo of the Nine Peaks",
+    "dishes": {
+      "HEARTY": "Ginseng broth",
+      "KEEN": "Pepper-roasted carp",
+      "CALM": "Cloud-mist tea",
+      "PILGRIM": "Sect dumplings",
+      "DEEP": "Moonfin soup"
+    },
+    "townsfolk": {
+      "INN": {
+        "name": "Granny Sook",
+        "role": "teahouse keeper",
+        "lines": [
+          "Granny Sook tastes the broth and says nothing for a long moment. ‘Your grandmother would scold you for the salt. But it is honest.’",
+          "‘The corner table is yours now. Sit with your breath there. No one will bother you.’",
+          "Granny Sook unwraps a chipped celadon cup. ‘My master’s. Tea tastes better from it, they say. I never believed it. Now I do.’"
+        ],
+        "tales": [
+          "‘I climbed the stair once, when my legs were young. The elders said my root was too thin.’",
+          "‘So I feed the ones who climb. Half the masters on that peak have eaten at this table. I count them as mine.’"
+        ]
+      },
+      "SHOP": {
+        "name": "Merchant Dal",
+        "role": "trader",
+        "lines": [
+          "Merchant Dal counts the peppers with a merchant’s eye. ‘Well spiced. You could sell these.’",
+          "‘For you, a disciple’s price. Do not tell the outer court.’",
+          "Dal slides a lacquered abacus bead across the counter. ‘It never added a false sum. Carry it and you will not either.’"
+        ],
+        "tales": [
+          "‘My father sold one bad pill recipe and lost our name in three valleys.’",
+          "‘I open every jar before I sell it. A merchant’s name is his root. I mean to leave my daughter a sound one.’"
+        ]
+      },
+      "FRIEND": {
+        "name": "Senior Sister Yeon",
+        "role": "senior disciple",
+        "lines": [
+          "Senior Sister Yeon sips and looks away. ‘…It is acceptable. Do not look so pleased.’",
+          "‘I will put in a word with the pill hall. Do not get lost in the Bamboo Sea; I will not come looking.’",
+          "Yeon ties a faded sword tassel to your belt. ‘My first. It saw me through my first trial. It will see you through yours. Probably.’"
+        ],
+        "tales": [
+          "‘I failed my first trial. Twice. Nobody at the sect speaks of it, because I asked them not to.’",
+          "‘If your wall does not break today, sit beside me. Sitting is also practice.’"
+        ]
+      }
+    },
+    "villages": [
+      {
+        "id": "reedwater",
+        "name": "Reedwater",
+        "works": [
+          "Dredge the channel",
+          "Rebuild the ferry stairs",
+          "Raise the river pavilion"
+        ]
+      },
+      {
+        "id": "bellrest",
+        "name": "Bellrest",
+        "works": [
+          "Sweep the stair shrines",
+          "Rehang the lesser bells",
+          "Restore the bell tower"
+        ]
+      },
+      {
+        "id": "skyrest",
+        "name": "Skyrest",
+        "works": [
+          "Mend the rope bridge",
+          "Terrace the herb garden",
+          "Raise the cloud pavilion"
+        ]
+      },
+      {
+        "id": "gullharbour",
+        "name": "Gull Harbour",
+        "works": [
+          "Patch the piers",
+          "Rebuild the net lofts",
+          "Light the harbour lantern"
+        ]
+      }
+    ],
+    "moveNames": {
+      "ko_slash": "KO Slash",
+      "shield_bash": "Thousand Petal Step",
+      "second_wind": "Second Wind",
+      "execution": "Flowing River Cut",
+      "evo_rending": "Rending Slash",
+      "evo_slam": "Falling Petal Step",
+      "evo_rally": "Rallying Breath",
+      "evo_headsman": "Endless River Cut",
+      "signature_bulwark": "Bulwark",
+      "realm_sundering": "Sundering Palm",
+      "fireball": "Fireball",
+      "frostbolt": "Frost Heart Seal",
+      "arcane_focus": "Arcane Focus",
+      "meteor": "Meteor",
+      "evo_glacier": "Frozen Heart Seal",
+      "evo_stillmind": "Still Mind",
+      "evo_shower": "Meteor Shower",
+      "trained_barrier": "Spirit Ward",
+      "realm_starfall": "Starfall",
+      "prayer": "Prayer",
+      "renew": "Renew",
+      "judgement": "Judgement",
+      "evo_lance": "Holy Lance",
+      "evo_grace": "Grace",
+      "trained_radiance": "Mountain Stomp",
+      "realm_judgement": "Heaven's Judgement",
+      "backstab": "Backstab",
+      "pocket_sand": "Pocket Sand",
+      "venom": "Venom Blossom",
+      "deathmark": "Deathmark",
+      "evo_fangs": "Twin Fangs",
+      "evo_powder": "Blinding Powder",
+      "evo_blackvenom": "Black Lotus Blossom",
+      "evo_reaper": "Reaper's Mark",
+      "trained_smoke": "Smoke Step",
+      "signature_ambush": "Severing Cut",
+      "realm_mountain": "Heaven-Splitting Sword",
+      "realm_ruin": "Heavenly Tribulation",
+      "realm_dawn": "Hundred Fist Storm",
+      "realm_unseen": "Hundred Shadows",
+      "realm_deathblossom": "Deathblossom"
+    }
+  }
 }

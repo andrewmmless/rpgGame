@@ -18,12 +18,12 @@ public enum Gathering {
     public String findName(int tier){return switch(this){case FISHING->new String[]{"Amber trout","Moonfin carp","Crown pearl"}[tier];case MINING->new String[]{"Copper geode","Star iron","Ember crystal"}[tier];case FORAGING->new String[]{"Silverleaf","Singing acorn","Cinder orchid"}[tier];};}
     public Map<String,Object> progression(Set<String> flags){int rank=tool(flags);return Map.of("toolName",toolName(),"toolRank",rank,"toolLevel",2+rank*3,"toolCoins",20+rank*30,"toolMaterials",8+rank*4,"basicOwned",owned(flags,0),"collection",java.util.stream.IntStream.range(0,3).mapToObj(t->Map.of("name",findName(t),"found",flags.contains(key("find")+t),"progress",number(flags,"survey"+t),"site",sites[t])).toList(),"collectionComplete",java.util.stream.IntStream.range(0,3).allMatch(t->flags.contains(key("find")+t)));}
     public int level(Set<String> flags){return 1+number(flags,"xp")/100;}
-    /** Sites and recipes follow the story roads. A disciple opens them by the matching Nine Peaks road as well. */
+    /** Sites and recipes follow the story roads. Other homelands open them by their own matching road as well. */
     static boolean roadOpen(int road,Set<String> flags,Set<String> cleared){
         if(SubArea.get(road).unlocked(flags,cleared))return true;
-        int peak=road+PEAKS_ROADS;return flags.contains(Kingdoms.ORIGIN+"ninepeaks")&&SubArea.get(peak).unlocked(flags,cleared);
+        int own=road+Kingdoms.origin(flags).routes().get(0).index();
+        return own!=road&&SubArea.get(own).unlocked(flags,cleared);
     }
-    private static final int PEAKS_ROADS=12;
     private boolean open(int tier,Set<String> flags,Set<String> cleared){return roadOpen(route+tier,flags,cleared)&&level(flags)>=1+tier*3;}
     public Map<String,Object> view(Set<String> flags,Set<String> cleared){
         List<Map<String,Object>> choices=new ArrayList<>();for(int i=0;i<3;i++)choices.add(Map.of("tier",i,"name",sites[i],"material",materials[i],"owned",number(flags,"item"+i),"unlocked",open(i,flags,cleared),"requiredLevel",1+i*3,"route",SubArea.get(route+i).name()));

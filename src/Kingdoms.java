@@ -20,6 +20,8 @@ public final class Kingdoms {
     public static KingdomData.Kingdom current(Set<String> flags){
         KingdomData.Kingdom k=fromFlag(flags,PREFIX);return k==null?origin(flags):k;
     }
+    /** Your homeland's own words for followers, charms, townsfolk and the like. */
+    public static KingdomData.Words words(Set<String> flags){return origin(flags).words();}
     public static boolean from(Set<String> flags,String id){return origin(flags).id().equals(id);}
 
     /** Sets the homeland of a new character and places them there. */

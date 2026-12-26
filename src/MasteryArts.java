@@ -15,12 +15,12 @@ public final class MasteryArts {
     private static final List<Evo> EVOS=new ArrayList<>();
     private static final Map<String,Ability> TAUGHT=new LinkedHashMap<>();
     private static final Map<String,PlayerClass> TAUGHT_CLASS=new HashMap<>();
-    private static final Map<String,Boolean> TAUGHT_PEAKS=new HashMap<>();
+    private static final Map<String,String> TAUGHT_HOME=new HashMap<>();
     private static Ability heal(String id,String name,int cost,int cd,int pct){
         return new Ability(id,name,cost,cd,1,(u,t,r,e)->{int b=u.getHealth();u.heal(u.getMaxHealth()*pct/100);e.add(name+" restored "+(u.getHealth()-b)+" health.");});
     }
     private static void evo(String parent,Ability a,String kind,String role){EVOS.add(new Evo(parent,a,kind,role));Moves.register(a.id(),kind,role);}
-    private static void teach(PlayerClass c,boolean peaks,Ability a,String kind,String role){TAUGHT.put(a.id(),a);TAUGHT_CLASS.put(a.id(),c);TAUGHT_PEAKS.put(a.id(),peaks);Moves.register(a.id(),kind,role);}
+    private static void teach(PlayerClass c,String home,Ability a,String kind,String role){TAUGHT.put(a.id(),a);TAUGHT_CLASS.put(a.id(),c);TAUGHT_HOME.put(a.id(),home);Moves.register(a.id(),kind,role);}
     static{
         evo("ko_slash",Ability.strike("evo_rending","Searing Edge",13,2,2.2,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
         evo("shield_bash",Ability.strike("evo_slam","Bastion Breaker",15,3,1.2,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
@@ -39,23 +39,23 @@ public final class MasteryArts {
         evo("venom",Ability.strike("evo_blackvenom","Black Nightshade",17,3,2.2,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","opener");
         evo("deathmark",Ability.strike("evo_reaper","Pyre's End",26,4,3.3,DamageType.PHYSICAL,null),"slash","finisher");
         // Cindergard teachings (holy orders and the crown's drill yards)
-        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_whirl","Banner of the Flame",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
-        teach(PlayerClass.WARRIOR,false,Ability.strike("taught_charge","Crusader's Charge",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
-        teach(PlayerClass.MAGE,false,Ability.strike("taught_chain","Leaping Flame",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.STUN),"fire","opener");
-        teach(PlayerClass.MAGE,false,Ability.strike("taught_rime","Pale Spear",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
-        teach(PlayerClass.CLERIC,false,heal("taught_mend","Greater Blessing",20,4,45),"heal","recovery");
-        teach(PlayerClass.CLERIC,false,Ability.strike("taught_censure","Seal of Censure",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"pillar","finisher");
-        teach(PlayerClass.ROGUE,false,Ability.strike("taught_gut","Gutting Cut",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
-        teach(PlayerClass.ROGUE,false,Ability.strike("taught_vein","Open Vein",24,4,2.7,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","finisher");
+        teach(PlayerClass.WARRIOR,"cindergard",Ability.strike("taught_whirl","Banner of the Flame",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,"cindergard",Ability.strike("taught_charge","Crusader's Charge",24,4,2.8,DamageType.PHYSICAL,null),"bash","finisher");
+        teach(PlayerClass.MAGE,"cindergard",Ability.strike("taught_chain","Leaping Flame",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.STUN),"fire","opener");
+        teach(PlayerClass.MAGE,"cindergard",Ability.strike("taught_rime","Pale Spear",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
+        teach(PlayerClass.CLERIC,"cindergard",heal("taught_mend","Greater Blessing",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,"cindergard",Ability.strike("taught_censure","Seal of Censure",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"pillar","finisher");
+        teach(PlayerClass.ROGUE,"cindergard",Ability.strike("taught_gut","Gutting Cut",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"slash","opener");
+        teach(PlayerClass.ROGUE,"cindergard",Ability.strike("taught_vein","Open Vein",24,4,2.7,DamageType.POISON,StatusEffect.Kind.DAMAGE_OVER_TIME),"poison","finisher");
         // Nine Peaks teachings (sect elders and wandering masters)
-        teach(PlayerClass.WARRIOR,true,Ability.strike("taught_ironpalm","Iron Palm",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
-        teach(PlayerClass.WARRIOR,true,Ability.strike("taught_tiger","Descending Tiger",24,4,2.8,DamageType.PHYSICAL,null),"slash","finisher");
-        teach(PlayerClass.MAGE,true,Ability.strike("taught_flame","Crimson Flame Palm",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"fire","opener");
-        teach(PlayerClass.MAGE,true,Ability.strike("taught_frostqi","Frost Heart Strike",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
-        teach(PlayerClass.CLERIC,true,heal("taught_breath","Lotus Breath",20,4,45),"heal","recovery");
-        teach(PlayerClass.CLERIC,true,Ability.strike("taught_diamond","Diamond Fist",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"bash","finisher");
-        teach(PlayerClass.ROGUE,true,Ability.strike("taught_needle","Thousand Needles",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"blades","opener");
-        teach(PlayerClass.ROGUE,true,Ability.strike("taught_shadow","Shadow Step Kill",24,4,2.7,DamageType.PHYSICAL,null),"slash","finisher");
+        teach(PlayerClass.WARRIOR,"ninepeaks",Ability.strike("taught_ironpalm","Iron Palm",20,3,1.7,DamageType.PHYSICAL,StatusEffect.Kind.STUN),"bash","opener");
+        teach(PlayerClass.WARRIOR,"ninepeaks",Ability.strike("taught_tiger","Descending Tiger",24,4,2.8,DamageType.PHYSICAL,null),"slash","finisher");
+        teach(PlayerClass.MAGE,"ninepeaks",Ability.strike("taught_flame","Crimson Flame Palm",18,3,1.6,DamageType.FIRE,StatusEffect.Kind.DAMAGE_OVER_TIME),"fire","opener");
+        teach(PlayerClass.MAGE,"ninepeaks",Ability.strike("taught_frostqi","Frost Heart Strike",24,4,2.6,DamageType.ICE,StatusEffect.Kind.STUN),"ice","finisher");
+        teach(PlayerClass.CLERIC,"ninepeaks",heal("taught_breath","Lotus Breath",20,4,45),"heal","recovery");
+        teach(PlayerClass.CLERIC,"ninepeaks",Ability.strike("taught_diamond","Diamond Fist",22,4,2.6,DamageType.HOLY,StatusEffect.Kind.STUN),"bash","finisher");
+        teach(PlayerClass.ROGUE,"ninepeaks",Ability.strike("taught_needle","Thousand Needles",18,3,1.9,DamageType.PHYSICAL,StatusEffect.Kind.DAMAGE_OVER_TIME),"blades","opener");
+        teach(PlayerClass.ROGUE,"ninepeaks",Ability.strike("taught_shadow","Shadow Step Kill",24,4,2.7,DamageType.PHYSICAL,null),"slash","finisher");
     }
     // ---- evolutions
     public static List<Ability> evolutions(PlayerClass c){List<Ability> out=new ArrayList<>();for(Evo e:EVOS)if(classOf(e.parent())==c)out.add(e.art());return out;}
@@ -76,13 +76,16 @@ public final class MasteryArts {
     // ---- taught techniques
     public static boolean isTaught(String id){return TAUGHT.containsKey(id);}
     public static boolean known(Set<String> flags,String id){return flags.contains("taught:"+id);}
-    public static List<Ability> taughtFor(PlayerClass c,boolean peaks){List<Ability> out=new ArrayList<>();for(var en:TAUGHT.entrySet())if(TAUGHT_CLASS.get(en.getKey())==c&&TAUGHT_PEAKS.get(en.getKey())==peaks)out.add(en.getValue());return out;}
+    /** The two teachings a kingdom offers this class. */
+    public static List<Ability> taughtFor(PlayerClass c,String home){List<Ability> out=new ArrayList<>();for(var en:TAUGHT.entrySet())if(TAUGHT_CLASS.get(en.getKey())==c&&TAUGHT_HOME.get(en.getKey()).equals(home))out.add(en.getValue());return out;}
     public static List<Ability> allTaught(PlayerClass c){List<Ability> out=new ArrayList<>();for(var en:TAUGHT.entrySet())if(TAUGHT_CLASS.get(en.getKey())==c)out.add(en.getValue());return out;}
     public static int price(int level){return 120+level*12;}
     /** Buy a teaching in town. */
-    public static String learn(Player p,Set<String> flags,String id,boolean peaks){
+    /** The kingdom that teaches this technique, or "" when nobody does. */
+    public static String homeOf(String id){return TAUGHT_HOME.getOrDefault(id,"");}
+    public static String learn(Player p,Set<String> flags,String id,String home){
         Ability a=TAUGHT.get(id);
-        CoopDungeon.require(a!=null&&TAUGHT_CLASS.get(id)==p.getPlayerClass()&&TAUGHT_PEAKS.get(id)==peaks,"That teacher does not teach you that.");
+        CoopDungeon.require(a!=null&&TAUGHT_CLASS.get(id)==p.getPlayerClass()&&TAUGHT_HOME.get(id).equals(home),"That teacher does not teach you that.");
         CoopDungeon.require(p.getLevel()>=TEACH_LEVEL,"Teachers take students from level "+TEACH_LEVEL+".");
         CoopDungeon.require(!known(flags,id),"You already know "+a.name()+".");
         int cost=price(p.getLevel());CoopDungeon.require(p.getCoins()>=cost,"The lesson costs "+cost+" coins.");
@@ -91,11 +94,11 @@ public final class MasteryArts {
     }
     /** About one boss in four leaves a page of a technique you don't know yet, only the first time that boss falls
      *  (rematches never drop pages, so farming can't replace the teacher). Returns a line, or null. */
-    public static String findPage(Player p,Set<String> flags,boolean peaks,String boss,Random r){
+    public static String findPage(Player p,Set<String> flags,String home,String boss,Random r){
         if(p.getLevel()<TEACH_LEVEL||boss==null||!flags.add("pagecheck:"+boss)||r.nextInt(100)>=25)return null;
-        List<Ability> pool=new ArrayList<>();for(Ability a:taughtFor(p.getPlayerClass(),peaks))if(!known(flags,a.id()))pool.add(a);
+        List<Ability> pool=new ArrayList<>();for(Ability a:taughtFor(p.getPlayerClass(),home))if(!known(flags,a.id()))pool.add(a);
         if(pool.isEmpty())return null;Ability a=pool.get(r.nextInt(pool.size()));flags.add("taught:"+a.id());
-        return "A page of "+(peaks?"a master's manual":"a drill-yard text")+" survives the fight: you learn "+a.name()+". Choose it in Build, Loadout.";
+        return "A page of "+KingdomData.kingdom(home).words().pageText()+" survives the fight: you learn "+a.name()+". Choose it in Build, Loadout.";
     }
     public static List<Ability> learned(PlayerClass c,Set<String> flags){List<Ability> out=new ArrayList<>();for(Ability a:allTaught(c))if(known(flags,a.id()))out.add(a);return out;}
 }

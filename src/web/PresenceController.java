@@ -18,7 +18,7 @@ public class PresenceController {
     private final Map<String,List<Invite>> invites=new ConcurrentHashMap<>();
     static final long TTL=8000,MATE_CACHE=20000;
     static final int MAX_SHOWN=40;
-    static final Set<String> SCENES=Set.of("map","town","hearthglen","stonefang","lanternfall","ashwatch","saltreach"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE"),HOMES=Set.of("cindergard","ninepeaks");
+    static final Set<String> SCENES=Set.of("map","town","hearthglen","stonefang","lanternfall","ashwatch","saltreach"),CLASSES=Set.of("WARRIOR","MAGE","CLERIC","ROGUE"),HOMES=KingdomData.ALL.stream().map(KingdomData.Kingdom::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
     private final SocialStore store;
     private final Map<String,Seen> seen=new ConcurrentHashMap<>();
     private final Map<String,Mates> mates=new ConcurrentHashMap<>();

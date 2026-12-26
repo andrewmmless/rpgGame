@@ -8,20 +8,24 @@ import java.util.*;
 final class Academy {
     private Academy(){}
     static boolean open(Set<String> flags,Set<String> cleared){return cleared.contains(Kingdoms.origin(flags).regions().get(0).area().name());}
-    private static boolean peaks(Set<String> flags){return Kingdoms.from(flags,"ninepeaks");}
-    /** The other homeland's two techniques for this class. */
-    static List<Ability> offered(PlayerClass type,Set<String> flags){return MasteryArts.taughtFor(type,!peaks(flags));}
+    /** The teachings of every other homeland for this class. */
+    static List<Ability> offered(PlayerClass type,Set<String> flags){return others(flags).stream().flatMap(k->MasteryArts.taughtFor(type,k.id()).stream()).toList();}
+    private static List<KingdomData.Kingdom> others(Set<String> flags){
+        String home=Kingdoms.origin(flags).id();return KingdomData.ALL.stream().filter(k->!k.id().equals(home)).toList();
+    }
     static String chosen(PlayerClass type,Set<String> flags){
         return offered(type,flags).stream().map(Ability::id).filter(id->MasteryArts.known(flags,id)).findFirst().orElse("");
     }
     static String learn(String id,Player p,Set<String> flags,Set<String> cleared){
         CoopDungeon.require(open(flags,cleared),"The Academy opens once your home region is cleared.");
         CoopDungeon.require(chosen(p.getPlayerClass(),flags).isEmpty(),"A visiting master takes you for one technique only.");
-        return MasteryArts.learn(p,flags,id,!peaks(flags));
+        String teacher=MasteryArts.homeOf(id);
+        CoopDungeon.require(others(flags).stream().anyMatch(k->k.id().equals(teacher)),"That teacher does not teach you that.");
+        return MasteryArts.learn(p,flags,id,teacher);
     }
     static Map<String,Object> view(Player p,Set<String> flags,Set<String> cleared){
         Map<String,Object> m=new LinkedHashMap<>();m.put("open",open(flags,cleared));
-        m.put("master",peaks(flags)?"Sir Halden, drill master of Cindergard":"Master Seo of the Nine Peaks");
+        m.put("master",String.join(" · ",others(flags).stream().map(k->k.words().master()).toList()));
         m.put("price",MasteryArts.price(p.getLevel()));m.put("level",MasteryArts.TEACH_LEVEL);m.put("chosen",chosen(p.getPlayerClass(),flags));
         m.put("techniques",offered(p.getPlayerClass(),flags).stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost())).toList());
         return m;

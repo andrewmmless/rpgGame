@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Kingdom words moved into data (task 41, server)
+- **By:** Claude Code
+- Followers, charms, natal prefix, dish names, townsfolk and their stories, villages, board opponents, move names and the
+  visiting master now live in each `resources/kingdoms/*.json` under `words`, checked at load. The server no longer
+  chooses between "Nine Peaks or else Cindergard" for them, so a third kingdom cannot fall back to Cindergard's. Teachings
+  are keyed by kingdom id. Saves unchanged. Also fixed: a new Nine Peaks hero's first log line no longer says Cindergard.
+- **Checked:** full test run. Terrain checked first on an emulated iPhone, both kingdoms, no console errors.
+
 ## 2026-12-26 · Part 12 terrain art in the game
 - **By:** Claude Code (art by Codex, merged from `art/outlined-pixel-hero-test`)
 - New road paintings (the March too, now soft paths), new town cobble and flagstone, rounded street edges, quieter scatter.

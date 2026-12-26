@@ -27,12 +27,12 @@ class MasteryArtsTest {
     }
     @Test void taughtTechniquesAreOptionalPaidSidegradesKeptOutOfTheDefaultLoadout(){
         for(PlayerClass c:PlayerClass.values()){
-            assertEquals(4,MasteryArts.allTaught(c).size());assertEquals(2,MasteryArts.taughtFor(c,true).size());assertEquals(2,MasteryArts.taughtFor(c,false).size());
+            assertEquals(4,MasteryArts.allTaught(c).size());assertEquals(2,MasteryArts.taughtFor(c,"ninepeaks").size());assertEquals(2,MasteryArts.taughtFor(c,"cindergard").size());
             Player p=c.create("T");p.setLevel(12);p.setCoins(5000);Set<String> f=new HashSet<>();
-            Ability a=MasteryArts.taughtFor(c,true).get(0);
-            assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,a.id(),false),"the other kingdom's teacher won't teach it");
-            int coins=p.getCoins();MasteryArts.learn(p,f,a.id(),true);assertEquals(coins-MasteryArts.price(12),p.getCoins());
-            assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,a.id(),true),"only once");
+            Ability a=MasteryArts.taughtFor(c,"ninepeaks").get(0);
+            assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,a.id(),"cindergard"),"the other kingdom's teacher won't teach it");
+            int coins=p.getCoins();MasteryArts.learn(p,f,a.id(),"ninepeaks");assertEquals(coins-MasteryArts.price(12),p.getCoins());
+            assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,a.id(),"ninepeaks"),"only once");
             p.configureBuild(f,Set.of());
             assertFalse(p.getAvailableAbilities().stream().anyMatch(x->x.id().equals(a.id())),"not forced into the default loadout");
             f.add("build:slot:"+a.id());p.configureBuild(f,Set.of());
@@ -41,21 +41,21 @@ class MasteryArtsTest {
         }
     }
     @Test void teachersNeedLevelAndCoins(){
-        Player p=PlayerClass.MAGE.create("Poor");p.setLevel(5);Set<String> f=new HashSet<>();String id=MasteryArts.taughtFor(PlayerClass.MAGE,false).get(0).id();
-        assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,id,false));
-        p.setLevel(12);p.setCoins(0);assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,id,false));
+        Player p=PlayerClass.MAGE.create("Poor");p.setLevel(5);Set<String> f=new HashSet<>();String id=MasteryArts.taughtFor(PlayerClass.MAGE,"cindergard").get(0).id();
+        assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,id,"cindergard"));
+        p.setLevel(12);p.setCoins(0);assertThrows(IllegalArgumentException.class,()->MasteryArts.learn(p,f,id,"cindergard"));
     }
     @Test void bossesSometimesLeaveAPageUntilEverythingIsKnown(){
         Player p=PlayerClass.ROGUE.create("Pg");p.setLevel(20);Set<String> f=new HashSet<>();int found=0;Random r=new Random(3);
-        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,true,"Boss "+i,r)!=null)found++;
+        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,"ninepeaks","Boss "+i,r)!=null)found++;
         assertEquals(2,found,"two pages exist for a rogue of the Peaks");
         assertTrue(MasteryArts.known(f,"taught_needle")&&MasteryArts.known(f,"taught_shadow"));
-        assertNull(MasteryArts.findPage(PlayerClass.ROGUE.create("Lo"),new HashSet<>(),true,"Boss",new Random(1)),"no pages below the teaching level");
+        assertNull(MasteryArts.findPage(PlayerClass.ROGUE.create("Lo"),new HashSet<>(),"ninepeaks","Boss",new Random(1)),"no pages below the teaching level");
     }
     @Test void rematchesNeverDropPagesSoTheTeacherStillMatters(){
         Player p=PlayerClass.ROGUE.create("Re");p.setLevel(20);Set<String> f=new HashSet<>();Random r=new Random(5);int found=0;
-        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,true,"Mist Wolf",r)!=null)found++;
+        for(int i=0;i<200;i++)if(MasteryArts.findPage(p,f,"ninepeaks","Mist Wolf",r)!=null)found++;
         assertTrue(found<=1,"one boss can leave at most one page, on its first defeat");
-        assertTrue(MasteryArts.taughtFor(PlayerClass.ROGUE,true).stream().anyMatch(a->!MasteryArts.known(f,a.id())),"the teacher still has something to teach");
+        assertTrue(MasteryArts.taughtFor(PlayerClass.ROGUE,"ninepeaks").stream().anyMatch(a->!MasteryArts.known(f,a.id())),"the teacher still has something to teach");
     }
 }

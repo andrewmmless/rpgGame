@@ -10,8 +10,6 @@ final class Watchfires {
     static final int SIDE=5,WELL=12;
     static final char EMPTY='.',MINE='m',THEIRS='t',WALL='#';
     private static final String BOARD="wf:board:",FOE="wf:foe:",WON="wf:won:";
-    static final List<String> CINDER=List.of("Pip the stable hand","Sergeant Bram of the gate","Old Maud the archivist");
-    static final List<String> PEAKS=List.of("Little Ren of the inn","Gatekeeper Shu","Old Master Yun");
     static final int[] PRIZE={30,60,120};
 
     static String fresh(){char[] b=new char[SIDE*SIDE];Arrays.fill(b,EMPTY);b[WELL]=WALL;return new String(b);}
@@ -45,9 +43,9 @@ final class Watchfires {
 
     private static String read(Set<String> flags,String prefix){for(String f:flags)if(f.startsWith(prefix))return f.substring(prefix.length());return null;}
     private static void write(Set<String> flags,String prefix,String value){flags.removeIf(f->f.startsWith(prefix));if(value!=null)flags.add(prefix+value);}
-    private static boolean peaks(Set<String> flags){return Kingdoms.from(flags,"ninepeaks");}
-    private static List<String> names(Set<String> flags){return peaks(flags)?PEAKS:CINDER;}
-
+    private static List<String> names(Set<String> flags){return Kingdoms.words(flags).boardOpponents();}
+    /** The saved mark for a first win; each kingdom's opponents pay once. */
+    private static String won(Set<String> flags,int who){return WON+Kingdoms.words(flags).boardTag()+who;}
     /** "start:N" sits down with opponent N; "place:I" lights a square, and the opponent answers at once. */
     static String command(String value,Set<String> flags,Player player,Random random){
         String[] p=value.split(":",2);if(p.length!=2)throw new IllegalArgumentException("Choose a square or an opponent.");
@@ -65,13 +63,13 @@ final class Watchfires {
         String name=names(flags).get(who),score=fires(board,MINE)+" to "+fires(board,THEIRS);
         if(lead(board,MINE)==0)return "A draw with "+name+", "+score+".";
         if(lead(board,MINE)<0)return name+" wins, "+score+".";
-        if(!flags.add(WON+(peaks(flags)?"p":"c")+who))return "You beat "+name+", "+score+".";
+        if(!flags.add(won(flags,who)))return "You beat "+name+", "+score+".";
         player.addCoins(PRIZE[who]);return "You beat "+name+", "+score+", for the first time: +"+PRIZE[who]+" coins.";
     }
     static Map<String,Object> view(Set<String> flags){
         Map<String,Object> m=new LinkedHashMap<>();String board=read(flags,BOARD),foe=read(flags,FOE);List<String> names=names(flags);
         List<Map<String,Object>> list=new ArrayList<>();
-        for(int i=0;i<3;i++)list.add(Map.of("name",names.get(i),"prize",PRIZE[i],"beaten",flags.contains(WON+(peaks(flags)?"p":"c")+i)));
+        for(int i=0;i<3;i++)list.add(Map.of("name",names.get(i),"prize",PRIZE[i],"beaten",flags.contains(won(flags,i))));
         m.put("opponents",list);
         if(board!=null&&foe!=null){m.put("board",board);m.put("foe",names.get(Integer.parseInt(foe)));m.put("mine",fires(board,MINE));m.put("theirs",fires(board,THEIRS));m.put("over",over(board));}
         return m;

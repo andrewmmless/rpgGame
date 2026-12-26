@@ -62,7 +62,7 @@ public class CoopController {
                         Equipment.Rarity.RARE,itemLevel,5+itemLevel/2,0,WeaponAttribute.WAYBOND);
             }
             // loot follows the path: a third of victories give a charm of the member's own kingdom, so nobody gets another kingdom's relic
-            if(won&&!party.bridgewatch()&&new Random().nextInt(100)<35)reward=Equipment.charm(new Random(),itemLevel,Kingdoms.from(member.original.claimed(),"ninepeaks"));
+            if(won&&!party.bridgewatch()&&new Random().nextInt(100)<35)reward=Equipment.charm(new Random(),itemLevel,Kingdoms.origin(member.original.claimed()).id());
             int used=Math.min(3,member.original.player().potions())-member.potions;
             if(won&&social.infirmary(party)){Player healed=member.player();healed.heal(Math.max(1,healed.getMaxHealth()*15/100));member.store(healed);party.say("The guild infirmary tends "+healed.getName()+" after victory.");}
             game.returnFromCoop(party.homeHealth(member),member.restoredResource(),used,party.xpReward(),party.coinReward(),reward,won);

@@ -48,7 +48,11 @@ public final class GameSession {
     /** Hazard wording; a route may reword its hazard for its kingdom (hazardText in the data file). */
     private String hzText(String key,String fallback){Map<String,String> t=KingdomData.routes().get(route().index()).hazardText();return t!=null&&t.containsKey(key)?t.get(key):fallback;}
     /** New characters choose a homeland; it sets their power system and where they start. */
-    public void chooseHomeland(String id){Kingdoms.chooseHomeland(id,claimed);player.configureBuild(claimed,cleared);}
+    public void chooseHomeland(String id){
+        Kingdoms.chooseHomeland(id,claimed);player.configureBuild(claimed,cleared);
+        KingdomData.Kingdom home=Kingdoms.origin(claimed);
+        if(!home.id().equals(KingdomData.ALL.get(0).id())){log.clear();say("Welcome to "+home.name()+", "+player.getName()+". Your first road leaves from "+home.hub()+".");}
+    }
     private RouteHazard hazard(){return missionActive()?RouteHazard.of(route().index()):null;}
     private Enemy siegeFoe(Enemy base){int xp=Math.max(1,Balance.enemyXp(base.getLevel())/2);Enemy foe=new Enemy(base.getName(),base.getLevel(),Math.max(1,base.getMaxHealth()*45/100),base.getAttackPower(),base.getDefence(),2+base.getLevel()/2,4+base.getLevel(),xp,xp);Weakness.apply(foe);applyDifficulty(foe);return foe;}
     private int missionValue(String key,int fallback){String prefix="mission:"+key+":";return claimed.stream().filter(f->f.startsWith(prefix)).mapToInt(f->Integer.parseInt(f.substring(prefix.length()))).findFirst().orElse(fallback);}
@@ -109,7 +113,7 @@ public final class GameSession {
             case "travel" -> {inTown();say(Kingdoms.travel(value,claimed,cleared));}
             case "origin" -> {inTown();say(Ranks.chooseOrigin(claimed,value));applyEquipment();}
             case "order" -> {inTown();say(Ranks.chooseOrder(player,claimed,value));}
-            case "learn" -> {inTown();say(MasteryArts.learn(player,claimed,value,Kingdoms.from(claimed,"ninepeaks")));applyEquipment();}
+            case "learn" -> {inTown();say(MasteryArts.learn(player,claimed,value,Kingdoms.origin(claimed).id()));applyEquipment();}
             case "rite" -> {inTown();say(value.equals("blessing")?Ranks.bless(player,claimed,false):value.equals("valour")?Ranks.bless(player,claimed,true):Ranks.rite(player,claimed));applyEquipment();}
             case "meditate" -> {inTown();say(Ascension.meditate(player,claimed));}
             case "sect" -> {inTown();say(Cultivation.joinSect(value,player,claimed));}
@@ -357,7 +361,7 @@ public final class GameSession {
         return path.index()==11?" Your campaign is complete.":"";
     }
     /** Victory over anything but a trial, tutorial or rival counts toward Insight. */
-    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);boolean hadBless=Ranks.blessWins(claimed)==1;Ranks.onVictory(claimed,boss);if(hadBless)applyEquipment();{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(boss){String pg=MasteryArts.findPage(player,claimed,Kingdoms.from(claimed,"ninepeaks"),enemy==null?null:enemy.getName(),random);if(pg!=null)say(pg);}if(enemy!=null&&player.getLevel()>=enemy.getLevel()+12&&random.nextInt(100)<25)say("It broke before your strength. Your presence alone had it shaking.");if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
+    private void afterVictory(boolean boss){Ascension.onVictory(claimed,boss);boolean hadBless=Ranks.blessWins(claimed)==1;Ranks.onVictory(claimed,boss);if(hadBless)applyEquipment();{String rk=Ranks.onLevel(player,claimed);if(rk!=null)say(rk);}bondNatal();itemEffects(boss);if(boss){String pg=MasteryArts.findPage(player,claimed,Kingdoms.origin(claimed).id(),enemy==null?null:enemy.getName(),random);if(pg!=null)say(pg);}if(enemy!=null&&player.getLevel()>=enemy.getLevel()+12&&random.nextInt(100)<25)say("It broke before your strength. Your presence alone had it shaking.");if(route()!=null&&towerFloor==0){String m=SectLife.onVictory(route().index(),claimed);if(m!=null)say(m);}}
     private void fight(String value) {
         require(mode==Mode.COMBAT,"There is no active battle.");
         CombatAction action;
@@ -454,7 +458,7 @@ public final class GameSession {
     /** A new fight starts with no leftover real-time state (shield, Flow, ultimate) from the last one. */
     private CombatEngine newFight(){RealTime.clear(claimed);if(Relics.wearing(claimed,Relics.Relic.NAIL))BreakSystem.add(claimed,enemy,Relics.NAIL);return new CombatEngine(player,enemy,random);}
     /** Fights that start in town (the first lesson, the ladder, trials) take place in the homeland's first region: its backdrop and its dodge rule. */
-    private Area homeArea(){return Kingdoms.from(claimed,"ninepeaks")?Area.CLOUDFOOT_VALLEY:Area.WHISPERING_WOODS;}
+    private Area homeArea(){return Kingdoms.origin(claimed).home();}
     private boolean actionFight(){return mode==Mode.COMBAT&&combat!=null&&enemy!=null&&!claimed.contains("style:classic");}
     private void act(String value){
         require(actionFight(),"There is no real-time fight here.");
@@ -714,7 +718,7 @@ public final class GameSession {
     private Equipment item(String id) { return inventory.stream().filter(i->i.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Item not found.")); }
     private void drop(boolean boss) {
         if(!boss && random.nextInt(100)>=55)return;
-        Equipment item=boss&&random.nextInt(100)<15?Equipment.charm(random,Math.min(player.getLevel(),enemy.getLevel()),Kingdoms.from(claimed,"ninepeaks")):towerFloor>0
+        Equipment item=boss&&random.nextInt(100)<15?Equipment.charm(random,Math.min(player.getLevel(),enemy.getLevel()),Kingdoms.origin(claimed).id()):towerFloor>0
             ? Equipment.drop(random,Math.min(player.getLevel(),enemy.getLevel()),boss,player.getPlayerClass())
             : route()!=null?routeDrop(boss,route()):Equipment.regionalDrop(random,player.getLevel(),boss,player.getPlayerClass(),area);
         HeroStats.add(claimed,"loot",1);if(item.rarity()==Equipment.Rarity.LEGENDARY)HeroStats.add(claimed,"legendary",1);
@@ -742,7 +746,7 @@ public final class GameSession {
     private void bondNatal(){
         if(player.getLevel()<10||claimed.contains("natal:bonded"))return;
         claimed.add("natal:bonded");
-        inventory.add(Equipment.natal(player.getPlayerClass(),Kingdoms.from(claimed,"ninepeaks"),player.getLevel()));
+        inventory.add(Equipment.natal(player.getPlayerClass(),Kingdoms.origin(claimed).id(),player.getLevel()));
         say("Your weapon bonds to you. It will grow as you do. Equip your natal weapon from your pack.");
     }
     private void applyEquipment() {
@@ -825,7 +829,7 @@ public final class GameSession {
         view.put("regions",Campaign.REGIONS.stream().map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"flowCost",Moves.flowCost(a,claimed),"stars",Moves.stars(claimed,a.id()),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown())).toList());
-        {boolean pk=Kingdoms.from(claimed,"ninepeaks");view.put("teachings",MasteryArts.taughtFor(player.getPlayerClass(),pk).stream().map(a->Map.<String,Object>of("id",a.id(),"name",a.name(),"known",MasteryArts.known(claimed,a.id()),"price",MasteryArts.price(player.getLevel()),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"cost",a.cost())).toList());view.put("teachLevel",MasteryArts.TEACH_LEVEL);}
+        {view.put("teachings",MasteryArts.taughtFor(player.getPlayerClass(),Kingdoms.origin(claimed).id()).stream().map(a->Map.<String,Object>of("id",a.id(),"name",a.name(),"known",MasteryArts.known(claimed,a.id()),"price",MasteryArts.price(player.getLevel()),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"cost",a.cost())).toList());view.put("teachLevel",MasteryArts.TEACH_LEVEL);}
         view.put("artTier",Kingdoms.from(claimed,"ninepeaks")?ArtTiers.tier(claimed,player.getPlayerClass()):0);
         if(actionFight())view.put("action",RealTime.view(claimed,enemy,combat.getRound(),player.getAvailableAbilities(),clock.getAsLong(),area));
         view.put("nextEnemy",nextFoe());

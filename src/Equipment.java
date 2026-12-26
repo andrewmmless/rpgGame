@@ -16,10 +16,10 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
     /** The natal weapon: bonded at level 10, its power is worked out from your level, so it never falls behind. */
     public boolean natal(){return slot==Slot.WEAPON&&id.equals("natal");}
     public static int natalPower(int playerLevel){return 6+playerLevel/2;}
-    public static Equipment natal(PlayerClass type,boolean peaks,int level){
+    public static Equipment natal(PlayerClass type,String kingdom,int level){
         String base=weaponName(type,Rarity.COMMON);
         String word=base.contains("Staff")?"Staff":base.contains("Mace")?"Sceptre":base.contains("Daggers")?"Daggers":"Blade";
-        return new Equipment("natal",(peaks?"Spirit-bound ":"Oath-bound ")+word,Slot.WEAPON,Rarity.EPIC,level,natalPower(level),0,WeaponAttribute.NONE);
+        return new Equipment("natal",KingdomData.kingdom(kingdom).words().natal()+" "+word,Slot.WEAPON,Rarity.EPIC,level,natalPower(level),0,WeaponAttribute.NONE);
     }
     public boolean crownArmour(){return slot==Slot.ARMOUR&&rarity==Rarity.LEGENDARY&&name.equals("Crownfire plate");}
     public String effectDescription(){
@@ -34,10 +34,9 @@ public record Equipment(String id, String name, Slot slot, Rarity rarity, int le
             default -> "A charm.";};
         return crownArmour()?"Ember bulwark: while guarded, take 15% less incoming non-true damage and recover 2 resource per hit. Unguarded, take 10% more non-true damage.":attribute.description();}
     /** A charm adds half its power to attack and half to defence. Found on bosses; one slot, a few named pieces per kingdom. */
-    public static final String[] PEAKS_CHARMS={"Jade talisman","Sword-spirit pendant","Cloudglass bead"},CIND_CHARMS={"Holy symbol","Prayer beads","Saint's relic"};
-    public static Equipment charm(Random random,int level,boolean peaks){
-        String[] names=peaks?PEAKS_CHARMS:CIND_CHARMS;
-        return new Equipment(UUID.randomUUID().toString(),names[random.nextInt(names.length)],Slot.CHARM,level>=31?Rarity.EPIC:Rarity.RARE,level,4+level/2,0,WeaponAttribute.NONE);
+    public static Equipment charm(Random random,int level,String kingdom){
+        List<String> names=KingdomData.kingdom(kingdom).words().charms();
+        return new Equipment(UUID.randomUUID().toString(),names.get(random.nextInt(names.size())),Slot.CHARM,level>=31?Rarity.EPIC:Rarity.RARE,level,4+level/2,0,WeaponAttribute.NONE);
     }
     public int value() { return 2 + level + rarity.ordinal() * 4 + upgrades * 2; }
     public int upgradeCost() { return 15 + level * 3 + upgrades * 15; }

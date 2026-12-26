@@ -675,5 +675,123 @@
   ],
   "joinsRoute": null,
   "ascension": null,
-  "hub": "the Crown District"
+  "hub": "the Crown District",
+  "words": {
+    "follower": "squire",
+    "followers": [
+      "Wil",
+      "Odo",
+      "Tamsin"
+    ],
+    "natal": "Oath-bound",
+    "charms": [
+      "Holy symbol",
+      "Prayer beads",
+      "Saint's relic"
+    ],
+    "pageText": "a drill-yard text",
+    "boardTag": "c",
+    "boardOpponents": [
+      "Pip the stable hand",
+      "Sergeant Bram of the gate",
+      "Old Maud the archivist"
+    ],
+    "master": "Sir Halden, drill master of Cindergard",
+    "dishes": {
+      "HEARTY": "Hearth stew",
+      "KEEN": "Ember-grilled trout",
+      "CALM": "Wildleaf tea",
+      "PILGRIM": "Traveller's pie",
+      "DEEP": "Silverfin soup"
+    },
+    "townsfolk": {
+      "INN": {
+        "name": "Mara",
+        "role": "innkeeper",
+        "lines": [
+          "Mara wipes her hands. ‘You cook like someone who has eaten alone too often. Sit. Eat with us next time.’",
+          "‘I keep a bowl warm on the back of the stove now. Don’t tell the others it’s yours.’",
+          "Mara presses a worn ladle into your hands. ‘My mother’s. It has fed more heroes than you’d believe. Now it’s yours.’"
+        ],
+        "tales": [
+          "‘My boy marched with the gate company. I still set his place some nights. Daft, isn’t it?’",
+          "‘I took his bowl down. Not to forget him. So somebody hungry could use it. That was you, you know.’"
+        ]
+      },
+      "SHOP": {
+        "name": "Iven",
+        "role": "blacksmith",
+        "lines": [
+          "Iven grunts and eats standing at the anvil. ‘Hm. Not bad. Not bad at all.’",
+          "‘Bring the blade by when it’s dull. I’ll not charge a friend for an edge.’",
+          "Iven hands you a small iron charm still warm from the forge. ‘First thing I ever made. Kept it thirty years. Keep it thirty more.’"
+        ],
+        "tales": [
+          "‘See this burn? First blade I ever made for a soldier. It broke. He didn’t come to complain.’",
+          "‘I test every edge twice now. You’re the first I’ve told why. Don’t make me regret it.’"
+        ]
+      },
+      "FRIEND": {
+        "name": "Nell",
+        "role": "herbalist",
+        "lines": [
+          "Nell sniffs the cup and smiles. ‘Wildleaf, steeped too long. I’ll show you the proper way.’",
+          "‘The road wears on you. I can see it. Take these at cost, and come back whole.’",
+          "Nell gives you a pressed flower in a fold of paper. ‘From the first garden I ever kept. For luck, and for coming home.’"
+        ],
+        "tales": [
+          "‘My teacher could name any leaf by smell. Near the end she couldn’t name me.’",
+          "‘I’ve been writing it all down, every leaf. If I forget one day, someone can read it back to me.’"
+        ]
+      }
+    },
+    "villages": [
+      {
+        "id": "hearthglen",
+        "name": "Emberwick",
+        "works": [
+          "Mend the well",
+          "Raise the storehouse",
+          "Rebuild the watch roof"
+        ]
+      },
+      {
+        "id": "stonefang",
+        "name": "Stonefang Camp",
+        "works": [
+          "Shore up the shaft house",
+          "Build the miners' hall",
+          "Hang the warning bell"
+        ]
+      },
+      {
+        "id": "lanternfall",
+        "name": "Lanternfall",
+        "works": [
+          "Relight the street lamps",
+          "Repair the bridge",
+          "Restore the chapel"
+        ]
+      },
+      {
+        "id": "ashwatch",
+        "name": "Ashwatch",
+        "works": [
+          "Clear the cistern",
+          "Rebuild the palisade",
+          "Raise the signal tower"
+        ]
+      },
+      {
+        "id": "saltreach",
+        "name": "Saltreach",
+        "works": [
+          "Patch the jetty",
+          "Roof the drying sheds",
+          "Build the harbour light"
+        ]
+      }
+    ],
+    "moveNames": {}
+  }
 }

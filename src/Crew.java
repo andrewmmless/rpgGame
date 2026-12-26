@@ -17,11 +17,8 @@ final class Crew {
     static int count(Set<String> flags){return (int)Arrays.stream(Gathering.values()).filter(g->has(flags,g)).count();}
     static int price(Set<String> flags){return COST[Math.min(2,count(flags))];}
 
-    static String name(Set<String> flags,Gathering g){
-        String[] names=Kingdoms.from(flags,"ninepeaks")?new String[]{"Junior Brother Han","Junior Sister Mei","Little Bo"}:new String[]{"Wil","Odo","Tamsin"};
-        return names[g.ordinal()];
-    }
-    static String word(Set<String> flags){return Kingdoms.from(flags,"ninepeaks")?"disciple":"squire";}
+    static String name(Set<String> flags,Gathering g){return Kingdoms.words(flags).followers().get(g.ordinal());}
+    static String word(Set<String> flags){return Kingdoms.words(flags).follower();}
 
     static String recruit(String craft,Player p,Set<String> flags){
         Gathering g;try{g=Gathering.valueOf(craft);}catch(Exception e){throw new IllegalArgumentException("Choose a craft.");}
