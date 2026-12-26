@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Race times measured, and the flaky browser checks explained
+- **By:** Claude Code
+- Measured the shortest walkable way round all six races from both homelands: a clean gallop beats gold by 18 to 29%, and
+  running on foot takes silver or bronze. No change needed. Nobody has ridden one by hand yet.
+- Browser checks right after a server start sometimes had no hero. The helper signed up while the page was still opening its
+  session; it now waits (`docs/BROWSER_CHECKS.md`). The game itself signs up fine on a fresh start. No game code changed.
+
 ## 2026-12-26 · A stall at home
 - **By:** Claude Code
 - Spare gear can go on a stall in your home (one to three places, by house size). It sells for one and a half times the shop's
