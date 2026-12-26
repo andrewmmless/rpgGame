@@ -3,7 +3,8 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-Nothing right now. Andrew closed a chat on 2026-12-26 to start a new one; non-stop mode stays off unless said again there.
+Nothing right now. Andrew closed a chat on 2026-12-26 to start a new one and wants continuous work there; non-stop mode
+starts once their first message in that chat asks for it.
 
 - **"Build and plan for game development"** (Andrew, 2026-12-26). Order: (1) make the code ready for a third kingdom (tasks
   41, 42 of `docs/NEW_AREAS.md`); (2) the Wilds with stand-in art, hidden from players until it looks right (43 to 48;
