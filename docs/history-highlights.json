@@ -10,6 +10,14 @@
   ],
   "highlights": [
     {
+      "title": "No more freeze on the way back to the map",
+      "commit": "HEAD",
+      "tags": [
+        "fix"
+      ],
+      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed."
+    },
+    {
       "title": "Towns in full colour",
       "commit": "c32f012",
       "tags": [

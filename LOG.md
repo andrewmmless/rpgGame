@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Fixed live: the game froze on returning to the map
+- **By:** Claude Code
+- A hero past the first rank or realm froze the whole game on coming back to the map, until a reload: the glow, horse and
+  bonded weapon were reused after the last visit destroyed them. Reproduced on the live code (0 frames), gone after the fix.
+- A fourth deploy that day, allowed as a broken-game fix.
+
 ## 2026-12-26 · Equipment and guild room on phones
 - **By:** Claude Code
 - Neither screen was in the phone layout: tiny painted page, no real buttons. Both use it now; on a phone Equipment lists
