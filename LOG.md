@@ -18,11 +18,12 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
   `tests/play_regression_test.cjs` passes again (stale stubs).
 - **Checked:** emulated phone screens; client tests. The Great Hunt itself only by the server test.
 
-## 2026-12-26 · Fixed: the game froze on returning to the map
+## 2026-12-26 · Fixed live: the game froze on returning to the map
 - **By:** Claude Code
 - A hero past the first rank or realm froze the whole game on coming back to the map, until a reload: the glow, horse and
   bonded weapon were reused after the last visit destroyed them. Reproduced on the live code (0 frames), gone after the fix.
 - `tests/play_regression_test.cjs` now fails if a picture made on demand is not reset.
+- A fourth deploy that day, allowed as a broken-game fix.
 
 ## 2026-12-26 · The Wilds: companion orders; fewer buttons in a fight
 - **By:** Claude Code

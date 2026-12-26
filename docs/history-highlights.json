@@ -11,6 +11,14 @@
   "highlights": [
     {"title": "A bigger continent", "commit": "9534051", "tags": ["world"], "text": "The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to."},
     {
+      "title": "No more freeze on the way back to the map",
+      "commit": "126c17f",
+      "tags": [
+        "fix"
+      ],
+      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed."
+    },
+    {
       "title": "Towns in full colour",
       "commit": "c32f012",
       "tags": [

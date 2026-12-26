@@ -10,17 +10,25 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 564,
+    "commits": 574,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14570,
-    "testLines": 3932,
+    "linesOfCode": 14886,
+    "testLines": 4075,
     "regions": 4,
     "routes": 12,
     "classes": 4
   },
   "highlights": [
+    {
+      "title": "No more freeze on the way back to the map",
+      "commit": "126c17f",
+      "tags": [
+        "fix"
+      ],
+      "text": "Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed."
+    },
     {
       "title": "Chapter I: The Eastern Road is complete",
       "commit": "",
@@ -4197,6 +4205,56 @@
       "hash": "0571a3d",
       "date": "2026-12-26",
       "subject": "History: hash"
+    },
+    {
+      "hash": "b9d6d61",
+      "date": "2026-12-26",
+      "subject": "History: rebuild"
+    },
+    {
+      "hash": "cf74230",
+      "date": "2026-12-26",
+      "subject": "Keep the hidden kingdom's roads and regions out of everyone else's game"
+    },
+    {
+      "hash": "4eebc87",
+      "date": "2026-12-26",
+      "subject": "Add the Wilds' first screens with stand-in art: Elderlodge, Mossfall Wood and the companion, hidden behind ?wilds"
+    },
+    {
+      "hash": "b6e672d",
+      "date": "2026-12-26",
+      "subject": "The Wilds' inn and lodge house, and each homeland's own words for its power ladder"
+    },
+    {
+      "hash": "6e63109",
+      "date": "2026-12-26",
+      "subject": "Show the companion on Wilds roads and fix the client regression test's stubs"
+    },
+    {
+      "hash": "14ea223",
+      "date": "2026-12-26",
+      "subject": "Add the Wilds' plains, taiga and Heartwood with their three great beasts"
+    },
+    {
+      "hash": "d86317b",
+      "date": "2026-12-26",
+      "subject": "Hand off: queue what is left on the Wilds [skip render]"
+    },
+    {
+      "hash": "5268548",
+      "date": "2026-12-26",
+      "subject": "Add tracking and calming to the Wilds, fix what the bug check found, and make the tests fast"
+    },
+    {
+      "hash": "aae0b7e",
+      "date": "2026-12-26",
+      "subject": "Fix the freeze on returning to the map; companion orders and a shorter fight bar"
+    },
+    {
+      "hash": "22f567c",
+      "date": "2026-12-26",
+      "subject": "Companions and Wilds class mechanics work in co-op"
     }
   ]
 }

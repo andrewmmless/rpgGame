@@ -6,18 +6,19 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 564
+- commits: 574
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
-- linesOfCode: 14570
-- testLines: 3932
+- linesOfCode: 14886
+- testLines: 4075
 - regions: 4
 - routes: 12
 - classes: 4
 
 ## Highlights
 
+- ****: No more freeze on the way back to the map. Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.
 - ****: Chapter I: The Eastern Road is complete. The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin.
 - **2026-09-14**: Console game becomes a web RPG. Started as a Java console warrior game with shop and combat; became a Spring Boot service with accounts, saves and a combat engine.
 - **2026-09-15**: Classes, story, crafting, gathering, guilds. Four classes with abilities and builds, a 12-route campaign across four regions with bosses, crafting, gathering, rivals, NPC quests and private guild halls.
@@ -175,6 +176,16 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `22f567c` 2026-12-26 Companions and Wilds class mechanics work in co-op
+- `aae0b7e` 2026-12-26 Fix the freeze on returning to the map; companion orders and a shorter fight bar
+- `5268548` 2026-12-26 Add tracking and calming to the Wilds, fix what the bug check found, and make the tests fast
+- `d86317b` 2026-12-26 Hand off: queue what is left on the Wilds [skip render]
+- `14ea223` 2026-12-26 Add the Wilds' plains, taiga and Heartwood with their three great beasts
+- `6e63109` 2026-12-26 Show the companion on Wilds roads and fix the client regression test's stubs
+- `b6e672d` 2026-12-26 The Wilds' inn and lodge house, and each homeland's own words for its power ladder
+- `4eebc87` 2026-12-26 Add the Wilds' first screens with stand-in art: Elderlodge, Mossfall Wood and the companion, hidden behind ?wilds
+- `cf74230` 2026-12-26 Keep the hidden kingdom's roads and regions out of everyone else's game
+- `b9d6d61` 2026-12-26 History: rebuild
 - `0571a3d` 2026-12-26 History: hash
 - `9534051` 2026-12-26 Spread the world over a continent about 2.4 times bigger
 - `7f66d60` 2026-12-26 Add the Wilds' server side: Mossfall Wood, companion and class mechanics, hidden from players
