@@ -19,6 +19,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   Third push 2026-12-26: ability training, material selling, catch-up and waystation buttons brought back to the game screen,
   bigger bags, the Watchfires board game, townsfolk stories, a dog or cat (stand-in art), six hidden places with puzzles, and
   a much faster server start. Checked by tests and an emulated phone, not by hand on a real phone.
+  Fourth push 2026-12-26, over the limit because phones were broken (menu taps also pressed hidden buttons): that fix,
+  no stretched picture, tablet sign-in, minimap; plus squires and disciples, Academy and Party Board, Pastimes menu,
+  class strike rhythms, co-op ultimate wind-up, "Details" on phone menus. **Please try it on your real phone.**
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
