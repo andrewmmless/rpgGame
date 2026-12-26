@@ -215,7 +215,7 @@ class MapScene extends Phaser.Scene{
     this.cameras.main.setBackgroundColor('#14100e');this.cameras.main.setSize(CW,H);this.cameras.main.setBounds(0,0,WW,WH);this.cameras.main.startFollow(this.hero,true,.1,.1);this.cameras.main.setRoundPixels(true);
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
-    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}if(this.nearNode.kind==='ferry'){this.ferryMenu(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
+    setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}if(this.nearNode.kind==='wayside'){workWayside(this,this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}if(this.nearNode.kind==='ferry'){this.ferryMenu(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
     this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.kind==='door'?homeDoorLabel(this.nearNode):this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
@@ -357,6 +357,7 @@ class MapScene extends Phaser.Scene{
       o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:2,to:2.7},alpha:.6,yoyo:true,repeat:-1,duration:1100});
       if(found.has(o.id))this.markFound(o);
       this.pois.push(o);}
+    placeWayside(this,roads,S,(x,y)=>inEstate(x,y)||inSite(x,y));
     // hidden caves: they only show once the route above them is cleared
     const CAVE_SPOTS=[[470,128],[600,138],[660,158],[722,92]];
     (game.caves||[]).forEach(cv=>{
@@ -636,11 +637,12 @@ class MapScene extends Phaser.Scene{
     }
     let best=null,bd=80;for(const n of this.wn){const dist=Math.hypot(this.hero.x-n.x,this.hero.y-(n.y+30));if(dist<bd){bd=dist;best=n;}}
     for(const o of this.pois){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<70&&dist<bd){bd=dist;best=o;}}
+    for(const o of (this.wayside||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-o.y-30);if(dist<62&&dist<bd){bd=dist;best=o;}}
     for(const o of (this.doors||[])){const dist=Math.hypot(this.hero.x-o.x,this.hero.y-(o.y+30));if(dist<58&&dist<bd){bd=dist;best=o;}}
     if(this.evt){const d=Math.hypot(this.hero.x-this.evt.x,this.hero.y-this.evt.y-30);if(d<85&&d<bd){bd=d;best=this.evt;}}
     if(this.nearGhost&&game.mode==='TOWN'&&this.nearGhost.d<bd){const g=this.nearGhost;bd=g.d;best={id:'pl'+g.id,kind:'player',x:g.x,y:g.y,gid:g.id,gname:g.name,label:'Invite '+g.name+' to a dungeon'};}
     if(!this.evt&&!this.open&&time>this.nextEvt)this.spawnEvent(time);
-    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='player'&&!NO_FAST_TRAVEL.has(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
+    if(best&&best.kind!=='poi'&&best.kind!=='event'&&best.kind!=='wayside'&&best.kind!=='player'&&!NO_FAST_TRAVEL.has(best.kind)&&!this.visited.has(best.id)){this.visited.add(best.id);this.saveExplore();flash('Fast travel unlocked: '+best.label);FX.sfx('level');}
     for(const c of this.camps)if(!this.visited.has(c.id)&&Math.hypot(this.hero.x-c.x,this.hero.y-c.y)<220){this.visited.add(c.id);this.saveExplore();flash('Fast travel unlocked: '+c.label);FX.sfx('level');}
     this.drawWaypoint(time);
     // Sticky target: keep what the player is already looking at while it is still near (wider leave distance), so prompts never flicker or swap just before Enter.

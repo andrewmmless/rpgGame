@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Wayside spots (bigger continent, step 3)
+- **By:** Claude Code
+- Ninety fishing banks, herb patches and ore outcrops lie along the roads, the same places every visit. Walk up and work one
+  with the usual timed play; it rests until you next open the map. Same server rules and costs as the gathering menu.
+- **Checked:** all ninety reachable from both homelands, one worked on screen, no console errors.
+
 ## 2026-12-26 · A home of your own
 - **By:** Claude Code
 - Any empty house you can walk into is for sale (500 coins, 100 to move, two extensions). Inside: carry furniture and put it

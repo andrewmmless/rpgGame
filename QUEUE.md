@@ -16,8 +16,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
 - **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). Same chat. The plan in `docs/COMBAT.md` is
   built. Left: with three or more manuals only the newest one or two show in a fight; let the loadout choose them.
-- **A bigger continent** (Andrew, 2026-12-26). Ground is bigger. Left: steps 3 and 4 in `docs/KINGDOM_MAP.md`, "A bigger
-  continent" (fill the new room; travel).
+- **A bigger continent** (Andrew, 2026-12-26). Ground, wayside spots and quick travel (map and waystones) are in. Left: a few
+  more small sights in the emptiest stretches, best done with the new art.
 - **Part 12 art, the rest** (started by Codex): terrain is in the game and on `main`, not on a phone or deployed. F4
   backdrops and the remaining sections need ChatGPT. Keep scenes calm, light martial-arts flavour, fewer pagodas,
   lanterns, red and gold.
