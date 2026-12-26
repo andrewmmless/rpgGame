@@ -84,3 +84,13 @@ test('stepping out of marked ground counts from its edge, sideways or up and dow
   assert.equal(at(300,200),false);assert.equal(at(380,200),false);assert.equal(at(400,200),true);assert.equal(at(300,250),true);
   l.mark=null;assert.equal(at(900,200),false,'nothing marked, nothing to leave');
 });
+test('only an empty house is for sale, and never the one you own',()=>{
+  const run=(home,d)=>client(['home'],{game:{home}})('homeForSale('+JSON.stringify(d)+')');
+  const house={id:'door:x:1',name:'A cottage',svc:null};
+  assert.equal(run({size:0},house),true);assert.equal(run({size:0},{...house,svc:'vinn'}),false);assert.equal(run({size:0},{...house,name:'The bakery'}),false);
+  assert.equal(run({size:1,door:'door:x:1'},house),false);assert.equal(run({size:1,door:'door:x:2'},house),true);
+});
+test('furniture blocks the way in but never traps the hero',()=>{
+  const h=client(['home'])('Object.create(HomeRoom.prototype)');h.props=[{px:300,py:324}];
+  assert.equal(h.blocked(300,300,340,300),true);assert.equal(h.blocked(310,300,305,300),false,'walking away is free');assert.equal(h.blocked(400,300,390,300),false);
+});

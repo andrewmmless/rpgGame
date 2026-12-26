@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · A home of your own
+- **By:** Claude Code
+- Any empty house you can walk into is for sale (500 coins, 100 to move, two extensions). Inside: carry furniture and put it
+  down where you stand, a trophy for each region's boss you beat, a chest for spare gear, and a garden that grows with
+  fights won, not time. Menu, Pastimes, "Go home" opens it from the map. Comfort only; it never touches a fight.
+- Uses art already in the repo. Everything is stored in the hero's existing flags: no database change, and gear in the chest
+  stays in the save.
+- **Checked:** `HomesTest`, full tests, bought and furnished on screen on desktop and an emulated phone, both homelands.
+  Not yet: friends visiting, outfits, an attic of saved layouts.
+
 ## 2026-12-26 · Combat: each region leans on its own foes and tells
 - **By:** Claude Code
 - Every ordinary foe now has a family. From level 6, armoured foes gather and then land one big blow, casters wind up

@@ -33,7 +33,7 @@ const CAPITAL_DOOR_NAME={'bldg-cind-royal-stable':'the royal stable','bldg-cind-
 const doorLabel=(art,cap)=>(cap&&CAPITAL_DOOR_NAME[art])||DOOR_NAME[art]||'a house';
 class InteriorScene extends Phaser.Scene{
   constructor(){super('interior');}
-  preload(){kload(this);const d=this.registry.get('door')||{};if(d.int)artNeed(this,[d.int]);}
+  preload(){kload(this);const d=this.registry.get('door')||{};if(d.int)artNeed(this,[d.int]);if(homeIs(d))artNeed(this,homeArt());}
   create(){
     // borrow the village panel code so a building can run its own inn / shop / elder menu
     for(const m of ['act','showPanel','peaksPanel','openPack','leaveVillage'])if(!this[m]&&(VillageScene.prototype[m]||TownScene.prototype[m]))this[m]=VillageScene.prototype[m]||TownScene.prototype[m];
@@ -43,7 +43,7 @@ class InteriorScene extends Phaser.Scene{
     if(!bg){this.add.rectangle(W/2,H/2,W,H,0x2a2018).setDepth(-6);this.add.rectangle(W/2,H*.8,W-140,H*.4,0x5a4330).setDepth(-5);}
     this.add.rectangle(W/2,H-4,120,8,0xffe08a,.5).setDepth(1); // the doorway
     this.add.text(W/2,H-20,'▼ Leave',{fontFamily:UFONT,fontSize:'13px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:3}).setOrigin(.5).setDepth(1);
-    this.add.text(12,104,(d.town?d.town+' · ':'')+(d.name||'Inside'),{fontFamily:UFONT,fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setDepth(60);
+    this.add.text(12,126,(d.town?d.town+' · ':'')+(homeIs(d)?'Your home':d.name||'Inside'),{fontFamily:UFONT,fontSize:'16px',color:'#ffe08a',stroke:'#000',strokeThickness:4}).setDepth(60);
     this.hshadow=this.add.ellipse(W/2,H-38+24,36,12,0x000000,.38).setDepth(9);
     this.hero=heroImg(this,W/2,H-60,60).setDepth(10);
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
@@ -53,16 +53,18 @@ class InteriorScene extends Phaser.Scene{
     this.counters=[];
     if(this.svc)this.counters.push({svc:this.svc,x:W/2,y:this.floor.y0+16,who:d.cap?CAPITAL_WHO[this.svc]:this.V[SERVICE_KEY[this.svc]].who});
     if(d.cap&&this.svc==='barracks'){this.counters[0].x=W*.58;this.counters.push({svc:'board',x:W*.3,y:this.floor.y0+16,who:'The noticeboard'});}
+    this.home=homeIs(d)||homeForSale(d)?new HomeRoom(this):null;
     this.counters.forEach(c=>{
       c.glow=this.add.ellipse(c.x,c.y+8,90,22,0xffe08a,.35).setDepth(2);this.tweens.add({targets:c.glow,alpha:.12,yoyo:true,repeat:-1,duration:700});
       this.add.text(c.x,c.y-34,'✦ '+c.who,{fontFamily:UFONT,fontSize:'14px',fontStyle:'bold',color:'#ffe9b0',stroke:'#000',strokeThickness:4}).setOrigin(.5).setDepth(3);});
-    setupInteract(this,()=>{const c=this.nearCounter();if(c){this.openNow();this.near=c.svc;this.showPanel(c.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
-    this.refreshHint=()=>this.registry.set('hint',this.nearCounter()?'Talk to '+this.nearCounter().who:this.nearDoor()?'Leave':'');
+    setupInteract(this,()=>{const c=this.nearCounter();if(this.home?.carry){this.home.use();return;}if(c?.svc.startsWith('home-')){this.openNow();this.near=c.svc;this.home.panel(c.svc);}else if(this.home?.near()&&!this.atDoor()){this.home.use();}else if(c){this.openNow();this.near=c.svc;this.showPanel(c.svc);}else if(this.nearDoor())this.leave();},()=>this.leave());
+    this.refreshHint=()=>this.registry.set('hint',this.home?.carry?this.home.hint():this.nearCounter()?this.nearCounter().verb||'Talk to '+this.nearCounter().who:this.home?.hint()&&!this.atDoor()?this.home.hint():this.nearDoor()?'Leave':'');
     cam.fadeIn(250,0,0,0);
     this.registry.set('noNav',true);
     this.events.once('shutdown',()=>this.registry.set('noNav',false));
   }
   nearCounter(){return (this.counters||[]).find(c=>Math.hypot(this.hero.x-c.x,this.hero.y-c.y-24)<95)||null;}
+  atDoor(){return this.nearDoor()&&Math.abs(this.hero.x-W/2)<34;} // right in the doorway, leaving wins over furniture
   nearDoor(){return this.hero.y>H-70&&Math.abs(this.hero.x-W/2)<90;}
   leave(){
     if(this.leaving)return;this.leaving=true;
@@ -74,9 +76,11 @@ class InteriorScene extends Phaser.Scene{
     if(this.leaving||!this.hero||this.open)return;
     const k=this.keys,dx=(k.RIGHT.isDown||k.D.isDown)-(k.LEFT.isDown||k.A.isDown),dy=(k.DOWN.isDown||k.S.isDown)-(k.UP.isDown||k.W.isDown);
     if(dx||dy){const n=Math.hypot(dx,dy),v=190*dt/1000,f=this.floor;
-      this.hero.x=Phaser.Math.Clamp(this.hero.x+dx/n*v,f.x0,f.x1);this.hero.y=Phaser.Math.Clamp(this.hero.y+dy/n*v,f.y0,f.y1);
+      const ox=this.hero.x,oy=this.hero.y,nx=Phaser.Math.Clamp(ox+dx/n*v,f.x0,f.x1),ny=Phaser.Math.Clamp(oy+dy/n*v,f.y0,f.y1),H0=this.home;
+      if(!H0?.blocked(nx,ny,ox,oy)){this.hero.x=nx;this.hero.y=ny;}else if(!H0.blocked(nx,oy,ox,oy))this.hero.x=nx;else if(!H0.blocked(ox,ny,ox,oy))this.hero.y=ny; // slide along furniture
       if(dx)this.hero.setFlipX(dx<0);}
     this.hshadow.setPosition(this.hero.x,this.hero.y+22);
-    const nc=this.nearCounter(),near=(nc?nc.svc:'')+(this.nearDoor()?'|door':'');if(near!==this._near){this._near=near;this.refreshHint();}
+    if(this.home?.mine){this.home.step();const dp=5+(this.hero.y+24)/1000;this.hero.setDepth(dp);this.hshadow.setDepth(4.9);}
+    const nc=this.nearCounter(),near=(this.home?.near()?.n??'')+(nc?nc.svc:'')+(this.nearDoor()?this.atDoor()?'|in':'|door':'');if(near!==this._near){this._near=near;this.refreshHint();}
   }
 }

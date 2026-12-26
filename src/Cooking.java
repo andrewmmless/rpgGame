@@ -46,6 +46,7 @@ public enum Cooking {
         putDishes(flags,c,dishes(flags,c)+1);
         return "You cook "+c.name(flags)+" "+how+".";
     }
+    static void give(Set<String> flags,Cooking c){putDishes(flags,c,dishes(flags,c)+1);}
     static void take(Set<String> flags,Cooking c){putDishes(flags,c,dishes(flags,c)-1);}
     /** Eat a dish in town: it becomes your meal for the next outing, replacing any meal not yet started. */
     static String eat(String id,Set<String> flags){

@@ -216,7 +216,7 @@ class MapScene extends Phaser.Scene{
     this.explore(WW,WH,S,mainRoad,sites,inSite,inEstate);
     this.near=cap.id;
     setupInteract(this,()=>{if(!this.nearNode)return;if(this.nearNode.kind==='door'){this.enterDoor(this.nearNode);return;}this.openNow();if(this.nearNode.kind==='folk'){TownScene.prototype.talk.call(this,this.nearNode);return;}if(this.nearNode.kind==='stone'){this.mapStone(this.nearNode);return;}if(this.nearNode.kind==='road'){this.peaksRoads(this.nearNode);return;}if(this.nearNode.kind==='vfolk'){this.vfolkTalk(this.nearNode);return;}if(this.nearNode.kind==='cave'){this.caveMenu(this.nearNode.cave);return;}if(this.nearNode.kind==='ferry'){this.ferryMenu(this.nearNode);return;}this.showPanel(this.nearNode);},()=>hub(this));
-    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
+    this.nearNode=cap;this.refreshHint=()=>this.registry.set('hint',this.nearNode?this.nearNode.kind==='door'?homeDoorLabel(this.nearNode):this.nearNode.label:'');this.refreshHint();installPresence(this,'map');this.firstRun();
   }
   explore(WW,WH,S,road,sites,inSite,inEstate){
     const key=n=>'wf-'+n+'-'+(game.player.name||'x'),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))||d;}catch(e){return d;}};
@@ -752,7 +752,7 @@ class MapScene extends Phaser.Scene{
   }
   enterDoor(n){
     if(game.mode!=='TOWN'){flash('Finish your expedition first.');return;}
-    FX.sfx('click');this.registry.set('door',{int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,vid:n.vid,svc:n.svc,cap:n.cap,from:{k:'map',x:this.hero.x,y:this.hero.y}});
+    FX.sfx('click');this.registry.set('door',{id:n.id,int:n.int,name:n.name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()),town:n.town,vid:n.vid,svc:n.svc,cap:n.cap,from:{k:'map',x:this.hero.x,y:this.hero.y}});
     this.cameras.main.fadeOut(180,0,0,0);this.time.delayedCall(190,()=>this.scene.start('interior'));
   }
   showPanel(n){

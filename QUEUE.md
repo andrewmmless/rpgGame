@@ -58,7 +58,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   and weapons that get confusing maybe even do add certain weapons that do better against certain things etc"
 
 - "Just like make it a full in depth game not just a fighting sim etc"
-- "Queue buying property like houses and stuff and animal crossing feel to decorate low priority maybe also a storage for
+- (Home, decorating, chest and garden built 2026-12-26; left: friends visiting, dyes and outfits, letters, a market stall.)
+  "Queue buying property like houses and stuff and animal crossing feel to decorate low priority maybe also a storage for
   your items and add like things since it's not realistic to carry everything on you always etc. upgraded bags etc you know
   all small stuff like that think of more things" (low priority)
 - "Also make sure names of towns etc isn't corn ball names important should feel realistic but not too hard to understand"

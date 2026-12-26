@@ -42,7 +42,7 @@ public final class PostGame {
         Area area=bounty?bounty(parts[1]).area():rematchArea(Integer.parseInt(parts[1]));
         int coins=bounty?(first?300:80):(first?600:150);p.addCoins(coins);
         if(first||!bounty){Equipment item=Equipment.regionalDrop(random,level,true,p.getPlayerClass(),area);
-            if(inventory.size()<Bags.size(flags)){inventory.add(item);out.add("Reward: "+item.name()+" ("+item.rarity().name().toLowerCase(Locale.ROOT)+").");}else{p.addCoins(item.value());out.add("Pack full: sold the reward for "+item.value()+" coins.");}}
+            if(inventory.size()<Bags.limit(flags)){inventory.add(item);out.add("Reward: "+item.name()+" ("+item.rarity().name().toLowerCase(Locale.ROOT)+").");}else{p.addCoins(item.value());out.add("Pack full: sold the reward for "+item.value()+" coins.");}}
         if(!bounty)out.add("Boss trophy: +1 "+BossMaterials.award(flags,Integer.parseInt(parts[1])*3+2)+".");
         out.add((first?"First "+(bounty?"bounty":"rematch")+" victory":"Victory")+": +"+coins+" coins.");
         if(bounty&&first&&BOUNTIES.stream().allMatch(b->flags.contains("post:won:bounty:"+b.id())))out.add("Every bounty on the board is crossed out. The wardens toast your name at the Lantern Inn.");

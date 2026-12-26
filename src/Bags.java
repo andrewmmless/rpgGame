@@ -6,6 +6,8 @@ final class Bags {
     static final int[] SIZE={30,40,50},PRICE={0,400,1500};
     private static int tier(Set<String> flags){return flags.contains("bag:2")?2:flags.contains("bag:1")?1:0;}
     static int size(Set<String> flags){return SIZE[tier(flags)];}
+    /** How many pieces the hero may own before the bag is full: gear in the chest at home does not count. */
+    static int limit(Set<String> flags){return size(flags)+Homes.storedCount(flags);}
     static String upgrade(Set<String> flags,Player player){
         int next=tier(flags)+1;if(next>=SIZE.length)throw new IllegalArgumentException("Your bag is as big as they come.");
         if(!player.spendCoins(PRICE[next]))throw new IllegalArgumentException("That bag costs "+PRICE[next]+" coins.");

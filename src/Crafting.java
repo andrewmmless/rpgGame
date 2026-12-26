@@ -48,7 +48,7 @@ public final class Crafting {
     private static boolean unlocked(Recipe r,Player p,Set<String> flags,Set<String> cleared) { return p.getLevel()>=r.level() && (r.bossIngredients().isEmpty()?Gathering.roadOpen(r.route(),flags,cleared):SubArea.get(r.route()).complete(flags,cleared)); }
     private static void require(Recipe r,Player p,Set<String> flags,Set<String> cleared,int inventorySize){
         CoopDungeon.require(unlocked(r,p,flags,cleared),"Reach the recipe level and unlock its route; boss recipes require completing that route.");
-        CoopDungeon.require(r.slot()==null?p.getPotions()<=97:inventorySize<Bags.size(flags),r.slot()==null?"Make room in your potion pouch.":"Make room in your bag.");
+        CoopDungeon.require(r.slot()==null?p.getPotions()<=97:inventorySize<Bags.limit(flags),r.slot()==null?"Make room in your potion pouch.":"Make room in your bag.");
         CoopDungeon.require(p.getCoins()>=r.coins(),"Not enough coins.");
         for(Ingredient i:r.ingredients())CoopDungeon.require(i.profession().owned(flags,i.tier())>=i.amount(),"Not enough "+i.profession().materials[i.tier()]+".");
         for(BossIngredient i:r.bossIngredients())CoopDungeon.require(BossMaterials.owned(flags,i.region())>=i.amount(),"Not enough "+BossMaterials.name(i.region())+".");

@@ -169,6 +169,15 @@ public final class GameSession {
                 boolean clean=g.reel(tier,claimed,clock.getAsLong());say(g.gather(tier,player,claimed,cleared,random)+(clean?g.bonus(tier,claimed):" Your timing was off, but you still bring something home."));tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));if(action.equals("gather"))tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
+            case "home_buy" -> {inTown();say(Homes.buy(value,player,claimed));}
+            case "home_grow" -> {inTown();say(Homes.grow(player,claimed));}
+            case "home_furnish" -> {inTown();say(Homes.furnish(value,player,claimed));}
+            case "home_place" -> {inTown();Homes.place(value,claimed);}
+            case "home_away" -> {inTown();Homes.putAway(value,claimed);}
+            case "home_store" -> {inTown();Equipment item=item(value);say(Homes.store(item,equipped.containsValue(item.id()),claimed));}
+            case "home_fetch" -> {inTown();say(Homes.fetch(item(value),inventory.size()-Homes.storedCount(claimed),claimed));}
+            case "home_plant" -> {inTown();say(Homes.plant(value,player,claimed));}
+            case "home_harvest" -> {inTown();say(Homes.harvest(value,player,claimed));tradeXp(8);}
             case "bag_upgrade" -> {inTown();say(Bags.upgrade(claimed,player));}
             case "place" -> {inTown();say(HiddenPlaces.solve(value,player,claimed));}
             case "recruit" -> {inTown();say(Crew.recruit(value,player,claimed));}
@@ -304,7 +313,7 @@ public final class GameSession {
             case "potion" -> { inTown();require(player.usePotion(),"No potion needed or available.");Relics.potion(claimed,player);say("Used a potion."); }
             case "buy_gear" -> {
                 inTown();Equipment.Slot slot=Equipment.Slot.valueOf(value);
-                require(inventory.size()<Bags.size(claimed),"Make room in your bag first.");
+                require(inventory.size()<Bags.limit(claimed),"Make room in your bag first.");
                 int gearLevel=shopLevel();int price=Bonds.gearPrice(claimed,20+gearLevel*6);require(player.spendCoins(price),"Not enough coins for this equipment.");
                 Equipment bought=new Equipment(UUID.randomUUID().toString(),slot==Equipment.Slot.WEAPON?Equipment.weaponName(player.getPlayerClass(),Equipment.Rarity.COMMON):"Traveler's Coat",slot,Equipment.Rarity.COMMON,gearLevel,2+gearLevel/2,0);
                 inventory.add(bought);say("Bought "+bought.name()+" for "+price+" coins. Equip it in your backpack.");
@@ -338,26 +347,26 @@ public final class GameSession {
             }
             case "open_chest" -> {
                 inTown();require(availableChests()>0,"Earn a chest by winning three fights, clearing a new region, or clearing a new tower floor.");
-                require(inventory.size()<Bags.size(claimed),"Make room in your bag before opening a chest.");
+                require(inventory.size()<Bags.limit(claimed),"Make room in your bag before opening a chest.");
                 Equipment reward=routeDrop(true,highestRoute());
                 inventory.add(reward);claimed.add("chest:"+openedChests());
                 say("Opened a milestone chest: "+reward.name()+" ("+reward.rarity().name().toLowerCase(Locale.ROOT)+").");
             }
             case "equip" -> {
-                inTown();Equipment item=item(value);equipped.put(item.slot(),item.id());applyEquipment();say("Equipped "+item.name()+".");
+                inTown();Equipment item=item(value);Homes.takeOut(claimed,item.id());equipped.put(item.slot(),item.id());applyEquipment();say("Equipped "+item.name()+".");
             }
             case "protect_item" -> {inTown();Equipment item=item(value);String key="keep:"+item.id();if(!claimed.remove(key))claimed.add(key);say("Updated item sale protection.");}
             case "sell_many" -> {
                 inTown();String[] ids=value.split(",",-1);require(ids.length>=1&&ids.length<=50,"Choose 1–50 items.");
                 Set<String> unique=new HashSet<>(Arrays.asList(ids));require(unique.size()==ids.length,"An item was selected more than once.");
                 List<Equipment> items=unique.stream().map(this::item).toList();
-                require(items.stream().noneMatch(Equipment::natal),"Your natal weapon cannot be sold.");
+                require(items.stream().noneMatch(Equipment::natal),"Your natal weapon cannot be sold.");require(items.stream().noneMatch(i->Homes.stored(claimed,i.id())),"Take it out of the chest first.");
                 require(items.stream().noneMatch(i->equipped.containsValue(i.id())||claimed.contains("keep:"+i.id())),"Equipped or protected items cannot be sold.");
                 int total=items.stream().mapToInt(Equipment::value).sum();player.addCoins(total);inventory.removeAll(items);
                 say("Sold "+items.size()+" items for "+total+" coins.");
             }
             case "sell" -> {
-                inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon cannot be sold.");require(!claimed.contains("keep:"+item.id()),"Unprotect this item before selling it.");require(!equipped.containsValue(item.id()),"Unequip this item by equipping another before selling it.");
+                inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon cannot be sold.");require(!Homes.stored(claimed,item.id()),"Take it out of the chest first.");require(!claimed.contains("keep:"+item.id()),"Unprotect this item before selling it.");require(!equipped.containsValue(item.id()),"Unequip this item by equipping another before selling it.");
                 inventory.remove(item);player.addCoins(item.value());say("Sold "+item.name()+" for "+item.value()+" coins.");
             }
             case "upgrade" -> {
@@ -772,7 +781,7 @@ public final class GameSession {
             ? Equipment.drop(random,Math.min(player.getLevel(),enemy.getLevel()),boss,player.getPlayerClass())
             : route()!=null?routeDrop(boss,route()):Equipment.regionalDrop(random,player.getLevel(),boss,player.getPlayerClass(),area);
         HeroStats.add(claimed,"loot",1);if(item.rarity()==Equipment.Rarity.LEGENDARY)HeroStats.add(claimed,"legendary",1);
-        if(inventory.size()>=Bags.size(claimed)) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
+        if(inventory.size()>=Bags.limit(claimed)) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
         else {inventory.add(item);if(claimed.contains("mission:ledger"))claimed.add("mission:loot:"+item.id());say("Found "+item.rarity().name().toLowerCase(Locale.ROOT)+" "+item.name()+". Equip it when you return to town.");}
     }
     /** At level 10 every hero bonds one weapon. It grows with them (Equipment.natalPower) and is kept out of the pack limit and the shop. */
@@ -820,7 +829,7 @@ public final class GameSession {
     }
     public void returnFromCoop(int health,int resource,int potionsUsed,int xp,int coins,Equipment reward,boolean won) {
         inTown();if(health<=0)applyDeathPenalty();player.setHealth(Math.max(1,health));player.setResource(resource);player.setPotions(Math.max(0,player.getPotions()-potionsUsed));
-        if(won){player.gainXp(xp);player.addCoins(coins);kills++;HeroStats.add(claimed,"coop",1);HeroStats.add(claimed,"earned",coins);if(inventory.size()<Bags.size(claimed))inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
+        if(won){player.gainXp(xp);player.addCoins(coins);kills++;HeroStats.add(claimed,"coop",1);HeroStats.add(claimed,"earned",coins);if(inventory.size()<Bags.limit(claimed))inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
         else say("Returned from the co-op dungeon. Rest before another expedition.");
     }
     public int completeCoopStory(int index) {
@@ -884,7 +893,9 @@ public final class GameSession {
         view.put("mode",mode);view.put("area",area);view.put("room",room);view.put("towerFloor",towerFloor);view.put("towerBest",towerBest);view.put("tower",Circuit.tower(towerOpen(),towerBest+1));
         view.put("kills",kills);view.put("deaths",deaths);view.put("stats",stats());view.put("log",List.copyOf(log));view.put("cleared",Set.copyOf(cleared));view.put("claimed",Set.copyOf(claimed));
         view.put("chests",availableChests());view.put("chestEpicChance",Math.max(highestRoute().minLevel(),Math.min(highestRoute().maxLevel(),player.getLevel()))>=31?8:0);view.put("shopPrice",Bonds.gearPrice(claimed,20+shopLevel()*6));view.put("potionPrice",Bonds.potionPrice(claimed));view.put("deeds",Deeds.view(claimed));view.put("treasureMap",Treasure.held(claimed));view.put("works",VillageWorks.view(player,claimed));view.put("fit",Families.fit(claimed,player.getPlayerClass()));view.put("bonds",Bonds.view(claimed));view.put("shopLevel",shopLevel());
-        view.put("inventory",inventory.stream().map(i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()))).toList());
+        java.util.function.Function<Equipment,Map<String,Object>> gear=i->Map.of("item",i.natal()?new Equipment(i.id(),i.name(),i.slot(),i.rarity(),player.getLevel(),Equipment.natalPower(player.getLevel()),0,i.attribute()):i,"equipped",i.id().equals(equipped.get(i.slot())),"value",i.value(),"upgradeCost",i.upgradeCost(),"attributeDescription",i.effectDescription(),"protected",claimed.contains("keep:"+i.id()));
+        view.put("inventory",inventory.stream().filter(i->!Homes.stored(claimed,i.id())).map(gear).toList());
+        {Map<String,Object> home=Homes.view(claimed);if(Homes.size(claimed)>0)home.put("chest",inventory.stream().filter(i->Homes.stored(claimed,i.id())).map(gear).toList());view.put("home",home);}
         view.put("regions",Campaign.REGIONS.stream().filter(r->!Kingdoms.hiddenFrom(r.area().getKingdom(),claimed)).map(r->Map.of("kingdom",r.area().getKingdom(),"id",r.area(),"name",r.area().getDisplayName(),"subtitle",r.subtitle(),"story",r.story(),"boss",r.boss(),"quest",r.quest(),"minLevel",r.area().getMinLevel(),"maxLevel",r.area().getMaxLevel(),"unlocked",unlocked(r.area()))).toList());
         view.put("build",CharacterBuild.view(player,claimed,cleared));
         view.put("abilities",player.getAvailableAbilities().stream().map(a->{Map<String,Object> row=new LinkedHashMap<>(Map.of("id",a.id(),"name",a.name(),"cost",a.cost(),"unlockLevel",a.unlockLevel(),"kind",Moves.of(a.id()).kind(),"role",Moves.of(a.id()).role(),"flowCost",Moves.flowCost(a,claimed),"stars",Moves.stars(claimed,a.id()),"cooldown",combat==null?0:combat.getCooldown(a.id()),"baseCooldown",a.cooldown()));row.put("art",ArtTiers.isArt(claimed,player.getPlayerClass(),a.id()));return row;}).toList());

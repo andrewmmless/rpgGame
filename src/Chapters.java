@@ -92,7 +92,7 @@ public final class Chapters {
             boolean weapon=s.itemSlot()==Equipment.Slot.WEAPON;
             Equipment item=new Equipment(UUID.randomUUID().toString(),s.itemName()+" "+(weapon?Equipment.weaponName(p.getPlayerClass(),Equipment.Rarity.RARE):"Warden's Mail"),
                 s.itemSlot(),Equipment.Rarity.RARE,level,2+level/2+3+2,0,weapon?(s.area()==Area.WHISPERING_WOODS?WeaponAttribute.FOCUS:WeaponAttribute.PIERCING):WeaponAttribute.NONE);
-            if(inventory.size()<Bags.size(flags)){inventory.add(item);msg.append(", ").append(item.name()).append(weapon?" (rare weapon)":" (rare armour)");}
+            if(inventory.size()<Bags.limit(flags)){inventory.add(item);msg.append(", ").append(item.name()).append(weapon?" (rare weapon)":" (rare armour)");}
             else {p.addCoins(item.value()*3);msg.append(", and ").append(item.value()*3).append(" coins because your pack is full");}
         }
         if(!s.perk().isEmpty())msg.append(". Lasting change: ").append(s.perk());
