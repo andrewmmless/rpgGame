@@ -284,6 +284,8 @@ public class CoopDungeon {
         supportHealth=support==null?0:support.getHealth();
         supportStatuses=support==null?new ArrayList<>():support.snapshotStatuses();
         for(Player p:players)p.removeStatus("party-guard");
+        for(int i=0;i<2;i++){int barbs=WildArts.thorns(members.get(i).original.claimed(),players[i],players[i].getHealth()<hpBefore[i]);
+            if(barbs>0&&!enemy.isDead())say(players[i].getName()+"'s thorns bite back for "+enemy.receiveDamage(barbs,DamageType.TRUE)+".");}
         enemyStatuses=enemy.snapshotStatuses();enemyHealth=enemy.getHealth();for(int i=0;i<2;i++){players[i].restoreResource(4);members.get(i).store(players[i]);members.get(i).action=null;}
         for(int i=0;i<2;i++){Member m=members.get(i);Set<String> art=artFlags(m);CinderArts.foeBlow(art,players[i],m.health<hpBefore[i]);keepArt(m,art);}
         round++;deadline=now+60000;
@@ -311,8 +313,10 @@ public class CoopDungeon {
     private Member member(String user){return members.stream().filter(m->m.username.equals(user)).findFirst().orElseThrow(()->new IllegalArgumentException("Not a party member."));}
     private Enemy foe(int attack){Enemy e=new Enemy(enemyName(),level,enemyMaxHealth,attack,5+level,0,0,0,0);e.restoreHealth(enemyHealth);e.restoreStatuses(enemyStatuses);if(regionalBoss())e.asBoss();return e;}
     /** The member's own flags plus this fight's memory, the shape CinderArts reads. */
-    private static Set<String> artFlags(Member m){Set<String> f=new HashSet<>(m.original.claimed());f.removeIf(x->x.startsWith("rt:cin"));f.addAll(m.art);return f;}
-    private static void keepArt(Member m,Set<String> f){m.art=new HashSet<>();for(String x:f)if(x.startsWith("rt:cin"))m.art.add(x);}
+    private static Set<String> artFlags(Member m){Set<String> f=new HashSet<>(m.original.claimed());f.removeIf(x->x.startsWith("rt:cin")||x.startsWith("rt:wild")||x.startsWith("beastdo:"));f.addAll(m.art);return f;} // a companion simply attacks in a party
+    private static void keepArt(Member m,Set<String> f){m.art=new HashSet<>();for(String x:f)if(x.startsWith("rt:cin")||x.startsWith("rt:wild"))m.art.add(x);}
+    /** A Wilds hero's companion or class mechanic joining in. */
+    private void wild(Player p,Enemy target,WildArts.Burst b){if(target!=null&&!target.isDead())say(p.getName()+": "+b.line()+target.receiveDamage(b.damage(),DamageType.TRUE)+".");}
     /** A Nine Peaks class art's follow-up hits, at the tier this hero brought in (mastery is only earned solo). */
     private void artHits(Member m,Player p,Enemy target,String id,int dealt){
         Set<String> f=m.original.claimed();if(!ArtTiers.isArt(f,p.getPlayerClass(),id))return;
@@ -321,7 +325,8 @@ public class CoopDungeon {
     }
     /** What this member's class mechanic has built up, in words for the party view; empty for most classes. */
     public String artCount(Member m){
-        Set<String> f=artFlags(m);if(!CinderArts.on(f))return "";
+        Set<String> f=artFlags(m);if(WildArts.on(f))return "with a "+WildArts.beast(f);
+        if(!CinderArts.on(f))return "";
         return switch(m.original.player().type()){
             case MAGE->CinderArts.count(f,"Embers")>0?"embers "+CinderArts.count(f,"Embers")+"/"+CinderArts.EMBERS_MAX:"";
             case CLERIC->CinderArts.count(f,"Light")>0?"light "+CinderArts.count(f,"Light")+"/"+CinderArts.LIGHT_MAX:"";
@@ -335,7 +340,7 @@ public class CoopDungeon {
     }
     private void resetClock(){
         for(Member m:members){ // a Knight who kept the oath through the last fight is steadied by it (Faith is only earned solo)
-            if(!m.art.isEmpty()&&m.health>0&&m.original.player().type()==PlayerClass.WARRIOR&&CinderArts.kept(artFlags(m))){
+            if(!m.art.isEmpty()&&CinderArts.on(artFlags(m))&&m.health>0&&m.original.player().type()==PlayerClass.WARRIOR&&CinderArts.kept(artFlags(m))){
                 Player p=m.player();p.heal(Math.max(1,p.getMaxHealth()*CinderArts.OATH_HEAL_PERCENT/100));m.store(p);say(p.getName()+" kept their oath.");}
             m.art=new HashSet<>();}
         strikeAt=0;beatDamage=0;beatAbilityHit=false;for(Member m:members){m.stance=null;m.hit=null;m.dodgeAt=0;m.timers.remove("flow");}}
@@ -378,11 +383,11 @@ public class CoopDungeon {
         int before=target==null?0:target.getHealth();List<String> effects=new ArrayList<>();CombatAction kind;Set<String> art=artFlags(m);
         switch(action){
             case "ATTACK" -> {kind=CombatAction.ATTACK;if(target!=null&&!target.isDead()){int raw=Math.max(1,(int)Math.round(p.rollDamage(random,-2,2)*SWING_SCALE*CinderArts.strikeScale(art,p.getPlayerClass())*Families.pairScale(m.original.claimed(),p.getPlayerClass(),target.getName())));if(ledge(i))raw=Math.max(1,raw*7/10);int had=target.getHealth();target.receiveDamage(raw,DamageType.PHYSICAL);
-                if(target.getHealth()<had){CinderArts.struck(art);CinderArts.mark(art,p.getPlayerClass());}}}
+                if(target.getHealth()<had){CinderArts.struck(art);CinderArts.mark(art,p.getPlayerClass());for(WildArts.Burst b:WildArts.struck(art,p)){wild(p,target,b);if(WildArts.beast(art).equals("hawk"))addFlow(m,1);}}}}
             case "MEND" -> {kind=CombatAction.ABILITY;p.spendResource(12);Player partner=players[1-i];int hp=partner.getHealth();partner.heal(Math.max(10,partner.getMaxHealth()/5));say(p.getName()+" mends "+partner.getName()+" for "+(partner.getHealth()-hp)+" health.");CinderArts.light(art,p.getPlayerClass());}
             case "RALLY" -> {kind=CombatAction.DEFEND;duoUsed=true;for(Player partner:players){partner.heal(Math.max(1,partner.getMaxHealth()/10));partner.restoreResource(6);}say("Together: Rally restores 10% health and 6 resource to both partners.");}
             case "POTION" -> {kind=CombatAction.POTION;p.usePotion();say(p.getName()+" drinks a potion.");CinderArts.drank(art);}
-            default -> {kind=CombatAction.ABILITY;Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals(action.substring(8))).findFirst().orElseThrow();p.spendResource(a.cost());if(target!=null&&!target.isDead()){int had=target.getHealth();a.effect().apply(p,target,random,effects);int did=had-target.getHealth();if(did>0)CinderArts.struck(art);burst(art,p,target,Moves.of(a.id()),did);artHits(m,p,target,a.id(),did);}else effects.add(a.name()+" finds no target.");}
+            default -> {kind=CombatAction.ABILITY;Ability a=p.getAvailableAbilities().stream().filter(x->x.id().equals(action.substring(8))).findFirst().orElseThrow();p.spendResource(a.cost());if(target!=null&&!target.isDead()){int had=target.getHealth();a.effect().apply(p,target,random,effects);int did=had-target.getHealth();if(did>0)CinderArts.struck(art);burst(art,p,target,Moves.of(a.id()),did);{Enemy at=target;WildArts.technique(art,p,did).ifPresent(b->wild(p,at,b));}artHits(m,p,target,a.id(),did);}else effects.add(a.name()+" finds no target.");}
         }
         keepArt(m,art);
         int dealt=target==null?0:before-target.getHealth();
