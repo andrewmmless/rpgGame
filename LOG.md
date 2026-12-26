@@ -2,6 +2,10 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Long-build chat closed
+- **By:** Claude Code. Non-stop mode ended at Andrew's pause; both hourly check-ins are off. Live (`rework` 297e9ee): all
+  game work above. **Pushed:** `main`.
+
 ## 2026-12-26 · Art lists brought up to date
 - **By:** Claude Code
 - `STYLE.md` is left to ChatGPT's update on its art branch; `PART-14.md` lists pets, squire and disciple

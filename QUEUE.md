@@ -141,11 +141,18 @@ with the Taoist's Seals). The live site was not checked after the last pushes.
 - Wide fight backdrops; today they repeat as mirrored copies.
 - A home to furnish (section G).
 
+## Phone screen sweep, paused 2026-12-26
+Checked on emulated phones: sign-in to first fight, journal, map, equipment, co-op lobby and first fight. Not yet opened:
+Guild, Stats, Adventure tools, Hero & settings, the guild room, building interiors, later dungeon rooms.
+
 ## Waiting on Andrew
-- **Art style test first** (ChatGPT, from about 6 pm on 2026-12-26). Claude recommends switching to clean hand-painted 2D
-  with thin ink outlines if the test holds up: one hero with walk and attack frames, one enemy, one backdrop. Switch if the
-  hero stays the same across frames and Andrew likes it more; then rewrite `docs/art-packs/STYLE.md` and redo the art.
-  Otherwise keep pixel art and run Part 12 F, I, A, D. No Wilds art before this is decided. Not Pokemon style.
+- **Merge ChatGPT's art branch into `main`?** (asked 2026-12-26, no answer yet; recommended: yes.) `art/outlined-pixel-hero-test`
+  holds the full style rules, the official hero reference, the walk/attack brief, the "Wayfarer art" command and an opt-in
+  hero preview. Until merged, a new chat on `main` will not see that command. The only clash with `main` is `LOG.md`.
+  Not merged or tested with the full suite by Claude.
+- **Art:** say "Wayfarer art"; order in `docs/art-packs/ORDER.md`, starting with the hero walk/attack test. Outlined pixel
+  art is chosen (`DECISIONS.md`).
+- **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op.
 - **New combat system** (Andrew, 2026-12-25: fights feel "kinda meh"; the game must stay fun for tens of hours). Proposal
   "Read, Break, Finish" at the end of `docs/COMBAT.md`: build it in stages with a switch back, before task 11. Andrew
   judges it when there is time. Long-play plan:
