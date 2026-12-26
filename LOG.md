@@ -2,6 +2,11 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Slightly lighter first load for Nine Peaks heroes
+- **By:** Claude Code
+- They no longer wait for eight pictures only Cindergard's capital uses (about 4.0 MB to 3.75 MB in the browser check).
+  Cindergard heroes are unchanged: about 3.6 MB, of which buildings are 1.4 MB.
+
 ## 2026-12-26 · Class strike rhythms
 - **By:** Claude Code
 - `RealTime.rhythm`: chain per class (Warrior 3, Mage 2, Cleric 3, Rogue 5), same average per swing, so a steady chain is
