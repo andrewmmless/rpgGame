@@ -120,11 +120,11 @@ class CreateScene extends Phaser.Scene{
 function openWatchfires(){
   let box=document.getElementById('watchfires');
   if(!box){box=document.createElement('div');box.id='watchfires';box.setAttribute('role','dialog');box.setAttribute('aria-label','Watchfires');document.body.appendChild(box);}
-  let busy=false,said='';
+  let busy=false,said='',wrong='';
   const send=async value=>{if(busy)return;busy=true;
-    try{game=await api('/api/command',{version:game.version,action:'watchfire',value});said=(game.log||[]).slice(-1)[0]||'';FX.sfx('step');draw();}catch(e){flash(e.message);}busy=false;};
+    try{game=await api('/api/command',{version:game.version,action:'watchfire',value});said=(game.log||[]).slice(-1)[0]||'';wrong='';FX.sfx('step');draw();}catch(e){wrong=e.message;draw();}busy=false;};
   const draw=()=>{const w=game.watchfires||{},b=w.board;
-    let h='<div class="card"><h2>Watchfires</h2>';
+    let h='<div class="card"><h2>Watchfires</h2>'+(wrong?'<p class="err" role="alert">'+esc(wrong)+'</p>':'');
     if(!b||w.over){h+=(b?'<p><strong>'+esc(said||('Fires: you '+w.mine+', them '+w.theirs+'.'))+'</strong></p>':'')+'<p>Light fires in turn. A new fire takes a rival one beside it that now has two or more of yours next to it, and more than of its own. Most fires wins.</p>'+
       (w.opponents||[]).map((o,i)=>'<button data-start="'+i+'">'+(o.beaten?'✓ ':'')+esc(o.name)+(o.beaten?'':' · '+o.prize+' coins')+'</button>').join('');}
     else h+='<p>'+esc(w.foe)+' · you <b class="mine">'+w.mine+'</b> · them <b class="theirs">'+w.theirs+'</b></p>';
