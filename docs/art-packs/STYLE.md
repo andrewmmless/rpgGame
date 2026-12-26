@@ -2,10 +2,6 @@
 
 This is the art direction for every pack from Part 11 on. Paste the **ChatGPT block** at the top of every art chat, before the file list. Older packs (Parts 1 to 10) predate it; `PART-11.md` lists which of their files get remade.
 
-**Chosen 2026-12-26: outlined pixel art** (see `DECISIONS.md`). Where this differs from the block below, this wins: characters
-slightly chunkier (not chibi), a clean silhouette that reads on a phone, muted colours with one accent per class, and more
-detailed hand-painted portraits. Scenery stays painterly pixel art; combat stays expressive without heavy glow.
-
 ## What we want, in one line
 It should look amazing: rich, polished, painterly pixel art with beautiful light and real craft, the kind of screen you stop to look at. But it's beautiful the way a cozy illustrated storybook is, through taste and restraint, not noise. The opposite of a badly designed gacha game that buries everything in gold, glow and clutter.
 
@@ -28,7 +24,7 @@ It should look amazing: rich, polished, painterly pixel art with beautiful light
 > - Colour: harmonious, warm and natural, with rich but not oversaturated tones and soft value contrast between near and far. Ink, slate, moss, jade, rice-paper cream, warm wood, soft brick. At most ONE accent colour per image, used sparingly. No neon, no magenta, no electric purple, no pure saturated red or gold.
 > - Shapes: readable shapes with a strong silhouette that still reads at small size. Leave some calm space. Big backdrops keep the rich, detailed painted look of the existing Wayfarer backdrops (those are the reference for quality); small art (icons, frames, effects) stays simple.
 > - Glow: only where there is a real light source (a lamp, a flame, a spell's core), small and soft. No radial burst backgrounds, no sparkle confetti, no starbursts.
-> - People: slightly chunky proportions (about 4.5 heads tall, hands and weapon a little large), one accent colour per class, practical clothes, calm or gently expressive faces. No screaming, no pin-up outfits, no chibi.
+> - People: natural proportions, practical clothes, calm or gently expressive faces. No screaming, no pin-up outfits, no chibi.
 > - Frames and UI: thin, quiet borders of dark lacquered wood, carved stone, ink line or folded paper. No thick gold, no gems, no bevels, no skulls or dragons on frames.
 > - Effects: brush strokes, ink, mist, embers, petals, paper talismans and soft light, mostly translucent, never larger than needed. Power reads through shape and motion, not brightness.
 > - No text, letters, numbers, signatures or watermarks. Transparent background (or plain flat magenta #FF00FF if transparency fails), one subject, centred, fully visible.

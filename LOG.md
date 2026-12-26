@@ -4,7 +4,7 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 
 ## 2026-12-26 · Art lists brought up to date
 - **By:** Claude Code
-- `STYLE.md` carries the outlined pixel choice; `PART-14.md` lists the walk/attack test, pets, squire and disciple
+- `STYLE.md` is left to ChatGPT's update on its art branch; `PART-14.md` lists pets, squire and disciple
   portraits and puzzle pieces. By file name, at least 45 pictures in Part 12 and all 49 in Part 13 are not in the game.
 
 ## 2026-12-26 · Equipment and guild room on phones
