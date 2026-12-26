@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 526,
+    "commits": 527,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
@@ -29,16 +29,6 @@
         "story"
       ],
       "text": "The Whispering Woods is now a finished chapter: three Hearthglen side stories (the lost patrol, wolves at the fold, the glowing feather) with markers on the villagers, companion scenes at each waystation and guardian, a chapter checklist in the journal, and a chapter reward and epilogue that remembers who you helped when you report to Captain Elin."
-    },
-    {
-      "title": "Co-op works with the phone held sideways",
-      "commit": "HEAD",
-      "tags": [
-        "mobile",
-        "co-op",
-        "fix"
-      ],
-      "text": "The dungeon lobby shows its Start button again, and every fight button fits on screen."
     },
     {
       "title": "Console game becomes a web RPG",
@@ -1325,6 +1315,17 @@
         "fix"
       ],
       "text": "Tapping a menu button no longer also presses a hidden button underneath. Turning the phone no longer stretches the picture, tablets get proper buttons and text boxes, you can see your hero while creating them sideways, the minimap shows your surroundings, and new knights start in sight of the city gate.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Co-op works with the phone held sideways",
+      "commit": "2f303e0",
+      "tags": [
+        "mobile",
+        "co-op",
+        "fix"
+      ],
+      "text": "The dungeon lobby shows its Start button again, and every fight button fits on screen.",
       "date": "2026-12-26"
     }
   ],
@@ -3967,6 +3968,11 @@
       "hash": "f739fff",
       "date": "2026-12-26",
       "subject": "Queue: broken-phone-screens fix goes to the live game"
+    },
+    {
+      "hash": "2f303e0",
+      "date": "2026-12-26",
+      "subject": "Co-op on a sideways phone: lobby buttons reachable, fight buttons all fit"
     }
   ]
 }

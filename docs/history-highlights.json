@@ -1197,7 +1197,7 @@
     },
     {
       "title": "Co-op works with the phone held sideways",
-      "commit": "HEAD",
+      "commit": "2f303e0",
       "tags": [
         "mobile",
         "co-op",
