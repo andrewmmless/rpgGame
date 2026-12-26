@@ -270,7 +270,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -288,6 +288,7 @@ function hub(scene,section='main'){
   on('h-wf',()=>openWatchfires());
   on('h-pet',()=>showScreen(scene,'pet'));
   on('h-places',()=>showScreen(scene,'places'));
+  on('h-crew',()=>showScreen(scene,'crew'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
@@ -574,6 +575,16 @@ const SCREENS={
     const h='<h2>Hidden places</h2><p>Six spots off the roads, each with a puzzle and 80 coins. Look for the glint.\n\n'+
       esc(list.map(x=>x.solved?'✓ '+x.name:'· Somewhere '+(HIDDEN_SPOTS[x.id]||[0,0,'off the roads'])[2]).join('\n'))+'</p>';
     return {html:h+BTN('s-back','‹ Back'),binds:[]};
+  },
+  /** Your own squires or disciples: each tends one craft and brings materials back as you fight. */
+  crew(scene){
+    const c=game.crew||{all:[],word:'squire'},binds=[];
+    let h='<h2>Your '+c.word+'s</h2><p>One for each craft. Every third fight you win, each brings back one material, finer as they learn.</p>';
+    c.all.forEach((m,i)=>{h+=BTN('r'+i,m.joined?m.name+' · '+m.craft:'Take on '+m.name+' · '+c.price+' coins',
+        {dis:m.joined||game.player.level<c.minLevel||game.player.coins<c.price,desc:m.joined?'Brings '+m.brings+'. '+(m.trips<30?m.trips+' trips so far.':'A veteran.'):
+          game.player.level<c.minLevel?'Reach level '+c.minLevel+' first.':'Looks after '+m.craft.toLowerCase()+'.'});
+      binds.push(['r'+i,()=>sact(scene,'recruit',m.id,()=>(game.log||[]).slice(-1)[0]||'Joined.')]);});
+    return {html:h+BTN('s-back','‹ Back'),binds};
   },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];

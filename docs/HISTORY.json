@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 177,
+    "commits": 180,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14129,
-    "testLines": 3521,
+    "linesOfCode": 14197,
+    "testLines": 3717,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Squires and disciples of your own",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2096,9 +2104,24 @@
       "subject": "History: hash [skip render]"
     },
     {
+      "hash": "4ae74ff",
+      "date": "2026-12-26",
+      "subject": "Tests for bags, Watchfires, the Tower boon, town commands, pets and gifts [skip render]"
+    },
+    {
       "hash": "4522a4b",
       "date": "2026-12-26",
       "subject": "Six hidden places with a puzzle each, found by exploring"
+    },
+    {
+      "hash": "7d08698",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "76cbcf6",
+      "date": "2026-12-26",
+      "subject": "Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p"
     }
   ]
 }

@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Squires and disciples
+- **By:** Claude Code
+- `Crew`: one follower per gathering craft (200/400/600 coins, level 5), a material each every third won fight, finer at
+  10 and 30 trips. First slice of `docs/NEW_AREAS.md` 73; no errands or growth of their own yet.
+- **Checked:** `CrewTest`, `PlayScreenCommandsTest`. Screen not seen in a browser.
+
 ## 2026-12-26 · Six hidden places
 - **By:** Claude Code
 - `HiddenPlaces`: three bell-order, lamp and stepping-stone puzzle pairs, checked on the server, 80 coins once each. On the

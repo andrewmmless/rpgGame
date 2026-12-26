@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 177
+- commits: 180
 - activeDays: 6
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-26
-- linesOfCode: 14129
-- testLines: 3521
+- linesOfCode: 14197
+- testLines: 3717
 - regions: 4
 - routes: 12
 - classes: 4
@@ -75,6 +75,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
+- ****: Squires and disciples of your own. From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -164,7 +165,10 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `76cbcf6` 2026-12-26 Merge branch 'claude/test-chat-tests' of https://github.com/andrewmmless/wayfarer into claude/funny-heisenberg-1rb16p
+- `7d08698` 2026-12-26 History: hash [skip render]
 - `4522a4b` 2026-12-26 Six hidden places with a puzzle each, found by exploring
+- `4ae74ff` 2026-12-26 Tests for bags, Watchfires, the Tower boon, town commands, pets and gifts [skip render]
 - `0a10b84` 2026-12-26 History: hash [skip render]
 - `4af6ec4` 2026-12-26 A dog or cat can follow you (stand-in art)
 - `1d8f672` 2026-12-26 History: hash [skip render]
