@@ -48,6 +48,7 @@ class OpeningScene extends Phaser.Scene{
     this.input.on('pointerdown',next);this.input.keyboard.on('keydown-ENTER',next);this.input.keyboard.on('keydown-SPACE',next);
     this.input.keyboard.on('keydown-ESC',()=>this.finish(false));
     this.time.delayedCall(900,()=>{if(this.i<0)this.next();});
+    artLoad(this,mapArt()); // while the lines are read
   }
   /** On an upright phone the lines and buttons sit under the picture, so the tiny canvas copy is hidden. */
   deckStory(){for(const o of this.children.list)if(o.depth>=20&&o.depth<40&&o.visible)o.setVisible(false);

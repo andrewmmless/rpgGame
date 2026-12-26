@@ -96,3 +96,7 @@ test('furniture blocks the way in but never traps the hero',()=>{
   const h=client(['home'])('Object.create(HomeRoom.prototype)');h.props=[{px:300,py:324}];
   assert.equal(h.blocked(300,300,340,300),true);assert.equal(h.blocked(310,300,305,300),false,'walking away is free');assert.equal(h.blocked(400,300,390,300),false);
 });
+test('a new hero starts in their own home town: Cloud Gate, Elderlodge, or the capital when none is named',()=>{
+  const run=client(['kingdoms/cindergard','kingdoms/ninepeaks','kingdoms/wilds'],{KINGDOM_UI:{},VILLAGES:{},TOWNS:{}});
+  assert.deepEqual(['cindergard','ninepeaks','wilds'].map(k=>run('KINGDOM_UI')[k].village),[undefined,'cloudgate','elderlodge']);
+});

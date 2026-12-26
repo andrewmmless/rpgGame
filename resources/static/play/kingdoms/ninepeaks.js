@@ -56,7 +56,7 @@ VILLAGES.skyrest.folk=[['Hermit Chang',['Breathe slowly. The air is thin and the
 
 // ---------- How the screens show this kingdom ----------
 KINGDOM_UI.ninepeaks={
-  name:'The Nine Peaks', arrive:'Cloud Gate', enter:'Climb to Cloud Gate →',
+  name:'The Nine Peaks', arrive:'Cloud Gate', enter:'Climb to Cloud Gate →', village:'cloudgate',
   card:{tag:'Martial cultivation',desc:'Train through realms, break through walls, join a sect, master manuals.',colour:0x7fd6c4},
   classes:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'},
   pathText:{WARRIOR:'Sword qi and flying swords.',MAGE:'Talismans, seals and thunder.',CLERIC:'Iron body, palm and breath.',ROGUE:'Shadow steps, needles and poison.'},

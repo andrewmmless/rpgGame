@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · New heroes reach the map sooner, and in the right town
+- **By:** Claude Code
+- **Bug fixed, never live:** since the Wilds groundwork (4eebc87), Nine Peaks heroes started at Cindergard's gate instead of
+  Cloud Gate. Now covered by a test.
+- The opening scene fetches the map's art while its lines are read: the wait for the map after it fell from about 3.6 to 1-2
+  seconds at 10 Mbps when the opening is watched for a few seconds. Skipping at once saves less.
+- On a sideways phone the map was built twice after the opening; now once.
+- **Checked:** full tests; both homelands, sideways and upright phone, and desktop in the browser. Known and harmless: on a
+  sideways phone the opening restarts once at the start, so the console may say "Texture key already in use".
+
 ## 2026-12-26 · Race times measured, and the flaky browser checks explained
 - **By:** Claude Code
 - Measured the shortest walkable way round all six races from both homelands: a clean gallop beats gold by 18 to 29%, and

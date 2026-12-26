@@ -17,13 +17,13 @@ function lifeStrip(scene,x,y,n,h,ms=240,flip=false){if(!artReady(scene,n))return
 function artNeed(scene,names){for(const n of [].concat(names))if(n&&artOk(n)&&!scene.textures.exists(artKey(n)))artQueue(scene,n);}
 // load images after create(); calls done() once they are all there
 function artLoad(scene,names,done){
-  const want=[].concat(names).filter(n=>n&&artOk(n));
+  const want=[...new Set([].concat(names))].filter(n=>n&&artOk(n));
   const left=()=>want.filter(n=>!scene.textures.exists(artKey(n)));
   if(!left().length){done&&done();return;}
   const check=()=>{if(!left().length){scene.load.off('filecomplete',check);done&&scene.sys&&scene.sys.isActive()&&done();}};
-  scene.load.on('filecomplete',check);
-  for(const n of left())artQueue(scene,n);
-  scene.load.start();
+  const go=()=>{scene.load.on('filecomplete',check);for(const n of left())artQueue(scene,n);scene.load.start();check();};
+  // called while the scene is still being built, its loader is closing its first round and would fetch some of these twice
+  if(scene.sys.settings.status<Phaser.Scenes.RUNNING)scene.events.once('preupdate',go);else go();
 }
 // your dog or cat: it trots a few steps behind the hero and waits when you stop. feet: from the hero's centre to the ground.
 function petFollower(scene,hero,feet=24){

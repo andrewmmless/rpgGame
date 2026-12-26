@@ -43,7 +43,16 @@ const originNames=()=>({ninepeaks:{hardy:'Iron Body',keen:'Sword Heart',swift:'W
 /** Words for the hero's own power ladder (it stays with them when they travel). Cindergard has ranks instead. */
 const ladderWords=()=>kd(game.origin).ladder||KINGDOM_UI.ninepeaks.ladder;
 // Everyone goes home to the one continent map (Nine Peaks heroes appear at Cloud Gate).
-function homeScene(scene){scene.scene.start('map');}
+function homeScene(scene){
+  // sideways, some screens share the width with a sheet: give it back first, or the map is built twice
+  const root=document.documentElement;
+  if(root.classList.contains('deck-side')){root.classList.remove('deck-side','deck-sheet');const n=calcCW();if(Math.abs(n-CW)>=40){canvasWidth(scene.game,n);scene.scene.get('ui')?.scene.restart();}}
+  scene.scene.start('map');
+}
+function canvasWidth(g,n){
+  CW=n;OFFX=(CW-W)/2;window.CW=CW;window.OFFX=OFFX;
+  try{g.scale.getParentBounds();g.scale.setGameSize(CW,H+DOCK);}catch(e){} // not resize(): that keeps the old proportions and stretches the picture
+}
 function peaksQuest(){
   const a=game.ascension,c=game.cultivation,at=(label,place,detail)=>({label,town:'cloudgate',place,node:'V_cloudgate',detail});
   if(a?.ready)return at('Face your '+a.trial+' at the Sect Hall','velder','You have '+a.insight+'/'+a.need+' Insight. No potions: dodge as the ring closes.');
