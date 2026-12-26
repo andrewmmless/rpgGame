@@ -2,6 +2,13 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Six hidden places
+- **By:** Claude Code
+- `HiddenPlaces`: three bell-order, lamp and stepping-stone puzzle pairs, checked on the server, 80 coins once each. On the
+  world map they are discoveries that open the puzzle; `world.js` puts them on the nearest open ground to each anchor.
+- **Checked:** `HiddenPlacesTest` (each solvable, bells exactly one order); on an emulated phone three puzzles solved by
+  tapping and all six spots reachable on foot.
+
 ## 2026-12-26 · Dog or cat follows you
 - **By:** Claude Code
 - `Pets` (150 coins once each, free to swap, no combat effect), menu in Adventure tools, `petFollower` in `art.js` for the

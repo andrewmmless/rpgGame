@@ -136,6 +136,44 @@ function openWatchfires(){
   };
   draw();
 }
+/** Where each hidden place lies: a column of the hint list and a spot on the map (world.js snaps it to open ground). */
+const HIDDEN_SPOTS={chapel:[3300,4300,'east of the Whispering Woods'],watchtower:[12200,2400,'north-east of Stonefang village'],ford:[7200,8900,'east of Saltreach'],
+  shrine:[24400,5800,'east of Cloud Gate'],lanterns:[29600,4700,'east of Reedwater'],lotus:[30600,9800,'south-west of Bellrest']};
+/** A hidden place's puzzle, in the same layer as the board game. The moves are made here; the server checks them. */
+function openPlace(id){
+  let box=document.getElementById('hidden');
+  if(!box){box=document.createElement('div');box.id='hidden';box.setAttribute('role','dialog');document.body.appendChild(box);}
+  let moves=[],said='',wrong='',busy=false;
+  const find=()=>(game.places||[]).find(x=>x.id===id);
+  const send=async()=>{if(busy)return;busy=true;
+    try{game=await api('/api/command',{version:game.version,action:'place',value:id+':'+moves.join(',')});said=(game.log||[]).slice(-1)[0]||'';wrong='';FX.sfx('level');}
+    catch(e){wrong=e.message;moves=[];FX.sfx('deny');if(e.status===409)game=await api('/api/game');}busy=false;draw();};
+  const draw=()=>{const p=find();if(!p){box.remove();return;}
+    box.setAttribute('aria-label',p.name);
+    let h='<div class="card"><h2>'+esc(p.name)+'</h2>'+(wrong?'<p class="err" role="alert">'+esc(wrong)+'</p>':'');
+    if(p.solved)h+='<p>'+esc(said||'It is quiet now. You have had what it kept.')+'</p>';
+    else{h+='<p>'+esc(p.intro)+'</p>';
+      if(p.kind==='bells')h+='<p>'+p.clues.map(esc).join('<br>')+'</p><p><small>Ring all five in order.</small></p><div class="grid bells">'+p.bells.map((n,i)=>'<button data-bell="'+i+'"'+(moves.includes(i)?' disabled':'')+'>'+(moves.includes(i)?(moves.indexOf(i)+1)+'. ':'')+esc(n)+'</button>').join('')+'</div>';
+      else if(p.kind==='lamps'){const lit=[...p.board].map(c=>c==='x');
+        for(const t of moves)for(const [dr,dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const r=Math.floor(t/3)+dr,c=t%3+dc;if(r>=0&&r<3&&c>=0&&c<3)lit[r*3+c]=!lit[r*3+c];}
+        h+='<p><small>Light all nine.</small></p><div class="grid three">'+lit.map((on,i)=>'<button data-lamp="'+i+'" class="'+(on?'mine':'')+'" aria-label="lamp '+(i+1)+(on?', lit':', dark')+'"></button>').join('')+'</div>';}
+      else{const rows=p.board.split('|'),w=rows[0].length,flat=rows.join(''),at=moves[moves.length-1];
+        const next=i=>Math.abs(Math.floor(i/w)-Math.floor(at/w))+Math.abs(i%w-at%w)===1&&!moves.includes(i)&&flat[i]!=='#';
+        h+='<p><small>Start on the marked stone. Step on every stone once.</small></p><div class="grid">'+[...flat].map((c,i)=>c==='#'?'<span></span>':
+          '<button data-stone="'+i+'" class="'+(i===at?'mine':moves.includes(i)?'well':'theirs')+'"'+(next(i)?'':' disabled')+' aria-label="stone '+(i+1)+(i===at?', you are here':'')+'">'+(c==='S'&&!moves.length?'★':'')+'</button>').join('')+'</div>';}
+      h+='<button data-reset>Start again</button>';}
+    box.innerHTML=h+'<button data-close>Close</button></div>';
+    box.querySelectorAll('[data-bell]').forEach(e=>e.onclick=()=>{moves.push(+e.dataset.bell);FX.sfx('coin');wrong='';draw();if(moves.length===p.bells.length)send();});
+    box.querySelectorAll('[data-lamp]').forEach(e=>e.onclick=()=>{moves.push(+e.dataset.lamp);if(moves.length>40)moves=[];FX.sfx('step');wrong='';draw();
+      if(box.querySelectorAll('[data-lamp].mine').length===9)send();});
+    box.querySelectorAll('[data-stone]').forEach(e=>e.onclick=()=>{moves.push(+e.dataset.stone);FX.sfx('step');wrong='';draw();
+      if(moves.length===p.board.replace(/[|#]/g,'').length)send();});
+    const r=box.querySelector('[data-reset]');if(r)r.onclick=()=>{moves=[];wrong='';start();draw();};
+    box.querySelector('[data-close]').onclick=()=>box.remove();
+  };
+  const start=()=>{const p=find();if(p&&p.kind==='stones')moves=[p.board.replace(/\|/g,'').indexOf('S')];};
+  start();draw();
+}
 const BTN=(id,label,o={})=>`<button id="${id}" ${o.dis?'disabled':''} data-desc="${esc(o.desc||'')}">${esc(label)}</button>`;
 /** Hands-on gathering: cast (or wind up), wait for the cue, then press (Space, Enter, click or tap). The server times it:
     acting on the cue earns one extra material; a miss, or no press at all, still gathers normally. */
@@ -232,7 +270,7 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -249,6 +287,7 @@ function hub(scene,section='main'){
   on('h-circuit',()=>showScreen(scene,'circuit'));
   on('h-wf',()=>openWatchfires());
   on('h-pet',()=>showScreen(scene,'pet'));
+  on('h-places',()=>showScreen(scene,'places'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
@@ -528,6 +567,13 @@ const SCREENS={
       binds.push(['p-'+k,()=>sact(scene,'pet',k,()=>(game.log||[]).slice(-1)[0]||'Done.')]);}
     if(p.active){h+=BTN('p-none','Leave them at home');binds.push(['p-none',()=>sact(scene,'pet','none',()=>(game.log||[]).slice(-1)[0]||'Done.')]);}
     return {html:h+BTN('s-back','‹ Back'),binds};
+  },
+  /** Which hidden places you have solved, and roughly where the rest are. */
+  places(){
+    const list=game.places||[];
+    const h='<h2>Hidden places</h2><p>Six spots off the roads, each with a puzzle and 80 coins. Look for the glint.\n\n'+
+      esc(list.map(x=>x.solved?'✓ '+x.name:'· Somewhere '+(HIDDEN_SPOTS[x.id]||[0,0,'off the roads'])[2]).join('\n'))+'</p>';
+    return {html:h+BTN('s-back','‹ Back'),binds:[]};
   },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];

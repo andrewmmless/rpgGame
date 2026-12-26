@@ -77,7 +77,7 @@ class MapScene extends Phaser.Scene{
       [.57,.19,17,8],[.68,.35,11,7],[.80,.21,14,8],[.81,.68,20,9],
       [.55,.82,18,10],[.88,.87,15,8],[.16,.57,12,7],[.38,.26,15,9]]
       .map(([x,y,rx,ry])=>[Math.round(x*WORLD_BASE_COLS),Math.round(y*ROWS),rx,ry]);
-    const water=new Set();
+    const water=this.water=new Set();
     for(const [mx,my,rx,ry] of pools){
       for(let y=my-ry;y<=my+ry;y++)for(let x=mx-rx;x<=mx+rx;x++){
         const u=(x-mx)/rx,v=(y-my)/ry;
@@ -270,6 +270,14 @@ class MapScene extends Phaser.Scene{
       const x=rx*S+rnd.between(-245,245),y=ry*S+rnd.between(-245,245);
       if(x<110||x>WW-110||y<110||y>WH-110)continue;
       if(inEstate(Math.floor(x/S),Math.floor(y/S))||inSite(Math.floor(x/S),Math.floor(y/S))||this.walk.blocked(x,y)||this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<190||n.kind==='village'&&Math.abs(x-n.x)<700*VILLAGE_SCALE&&y>n.y-800*VILLAGE_SCALE&&y<n.y+140*VILLAGE_SCALE)||spots.some(s=>Math.hypot(s.x-x,s.y-y)<260))continue;spots.push({x,y});}
+    // hidden places: the open ground nearest each anchor, clear of towns, water and other discoveries
+    const hiddenAt={};for(const [hid,[ax,ay]] of Object.entries(HIDDEN_SPOTS)){
+      const fits=(x,y)=>{if(x<200||x>WW-200||y<200||y>WH-200)return false;const cx=Math.floor(x/S),cy=Math.floor(y/S);
+        for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(this.water.has((cx+i)+','+(cy+j))||inEstate(cx+i,cy+j)||inSite(cx+i,cy+j))return false;
+        for(let dx=-192;dx<=192;dx+=48)for(let dy=-192;dy<=192;dy+=48)if(this.walk.blocked(x+dx,y+dy))return false; // open all round: no walls or houses hiding it
+        if(this.children.list.some(o=>o.type==='Image'&&o.displayWidth>=70&&o.displayWidth<700&&Math.abs(o.x-x)<220&&Math.abs(o.y-y)<260))return false;
+        return !spots.some(s=>Math.hypot(s.x-x,s.y-y)<200)&&!this.wn.some(n=>Math.hypot(n.x-x,n.y-y)<(n.kind==='capital'?1500:600)||n.kind==='village'&&Math.abs(x-n.x)<1100*VILLAGE_SCALE&&y>n.y-1200*VILLAGE_SCALE&&y<n.y+500*VILLAGE_SCALE);};
+      find:for(let r=0;r<2400;r+=96)for(let a=0;a<16;a++){const x=ax+Math.round(Math.cos(a*.3927)*r),y=ay+Math.round(Math.sin(a*.3927)*r);if(fits(x,y)){hiddenAt[hid]=[x,y];break find;}}}
     this.pois=spots.map((sp,i)=>{const o={id:'poi'+i,kind:'poi',x:sp.x,y:sp.y-30,title:LORE[i][0],text:LORE[i][1]};
       o.label=(found.has(o.id)?'Re-read: '+o.title:'Something glints…');
       const marker=this.add.graphics().setDepth(3);
@@ -325,6 +333,13 @@ class MapScene extends Phaser.Scene{
       this.pois.push(o);
     }
     artLoad(this,late.map(l=>l[0]),()=>late.forEach(l=>l[1]()));
+    for(const pl of game.places||[]){const spot=hiddenAt[pl.id];if(!spot)continue;
+      const at={x:0,y:0,setPosition(x,y){this.x=x;this.y=y;return this;}};this.walk.place(at,spot[0],spot[1]);
+      const o={id:'hid-'+pl.id,kind:'poi',place:pl.id,x:at.x,y:at.y-30,title:pl.name,text:pl.intro,label:found.has('hid-'+pl.id)?pl.name:'Something hidden…'};
+      o.g=this.add.circle(at.x,at.y+4,20,0x9fd8ff,.34).setDepth(4);o.s=this.add.image(at.x,at.y+4,'atlas-secret').setScale(2).setDepth(5).setTint(0xbfe4ff);
+      o.tw=this.tweens.add({targets:[o.g,o.s],scale:{start:2,to:2.7},alpha:.6,yoyo:true,repeat:-1,duration:1100});
+      if(found.has(o.id))this.markFound(o);
+      this.pois.push(o);}
     // hidden caves: they only show once the route above them is cleared
     const CAVE_SPOTS=[[470,128],[600,138],[660,158],[722,92]];
     (game.caves||[]).forEach(cv=>{
@@ -707,6 +722,7 @@ class MapScene extends Phaser.Scene{
   showPanel(n){
     const scene=this,p=$('panel');
     if(n.kind==='poi'&&n.id===game.treasureMap){api('/api/command',{version:game.version,action:'dig',value:n.id}).then(g=>{game=g;flash((game.log||[]).slice(-1)[0]||'You dig.');FX.sfx('level');this.digMark?.destroy();n.label=this.found.has(n.id)?'Re-read: '+n.title:'Something glints…';this.refreshHud&&this.refreshHud();}).catch(e=>{flash(e.message);FX.sfx('deny');});this.open=false;return;}
+    if(n.place){if(!this.found.has(n.id)){this.found.add(n.id);this.markFound(n);n.label=n.title;FX.burst(this,n.x,n.y+30,0x9fd8ff,26,240);this.reveal(true);this.saveExplore();}this.open=false;openPlace(n.place);return;}
     if(n.kind==='poi'){const first=!this.found.has(n.id);if(first){this.found.add(n.id);this.markFound(n);n.label='Re-read: '+n.title;FX.sfx('level');FX.burst(this,n.x,n.y+30,0xffe08a,26,240);this.reveal(true);this.saveExplore();}p.innerHTML=`<h2>${esc(n.title)}</h2><p>${esc(n.text)}${first?'\n\n✦ New discovery ('+this.found.size+'/'+this.pois.length+')':''}</p>`;this.registry.set('closable',true);return;}    if(n.kind==='player'){
       this.registry.set('closable',true);const cs=(game.dungeonContracts||[]);
       p.innerHTML=`<h2>Invite ${esc(n.gname)}</h2><p>Choose a two-player dungeon. They will get an invitation and join your party when they accept.</p>`+cs.map((c,i)=>`<button id="iv${i}" ${c.unlocked?'':'disabled'}>${esc(c.name)} (Lv ${c.minLevel}–${c.maxLevel})${c.unlocked?'':' · locked'}</button>`).join('');

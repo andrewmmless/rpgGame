@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 175,
+    "commits": 176,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 13986,
-    "testLines": 3475,
+    "linesOfCode": 14129,
+    "testLines": 3521,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Six hidden places",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -2080,6 +2088,11 @@
       "hash": "4af6ec4",
       "date": "2026-12-26",
       "subject": "A dog or cat can follow you (stand-in art)"
+    },
+    {
+      "hash": "0a10b84",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }
