@@ -8,9 +8,9 @@ function placeRacePosts(scene,cells,S,inTown){
   for(const r of game.races||[]){
     const n=scene.wn.find(q=>q.id===r.stops[0]);if(!n||!r.stops.every(id=>scene.wn.some(q=>q.id===id)))continue;
     const near=o=>Math.hypot(o.x-n.x,o.y-n.y-100);
-    const spot=cells.map(c=>{const [x,y]=c.split(',').map(Number);return {x:x*S,y:y*S,c:x,r:y};})
-      .filter(o=>near(o)>380&&near(o)<2800&&!inTown(o.c,o.r)&&!scene.walk.blocked(o.x,o.y)&&!scene.walk.blocked(o.x,o.y+34)&&!taken.some(t=>Math.hypot(t.x-o.x,t.y-o.y)<260)&&!(scene.doors||[]).some(d=>Math.hypot(d.x-o.x,d.y-o.y)<170)&&!scene.pois.some(d=>Math.hypot(d.x-o.x,d.y-o.y)<150))
-      .sort((a,b)=>near(a)-near(b))[0];
+    const spot=cells.filter(c=>{const i=c.indexOf(','),d=Math.hypot(c.slice(0,i)*S-n.x,c.slice(i+1)*S-n.y-100);return d>380&&d<2800;}) // near ones first: the rest is slow to ask of every road in the world
+      .map(c=>{const [x,y]=c.split(',').map(Number);return {x:x*S,y:y*S,c:x,r:y};}).sort((a,b)=>near(a)-near(b))
+      .find(o=>!inTown(o.c,o.r)&&!scene.walk.blocked(o.x,o.y)&&!scene.walk.blocked(o.x,o.y+34)&&!taken.some(t=>Math.hypot(t.x-o.x,t.y-o.y)<260)&&!(scene.doors||[]).some(d=>Math.hypot(d.x-o.x,d.y-o.y)<170)&&!scene.pois.some(d=>Math.hypot(d.x-o.x,d.y-o.y)<150));
     if(!spot)continue;taken.push(spot);
     scene.add.ellipse(spot.x,spot.y+8,84,16,0x000000,.28).setDepth(4);
     const board=n.x<mapCol(440)*S?'prop-cind-noticeboard':'prop-peaks-noticeboard';

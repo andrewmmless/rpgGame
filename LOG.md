@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Four fixes from the third bug check
+- **By:** Claude Code (bug check by a separate agent; it found no way to gain or lose anything by cheating)
+- The training yard brings you back to where you stood, shows your tally when you leave, and its partner keeps up with you past
+  level 20. Joining or finishing a festival now says what you got. Race boards take less time to place when the map loads.
+- **Checked:** full tests; the return and the tally in the browser.
+
 ## 2026-12-26 · Nine Peaks class arts at full strength in co-op
 - **By:** Claude Code
 - In dungeons a class art now leaves the same helpers it does alone: the floating sword or array strikes as the foe attacks, the

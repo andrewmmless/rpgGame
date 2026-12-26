@@ -93,6 +93,7 @@ class LiveFight{
     if(this.over||previous!==game)return;
     game=result;
     if(game.kills>previous.kills)beastNote(previous.enemy,true);
+    if(previous.yard&&game.mode==='TOWN'){this.over=true;const tally=(game.log||[]).slice(-1)[0];setTimeout(()=>flash(tally),1600);FX.sfx('step');go(this.s);return;} // the yard: no win, no loss, only the tally
     if(v==='flee'&&game.mode==='TOWN'&&game.kills===previous.kills){this.over=true;go(this.s);return;}
     this.sync((t0+performance.now())/2);
     this.react(before);

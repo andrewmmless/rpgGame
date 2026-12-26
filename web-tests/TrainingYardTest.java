@@ -26,4 +26,8 @@ class TrainingYardTest {
         GameSave is=g.snapshot();assertTrue(hurt);assertEquals("TOWN",is.mode());assertEquals(was.player(),is.player());assertEquals(was.deaths(),is.deaths());assertEquals(new TreeSet<>(was.claimed()),new TreeSet<>(is.claimed()));
     }
     @Test void onlyFromTown(){GameSession g=hero(PlayerClass.ROGUE);g.command("yard","post");GameSession h=g;assertThrows(RuntimeException.class,()->h.command("yard","spar"));}
+    @Test void thePartnerKeepsPaceWithYou(){
+        int last=0;for(int level:new int[]{5,20,35,50}){Player p=PlayerClass.WARRIOR.create("Y");p.setLevel(level);p.setHealth(p.getMaxHealth());GameSession g=new GameSession(p,new Random(4));g.command("yard","spar");
+            int attack=g.snapshot().battle().attack();assertTrue(attack>=9+2*(level-1),level+": "+attack);assertTrue(attack>last);last=attack;}
+    }
 }

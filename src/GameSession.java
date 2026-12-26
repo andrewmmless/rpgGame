@@ -167,7 +167,8 @@ public final class GameSession {
             }
             case "yard" -> {
                 inTown();require(!player.isDead(),"Rest first.");boolean spar=value.equals("spar");require(spar||value.equals("post"),"Choose the post or the partner.");
-                Enemy like=Campaign.encounter(homeArea(),player.getLevel(),false,random,0);
+                Area band=Arrays.stream(Area.values()).filter(x->x.getKingdom().equals(homeArea().getKingdom())&&x.getMinLevel()<=player.getLevel()).max(Comparator.comparingInt(Area::getMinLevel)).orElse(homeArea()); // the region of your own level
+                Enemy like=Campaign.encounter(band,player.getLevel(),false,random,0);
                 practiceFight(YARD+(spar?1:0));claimed.add("rival:began:"+clock.getAsLong()/1000);
                 enemy=new Enemy(spar?"Sparring Partner":"Wooden Post",player.getLevel(),like.getMaxHealth()*(spar?2:60),spar?like.getAttackPower():0,like.getDefence(),0,0,0,0);towerFloor=0;room=0;area=homeArea();combat=newFight();mode=Mode.COMBAT;
                 say(spar?"The partner bows. Real blows, but nothing you lose here stays lost.":"The post creaks round on its pivot. Its arms swing back when you hit it, and do no harm.");

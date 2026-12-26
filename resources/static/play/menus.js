@@ -382,8 +382,8 @@ const SCREENS={
     const f=game.festival,town=game.mode==='TOWN',binds=[];let h='<h2>'+esc(f.name)+'</h2><p>'+esc(f.text)+'\n'+festivalLine()+'</p>';
     if(f.on&&!f.done){
       h+='<p>'+f.tasks.map(t=>(t.have>=t.need?'✓ ':'· ')+esc(t.text)+(f.joined?' ('+t.have+'/'+t.need+')':'')).join('\n')+'</p>';
-      if(!f.joined){h+=BTN('fe-join','Join in',{desc:'Three small things, no hurry. A keepsake for your home at the end.'});binds.push(['fe-join',()=>sact(scene,'festival_join','')]);}
-      else{h+=BTN('fe-claim','Hand in your list',{dis:!town||f.tasks.some(t=>t.have<t.need)});binds.push(['fe-claim',()=>sact(scene,'festival_claim','')]);}
+      if(!f.joined){h+=BTN('fe-join','Join in',{desc:'Three small things, no hurry. A keepsake for your home at the end.'});binds.push(['fe-join',()=>sact(scene,'festival_join','',()=>(game.log||[]).slice(-1)[0])]);}
+      else{h+=BTN('fe-claim','Hand in your list',{dis:!town||f.tasks.some(t=>t.have<t.need)});binds.push(['fe-claim',()=>sact(scene,'festival_claim','',()=>(game.log||[]).slice(-1)[0])]);}
     }
     return {html:h+BTN('s-back','‹ Back'),binds};
   },
@@ -785,7 +785,8 @@ const SCREENS={
     const ds=(game.rivals||[]).filter(d=>d.unlocked||d.complete),binds=[];
     let h='<h2>Training yard</h2><p>Try your moves. Nothing is won or lost here: you leave as you came.</p>'+
       BTN('y-post','The wooden post',{dis:game.mode!=='TOWN',desc:'It turns and swings its arms, and never hurts you. Leave whenever you like.'})+BTN('y-spar','A sparring partner',{dis:game.mode!=='TOWN',desc:'Someone of your own level who hits back.'});
-    binds.push(['y-post',()=>sact(scene,'yard','post')],['y-spar',()=>sact(scene,'yard','spar')]);
+    const yard=who=>()=>{scene.registry.set('resume',scene.d?.from||{k:'map',x:scene.hero.x,y:scene.hero.y});sact(scene,'yard',who);}; // you come back to where you stood
+    binds.push(['y-post',yard('post')],['y-spar',yard('spar')]);
     if(ds.length)h+='<p>Cedric’s duels, each with a prize the first time:</p>'; // he is a Cindergard man, met after Hollow Reach
     ds.forEach((d,i)=>{h+=BTN('d'+i,(d.complete?'✓ ':'')+d.title+' · Lv '+d.level,{dis:d.complete||game.mode!=='TOWN',desc:d.opening+(d.complete?' (Complete)':' Win for '+d.coins+' coins.')});binds.push(['d'+i,()=>sact(scene,'rival',d.id)]);});
     h+=BTN('s-back','‹ Back');return {html:h,binds};
