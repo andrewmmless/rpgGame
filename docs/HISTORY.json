@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 601,
+    "commits": 602,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
@@ -21,14 +21,6 @@
     "classes": 4
   },
   "highlights": [
-    {
-      "title": "Road stops on a sideways phone",
-      "commit": "HEAD",
-      "tags": [
-        "mobile"
-      ],
-      "text": "The waystation, task, victory and defeat screens on the roads show their choices again when you hold your phone sideways."
-    },
     {
       "title": "Chapter I: The Eastern Road is complete",
       "commit": "",
@@ -1184,6 +1176,15 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "Road stops on a sideways phone",
+      "commit": "49cb3b4",
+      "tags": [
+        "mobile"
+      ],
+      "text": "The waystation, task, victory and defeat screens on the roads show their choices again when you hold your phone sideways.",
+      "date": "2026-12-26"
     },
     {
       "title": "Dungeons you can read on a phone",
@@ -4521,6 +4522,11 @@
       "hash": "0eff75c",
       "date": "2026-12-26",
       "subject": "Make every co-op dungeon room readable on a phone; painted stand-ins for the Warden and Mistbinder"
+    },
+    {
+      "hash": "49cb3b4",
+      "date": "2026-12-26",
+      "subject": "Show the choices at road stops on a sideways phone"
     }
   ]
 }
