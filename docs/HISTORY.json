@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 164,
+    "commits": 165,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Watchfires, a board game",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "Sit down in town to a small board game of claiming fires, against three people of your homeland. The first win over each pays coins."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1156,6 +1148,15 @@
         "combat"
       ],
       "text": "Spend skill points on techniques under Build, claim campaign catch-up XP in the Journal, choose Rescue or Scout at a waystation, and sell spare materials.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Watchfires, a board game",
+      "commit": "baa5a98",
+      "tags": [
+        "world"
+      ],
+      "text": "Sit down in town to a small board game of claiming fires, against three people of your homeland. The first win over each pays coins.",
       "date": "2026-12-26"
     }
   ],
@@ -1988,6 +1989,11 @@
       "hash": "1524525",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "baa5a98",
+      "date": "2026-12-26",
+      "subject": "Watchfires: a board game played in town"
     }
   ]
 }
