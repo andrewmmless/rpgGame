@@ -2,6 +2,16 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Road races
+- **By:** Claude Code
+- Six timed races between towns, from a noticeboard by the road outside each start. Follow the arrow from town to town; bronze,
+  silver and gold each pay once (20, 40, 80 coins, double on the Long Road). Gold wants a horse. No fee, nothing to lose, and
+  wandering foes leave a racer alone. Times come from the real map's shortest ways; the server keeps the clock. New deed.
+  `src/Races.java`, `play/races.js`.
+- Fixed: the riding badge showed both of its two pictures at once.
+- **Checked:** full tests; all six boards stand for both homelands; one race finished in the browser on desktop and an emulated
+  phone by placing the hero at each stop. Nobody has ridden one at full speed, so the medal times still need a real try.
+
 ## 2026-12-26 · Letters at home
 - **By:** Claude Code
 - Twelve letters reach a hero who owns a home, from the innkeeper, the smith and the friend of their homeland. Each comes once,

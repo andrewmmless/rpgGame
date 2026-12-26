@@ -55,7 +55,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   and weapons that get confusing maybe even do add certain weapons that do better against certain things etc"
 
 - "Just like make it a full in depth game not just a fighting sim etc"
-- (Home, decorating, chest and garden built 2026-12-26; left: friends visiting, dyes and outfits, letters, a market stall.)
+- (Home, decorating, chest and garden built 2026-12-26; letters and road races too; left: friends visiting, dyes and outfits, a market stall, festivals.)
   "Queue buying property like houses and stuff and animal crossing feel to decorate low priority maybe also a storage for
   your items and add like things since it's not realistic to carry everything on you always etc. upgraded bags etc you know
   all small stuff like that think of more things" (low priority)
@@ -160,6 +160,7 @@ open: walk-in city, Training Yard, Great Library, Market.
 - **Speed pass check:** on the live site, see if fights feel quicker, and open co-op help on a phone (sent live 2026-12-25).
 - **Old files on Andrew's PC:** two git stashes from the old work branch (local edits, and copies of `ground-v3` art). `main` already has
   files with those art names. Don't `stash pop`; look inside before dropping them.
+- **Try a road race** (board outside each big town): are gold times fair on a phone and a computer?
 - **Combat feel at real speed,** both kingdoms and a phone: stagger, the two-hit dodge, ranged foes, the low-health pulse.
 - **Speed check, first thing:** walk through the rebuilt Cindergard on a real phone and computer. More is on screen since 2026-12-24.
   The cloud browser can't measure it. If it stutters, look at `updateTownLife` and the number of pictures first. To undo, `git revert`
