@@ -2,6 +2,9 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## Part 12 terrain art · Codex
+- Exported 3 roads, 17 biome borders, 2 town surfaces and 12 scatter strips as PNG and lossless WebP. Checked border bands against source pixels and previewed terrain in isolated Phaser with emulated phone layouts.
+
 ## 2026-12-26 · Saber walk and attack test
 - **By:** Codex (branch `art/outlined-pixel-hero-test`)
 - Saved alternating walk and saber attack originals. Open `docs/art-packs/references/saber-preview.html` for the isolated loop.

@@ -3,10 +3,10 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-- **can you finish the rest of p12** (Codex, art/outlined-pixel-hero-test). Starting with F1, F2, F3 and F7.
+- **can you finish the rest of p12** (Codex, art/outlined-pixel-hero-test). Paused after terrain exports. Map integration and full map check open. F4 first two scenes requested from generator, no saved backdrops verified. Finish F4 and remaining sections. Keep scenes calm and readable, light martial arts influence, fewer pagodas, lanterns, red and gold accents or ornaments.
 Nothing right now.
 
-**Art:** hero walk/attack test made and checked in an emulated phone. Next to make: Part 12 F1, F2, F3 and F7
+**Art:** hero walk/attack test made and checked in an emulated phone. Terrain sources ready for integration
 (`docs/art-packs/ORDER.md`).
 
 ### What Andrew wants (said 2026-12-25)
