@@ -252,7 +252,7 @@ public class CoopDungeon {
         for(int i=0;i<2;i++)if(guard[i])players[i].applyStatus(new StatusEffect("party-guard",StatusEffect.Kind.GUARD,0,1));
         if(!enemy.isDead()){
             List<String> counters=new ArrayList<>();boolean interrupted=BossCounters.interrupt(enemy,planned,damagingAbility||liveBeat&&beatAbilityHit,enemyHealth-enemy.getHealth()+(liveBeat?beatDamage:0),counters);for(String line:counters)say(line);
-            if(interrupted){}
+            if(interrupted)cutShort=true;
             else if(enemy.hasStatus(StatusEffect.Kind.STUN))say(enemyName()+" is stunned; its attack is interrupted.");
             else if(regionalBoss()){
                 int target=round%2,recipient=protector[target]>=0?protector[target]:target;
@@ -305,7 +305,40 @@ public class CoopDungeon {
     public long strikeAt;
     public int beatDamage;
     public boolean beatAbilityHit;
-    private boolean liveBeat;
+    private boolean liveBeat,cutShort;
+    // ---------- The shared break bar (BreakSystem, for two) ----------
+    /** How full the foe's bar is, and until when it lies open; who has already used their finisher on it. */
+    public int brk;
+    public long downUntil;
+    public List<String> finished=new ArrayList<>();
+    static final long PAIR_DOWN=2600;static final double TOGETHER=1.5;static final int PAIR_DODGE=12;
+    private boolean bossFight(){return regionalBoss()||dungeonRun()&&room==3;}
+    int brkMax(){return bossFight()?220:110;}
+    boolean isDown(long now){return downUntil>now&&enemyHealth>0;}
+    private static boolean reads(Member m){return BreakSystem.on(m.original.claimed());}
+    /** Fill the bar; a full one drops the foe, and its next blow waits until it is back up. */
+    private void breaks(int amount,long now){
+        if(amount<=0||enemyHealth<=0||isDown(now)||!state.equals("BATTLE"))return;
+        brk=Math.min(brkMax(),brk+amount);if(brk<brkMax())return;
+        brk=0;downUntil=now+PAIR_DOWN;finished.clear();strikeAt=Math.max(strikeAt,now)+PAIR_DOWN;say("Broken! "+enemyName()+" drops. Finish it together!");
+    }
+    /** Whether this swing is a finisher: each partner has one while the foe is down, and the second lands harder. 0 when not. */
+    private double finisher(Member m,long now){
+        if(!isDown(now)||!reads(m)||finished.contains(m.username))return 0;
+        finished.add(m.username);if(finished.size()<2)return BreakSystem.FINISHER;
+        downUntil=0;strikeAt=Math.min(strikeAt,now+FIRST);return BreakSystem.FINISHER*TOGETHER;
+    }
+    /** Who the next blow is aimed at. */
+    List<Integer> targets(){
+        if(state.equals("HAZARD")||enemyHealth>0&&(regionalBoss()?foe(1).move(round)==Enemy.Move.HEAVY:round%3==1))return List.of(0,1);
+        return enemyHealth==0?List.of():List.of((int)(round%2));
+    }
+    /** A blow a rested, well-timed strike can turn aside: one aimed at a single partner, and not a heavy one. */
+    private boolean quickBlow(){
+        if(!state.equals("BATTLE")||enemyHealth==0||foe(1).hasStatus(StatusEffect.Kind.STUN))return false;
+        return regionalBoss()?BreakSystem.quick(foe(1).move(round)):round%3==0;
+    }
+    private boolean parried(Member m){long at=timer(m,"parry");return at>0&&at>=strikeAt-BreakSystem.PARRY&&at<=strikeAt+GRACE;}
     private String comboMove(int i){Member m=members.get(i);return liveBeat&&m.hit!=null?m.hit:m.action;}
     private static int flow(Member m){return (int)timer(m,"flow");}
     private static void addFlow(Member m,int d){m.timers.put("flow",(long)Math.max(0,Math.min(RealTime.FLOW_MAX,flow(m)+d)));}
@@ -343,7 +376,7 @@ public class CoopDungeon {
             if(!m.art.isEmpty()&&CinderArts.on(artFlags(m))&&m.health>0&&m.original.player().type()==PlayerClass.WARRIOR&&CinderArts.kept(artFlags(m))){
                 Player p=m.player();p.heal(Math.max(1,p.getMaxHealth()*CinderArts.OATH_HEAL_PERCENT/100));m.store(p);say(p.getName()+" kept their oath.");}
             m.art=new HashSet<>();}
-        strikeAt=0;beatDamage=0;beatAbilityHit=false;for(Member m:members){m.stance=null;m.hit=null;m.dodgeAt=0;m.timers.remove("flow");}}
+        strikeAt=0;brk=0;downUntil=0;finished.clear();beatDamage=0;beatAbilityHit=false;for(Member m:members){m.timers.remove("parry");m.timers.remove("act");m.stance=null;m.hit=null;m.dodgeAt=0;m.timers.remove("flow");}}
     public void act(String user,String value,long now,Random random){
         require(fighting(),"There is no fight right now.");
         Member m=member(user);int i=members.indexOf(m);value=value==null?"":value;
@@ -367,13 +400,19 @@ public class CoopDungeon {
         if(action.startsWith("ability:")){String id=action.substring(8);ability=m.player().getAvailableAbilities().stream().filter(a->a.id().equals(id)).findFirst().orElseThrow();require(now>=timer(m,"cd:"+id),ability.name()+" is not ready.");require(flow(m)>=Moves.flowCost(ability,m.player().getBuildFlags()),"Build Flow with strikes first ("+Moves.flowCost(ability,m.player().getBuildFlags())+" needed).");}
         if(action.equals("POTION"))require(now>=timer(m,"potion"),"Still drinking.");
         boolean wasUp=enemyHealth>0||supportHealth>0;
-        applyNow(i,action,atSupport,random);
+        boolean swing=action.equals("ATTACK");
+        if(swing&&(timer(m,"act")==0||now-timer(m,"act")>=BreakSystem.PARRY_REST))m.timers.put("parry",now);
+        if(swing||ability!=null)m.timers.put("act",now);
+        finish=swing&&!atSupport?finisher(m,now):0;boolean whole=finish==0;
+        applyNow(i,action,atSupport,random);finish=0;
+        if(whole&&reads(m)&&!atSupport&&ability!=null&&Moves.flowCost(ability,m.player().getBuildFlags())>0)breaks(BreakSystem.TECHNIQUE/2,now); // plain strikes do not fill it: two pairs of hands would mash it open
         m.timers.put("swing",now+(action.equals("ATTACK")?SWING:LOCK));
         if(action.equals("ATTACK"))addFlow(m,1);else if(ability!=null)addFlow(m,-Moves.flowCost(ability,m.player().getBuildFlags()));
         if(action.equals("POTION"))m.timers.put("potion",now+POTION_LOCK);
         if(ability!=null)m.timers.put("cd:"+ability.id(),now+Math.max(MIN_COOLDOWN,ability.cooldown()*BEAT));
         if(state.equals("BATTLE")&&enemyHealth==0&&supportHealth==0&&wasUp){String st=state;int rm=room,sg=stage;stageCleared(now);if(!state.equals(st)||room!=rm||stage!=sg)resetClock();}
     }
+    private double finish;
     /** One player's instant move: the same effects as in resolve(), applied now. */
     private void applyNow(int i,String action,boolean atSupport,Random random){
         Player[] players=members.stream().map(Member::player).toArray(Player[]::new);Member m=members.get(i);Player p=players[i];
@@ -382,7 +421,7 @@ public class CoopDungeon {
         Enemy target=enemy==null?null:support!=null&&!support.isDead()&&(atSupport||enemy.isDead())?support:enemy;
         int before=target==null?0:target.getHealth();List<String> effects=new ArrayList<>();CombatAction kind;Set<String> art=artFlags(m);
         switch(action){
-            case "ATTACK" -> {kind=CombatAction.ATTACK;if(target!=null&&!target.isDead()){int raw=Math.max(1,(int)Math.round(p.rollDamage(random,-2,2)*SWING_SCALE*CinderArts.strikeScale(art,p.getPlayerClass())*Families.pairScale(m.original.claimed(),p.getPlayerClass(),target.getName())));if(ledge(i))raw=Math.max(1,raw*7/10);int had=target.getHealth();target.receiveDamage(raw,DamageType.PHYSICAL);
+            case "ATTACK" -> {kind=CombatAction.ATTACK;if(target!=null&&!target.isDead()){int raw=Math.max(1,(int)Math.round(p.rollDamage(random,-2,2)*(finish>0?finish:SWING_SCALE)*CinderArts.strikeScale(art,p.getPlayerClass())*Families.pairScale(m.original.claimed(),p.getPlayerClass(),target.getName())));if(ledge(i))raw=Math.max(1,raw*7/10);int had=target.getHealth();target.receiveDamage(raw,DamageType.PHYSICAL);if(finish>0)say((finish>BreakSystem.FINISHER?"Together! ":"Finisher! ")+p.getName()+" lands "+(had-target.getHealth())+".");
                 if(target.getHealth()<had){CinderArts.struck(art);CinderArts.mark(art,p.getPlayerClass());for(WildArts.Burst b:WildArts.struck(art,p)){wild(p,target,b);if(WildArts.beast(art).equals("hawk"))addFlow(m,1);}}}}
             case "MEND" -> {kind=CombatAction.ABILITY;p.spendResource(12);Player partner=players[1-i];int hp=partner.getHealth();partner.heal(Math.max(10,partner.getMaxHealth()/5));say(p.getName()+" mends "+partner.getName()+" for "+(partner.getHealth()-hp)+" health.");CinderArts.light(art,p.getPlayerClass());}
             case "RALLY" -> {kind=CombatAction.DEFEND;duoUsed=true;for(Player partner:players){partner.heal(Math.max(1,partner.getMaxHealth()/10));partner.restoreResource(6);}say("Together: Rally restores 10% health and 6 resource to both partners.");}
@@ -405,10 +444,14 @@ public class CoopDungeon {
         String st=state;int rm=room,sg=stage;
         for(int k=0;k<6&&fighting()&&strikeAt+GRACE<=now;k++){
             for(Member m:members){m.action=m.health>0&&m.stance!=null?m.stance:"WAIT";m.dodge=m.health>0&&m.dodgeAt>0&&m.dodgeAt>=strikeAt-WINDOW&&m.dodgeAt<=strikeAt+GRACE;}
+            int fill=0;boolean quick=quickBlow(),real=state.equals("BATTLE")&&enemyHealth>0&&!foe(1).hasStatus(StatusEffect.Kind.STUN)&&(!regionalBoss()||CombatEngine.damaging(foe(1).move(round)));
+            if(real)for(int t:targets()){Member m=members.get(t);if(m.health<=0||!reads(m))continue;
+                if(m.dodge)fill+=PAIR_DODGE;else if(quick&&parried(m)){m.dodge=true;fill+=BreakSystem.PARRIED;say("Parry! "+m.original.player().name()+" turns the blow aside.");}}
             liveBeat=true;try{resolve(now,random);}finally{liveBeat=false;}
             for(Member m:members){m.stance=null;m.hit=null;m.action=null;m.dodge=false;}
-            beatDamage=0;beatAbilityHit=false;strikeAt+=BEAT;
+            beatDamage=0;beatAbilityHit=false;strikeAt+=BEAT;long landed=strikeAt-BEAT;if(cutShort){cutShort=false;fill+=BreakSystem.INTERRUPT;}
             if(!state.equals(st)||room!=rm||stage!=sg){resetClock();return true;}
+            breaks(fill,Math.max(landed,now-GRACE));
         }
         if(strikeAt+GRACE<=now)strikeAt=now+BEAT;
         return false;
@@ -425,7 +468,7 @@ public class CoopDungeon {
             else if(regionalBoss()){Enemy.Move mv=e.move(round);next=mv.name();heavy=mv==Enemy.Move.HEAVY;danger=CombatEngine.damaging(mv);if(heavy){targets.add(0);targets.add(1);}else targets.add(round%2);}
             else if(round%3==1){targets.add(0);targets.add(1);next="SWEEP";}
             else{targets.add(round%2);heavy=round%3==2;next=heavy?"HEAVY":"ATTACK";}}
-        v.put("targets",targets);v.put("heavy",heavy);v.put("tell",heavy?900:650); // co-op keeps a steady beat (two players share it); solo fights have the varied rhythmv.put("dangerous",danger);v.put("next",next);
+        v.put("targets",targets);v.put("heavy",heavy);v.put("tell",heavy?900:650);v.put("dangerous",danger);v.put("next",next);v.put("quick",quickBlow());v.put("brk",brk);v.put("brkMax",brkMax());v.put("down",isDown(now));v.put("downIn",Math.max(0,downUntil-now));v.put("finished",finished.contains(user)); // co-op keeps a steady beat (two players share it); solo fights have the varied rhythm
         Member me=members.stream().filter(m->m.username.equals(user)).findFirst().orElse(null);
         if(me!=null){v.put("you",members.indexOf(me));v.put("swingIn",Math.max(0,timer(me,"swing")-now));v.put("dodgeIn",Math.max(0,me.dodgeAt+DODGE_COOLDOWN-now));v.put("potionIn",Math.max(0,timer(me,"potion")-now));
             Map<String,Long> cd=new LinkedHashMap<>();for(Ability a:me.player().getAvailableAbilities())cd.put(a.id(),Math.max(0,timer(me,"cd:"+a.id())-now));v.put("cooldowns",cd);v.put("flow",flow(me));v.put("flowMax",RealTime.FLOW_MAX);}

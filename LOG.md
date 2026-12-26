@@ -2,6 +2,14 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Combat: partners break a foe and finish it together
+- **By:** Claude Code
+- Co-op foes have a break bar both partners fill, by dodging, parrying (a late strike against a quick blow at one partner),
+  interrupting or Flow techniques. Plain strikes do not fill it: that let button-mashers win too often. A full bar drops the
+  foe; each partner has one finisher and the second hits half again as hard. "Plain fights" still works per hero.
+- Fixed: a co-op foe's coming blow lost its danger ring on 2026-12-22 (a comment had swallowed the code). It was live too.
+- **Checked:** full tests; bot pairs; a two-browser fight on an emulated phone (bar, drop, both finishers). Not by hand.
+
 ## 2026-12-26 · Combat: marked ground; the fight bar keeps class and sect arts
 - **By:** Claude Code (bug check by a separate agent)
 - The fourth tell: an elite's heavy blow (level 8 up) or a desperate boss's falls on a ring of ground. Walk out or dodge;

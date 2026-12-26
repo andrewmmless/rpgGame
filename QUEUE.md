@@ -14,8 +14,8 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
     Not seen on screen: a Great Hunt win.
   - **Then:** (3) townsfolk, life and crafts; (4) combat, classes and balance; (5) map, Academy and small items.
   - Town plans, world art and sect screens partly still ask "is this the Nine Peaks".
-- **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). Same chat. Marked ground is done. Left: co-op
-  break and finisher, areas that lean on their own foes and tells, balance pass. Found on the way: with three or more manuals
+- **"Make sure to polish and finish combat system too"** (Andrew, 2026-12-26). Same chat. Marked ground and co-op
+  break and finisher are done. Left: areas that lean on their own foes and tells, balance pass. Found on the way: with three or more manuals
   only the newest one or two show in a fight; let the loadout choose them.
 - **A bigger continent** (Andrew, 2026-12-26). Ground is bigger. Left: steps 3 and 4 in `docs/KINGDOM_MAP.md`, "A bigger
   continent" (fill the new room; travel).
@@ -25,6 +25,7 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 - **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
   for the rework: the welcome panel is see-through over the map; far-road fog has a hard edge.
 - **Area map unusable on a phone** (found 2026-12-26): its own button panel covers the map, so places can't be tapped.
+- **Next push to `rework` first of all:** co-op danger rings have been missing live since 2026-12-22; fixed on `main`.
 - **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
   `main`, not on `rework`.
 

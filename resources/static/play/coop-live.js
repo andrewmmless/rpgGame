@@ -26,7 +26,8 @@ class CoopLive{
         f.setInteractive({useHandCursor:true}).on('pointerdown',()=>{if(pair){this.target=slot;this.paintTarget();}});
         const name=s.add.text(x,GY-size-28,en.name,{fontFamily:UFONT,fontSize:'12px',color:'#efe6d8',stroke:'#1a1410',strokeThickness:3}).setOrigin(.5).setDepth(30),fb=s.add.rectangle(x,GY-size-16,96,6,0x1a1410,.6).setDepth(30),
           fill=s.add.rectangle(x-46,GY-size-16,92,3,0xc4675a).setOrigin(0,.5).setDepth(31); // the same quiet foe bar as solo fights
-        this.foes[slot]={f,name,fb,fill,x,size,home:x};if(f.artName&&artReady(s,'enemy-elite-glow')&&boss)eliteGlow(s,f);};
+        const brk=slot==='primary'?s.add.rectangle(x-46,GY-size-11,0,3,0xffd24a).setOrigin(0,.5).setDepth(31):null; // the shared break bar, under the health bar as in solo fights
+        this.foes[slot]={f,name,fb,fill,brk,x,size,home:x};if(f.artName&&artReady(s,'enemy-elite-glow')&&boss)eliteGlow(s,f);};
       if(pair){add('primary',e,600,enemyKind(e.name),boss?190:150);add('support',party.supportEnemy,790,'cultist',125);}
       else add('primary',e,720,s.dk,boss?(s.dk==='dragon'?250:230):180);
       this.paintTarget();
@@ -82,6 +83,10 @@ class CoopLive{
   react(b,v){
     const s=this.s,pf=this.foes.primary,sf=this.foes.support;
     const hit=(fo,d)=>{if(!fo||d<=0)return;if(!digitPop(s,fo.f.x,fo.f.y-fo.size*.4,d,0xffe08a))FX.burst(s,fo.f.x,fo.f.y,0xffe08a,10,120);fo.f.setTintFill&&fo.f.setTintFill(0xffffff);s.time.delayedCall(70,()=>fo.f.active&&fo.f.clearTint());fo.f.pose&&fo.f.pose(3);s.time.delayedCall(220,()=>fo.f.active&&fo.f.pose&&fo.f.pose(0));};
+    const fresh=(party.log||[]).slice(b.log.length?(party.log||[]).lastIndexOf(b.log[b.log.length-1])+1:0),big=fresh.some(l=>/^(Finisher|Together)! .* lands/.test(l));
+    if(pf&&fresh.some(l=>l.startsWith('Broken!'))){this.pop(pf.f.x,pf.f.y-pf.size*.6,'BROKEN','#ffd24a');FX.sfx('hit');s.cameras.main.shake(160,.007);pf.f.setAngle(8);}
+    if(fresh.some(l=>l.startsWith('Parry!'))){this.pop(this.me.img.x,this.me.img.y-70,'PARRY','#9ad8ff');}
+    if(pf&&big){this.pop(pf.f.x,pf.f.y-pf.size*.6,fresh.some(l=>l.startsWith('Together!'))?'TOGETHER!':'FINISHER!','#ffd24a');FX.burst(s,pf.f.x,pf.f.y,0xffd24a,30,320);s.cameras.main.shake(200,.01);}
     const de=(b.eh??0)-(party.enemy?.health??0),ds=(b.sh??0)-(party.supportEnemy?.health??0);hit(pf,de);hit(sf,ds);
     if((de>0||ds>0)&&!/^(swing|ability)/.test(v)){const p=this.heroes.find(h=>!h.you);p&&p.img.play&&p.img.play('attack');}
     party.members.forEach((m,i)=>{const h=this.heroes[i],d=b.hp[i]-m.health;if(!h)return;
@@ -92,10 +97,12 @@ class CoopLive{
     const log=party.log||[],last=b.log[b.log.length-1],k=last===undefined?-1:log.lastIndexOf(last);log.slice(k+1).slice(-4).forEach(l=>this.lines.push(l));
     this.lines=this.lines.slice(-5);this.feed.setText(this.lines.join('\n')).setY(H-96-this.feed.height); // above the technique bar
   }
+  pop(x,y,t,color,size){LiveFight.prototype.pop.call({s:this.s},x,y,t,color,size);}
   paintTarget(){for(const [slot,fo] of Object.entries(this.foes))fo.name.setColor(slot===this.target&&this.foes.support?'#f0d9a8':'#efe6d8').setText((slot===this.target&&this.foes.support?'▶ ':'')+(slot==='primary'?party.enemy.name:party.supportEnemy?.name||''));}
   draw(){
     const e=party.enemy,se=party.supportEnemy;
     const bar=(fo,en)=>{if(!fo||!en)return;fo.fill.width=92*Math.max(0,en.health)/Math.max(1,en.maxHealth);if(en.health<=0&&fo.f.alpha>.2){fo.f.setAlpha(.15);fo.name.setAlpha(.4);if(this.target==='support'&&fo===this.foes.support){this.target='primary';this.paintTarget();}}};
+    const lv=party.live||{},pb=this.foes.primary?.brk;if(pb)pb.width=lv.down?92:92*(lv.brk||0)/Math.max(1,lv.brkMax||1);
     bar(this.foes.primary,e);bar(this.foes.support,se);
     party.members.forEach((m,i)=>{const h=this.heroes[i];if(!h)return;h.tag.setText(m.name+(m.you?' ★':'')+'  '+m.health+'/'+m.maxHealth+(m.art?'  · '+m.art:''));h.bar.width=72*Math.max(0,m.health)/Math.max(1,m.maxHealth);
       h.bar.setFillStyle(m.health<m.maxHealth*.3?0xc0392b:0x4f8f4a);
@@ -176,8 +183,9 @@ class CoopLive{
       const f=until/tellTime,rad=30+60*f,col=until<450?0xffe08a:0xff5a3a;r.setPosition(h.img.x,h.img.y+COOP_HS/2-4);
       if(this.ringArt)r.setFrame(heavy?1:0).setDisplaySize(rad*2.3,rad*1.15).setAlpha(.55+.45*(1-f)).setTint(col);
       else r.setSize(rad*2.2,rad*.8).setStrokeStyle(heavy?7:4,col,.5+.5*(1-f));});
-    const mine=targets.includes(l.you);
-    this.tell.setText(on||until>0&&until<1400&&l.next&&!l.dangerous?(COOP_TELL[l.next]||l.next)+(on&&mine?' · DODGE!':''):'').setColor(heavy?'#ff6b4a':'#ffd0a0');
+    const mine=targets.includes(l.you),down=!!l.down&&until>0;
+    if(this.foes.primary&&!down&&this.foes.primary.f.angle)this.foes.primary.f.setAngle(0);
+    if(down)this.tell.setText(l.finished?'Your partner can finish it':TouchPad.supported()?'It is down! ⚔ to finish':'It is down! Strike to finish').setColor('#ffd24a');else this.tell.setText(on||until>0&&until<1400&&l.next&&!l.dangerous?(COOP_TELL[l.next]||l.next)+(on&&mine?l.quick?' · DODGE, or strike late to parry':' · DODGE!':''):'').setColor(heavy?'#ff6b4a':'#ffd0a0');
     // the enemy winds up, then lunges at its target as the blow lands
     const fo=this.foes.primary;
     if(fo&&fo.f.pose)fo.f.pose(on?1:0);

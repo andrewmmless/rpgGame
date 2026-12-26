@@ -95,4 +95,23 @@ class CoopRealTimeTest {
         p.start("p0",0);String end=play(p,.85,7);
         assertEquals("VICTORY",end,String.join("\n",p.log));
     }
+    /** Dodges and parries fill one bar for both; each partner then has one finisher, and the second hits harder. */
+    @Test void partnersBreakAFoeAndFinishItTogether(){
+        CoopDungeon p=party(PlayerClass.WARRIOR,PlayerClass.WARRIOR,4);Random r=new Random(3);p.act("p0","tick",0,r);
+        assertEquals(Boolean.TRUE,p.liveView("p0",0).get("quick"),"the first blow is a quick one at one partner");
+        int hp=p.members.get(0).health;p.act("p0","swing",p.strikeAt-150,r);p.act("p0","tick",p.strikeAt+CoopDungeon.GRACE,r);
+        assertEquals(hp,p.members.get(0).health,"parried");assertTrue(p.brk>=BreakSystem.PARRIED,"bar "+p.brk);
+        p.enemyHealth=p.enemyMaxHealth;p.brk=p.brkMax()-1;
+        while(p.targets().size()!=2)p.act("p0","tick",p.strikeAt+CoopDungeon.GRACE,r);
+        p.act("p1","dodge",p.strikeAt-100,r);long now=p.strikeAt+CoopDungeon.GRACE;p.act("p0","tick",now,r);assertTrue(p.isDown(now));assertTrue(p.strikeAt>=now+CoopDungeon.PAIR_DOWN,"it cannot strike while down");
+        int before=p.enemyHealth;p.act("p0","swing",now,r);int first=before-p.enemyHealth;assertTrue(p.isDown(now),"the partner still has a finisher");
+        before=p.enemyHealth;p.act("p1","swing",now+100,r);int second=before-p.enemyHealth;
+        assertTrue(second>first,"together hits harder: "+first+" then "+second);assertFalse(p.isDown(now+100));assertEquals(0,p.brk);
+        before=p.enemyHealth;p.act("p0","swing",now+CoopDungeon.SWING,r);assertTrue(before-p.enemyHealth<first,"back to plain strikes");
+    }
+    @Test void aCoopFightTellsTheClientWhatIsComing(){
+        CoopDungeon p=party(PlayerClass.MAGE,PlayerClass.ROGUE,4);p.act("p0","tick",0,new Random(1));Map<String,Object> v=p.liveView("p0",0);
+        for(String key:List.of("dangerous","next","targets","heavy","tell","brk","brkMax","down"))assertTrue(v.containsKey(key),key);
+        assertEquals(Boolean.TRUE,v.get("dangerous"));
+    }
 }
