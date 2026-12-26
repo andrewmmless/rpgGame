@@ -1103,6 +1103,14 @@
         "world"
       ],
       "text": "Sit down in town to a small board game of claiming fires, against three people of your homeland. The first win over each pays coins."
+    },
+    {
+      "title": "Bigger bags and clearing out",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen."
     }
   ],
   "next": [

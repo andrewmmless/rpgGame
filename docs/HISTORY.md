@@ -6,12 +6,12 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 165
+- commits: 167
 - activeDays: 6
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-26
-- linesOfCode: 13863
-- testLines: 3425
+- linesOfCode: 13894
+- testLines: 3441
 - regions: 4
 - routes: 12
 - classes: 4
@@ -75,6 +75,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
+- ****: Bigger bags and clearing out. Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -159,6 +160,8 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `6bbc051` 2026-12-26 Watchfires fits a sideways phone and shows its errors
+- `8631e65` 2026-12-26 History: hash [skip render]
 - `baa5a98` 2026-12-26 Watchfires: a board game played in town
 - `1524525` 2026-12-26 History: hash [skip render]
 - `ff9632a` 2026-12-26 Ability training, catch-up XP, road choices and material sales on the game screen

@@ -185,3 +185,5 @@ const DOCK=170,UFONT="'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
 function mealLine(){const K=game.cooking||{};return K.meal?'<p><small>Meal ready for your next outing: '+esc(K.meal)+'</small></p>':K.fed?'<p><small>Well fed: '+esc(K.fed)+'</small></p>':'';}
 const CLASS_NAMES={cindergard:{WARRIOR:'Holy Knight',MAGE:'Flamebinder',CLERIC:'Priest',ROGUE:'Inquisitor'},ninepeaks:{WARRIOR:'Swordsman',MAGE:'Taoist',CLERIC:'Monk',ROGUE:'Assassin'}};
 function classLabel(type,home){const t=String(type||'').toUpperCase();return (CLASS_NAMES[home||(typeof game!=='undefined'&&game&&game.origin)]||{})[t]||t.charAt(0)+t.slice(1).toLowerCase();}
+/** How many pieces of gear the hero can carry (bigger bags are bought in town). */
+function bagRoom(){return game.bag?.size||30;}

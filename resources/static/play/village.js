@@ -77,7 +77,7 @@ class VillageScene extends TownScene{
     let html='',binds=[];
     if(this.vid==='cloudgate'&&this.peaksPanel(id,b,head,town))return;
     if(id==='vinn'){const full=pl.health===pl.maxHealth&&pl.resource===pl.maxResource;html=head(V.inn.label,V.inn.who,V.inn.line)+b('t-rest','Rest · Free',full||!town)+b('t-cook','The kitchen · cook a meal',false,false)+mealLine();binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')],['t-cook',()=>showScreen(this,'kitchen')]];}
-    else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · '+(game.potionPrice||8)+' coins',pl.coins<(game.potionPrice||8)||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
+    else if(id==='vshop'){const price=game.shopPrice,full=game.inventory.length>=bagRoom(),poor=pl.coins<price;html=head(V.shop.label,V.shop.who,V.shop.line)+b('t-p','Buy potion · '+(game.potionPrice||8)+' coins',pl.coins<(game.potionPrice||8)||pl.potions>=99||!town)+b('t-w','Weapon · '+price,poor||full||!town,false)+b('t-a','Armour · '+price,poor||full||!town,false)+b('t-pk','Equipment',false,false);
       binds=[['t-p',()=>this.act('buy_potion','','Potion bought.')],['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()]];}
     else if(id==='velder' && this.vid==='hearthglen' && timberline() && !timberlineRestored()){
       const route=timberline();

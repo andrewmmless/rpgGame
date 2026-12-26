@@ -156,6 +156,7 @@ public final class GameSession {
                 boolean clean=g.reel(tier,claimed,clock.getAsLong());say(g.gather(tier,player,claimed,cleared,random)+(clean?g.bonus(tier,claimed):" Your timing was off, but you still bring something home."));tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "gather","sell_material" -> {inTown();String[] parts=value.split(":");require(parts.length==2,"Choose a gathering site.");Gathering profession=Gathering.valueOf(parts[0]);int tier=Integer.parseInt(parts[1]);say(action.equals("gather")?profession.gather(tier,player,claimed,cleared,random):profession.sell(tier,player,claimed));if(action.equals("gather"))tradeXp(4+tier*6);{String d=Cooking.discover(claimed);if(d!=null)say(d);}}
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
+            case "bag_upgrade" -> {inTown();say(Bags.upgrade(claimed,player));}
             case "watchfire" -> {inTown();say(Watchfires.command(value,claimed,player,random));}
             case "cook" -> {inTown();say(Cooking.cook(value,player,claimed));if(claimed.add("cooked:"+value))tradeXp(20);}
             case "eat" -> {inTown();say(Cooking.eat(value,claimed));}
@@ -275,7 +276,7 @@ public final class GameSession {
             case "potion" -> { inTown();require(player.usePotion(),"No potion needed or available.");Relics.potion(claimed,player);say("Used a potion."); }
             case "buy_gear" -> {
                 inTown();Equipment.Slot slot=Equipment.Slot.valueOf(value);
-                require(inventory.size()<30,"Make room in your bag first.");
+                require(inventory.size()<Bags.size(claimed),"Make room in your bag first.");
                 int gearLevel=shopLevel();int price=Bonds.gearPrice(claimed,20+gearLevel*6);require(player.spendCoins(price),"Not enough coins for this equipment.");
                 Equipment bought=new Equipment(UUID.randomUUID().toString(),slot==Equipment.Slot.WEAPON?Equipment.weaponName(player.getPlayerClass(),Equipment.Rarity.COMMON):"Traveler's Coat",slot,Equipment.Rarity.COMMON,gearLevel,2+gearLevel/2,0);
                 inventory.add(bought);say("Bought "+bought.name()+" for "+price+" coins. Equip it in your backpack.");
@@ -309,7 +310,7 @@ public final class GameSession {
             }
             case "open_chest" -> {
                 inTown();require(availableChests()>0,"Earn a chest by winning three fights, clearing a new region, or clearing a new tower floor.");
-                require(inventory.size()<30,"Make room in your bag before opening a chest.");
+                require(inventory.size()<Bags.size(claimed),"Make room in your bag before opening a chest.");
                 Equipment reward=routeDrop(true,highestRoute());
                 inventory.add(reward);claimed.add("chest:"+openedChests());
                 say("Opened a milestone chest: "+reward.name()+" ("+reward.rarity().name().toLowerCase(Locale.ROOT)+").");
@@ -319,7 +320,7 @@ public final class GameSession {
             }
             case "protect_item" -> {inTown();Equipment item=item(value);String key="keep:"+item.id();if(!claimed.remove(key))claimed.add(key);say("Updated item sale protection.");}
             case "sell_many" -> {
-                inTown();String[] ids=value.split(",",-1);require(ids.length>=1&&ids.length<=30,"Choose 1–30 items.");
+                inTown();String[] ids=value.split(",",-1);require(ids.length>=1&&ids.length<=50,"Choose 1–50 items.");
                 Set<String> unique=new HashSet<>(Arrays.asList(ids));require(unique.size()==ids.length,"An item was selected more than once.");
                 List<Equipment> items=unique.stream().map(this::item).toList();
                 require(items.stream().noneMatch(Equipment::natal),"Your natal weapon cannot be sold.");
@@ -713,7 +714,7 @@ public final class GameSession {
             ? Equipment.drop(random,Math.min(player.getLevel(),enemy.getLevel()),boss,player.getPlayerClass())
             : route()!=null?routeDrop(boss,route()):Equipment.regionalDrop(random,player.getLevel(),boss,player.getPlayerClass(),area);
         HeroStats.add(claimed,"loot",1);if(item.rarity()==Equipment.Rarity.LEGENDARY)HeroStats.add(claimed,"legendary",1);
-        if(inventory.size()>=30) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
+        if(inventory.size()>=Bags.size(claimed)) {rewardAdd("sold",1);player.addCoins(item.value());say("Pack full: sold "+item.name()+" for "+item.value()+" coins.");}
         else {inventory.add(item);if(claimed.contains("mission:ledger"))claimed.add("mission:loot:"+item.id());say("Found "+item.rarity().name().toLowerCase(Locale.ROOT)+" "+item.name()+". Equip it when you return to town.");}
     }
     /** At level 10 every hero bonds one weapon. It grows with them (Equipment.natalPower) and is kept out of the pack limit and the shop. */
@@ -761,7 +762,7 @@ public final class GameSession {
     }
     public void returnFromCoop(int health,int resource,int potionsUsed,int xp,int coins,Equipment reward,boolean won) {
         inTown();if(health<=0)applyDeathPenalty();player.setHealth(Math.max(1,health));player.setResource(resource);player.setPotions(Math.max(0,player.getPotions()-potionsUsed));
-        if(won){player.gainXp(xp);player.addCoins(coins);kills++;HeroStats.add(claimed,"coop",1);HeroStats.add(claimed,"earned",coins);if(inventory.size()<30)inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
+        if(won){player.gainXp(xp);player.addCoins(coins);kills++;HeroStats.add(claimed,"coop",1);HeroStats.add(claimed,"earned",coins);if(inventory.size()<Bags.size(claimed))inventory.add(reward);else{player.addCoins(reward.value());say("Co-op reward sold because your bag was full.");}say("Co-op dungeon cleared: +"+xp+" XP, +"+coins+" coins and "+reward.name()+".");}
         else say("Returned from the co-op dungeon. Rest before another expedition.");
     }
     public int completeCoopStory(int index) {
@@ -796,7 +797,7 @@ public final class GameSession {
     public Map<String,Object> view() {
         Map<String,Object> view=new LinkedHashMap<>();
         view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
-        view.put("difficulty",difficulty());view.put("watchfires",Watchfires.view(claimed));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
+        view.put("difficulty",difficulty());view.put("watchfires",Watchfires.view(claimed));view.put("bag",Bags.view(claimed));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("deathPenalty",Map.of("xpPercent",15+5*penaltyTier(),"coinPercent",10+5*penaltyTier(),"materialPercent",5+5*penaltyTier()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("rivalActive",rivalActive());

@@ -485,7 +485,7 @@ const SCREENS={
     const mk=game.maker;let h='<h2>'+(inPeaks()?'The Sect Forge':'The Forge · Iven')+'</h2><p>Craft gear and potions from the materials you gather. Strike on the glow for a finer piece.</p>';
     if(mk)h+='<p>'+esc(mk.rank)+' · '+mk.made+' made'+(mk.next?' · '+esc(mk.next)+' at '+mk.nextAt:'')+'</p>';
     if(!rs.length)h+='<p>No recipes unlocked yet. Gather materials and clear regions to unlock more.</p>';
-    rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=30;
+    rs.forEach((r,i)=>{const full=r.slot==='SUPPLIES'?game.player.potions>97:game.inventory.length>=bagRoom();
       const mats=r.ingredients.map(x=>(x.owned>=x.amount?'✓ ':'')+x.name+' '+x.owned+'/'+x.amount).join(', ');
       h+=BTN('r'+i,(r.ready&&!full?'★ ':'')+r.name+' · '+r.coins+'c',{dis:!r.ready||full||game.mode!=='TOWN',desc:r.result+' Needs: '+mats+'.'+(full?' (Bag full.)':'')+(r.ready?'':' Not ready yet.')});
       binds.push(['r'+i,()=>r.slot==='SUPPLIES'?sact(scene,'craft',r.id,'Crafted '+r.name+'.'):temperPlay(scene,r.id)]);});

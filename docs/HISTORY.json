@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 165,
+    "commits": 167,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 13863,
-    "testLines": 3425,
+    "linesOfCode": 13894,
+    "testLines": 3441,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -502,6 +502,14 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
+    },
+    {
+      "title": "Bigger bags and clearing out",
+      "commit": "HEAD",
+      "tags": [
+        "world"
+      ],
+      "text": "Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1994,6 +2002,16 @@
       "hash": "baa5a98",
       "date": "2026-12-26",
       "subject": "Watchfires: a board game played in town"
+    },
+    {
+      "hash": "8631e65",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "6bbc051",
+      "date": "2026-12-26",
+      "subject": "Watchfires fits a sideways phone and shows its errors"
     }
   ]
 }

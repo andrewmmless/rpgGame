@@ -358,7 +358,7 @@ class TownScene extends Phaser.Scene{
       html=head('The Lantern Inn','Mara, innkeeper','A warm meal, a clean bed, and a place to plan your next adventure.')+b('t-rest','Rest · Free',full||!town)+b('t-cook','The kitchen · cook a meal',false,false)+mealLine();
       binds=[['t-rest',()=>this.act('rest','','You sleep soundly and wake fully rested. Health and resource restored.')],['t-cook',()=>showScreen(this,'kitchen')]];
     }else if(id==='forge'){
-      const price=game.shopPrice,full=game.inventory.length>=30,poor=pl.coins<price;
+      const price=game.shopPrice,full=game.inventory.length>=bagRoom(),poor=pl.coins<price;
       html=head('The Hearthforge','Iven, blacksmith','Our stock follows the routes you have opened.')+
         b('t-w','Buy weapon · '+price+' coins',poor||full||!town)+b('t-a','Buy armour · '+price+' coins',poor||full||!town,false)+b('t-pk','Equipment &amp; pack',false,false)+b('t-c','Craft at the forge',false,false)+(full?'<p>Backpack full.</p>':'');
       binds=[['t-w',()=>this.act('buy_gear','WEAPON','Weapon bought. Equip it in the pack.')],['t-a',()=>this.act('buy_gear','ARMOUR','Armour bought. Equip it in the pack.')],['t-pk',()=>this.openPack()],['t-c',()=>showScreen(this,'forge')]];

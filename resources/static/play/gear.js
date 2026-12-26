@@ -204,7 +204,7 @@ class PackScene extends Phaser.Scene{
     this.add.rectangle(W/2,H/2,CW,H,0x1d1714);
     this.add.text(24,16,'Equipment',{fontFamily:'Georgia',fontSize:'30px',color:'#eef2ea'});
     const p=game.player;
-    this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/30 items`,{fontFamily:'Georgia',fontSize:'18px',color:'#8fbf9f'}).setOrigin(1,0);
+    this.add.text(W-24,22,`${p.coins} coins · ${game.inventory.length}/${bagRoom()} items`,{fontFamily:'Georgia',fontSize:'18px',color:'#8fbf9f'}).setOrigin(1,0);
     const inv=[...game.inventory].sort((a,b)=>['LEGENDARY','EPIC','RARE','COMMON'].indexOf(a.item.rarity)-['LEGENDARY','EPIC','RARE','COMMON'].indexOf(b.item.rarity)||b.item.power-a.item.power);
     let sel=inv.find(r=>r.item.id===this.registry.get('packSel'))||inv.find(r=>r.equipped)||inv[0];
     this.sel=sel;
@@ -252,7 +252,10 @@ class PackScene extends Phaser.Scene{
         b('p-pr',sel.protected?'★ Protected':'☆ Protect',!town)+
         b('p-sell',confirm?`Confirm sell · ${sel.value} coins`:`Sell · ${sel.value} coins`,!town||sel.equipped||sel.protected,confirm);
     }
-    if(game.chests)html+=b('p-chest',`Open chest (${game.chests})`,!town||game.inventory.length>=30,true);
+    if(game.chests)html+=b('p-chest',`Open chest (${game.chests})`,!town||game.inventory.length>=bagRoom(),true);
+    const plain=inv.filter(r=>r.item.rarity==='COMMON'&&!r.equipped&&!r.protected).slice(0,50),bag=game.bag||{};
+    if(plain.length>1){const coins=plain.reduce((n,r)=>n+r.value,0);html+=b('p-plain',this.sellPlain?`Confirm: sell ${plain.length} plain pieces · ${coins} coins`:`Sell plain gear (${plain.length})`,!town,!!this.sellPlain);}
+    if(bag.next)html+=b('p-bag',`Bigger bag (${bag.next}) · ${bag.price} coins`,!town||p.coins<bag.price);
     html+=b('p-back','← Back');
     pan.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px">${html}</div>`;
     const act=async(action,value,msg)=>{pan.querySelectorAll('button').forEach(x=>x.disabled=true);
@@ -266,6 +269,8 @@ class PackScene extends Phaser.Scene{
       on('p-pr',()=>act('protect_item',i.id,sel.protected?'No longer protected.':'Protected from selling.'));
       on('p-sell',()=>{if(this.sellConfirm===i.id)act('sell',i.id,'Sold '+i.name+'.');else{this.sellConfirm=i.id;this.scene.restart();}});}
     on('p-chest',()=>act('open_chest','','Chest opened.'));
+    on('p-bag',()=>act('bag_upgrade','','Your bag holds more now.'));
+    on('p-plain',()=>{if(this.sellPlain){this.sellPlain=false;act('sell_many',plain.map(r=>r.item.id).join(','),'Plain gear sold.');}else{this.sellPlain=true;this.scene.restart();}});
     on('p-back',()=>{const f=this.registry.get('packFrom');this.registry.remove('packFrom');this.scene.start(['map','town','route','village'].includes(f)?f:'map');});
   }
 }

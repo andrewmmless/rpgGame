@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Bigger bags, sell plain gear
+- **By:** Claude Code
+- `src/Bags.java`: bag sizes 30/40/50 (400 and 1500 coins), kept in `claimed`, so no save format change. Nothing carried is
+  dropped. The equipment screen also sells every unprotected, unequipped common piece after a confirm.
+- **Checked:** `BagsTest`; full run in the test chat. The two buttons not tried in a browser.
+
 ## 2026-12-26 · Watchfires, a town board game
 - **By:** Claude Code
 - An original 5×5 game (`src/Watchfires.java`, `docs/NEW_AREAS.md` 75): a new fire takes a rival one beside it that has two or
