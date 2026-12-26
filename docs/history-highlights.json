@@ -1080,7 +1080,7 @@
     },
     {
       "title": "The Endless Tower is back",
-      "commit": "HEAD",
+      "commit": "df4516d",
       "tags": [
         "world",
         "combat"

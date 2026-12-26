@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 158,
+    "commits": 159,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,15 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "The Endless Tower is back",
-      "commit": "HEAD",
-      "tags": [
-        "world",
-        "combat"
-      ],
-      "text": "Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1137,6 +1128,16 @@
         "combat"
       ],
       "text": "Ultimate moves gather over a marked patch of ground before they land.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "The Endless Tower is back",
+      "commit": "df4516d",
+      "tags": [
+        "world",
+        "combat"
+      ],
+      "text": "Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.",
       "date": "2026-12-26"
     }
   ],
@@ -1939,6 +1940,11 @@
       "hash": "b1126ab",
       "date": "2026-12-26",
       "subject": "History: hash [skip render]"
+    },
+    {
+      "hash": "df4516d",
+      "date": "2026-12-26",
+      "subject": "Endless Tower in the game screen, with a boon for each floor"
     }
   ]
 }

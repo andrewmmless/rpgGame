@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 158
+- commits: 159
 - activeDays: 6
 - firstCommit: 2026-12-21
 - lastCommit: 2026-12-26
@@ -75,7 +75,6 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - ****: Each region fights a little differently. Every region now has a signature rule: the dodge window and the strength of a counter change from the gentle woods and valley to the tight, hard-hitting Sect Peaks and Heaven's Ridge. The rule is shown on the fight screen.
 - ****: Painted March ground and world atlas. The neutral March is drawn from painted tiles that blend into the kingdoms on either side. The world atlas gains landmark icons and a fog over places you have not visited, and the cloud bridge is now walkable.
 - ****: Flow and technique animations. Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight.
-- ****: The Endless Tower is back. Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.
 - **2026-12-15**: Game plan, balance measurement, quest tracker. Full plan in docs/GAME_PLAN.md. Bot harness measured class and route difficulty; tuned class stats (Warrior and Cleric attack up, Mage armour up, Rogue attack down). On-screen quest tracker with a compass waypoint. Classic view removed from the menus.
 - **2026-12-15**: Baseline roadmap. docs/ROADMAP.md: eleven milestones with prioritised, sized, checkable items and target numbers for what makes the game fun.
 - **2026-12-15**: World bible. docs/WORLD.md: the identity of the Kingdom of Cindergard, its history, cast, regions, factions, magic, tone, visuals, sound, and open questions. Marks what is in the game and what is proposed.
@@ -144,6 +143,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
 - **2026-12-26**: Ultimates wind up. Ultimate moves gather over a marked patch of ground before they land.
+- **2026-12-26**: The Endless Tower is back. Enter the Tower from Adventure tools once all four Cindergard regions are won, and pick a keen edge or a stout heart for each floor.
 
 ## Up next
 
@@ -157,6 +157,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `df4516d` 2026-12-26 Endless Tower in the game screen, with a boon for each floor
 - `b1126ab` 2026-12-26 History: hash [skip render]
 - `1f49ee6` 2026-12-26 Ultimates wind up over a marked patch of ground
 - `0329a7e` 2026-12-26 Queue: what went to the live game on 2026-12-26
