@@ -39,7 +39,7 @@ class HomeRoom{
     if(this.guest){this.draw();petFollower(s,s.hero,24);return;}
     if(!this.mine){s.counters.push({svc:'home-sale',x:W/2,y:s.floor.y0+16,who:homeOwned()?'Move in':'For sale',verb:'Look over the house'});return;}
     const y=s.floor.y0+10,sign=(x,svc,who,verb)=>s.counters.push({svc,x,y,who,verb});
-    sign(W/2,'home-main','Your home','Furnish your home');sign(150,'home-chest','Chest','Open the chest');sign(W-150,'home-garden','Garden','Tend the garden');
+    sign(W/2,'home-main','Your home','Furnish your home');sign(150,'home-chest','Chest','Open the chest');sign(W-150,'home-garden','Garden','Tend the garden');sign(W*.3,'home-stall','Stall','Mind the stall');
     const post=((game.home.letters||{}).waiting||[]).length;if(post)sign(W*.7,'home-post',post>1?post+' letters':'A letter','Read your letters');
     this.fixture('prop-crates',150,y+14,58);this.fixture((game.homeland||game.kingdom)==='ninepeaks'?'border-garden-peaks':'border-flowerbed-cind',W-150,y+16,44);
     this.draw();petFollower(s,s.hero,24);
@@ -110,6 +110,13 @@ class HomeRoom{
       if(this.reading)b('Back to the letters',false,()=>{this.reading=null;this.panel(svc);});
       else{(l.waiting||[]).forEach(q=>b('From '+q.from,false,async()=>{if(await this.send('letter',q.id)){this.reading=q;flash((game.log||[]).slice(-1)[0]);FX.sfx('level');}this.panel(svc);}));
         (l.kept||[]).forEach(q=>b(q.title,false,()=>{this.reading=q;this.panel(svc);}));}
+    }else if(svc==='home-stall'){
+      const on=h.stall||[],bag=game.inventory.filter(r=>!r.equipped&&!r.protected&&r.item.id!=='natal'),sold=on.filter(q=>!q.left);
+      html='<h2>Stall</h2><p>Gear left here sells for half as much again as a shop pays, while you are out winning fights. You cannot take it back.\n'+on.length+' of '+h.stallSize+' places taken</p>';
+      if(sold.length)b('Take '+sold.reduce((n,q)=>n+q.price,0)+' coins',false,again('home_takings',''));
+      if(on.length)html+='<p>'+on.map(q=>esc(q.name)+' · '+q.price+' coins'+(q.left?', '+q.left+' more fight'+(q.left===1?'':'s')+' to win':', sold')).join('\n')+'</p>';
+      if(on.length<h.stallSize)bag.forEach(r=>b(r.item.name+' +'+r.item.power+' · '+Math.floor(r.value*1.5),false,again('home_stall',r.item.id)));
+      if(!on.length&&!bag.length)html+='<p>Nothing to sell yet.</p>';
     }else if(svc==='home-chest'){
       const chest=h.chest||[],bag=game.inventory.filter(r=>!r.equipped&&r.item.id!=='natal'),row=r=>r.item.name+' +'+r.item.power+' · '+prettyName(r.item.rarity);
       html='<h2>Chest</h2><p>'+chest.length+' of '+h.chestSize+' in the chest · '+game.inventory.length+' of '+bagRoom()+' in your bag</p>';

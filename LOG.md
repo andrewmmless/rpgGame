@@ -2,6 +2,12 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · A stall at home
+- **By:** Claude Code
+- Spare gear can go on a stall in your home (one to three places, by house size). It sells for one and a half times the shop's
+  price once you have won eight fights; until then you wait, and you cannot take it back.
+- **Checked:** full tests, one of them that buying from the shop to sell here never pays; a piece put on it in an emulated phone.
+
 ## 2026-12-26 · Four fixes from the third bug check
 - **By:** Claude Code (bug check by a separate agent; it found no way to gain or lose anything by cheating)
 - The training yard brings you back to where you stood, shows your tally when you leave, and its partner keeps up with you past

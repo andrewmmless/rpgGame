@@ -92,6 +92,21 @@ final class Homes {
         CoopDungeon.require(stored(flags,item.id()),"That is not in the chest.");CoopDungeon.require(carried<Bags.size(flags),"Make room in your bag first.");
         flags.remove("home:kept:"+item.id());return "You take "+item.name()+" out of the chest.";
     }
+    // ---------- The stall by the door: gear left on it sells for half as much again, once you have been out ----------
+    static int stallPrice(Equipment item){return item.value()*3/2;}
+    /** "home:stall:slot:price:when:name". The piece is gone for good; only its price is still to come. */
+    static String stall(Equipment item,Set<String> flags){
+        owner(flags);int slot=0;while(value(flags,"home:stall:"+slot+":").isPresent())slot++;
+        CoopDungeon.require(slot<size(flags),"The stall is full.");
+        flags.add("home:stall:"+slot+":"+stallPrice(item)+":"+season(flags)+":"+item.name());
+        return item.name()+" goes on the stall for "+stallPrice(item)+" coins. It will be sold after "+FIGHTS+" fights won.";
+    }
+    static String takings(Player p,Set<String> flags){
+        owner(flags);int coins=0;List<String> sold=new ArrayList<>();
+        for(String f:List.copyOf(flags))if(f.startsWith("home:stall:")){String[] a=f.split(":",6);if(stallLeft(flags,a)>0)continue;coins+=Integer.parseInt(a[3]);sold.add(a[5]);flags.remove(f);}
+        CoopDungeon.require(!sold.isEmpty(),"Nothing has sold yet.");p.addCoins(coins);return "Sold: "+String.join(", ",sold)+". "+coins+" coins.";
+    }
+    private static long stallLeft(Set<String> flags,String[] a){return Math.max(0,Long.parseLong(a[4])+FIGHTS-season(flags));}
     // ---------- The garden: it grows while you win fights, never on a clock ----------
     private static long season(Set<String> flags){return HeroStats.get(flags,"won")+4*HeroStats.get(flags,"coop");}
     static String plant(String v,Player p,Set<String> flags){
@@ -131,7 +146,8 @@ final class Homes {
         v.put("placed",placed(flags).stream().map(a->Map.of("n",Integer.parseInt(a[0]),"id",a[1],"x",Integer.parseInt(a[2]),"y",Integer.parseInt(a[3]),"turned",a[4].equals("1"))).toList());
         List<Map<String,Object>> beds=new ArrayList<>();
         for(int i=0;i<BEDS[s-1];i++){Optional<String> b=value(flags,"home:bed:"+i+":");beds.add(b.isEmpty()?Map.of("n",i,"crop",""):Map.of("n",i,"crop",Crop.valueOf(b.get().split(":")[0]).label,"left",left(flags,b.get().split(":"))));}
-        v.put("letters",Letters.view(flags));v.put("beds",beds);v.put("crops",Arrays.stream(Crop.values()).map(c->Map.of("id",c.name(),"name",c.label,"price",c.price,"gives",c==Crop.HERBS?"two potions":"a dish of "+(c==Crop.ROOTS?Cooking.HEARTY:Cooking.CALM).name(flags))).toList());
+        v.put("letters",Letters.view(flags));v.put("beds",beds);
+        v.put("stallSize",s);v.put("stall",flags.stream().filter(f->f.startsWith("home:stall:")).sorted().map(f->f.split(":",6)).map(a->Map.of("name",a[5],"price",Integer.parseInt(a[3]),"left",stallLeft(flags,a))).toList());v.put("crops",Arrays.stream(Crop.values()).map(c->Map.of("id",c.name(),"name",c.label,"price",c.price,"gives",c==Crop.HERBS?"two potions":"a dish of "+(c==Crop.ROOTS?Cooking.HEARTY:Cooking.CALM).name(flags))).toList());
         return v;
     }
 }

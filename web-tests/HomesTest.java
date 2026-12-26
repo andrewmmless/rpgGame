@@ -72,4 +72,18 @@ class HomesTest {
         Map<String,Object> v=Homes.visit(g.snapshot());assertEquals(Set.of("int","town","placed","catalog","name"),v.keySet());
         assertEquals(1,((List<?>)v.get("placed")).size());g.command("home_door","");assertThrows(RuntimeException.class,()->Homes.visit(g.snapshot()));
     }
+    @Test void theStallSellsAfterEightFightsAndPaysOnce(){
+        GameSession g=hero(9000);assertThrows(RuntimeException.class,()->g.command("home_stall","g4"));g.command("home_buy",DOOR);
+        int bag=((List<?>)g.view().get("inventory")).size();Equipment item=g.snapshot().inventory().stream().filter(i->i.id().equals("g4")).findFirst().orElseThrow();
+        g.command("home_stall","g4");assertEquals(bag-1,((List<?>)g.view().get("inventory")).size());refused(g,"home_stall","g5");refused(g,"home_takings","");
+        GameSave s=g.snapshot();Set<String> f=new HashSet<>(s.claimed());HeroStats.add(f,"won",8);
+        GameSession h=GameSession.restore(new GameSave(s.schemaVersion(),s.player(),s.mode(),s.area(),s.room(),s.kills(),s.deaths(),s.towerBest(),s.towerFloor(),s.cleared(),f,s.inventory(),s.equipped(),s.log(),s.battle()),new Random(1));
+        int had=h.player().getCoins();h.command("home_takings","");assertEquals(had+item.value()*3/2,h.player().getCoins());assertThrows(RuntimeException.class,()->h.command("home_takings",""));
+    }
+    /** Buying at the shop to sell on the stall must never pay. */
+    @Test void theStallIsNoTradingMachine(){
+        for(int level:new int[]{1,15,30,60}){Player p=PlayerClass.MAGE.create("S");p.setLevel(level);p.addCoins(1_000_000);GameSession g=new GameSession(p,new Random(level));
+            for(int i=0;i<12;i++){int had=g.player().getCoins();Set<String> old=new HashSet<>();g.snapshot().inventory().forEach(x->old.add(x.id()));g.command("buy_gear","WEAPON");
+                Equipment got=g.snapshot().inventory().stream().filter(x->!old.contains(x.id())).findFirst().orElseThrow();assertTrue(Homes.stallPrice(got)<=had-g.player().getCoins(),level+": "+got.name()+" "+Homes.stallPrice(got)+" for "+(had-g.player().getCoins()));}}
+    }
 }

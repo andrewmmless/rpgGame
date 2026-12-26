@@ -64,7 +64,11 @@ class InteriorScene extends Phaser.Scene{
     this.registry.set('noNav',true);
     this.events.once('shutdown',()=>this.registry.set('noNav',false));
   }
-  nearCounter(){return (this.counters||[]).find(c=>Math.hypot(this.hero.x-c.x,this.hero.y-c.y-24)<95)||null;}
+  /** The counter you stand at: the closest one, unless a piece of your furniture is closer still. */
+  nearCounter(){
+    const far=c=>Math.hypot(this.hero.x-c.x,this.hero.y-c.y-24),c=(this.counters||[]).filter(q=>far(q)<95).sort((a,b)=>far(a)-far(b))[0]||null,p=c&&this.home?.near();
+    return p&&Math.hypot(this.hero.x-p.px,this.hero.y+24-p.py)<far(c)?null:c;
+  }
   atDoor(){return this.nearDoor()&&Math.abs(this.hero.x-W/2)<34;} // right in the doorway, leaving wins over furniture
   nearDoor(){return this.hero.y>H-70&&Math.abs(this.hero.x-W/2)<90;}
   leave(){

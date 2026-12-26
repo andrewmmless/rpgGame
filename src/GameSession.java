@@ -389,10 +389,12 @@ public final class GameSession {
                 int total=items.stream().mapToInt(Equipment::value).sum();player.addCoins(total);inventory.removeAll(items);
                 say("Sold "+items.size()+" items for "+total+" coins.");
             }
-            case "sell" -> {
+            case "sell","home_stall" -> {
                 inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon cannot be sold.");require(!Homes.stored(claimed,item.id()),"Take it out of the chest first.");require(!claimed.contains("keep:"+item.id()),"Unprotect this item before selling it.");require(!equipped.containsValue(item.id()),"Unequip this item by equipping another before selling it.");
-                inventory.remove(item);player.addCoins(item.value());say("Sold "+item.name()+" for "+item.value()+" coins.");
+                if(action.equals("home_stall")){say(Homes.stall(item,claimed));inventory.remove(item);}
+                else{inventory.remove(item);player.addCoins(item.value());say("Sold "+item.name()+" for "+item.value()+" coins.");}
             }
+            case "home_takings" -> {inTown();say(Homes.takings(player,claimed));}
             case "upgrade" -> {
                 inTown();Equipment item=item(value);require(!item.natal(),"Your natal weapon grows with you. It needs no upgrade.");require(item.upgrades()<5,"This item is fully upgraded.");
                 require(player.spendCoins(item.upgradeCost()),"Not enough coins for this upgrade.");
