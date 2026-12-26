@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 592,
+    "commits": 593,
     "activeDays": 14,
     "firstCommit": "2026-08-24",
     "lastCommit": "2026-12-26",
@@ -1176,6 +1176,109 @@
       ],
       "text": "Nine Peaks arts keep their names and follow-up hits in two-player dungeons.",
       "date": "2026-12-25"
+    },
+    {
+      "title": "The Academy's hall",
+      "commit": "132e39d",
+      "tags": [
+        "world"
+      ],
+      "text": "Once your home region is cleared you can walk into the Academy: visiting masters, the Party Board, the Great Library and the way to the training yard.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "A training yard",
+      "commit": "ffd1455",
+      "tags": [
+        "combat"
+      ],
+      "text": "Try your moves on a wooden post or a sparring partner of your level. Nothing is won or lost, and it tells you your damage a second.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Weekend festivals",
+      "commit": "759af7c",
+      "tags": [
+        "life"
+      ],
+      "text": "Every Friday to Sunday one of four festivals is on. Join in, do three small things and take home a keepsake.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Visiting",
+      "commit": "40fbe0c",
+      "tags": [
+        "co-op",
+        "life"
+      ],
+      "text": "Open your door to visitors, and look in on players you meet on the map.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Road races",
+      "commit": "f31fce4",
+      "tags": [
+        "life",
+        "world"
+      ],
+      "text": "Six timed races between towns, from the noticeboard outside each start. Three medals each; gold wants a horse.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Letters",
+      "commit": "5a3035f",
+      "tags": [
+        "life"
+      ],
+      "text": "People who know you write to your home about what you have done, and some enclose a little something.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Fish, forage and mine by the road",
+      "commit": "f901599",
+      "tags": [
+        "life",
+        "world"
+      ],
+      "text": "Ninety fishing banks, herb patches and ore outcrops lie along the roads. Walk up and work one.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "A home of your own",
+      "commit": "7163565",
+      "tags": [
+        "life"
+      ],
+      "text": "Any empty house in a town is for sale. Furnish it, store spare gear in the chest and grow a small garden.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Foes fight like their kind",
+      "commit": "bcd9644",
+      "tags": [
+        "combat"
+      ],
+      "text": "Beasts, undead, bandits and the rest each fight their own way, so every region asks for different answers.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Finish it together",
+      "commit": "e3c4f1a",
+      "tags": [
+        "co-op",
+        "combat"
+      ],
+      "text": "In a dungeon, two partners can now break a foe's guard and finish it together. The danger rings that had gone missing in co-op are back.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Marked ground",
+      "commit": "d20a49d",
+      "tags": [
+        "combat"
+      ],
+      "text": "Captains and bosses mark the ground under you. Walk out of it and their blow leaves them open.",
+      "date": "2026-12-26"
     },
     {
       "title": "A bigger continent",
@@ -4346,6 +4449,11 @@
       "hash": "132e39d",
       "date": "2026-12-26",
       "subject": "Open the Academy's hall and library"
+    },
+    {
+      "hash": "0945f7c",
+      "date": "2026-12-26",
+      "subject": "Write the history entries for the next release [skip render]"
     }
   ]
 }

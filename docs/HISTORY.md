@@ -6,7 +6,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Stats
 
-- commits: 592
+- commits: 593
 - activeDays: 14
 - firstCommit: 2026-08-24
 - lastCommit: 2026-12-26
@@ -142,6 +142,17 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 - **2026-12-25**: Quicker first load. Animals and passers-by now load just after you arrive, so the world appears sooner.
 - **2026-12-25**: Class abilities in co-op. Cindergard's oath, embers, sanctity and marks now work in two-player dungeons, each player keeping their own, with a counter by your name.
 - **2026-12-25**: Class arts in co-op. Nine Peaks arts keep their names and follow-up hits in two-player dungeons.
+- **2026-12-26**: The Academy's hall. Once your home region is cleared you can walk into the Academy: visiting masters, the Party Board, the Great Library and the way to the training yard.
+- **2026-12-26**: A training yard. Try your moves on a wooden post or a sparring partner of your level. Nothing is won or lost, and it tells you your damage a second.
+- **2026-12-26**: Weekend festivals. Every Friday to Sunday one of four festivals is on. Join in, do three small things and take home a keepsake.
+- **2026-12-26**: Visiting. Open your door to visitors, and look in on players you meet on the map.
+- **2026-12-26**: Road races. Six timed races between towns, from the noticeboard outside each start. Three medals each; gold wants a horse.
+- **2026-12-26**: Letters. People who know you write to your home about what you have done, and some enclose a little something.
+- **2026-12-26**: Fish, forage and mine by the road. Ninety fishing banks, herb patches and ore outcrops lie along the roads. Walk up and work one.
+- **2026-12-26**: A home of your own. Any empty house in a town is for sale. Furnish it, store spare gear in the chest and grow a small garden.
+- **2026-12-26**: Foes fight like their kind. Beasts, undead, bandits and the rest each fight their own way, so every region asks for different answers.
+- **2026-12-26**: Finish it together. In a dungeon, two partners can now break a foe's guard and finish it together. The danger rings that had gone missing in co-op are back.
+- **2026-12-26**: Marked ground. Captains and bosses mark the ground under you. Walk out of it and their blow leaves them open.
 - **2026-12-26**: A bigger continent. The land between towns is more than twice as large, so journeys feel like journeys. Towns are unchanged, explored ground is kept, and Fast travel still reaches places you have walked to.
 - **2026-12-26**: No more freeze on the way back to the map. Heroes past their first rank or realm could freeze the whole game when they left a fight or a road and came back to the map. That is fixed.
 - **2026-12-26**: Ultimates wind up. Ultimate moves gather over a marked patch of ground before they land.
@@ -176,6 +187,7 @@ Stack: Java 17, Spring Boot, Phaser 3, Supabase (Postgres), Render
 
 ## Every commit
 
+- `0945f7c` 2026-12-26 Write the history entries for the next release [skip render]
 - `132e39d` 2026-12-26 Open the Academy's hall and library
 - `ffd1455` 2026-12-26 Add a training yard where nothing is won or lost
 - `759af7c` 2026-12-26 Add weekend festivals with a keepsake for the home

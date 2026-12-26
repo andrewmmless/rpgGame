@@ -21,9 +21,9 @@ Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
   lanterns, red and gold.
 - **Phone terrain check** (2026-12-26): passed in an emulated iPhone, both kingdoms, no console errors. Cosmetic only, left
   for the rework: the welcome panel is see-through over the map; far-road fog has a hard edge.
-- **Next push to `rework` first of all:** co-op danger rings have been missing live since 2026-12-22; fixed on `main`.
-- **Not yet deployed:** the terrain art and the last three phone fixes (menu Back, welcome panel, duel button) are on
-  `main`, not on `rework`.
+- **Next deploy (from 2026-12-27 UTC, today's pushes are used up):** everything on `main` since 5bcc153 is one tested batch, and
+  its history entries are written. Run the full tests, then push `main` to `rework` once. It brings back the co-op danger rings,
+  missing live since 2026-12-22, and carries the terrain, phone fixes, combat, homes, races, festivals and Academy hall.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
