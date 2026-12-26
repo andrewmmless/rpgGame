@@ -158,6 +158,7 @@ public final class GameSession {
             case "attribute","specialise","upgrade_ability","loadout","default_loadout","reset_build" -> {inTown();CharacterBuild.command(action,value,player,claimed,cleared);say("Character build updated. Rest to fill any increased health or resource capacity.");}
             case "bag_upgrade" -> {inTown();say(Bags.upgrade(claimed,player));}
             case "place" -> {inTown();say(HiddenPlaces.solve(value,player,claimed));}
+            case "recruit" -> {inTown();say(Crew.recruit(value,player,claimed));}
             case "pet" -> {inTown();say(Pets.choose(value,player,claimed));}
             case "academy_learn" -> {inTown();say(Academy.learn(value,player,claimed,cleared));}
             case "watchfire" -> {inTown();say(Watchfires.command(value,claimed,player,random));}
@@ -432,7 +433,7 @@ public final class GameSession {
                     say("Wave "+wave+" of 3: "+enemy.getName()+" climbs the barricade.");return;
                 }
                 if(hz==RouteHazard.LAMPS&&!enemy.isBoss()&&RouteHazard.value(claimed,"lamp",6)>0){int miners=RouteHazard.value(claimed,"miners",0)+1;RouteHazard.set(claimed,"miners",miners);say("A trapped miner follows your lamp out. Miners rescued: "+miners+".");}
-                kills++;{String map=Treasure.find(claimed,kills);if(map!=null)say(map);}Cooking.afterVictory(player,claimed).ifPresent(this::say);drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
+                kills++;{String map=Treasure.find(claimed,kills);if(map!=null)say(map);}Cooking.afterVictory(player,claimed).ifPresent(this::say);Crew.afterVictory(claimed).ifPresent(this::say);drop(enemy.isBoss());if(towerFloor==0)Chapters.onVictory(enemy.getName(),route(),claimed,random).forEach(this::say);
                 if(missionActive()&&missionValue("work",0)<2){setMissionValue("work",2);say("With the guardian down, the company secures the site.");}
                 finishRoom();
                 combat=null;
@@ -800,7 +801,7 @@ public final class GameSession {
     public Map<String,Object> view() {
         Map<String,Object> view=new LinkedHashMap<>();
         view.put("player",Map.ofEntries(Map.entry("name",player.getName()),Map.entry("type",player.getPlayerClass()),Map.entry("rank",WorldNames.rank(player.getPlayerClass(),cleared)),Map.entry("title",cleared.contains(Area.DRAGONS_SPIRE.name())?"Dragonbane":""),Map.entry("level",player.getLevel()),Map.entry("xp",player.getXp()),Map.entry("nextXp",player.getXpToNextLevel()),Map.entry("health",player.getHealth()),Map.entry("maxHealth",player.getMaxHealth()),Map.entry("resource",player.getResource()),Map.entry("maxResource",player.getMaxResource()),Map.entry("coins",player.getCoins()),Map.entry("potions",player.getPotions()),Map.entry("attack",player.getAttackPower()),Map.entry("defence",player.getDefence()),Map.entry("statuses",player.getStatuses())));
-        view.put("difficulty",difficulty());view.put("watchfires",Watchfires.view(claimed));view.put("academy",Academy.view(player,claimed,cleared));view.put("bag",Bags.view(claimed));view.put("pet",Pets.view(claimed));view.put("places",HiddenPlaces.view(claimed));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
+        view.put("difficulty",difficulty());view.put("watchfires",Watchfires.view(claimed));view.put("academy",Academy.view(player,claimed,cleared));view.put("bag",Bags.view(claimed));view.put("pet",Pets.view(claimed));view.put("crew",Crew.view(claimed));view.put("places",HiddenPlaces.view(claimed));view.put("storyCatchupXp",StoryConsequences.catchupXp(player,claimed,cleared));
         view.put("deathPenalty",Map.of("xpPercent",15+5*penaltyTier(),"coinPercent",10+5*penaltyTier(),"materialPercent",5+5*penaltyTier()));
         if(mode==Mode.COMPLETE&&claimed.contains("mission:ledger")&&route()!=null){int region=route().index()/3;view.put("expeditionRewards",Map.of("xp",missionValue("reward_xp",0),"coins",missionValue("reward_coins",0),"sold",missionValue("reward_sold",0),"items",inventory.stream().filter(i->claimed.contains("mission:loot:"+i.id())).toList(),"trophy",route().index()%3==2?BossMaterials.name(region):"","trophyOwned",BossMaterials.owned(claimed,region)));}
         view.put("dungeonContracts",DungeonContract.view(snapshot()));view.put("rivals",RivalEncounters.view(claimed,cleared));view.put("caves",Caves.view(claimed,cleared));view.put("rivalActive",rivalActive());

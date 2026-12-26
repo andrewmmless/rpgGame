@@ -4,11 +4,17 @@ What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md
 
 ## 2026-12-26 · The Academy: Teachers' Court and Party Board
 - **By:** Claude Code (second chat)
-- Opens when the home region is cleared, under Adventure tools. A visiting master teaches one taught technique from the other
+- Opens when the home region is cleared, under Adventure tools, Pastimes. A visiting master teaches one taught technique from the other
   homeland for coins (`src/Academy.java`). The Party Board lists waiting co-op parties from any kingdom; pinning is by choice,
   kept in memory (no database change), and drops after half an hour (`src/PartyBoard.java`).
 - **Checked:** `AcademyTest`, `PartyBoardTest`, `ControllersImportedTest`; two emulated phones learned a technique, pinned a
   party and joined it. Not yet: the walk-in city (needs art), Training Yard, Library, Market.
+
+## 2026-12-26 · Squires and disciples
+- **By:** Claude Code
+- `Crew`: one follower per gathering craft (200/400/600 coins, level 5), a material each every third won fight, finer at
+  10 and 30 trips. First slice of `docs/NEW_AREAS.md` 73; no errands or growth of their own yet.
+- **Checked:** `CrewTest`, `PlayScreenCommandsTest`. Screen not seen in a browser.
 
 ## 2026-12-26 · Six hidden places
 - **By:** Claude Code

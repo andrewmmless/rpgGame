@@ -10,12 +10,12 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 94,
+    "commits": 95,
     "activeDays": 2,
     "firstCommit": "2026-12-25",
     "lastCommit": "2026-12-26",
-    "linesOfCode": 14253,
-    "testLines": 3769,
+    "linesOfCode": 14323,
+    "testLines": 3799,
     "regions": 4,
     "routes": 12,
     "classes": 4
@@ -628,6 +628,14 @@
       "text": "The Journal now shows a few things worth doing: your story, a way to grow, something to make and somewhere to look. Pick one to be guided, or wander."
     },
     {
+      "title": "Squires and disciples of your own",
+      "commit": "2b215c6",
+      "tags": [
+        "world"
+      ],
+      "text": "From level 5, take on a follower for each gathering craft. Every third fight you win, each brings back a material, finer as they learn."
+    },
+    {
       "title": "Game plan, balance measurement, quest tracker",
       "commit": null,
       "date": "2026-12-15",
@@ -1177,7 +1185,7 @@
       "tags": [
         "world"
       ],
-      "text": "Take in a dog or a cat from Adventure tools and it follows you around the world. Company only: it never touches a fight.",
+      "text": "Take in a dog or a cat from Adventure tools, under Pastimes, and it follows you around the world. Company only: it never touches a fight.",
       "date": "2026-12-26"
     },
     {
@@ -1186,7 +1194,7 @@
       "tags": [
         "world"
       ],
-      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Adventure tools gives hints.",
+      "text": "Off the roads in both homelands: broken towers, silent shrines and sunken fords, each with a small puzzle. Find them by exploring; Pastimes, under Adventure tools, gives hints.",
       "date": "2026-12-26"
     },
     {
@@ -1679,6 +1687,11 @@
       "hash": "29004a0",
       "date": "2026-12-26",
       "subject": "The Academy: the Party Board, plus its log and history entries"
+    },
+    {
+      "hash": "1b605b9",
+      "date": "2026-12-26",
+      "subject": "History: hash [skip render]"
     }
   ]
 }

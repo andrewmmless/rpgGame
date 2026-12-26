@@ -261,7 +261,7 @@ function openCoopMenu(scene,joinOnly=false){
 function hub(scene,section='main'){
   scene.openNow&&scene.openNow();scene.screenRefresh=null;
   const pl=game.player,town=game.mode==='TOWN';
-  const heading=section==='main'?'Menu':section==='adventure'?'Adventure tools':'Hero & settings';
+  const heading={main:'Menu',adventure:'Adventure tools',pastimes:'Pastimes'}[section]||'Hero & settings';
   const options={
     main:()=> (town?BTN('h-coop','Play together'):'')+
       BTN('h-journal','Quests')+BTN('h-path',game.ascension?'Cultivation':'Your path')+BTN('h-pack','Equipment')+BTN('h-guild','Guild')+BTN('h-stats','Stats')+
@@ -270,7 +270,8 @@ function hub(scene,section='main'){
     adventure:()=> (scene.openWorldMap?BTN('h-map','Area map'):'')+BTN('h-wmap','World map')+
       (scene.city?BTN('h-directions','Town directions'):'')+
       BTN('h-beast','Creature journal')+BTN('h-deeds','Deeds book')+BTN('h-works','Village works')+BTN('h-circuit','Second Circuit')+((game.tower||{}).open?BTN('h-tower','Endless Tower'):'')+BTN('h-relics','Named treasures')+BTN('h-forge','Crafting',{dis:!town})+
-      BTN('h-rival','Practice fights')+BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+      BTN('h-rival','Practice fights')+BTN('h-pastimes','Pastimes')+BTN('h-board','Adventurers')+BTN('h-back','‹ Main menu'),
+    pastimes:()=> BTN('h-wf','Watchfires (board game)',{dis:!town})+BTN('h-pet','Dog or cat',{dis:!town})+BTN('h-places','Hidden places')+BTN('h-academy','The Academy')+BTN('h-crew','Your '+((game.crew||{}).word||'squire')+'s',{dis:!town})+BTN('h-adventure','‹ Back'),
     settings:()=> BTN('h-chars','Switch hero',{dis:!town})+
       BTN('h-build','Build & skills')+
       BTN('h-diff','Difficulty · '+({story:'Story',standard:'Standard',heroic:'Heroic'}[game.difficulty||'standard']),{dis:!town})+
@@ -288,6 +289,7 @@ function hub(scene,section='main'){
   on('h-wf',()=>openWatchfires());
   on('h-pet',()=>showScreen(scene,'pet'));on('h-academy',()=>showScreen(scene,'academy'));
   on('h-places',()=>showScreen(scene,'places'));
+  on('h-crew',()=>showScreen(scene,'crew'));
   on('h-tower',()=>showScreen(scene,'tower'));
   on('h-relics',()=>showScreen(scene,'relics'));
   on('h-deeds',()=>showScreen(scene,'deeds'));
@@ -295,6 +297,7 @@ function hub(scene,section='main'){
   on('h-path',()=>{if(onPhone()){showScreen(scene,'path');return;}const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openPath(ui);});
   on('h-wmap',()=>{const ui=scene.scene.get('ui');scene.game.events.emit('uiClose');ui&&openAtlas(ui);});
   on('h-adventure',()=>hub(scene,'adventure'));
+  on('h-pastimes',()=>hub(scene,'pastimes'));
   on('h-settings',()=>hub(scene,'settings'));
   on('h-directions',()=>scene.directory());
   on('h-back',()=>hub(scene));
@@ -574,6 +577,16 @@ const SCREENS={
     const h='<h2>Hidden places</h2><p>Six spots off the roads, each with a puzzle and 80 coins. Look for the glint.\n\n'+
       esc(list.map(x=>x.solved?'✓ '+x.name:'· Somewhere '+(HIDDEN_SPOTS[x.id]||[0,0,'off the roads'])[2]).join('\n'))+'</p>';
     return {html:h+BTN('s-back','‹ Back'),binds:[]};
+  },
+  /** Your own squires or disciples: each tends one craft and brings materials back as you fight. */
+  crew(scene){
+    const c=game.crew||{all:[],word:'squire'},binds=[];
+    let h='<h2>Your '+c.word+'s</h2><p>One for each craft. Every third fight you win, each brings back one material, finer as they learn.'+(game.player.level<c.minLevel?' Anyone will follow you from level '+c.minLevel+'.':'')+'</p>';
+    c.all.forEach((m,i)=>{h+=BTN('r'+i,m.joined?m.name+' · '+m.craft:'Take on '+m.name+' · '+c.price+' coins',
+        {dis:m.joined||game.player.level<c.minLevel||game.player.coins<c.price,desc:m.joined?'Brings '+m.brings+'. '+(m.trips<30?m.trips+' trips so far.':'A veteran.'):
+          game.player.level<c.minLevel?'Reach level '+c.minLevel+' first.':'Looks after '+m.craft.toLowerCase()+'.'});
+      binds.push(['r'+i,()=>sact(scene,'recruit',m.id,()=>(game.log||[]).slice(-1)[0]||'Joined.')]);});
+    return {html:h+BTN('s-back','‹ Back'),binds};
   },
   gather(scene,id){
     const g=(game.gathering||[]).find(x=>x.id===id),binds=[];
