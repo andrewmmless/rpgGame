@@ -10,7 +10,7 @@
   ],
   "generated": "2026-12-26",
   "stats": {
-    "commits": 170,
+    "commits": 171,
     "activeDays": 6,
     "firstCommit": "2026-12-21",
     "lastCommit": "2026-12-26",
@@ -502,14 +502,6 @@
         "combat"
       ],
       "text": "Strikes now build Flow, up to three pips, and techniques spend it, so the strongest attack can no longer be spammed. Each technique has its own effect (slashes, bolts, falling meteors, light pillars, blade rain), finishers hit with a brief freeze and screen shake, and your level-45 technique is an ultimate you can use once per fight."
-    },
-    {
-      "title": "Townsfolk tell you their stories",
-      "commit": "HEAD",
-      "tags": [
-        "world"
-      ],
-      "text": "As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again."
     },
     {
       "title": "Game plan, balance measurement, quest tracker",
@@ -1174,6 +1166,15 @@
         "world"
       ],
       "text": "Buy room for 40, then 50 pieces of gear, and sell all your plain gear in one go from the equipment screen.",
+      "date": "2026-12-26"
+    },
+    {
+      "title": "Townsfolk tell you their stories",
+      "commit": "8a4360d",
+      "tags": [
+        "world"
+      ],
+      "text": "As you grow close to your innkeeper, smith and friend, each tells you something of their own life, and you can hear it again.",
       "date": "2026-12-26"
     }
   ],
@@ -2036,6 +2037,11 @@
       "hash": "d7c2daf",
       "date": "2026-12-26",
       "subject": "Co-op reward only says it sold the piece when the bag is really full"
+    },
+    {
+      "hash": "8a4360d",
+      "date": "2026-12-26",
+      "subject": "Townsfolk tell their own stories as you grow close"
     }
   ]
 }
