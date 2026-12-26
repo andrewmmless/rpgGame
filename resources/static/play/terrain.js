@@ -8,13 +8,15 @@
 const GROUND_QUIET={"ground-v2-barrens":[11,3,7,10,14,15,13,12,8,2,9,6,0,1,4,5],"ground-v2-cloudfoot":[13,14,12,10,3,11,15,7,2,9,6,8,5,1,4,0],"ground-v2-coast":[11,4,10,2,1,5,15,9,6,13,7,0,14,3,8,12],"ground-v2-crown-grass":[10,13,1,2,11,9,5,4,12,6,8,7,14,0,3,15],"ground-v2-fens":[10,6,9,1,14,13,5,2,11,7,8,12,3,15,4,0],"ground-v2-heath":[2,13,9,8,12,3,1,6,14,5,10,7,4,15,0,11],"ground-v2-highland-rock":[15,4,11,5,14,1,7,0,8,2,6,10,9,12,3,13],"ground-v2-jade-gorge":[4,1,5,15,14,10,8,2,11,9,0,6,3,7,12,13],"ground-v2-march":[11,15,7,2,3,10,1,14,6,9,8,13,0,5,12,4],"ground-v2-ridge":[7,11,2,6,1,3,15,14,8,10,9,0,4,5,13,12],"ground-v2-sect-stone":[0,15,4,14,5,1,11,13,12,7,8,6,2,9,10,3],"ground-v2-water":[15,1,0,14,11,7,10,6,8,4,9,2,5,3,12,13],"ground-v2-woods":[5,9,2,8,6,1,4,10,15,3,13,7,14,11,12,0]};
 /* Part 11 calm ground (ground-v3) first, then Part 10 (ground-v2), then the oldest sheet. */
 function v2(n,old){return artOk('ground-v3-'+n)?'ground-v3-'+n:artOk('ground-v2-'+n)?'ground-v2-'+n:old;}
-const GROUND_RE=/^ground-v[23]-(?!objects-|border-|shore)/;
+/* Part 12 roads are one seamless painting each, so every road (the March too) is brushed on as a soft path. */
+function v3road(n,old){return artOk('ground-v3-road-'+n)?'ground-v3-road-'+n:old;}
+const GROUND_RE=/^ground-v[23]-(?!objects-|border-|shore|road-|town-)/;
 const PG={AROUND:[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]],CH:16,PX:32,BLOCK:4,GB:2,WASH:.1,SHORE:'ground-v3-shore',X0:360,X1:440,FADE:12,
   // ground per biome, in the order of KINGDOM_BIOMES (Cindergard) and EAST_BIOMES (March and Nine Peaks)
   // Part 10 ground-v2 sheets (16 seamless variants each) replace the old fills where they exist; the old sheet is the fallback
   CIND:[v2('woods','tiles-woods'),v2('highland-rock','tiles-neutral-hills'),v2('crown-grass','tiles-blend-cind-neutral'),v2('heath','tiles-neutral-scrub'),v2('barrens','tiles-caves'),v2('coast','tiles-shore'),v2('fens','tiles-neutral-woodland')],
   EAST:[v2('march','tiles-neutral-plain'),v2('cloudfoot','tiles-cloudfoot'),v2('jade-gorge','tiles-jade-river'),v2('sect-stone','tiles-blend-sect-ridge'),v2('ridge','tiles-cloudsea-ridge')],
-  ROAD_CIND:'tiles-road-cind-dirt',ROAD_PEAKS:'tiles-road-peaks-gravel',ROAD_MARCH:'tiles-highway-dirt',WATER:v2('water','tiles-ford')};
+  ROAD_CIND:v3road('cind-dirt','tiles-road-cind-dirt'),ROAD_PEAKS:v3road('peaks-gravel','tiles-road-peaks-gravel'),ROAD_MARCH:v3road('march','tiles-highway-dirt'),WATER:v2('water','tiles-ford')};
 PG.SHEETS=[...PG.CIND,...PG.EAST,PG.ROAD_CIND,PG.ROAD_PEAKS,PG.ROAD_MARCH,PG.WATER];
 class PaintedGround{
   /** road(x,y): road tile. skip(x,y): keep the code ground (water, estates, town floors). biomeOf(x,y): the biome object. */
@@ -119,7 +121,7 @@ class PaintedGround{
       out.push(sc.make.image({key,add:false}).setOrigin(.5));}
     (this.brush||(this.brush={}))[name]=out;return out;
   }
-  softRoad(x,y){return !this.inZone(x)&&this.road(x,y)&&!this.water(x,y);}
+  softRoad(x,y){return (!this.inZone(x)||/^ground-v3-road-/.test(PG.ROAD_MARCH))&&this.road(x,y)&&!this.water(x,y);}
   make(cx,cy){
     const n=PG.CH,tiles=[],need=new Set();
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){

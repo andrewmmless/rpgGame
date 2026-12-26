@@ -140,7 +140,7 @@ function drawTownPlan(scene,node,base){
   g.fillStyle(st.ground);for(const r of plan.streets)g.fillRect(...r);
   // ragged edges: uneven stones reaching into the verge (seeded, so a town looks the same every visit)
   {const rag=new Phaser.Math.RandomDataGenerator(['kerb-'+node.id]);
-    const stone=(x,y)=>g.fillRect(x-rag.between(8,16),y-rag.between(6,12),rag.between(18,30),rag.between(12,22));
+    const stone=(x,y)=>g.fillEllipse(x+rag.between(-4,4),y+rag.between(-3,3),rag.between(22,36),rag.between(16,26),12);
     for(const [x,y,w,h] of plan.streets){for(let i=0;i<w;i+=rag.between(20,34)){stone(x+i,y);stone(x+i,y+h);}for(let i=0;i<h;i+=rag.between(20,34)){stone(x,y+i);stone(x+w,y+i);}}}
 
   // front walls are painted segments; side walls are the wall's top seen from above, broken up by towers

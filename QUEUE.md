@@ -3,9 +3,11 @@
 Only what is still open. Finished items go to `LOG.md`. Rules: `AGENTS.md`.
 
 ## In progress
-Nothing right now. Andrew moved to a cloud chat on 2026-12-26; non-stop mode stays off unless said again there.
-
-**Next:** merge the Part 12 terrain art (under "Waiting on Andrew"), then faster load into the game.
+- **"start, dont ask me for anything and continuously build i dont want to approve anything auto approve for me"**
+  (Andrew, 2026-12-26). Non-stop mode is on in that chat. Claude Code, `claude/compassionate-mccarthy-51ncn2`.
+- **Part 12 art, the rest** (started by Codex on the art branch): terrain is merged and in the game (not checked on a phone, not deployed). F4
+  backdrops and the remaining sections are not made (they need ChatGPT). Keep scenes calm, light martial-arts flavour,
+  fewer pagodas, lanterns, red and gold.
 
 ### What Andrew wants (said 2026-12-25)
 1. **Combat that is super fun and not a headache to grind**, clean and responsive. Plan "Read, Break, Finish" at the end of
@@ -127,8 +129,6 @@ Later co-op dungeon rooms; selling five materials and waystation Rescue/Scout (n
 open: walk-in city, Training Yard, Great Library, Market.
 
 ## Waiting on Andrew
-- **Part 12 terrain art, next step:** pushed by ChatGPT (`a3d200c` on `art/outlined-pixel-hero-test`), not yet merged.
-  Merge it, check it against "not over-Chinese", look at it in the game on a phone, run the tests, push to `main`.
 - **Saber hero animation:** open `docs/art-packs/references/saber-preview.html` and decide whether it goes into the game. The
   walk has a high step, and it is untried on a real phone. The live hero is unchanged.
 - **Try the phone fixes on a real phone** (live 2026-12-26): sign-in, menus, turning the phone, equipment, co-op. Also not

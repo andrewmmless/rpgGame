@@ -307,18 +307,21 @@ function wardenArt(scene) {
 
 /* Painted paving over a town's code-drawn floor: the floor graphics become the mask, so streets, squares and walls read as stone,
    not flat colour. One fill per kingdom style: royal plaza for the capital, cobbles for Cindergard villages, cloud-carved slabs for the Peaks. */
-const PAVE={cap:'tiles-plaza-cind',cind:'tiles-road-cind-cobble',peaks:'tiles-plaza-peaks'};
+// Part 12 town ground: one seamless painting per homeland (the capital shares Cindergard's). The older tile sheets are the
+// fallback. Getters, because this file loads before the art helpers.
+const paveArt=(n,old)=>typeof artOk==='function'&&artOk('ground-v3-town-'+n)?'ground-v3-town-'+n:old;
+const PAVE={get cap(){return paveArt('cind','tiles-plaza-cind');},get cind(){return paveArt('cind','tiles-road-cind-cobble');},get peaks(){return paveArt('peaks','tiles-plaza-peaks');}};
 function paveTown(scene,n,base,g){
   const peaks=PEAKS_VIDS.includes(n.vid),src=n.kind==='capital'?PAVE.cap:peaks?PAVE.peaks:PAVE.cind;
   if(!g||!artReady(scene,src))return;
-  const key='pave-'+src;
-  if(!scene.textures.exists(key)){ // the top row of each sheet is four seamless fill tiles
+  const seamless=/^ground-v3-/.test(src),key=seamless?artKey(src):'pave-'+src;
+  if(!seamless&&!scene.textures.exists(key)){ // the top row of each sheet is four seamless fill tiles
     const img=scene.textures.get(artKey(src)).getSourceImage(),c=scene.textures.createCanvas(key,512,128);
     // each tile has a dark outline painted round it, which drew a grid over every street: cut it off
     const x=c.getContext(),E=6;for(let i=0;i<4;i++)x.drawImage(img,i*128+E,E,128-2*E,128-2*E,i*128,0,128,128);c.refresh();}
   const K=VILLAGE_SCALE,plan=townPlan(n),hw=plan?plan.hw:390*K,depth=plan?plan.dep-plan.oy:500*K;
-  const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(.75);
-  if(peaks)t.setTint(0xfff0d8); // the carved stone reads cold and grey without it
+  const t=scene.add.tileSprite(n.x,base-depth,hw*2,depth+90*K,key).setOrigin(.5,0).setDepth(3.05).setTileScale(seamless?.5:.75);
+  if(peaks&&!seamless)t.setTint(0xfff0d8); // the old carved stone reads cold and grey without it
   t.setMask(g.createGeometryMask());
 }
 /* Painted stand-ins for the survey sites (the code-drawn versions stay as the fallback while art loads). */

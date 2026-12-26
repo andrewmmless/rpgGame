@@ -1214,7 +1214,8 @@
       ],
       "text": "The equipment page has readable details and real buttons for every piece, on a phone held either way."
     },
-    {"title": "Menu fixes on phones", "commit": "4af69e2", "tags": ["mobile","fix"], "text": "Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival."}
+    {"title": "Menu fixes on phones", "commit": "4af69e2", "tags": ["mobile","fix"], "text": "Back returns to the list you came from, a closed welcome panel stays closed, and Nine Peaks heroes are no longer offered duels with a Cindergard rival."},
+    {"title": "Softer roads and stone streets", "commit": "HEAD", "tags": ["world", "art"], "text": "Roads are painted as soft worn paths, towns are paved in new cobble and flagstone, and the ground scatter is quieter."}
   ],
   "next": [
     "M0 stability: browser smoke test, save snapshots, Render checks",

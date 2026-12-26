@@ -2,6 +2,17 @@
 
 What was done and by which AI, newest first. Earlier work is in `docs/HISTORY.md` and `docs/OLD_LOG.md`.
 
+## 2026-12-26 · Part 12 terrain art in the game
+- **By:** Claude Code (art by Codex, merged from `art/outlined-pixel-hero-test`)
+- New road paintings (the March too, now soft paths), new town cobble and flagstone, rounded street edges, quieter scatter.
+  Re-encoded at the usual WebP quality, about half the size. Border strips are in the repo but unused: each repeats one
+  zigzag, so the soft blend stays.
+- **Checked:** full test run; browser shots of a capital gate, a village, Cloud Gate and a road, no console errors. Not
+  checked on a phone. No `rework` push.
+
+## Part 12 terrain art · Codex
+- Exported 3 roads, 17 biome borders, 2 town surfaces and 12 scatter strips as PNG and lossless WebP. Checked border bands against source pixels and previewed terrain in isolated Phaser with emulated phone layouts.
+
 ## 2026-12-26 · Phone screen sweep and three fixes
 - **By:** Claude Code
 - The welcome panel returned after every trip if closed; "Back" from Adventure tools screens went to the main menu; Nine
